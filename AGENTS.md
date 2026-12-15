@@ -1,0 +1,45 @@
+# AGENTS.md
+
+This file provides guidance to AI coding agents when working with code in this repository.
+
+## Project
+
+descpy is a desktop GUI for scrcpy (Android screen mirroring). Per [ADR-0001](docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md), it is a Flutter desktop frontend (not yet in this repo) talking to a local Python FastAPI sidecar, `descpy-api/`. The sidecar API must also serve non-GUI clients (scripts, AI agents).
+
+## Commands
+
+All Python work happens in `descpy-api/` and uses `uv` (Python 3.13):
+
+```sh
+uv sync
+uv run fastapi dev src/descpy_api/main.py          # dev server on 127.0.0.1:8000
+uv run pytest                                      # all tests
+uv run pytest tests/test_router.py::test_missing_binary_returns_503   # single test
+uv run pytest -m integration                       # needs real scrcpy on PATH, else skipped
+uv run pytest --cov=descpy_api --cov-report=term-missing
+uv run ruff check src tests
+uv run ruff format src tests
+docker compose up --build -d                       # image bundles static scrcpy 5.0 Linux
+```
+
+In Docker only the version check works: mirroring needs a display and adb access to a device.
+
+## Architecture (descpy-api)
+
+- **Layers**: `routers/` (HTTP) call `tools/` (binary resolution and subprocess execution). Tool code raises `ToolError` subclasses from `tools/errors.py` and knows nothing about HTTP. `routers/errors.py` maps them globally: `ToolUnavailableError` → 503, `ToolExecutionError` → 502. A new error type must be added to `_STATUS_BY_ERROR`. The `detail` message must never echo raw tool output (tests assert this).
+- **Binary resolution** (`tools/resolver.py`): if `DESCPY_TOOLS_MANIFEST` points to a `tools.json` (`{"scrcpy": {"path": "..."}}`), that manifest is authoritative. There is **no PATH fallback** when it is set, and relative paths resolve against the manifest's directory, not the CWD. Without a manifest, binaries come from `PATH`. Flutter will share the same manifest.
+- **Config**: `pydantic-settings` with the `DESCPY_` env prefix. `get_settings()` is `lru_cache`d and injected via `Depends`. Tests override it through `app.dependency_overrides` (the `use_settings` fixture), not through env vars.
+- **Subprocesses**: use blocking `subprocess.run` wrapped in `asyncio.to_thread`. **Do not use `asyncio.create_subprocess_exec`**: it raises `NotImplementedError` under the `fastapi dev` reload loop on Windows, and unit tests do not catch this ([ADR-0002](docs/adr/0002-scrcpy-version-subprocess-worker-thread.md)). Always pass `CREATE_NO_WINDOW` on Windows (otherwise a console window flashes when the sidecar runs console-less), use `stdin=DEVNULL`, and set a timeout. Ruff rule `PLW1510` requires an explicit `check=`.
+- **Tests** need no device or real scrcpy. The `fake_executable` fixture in `tests/conftest.py` writes a `.cmd` script on Windows or a `sh` script elsewhere, with configurable output, exit code and a hang. Only tests marked `integration` touch real scrcpy.
+
+## Design constraints (ADR-0001)
+
+- Integrate scrcpy only by launching the bundled, version-pinned `scrcpy` CLI. Do not implement the scrcpy wire protocol or add third-party scrcpy Python SDKs.
+- Single-owner rule: the sidecar owns scrcpy sessions, adb operations and app data. Flutter owns only the sidecar process, UI-local OS helpers and read-only `--version` diagnostics while the sidecar is down. Flutter never spawns scrcpy or adb sessions.
+- Planned sidecar hardening: bind to `127.0.0.1`, require a per-launch token, validate the `Host` header, and expose no raw `adb shell` endpoint.
+- Session state should come from scrcpy exit codes (0 normal, 1 initial connection failed, 2 device disconnected), not log parsing.
+
+## Workflow
+
+- Spec-driven via OpenSpec (`openspec/`). Current capability specs live in `openspec/specs/`. In-flight changes go in `openspec/changes/<name>/` (proposal, design, specs delta, tasks) and are moved to `openspec/changes/archive/` when done. Use the project `openspec-*` skills in `.claude/skills/` (propose, apply, verify, archive). `.agents/skills/` mirrors them for other agents.
+- Record architectural decisions as ADRs in `docs/adr/` using `template.md`, and add each one to the index table in `docs/adr/README.md`.

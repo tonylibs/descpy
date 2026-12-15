@@ -3,6 +3,7 @@ name = "descpy-api"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "TonyVu", email = "duongvutung1998@gmail.com" }
 ]
