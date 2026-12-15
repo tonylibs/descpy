@@ -1,13 +1,52 @@
 # descpy-api
 
-Run the API locally:
+Run these commands from `descpy-api/`:
 
 ```sh
+uv sync
 uv run fastapi dev src/descpy_api/main.py
 ```
 
-Open `http://127.0.0.1:8000/` to get:
+In another terminal, request the scrcpy version (no device is required):
+
+```sh
+curl http://127.0.0.1:8000/scrcpy/version
+```
+
+Example response:
 
 ```json
-{"message":"Hello, world!"}
+{"version":"5.0","path":"C:\\app\\tools\\scrcpy\\scrcpy.exe"}
 ```
+
+By default, scrcpy is found on `PATH`. For a bundled binary, set
+`DESCPY_TOOLS_MANIFEST` to a `tools.json` file, for example in PowerShell:
+
+```powershell
+$env:DESCPY_TOOLS_MANIFEST = 'C:/app/tools/tools.json'
+uv run fastapi dev src/descpy_api/main.py
+```
+
+Example `tools.json`:
+
+```json
+{"scrcpy": {"path": "scrcpy/scrcpy.exe"}}
+```
+
+Relative binary paths are resolved against the manifest's directory; absolute
+paths also work. A configured manifest is authoritative: invalid or missing
+manifests and missing or unrunnable binaries return `503` with a `detail`
+message. There is no PATH fallback when a manifest is configured. A non-zero
+exit, a five-second timeout, or unrecognized version output returns `502`.
+The timed-out process is killed. The placeholder `GET /` route has been removed.
+
+Run the tests:
+
+```sh
+uv run pytest
+uv run pytest -m integration
+uv run pytest --cov=descpy_api --cov-report=term-missing
+```
+
+Unit tests use temporary fake executables. The integration test runs the real
+scrcpy binary and is skipped when scrcpy is absent from `PATH`.

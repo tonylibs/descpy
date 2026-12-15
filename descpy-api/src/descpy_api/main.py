@@ -1,8 +1,6 @@
 from fastapi import FastAPI
 
+from descpy_api.routers.scrcpy import router as scrcpy_router
+
 app = FastAPI()
-
-
-@app.get("/")
-def hello_world() -> dict[str, str]:
-    return {"message": "Hello, world!"}
+app.include_router(scrcpy_router)
