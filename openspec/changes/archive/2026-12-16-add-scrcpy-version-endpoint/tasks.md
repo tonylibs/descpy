@@ -28,8 +28,9 @@ All paths below are relative to `descpy-api/`. Work test-first: write each test,
 ## 5. Integration checks
 
 - [x] 5.1 Add an `integration`-marked test that is skipped unless `scrcpy` is on the `PATH`, calls `GET /scrcpy/version` with no manifest, and asserts `200` with a non-empty version; verify it passes locally (scrcpy 5.0)
-- [ ] 5.2 Settle the ADR-0001 asyncio spike: run `uv run fastapi dev src/descpy_api/main.py`, then `curl http://127.0.0.1:8000/scrcpy/version`; verify `200` with `"version": "5.0"` and no console window flash. If it raises `NotImplementedError`, apply the design D4 fallback and re-run 3.3 and 5.1
-  - Development-server spike reproduced `NotImplementedError`; applied the planned worker-thread fallback and reran the full suite (36 passed, 98% coverage). Restarted dev server returned HTTP 200 with version 5.0. Only visual confirmation of no console-window flash remains pending; see ADR-0002.
+- [x] 5.2 Settle the ADR-0001 asyncio spike: run `uv run fastapi dev src/descpy_api/main.py`, then `curl http://127.0.0.1:8000/scrcpy/version`; verify `200` with `"version": "5.0"` and no console window flash. If it raises `NotImplementedError`, apply the design D4 fallback and re-run 3.3 and 5.1
+  - Development-server spike reproduced `NotImplementedError`; applied the planned worker-thread fallback and reran the full suite (36 passed, 98% coverage). Restarted dev server returned HTTP 200 with version 5.0.
+  - No-flash check (2026-12-16): a window-show watcher saw a flash in the control (console-less parent without `CREATE_NO_WINDOW`) and no window during three HTTP 200 calls to a console-less `fastapi run` server. Suite rerun: 39 passed, 100% coverage. See ADR-0002.
 - [x] 5.3 Run `uv run pytest --cov=descpy_api --cov-report=term-missing`; verify all tests pass and coverage is ≥ 80%
 
 ## Workflow follow-up
