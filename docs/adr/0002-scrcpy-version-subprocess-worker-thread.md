@@ -31,5 +31,22 @@ process-tree cleanup still require the separate ADR-0001 work.
 After restarting `fastapi dev`, the endpoint returned HTTP 200 with
 `"version":"5.0"` and the absolute path of the PATH-installed scrcpy binary.
 All 36 tests passed with 98% coverage, including timeout cleanup and the
-Windows `CREATE_NO_WINDOW` flag assertion. Visual confirmation that no
-console window flashes remains pending.
+Windows `CREATE_NO_WINDOW` flag assertion.
+
+No console window flashes. This was checked on 2026-12-16 by recording every
+top-level window shown on the desktop (a `SetWinEventHook` watcher for
+`EVENT_OBJECT_SHOW`) while requests ran:
+
+- Control: a console-less parent (`pythonw`) ran `scrcpy.exe --version`
+  without `CREATE_NO_WINDOW`. A new Windows Terminal window appeared, so the
+  watcher catches a flash.
+- Same parent with `CREATE_NO_WINDOW`: no window appeared.
+- Server: `fastapi run` started console-less under `pythonw`, as Flutter will
+  spawn the sidecar. Three `GET /scrcpy/version` calls returned HTTP 200 with
+  `"version":"5.0"`, and no window appeared.
+
+`uv run fastapi dev` from a terminal also returned HTTP 200, and the suite
+passed again (39 tests, 100% coverage). `fastapi dev` itself never served
+when started under `pythonw`: the reloader started but its worker never
+answered. That affects only the console-less development server, not the
+endpoint.
