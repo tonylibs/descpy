@@ -40,6 +40,23 @@ message. There is no PATH fallback when a manifest is configured. A non-zero
 exit, a five-second timeout, or unrecognized version output returns `502`.
 The timed-out process is killed. The placeholder `GET /` route has been removed.
 
+## Docker
+
+From `descpy-api/`:
+
+```sh
+docker compose up --build -d
+curl http://127.0.0.1:8000/scrcpy/version
+# {"version":"5.0","path":"/opt/scrcpy/scrcpy"}
+docker compose down
+```
+
+The image bundles the official static scrcpy 5.0 Linux release and puts it
+on `PATH`. Only the version check works inside a container: mirroring needs a
+display and adb access to a device, which the container does not have.
+
+## Tests
+
 Run the tests:
 
 ```sh
@@ -50,3 +67,10 @@ uv run pytest --cov=descpy_api --cov-report=term-missing
 
 Unit tests use temporary fake executables. The integration test runs the real
 scrcpy binary and is skipped when scrcpy is absent from `PATH`.
+
+Lint and format:
+
+```sh
+uv run ruff check src tests
+uv run ruff format src tests
+```
