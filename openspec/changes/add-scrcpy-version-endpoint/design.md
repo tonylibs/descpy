@@ -27,11 +27,12 @@ src/descpy_api/
   main.py                 # app factory: include routers, no route bodies
   config.py               # Settings (pydantic-settings): tools_manifest: Path | None
   tools/
-    errors.py             # ToolUnavailableError, ToolExecutionError
+    errors.py             # ToolError base; ToolUnavailableError, ToolExecutionError
     resolver.py           # resolve_tool("scrcpy", settings) -> Path
     scrcpy.py             # get_scrcpy_version(path, timeout) -> ScrcpyVersion; parse_version(text)
   routers/
-    scrcpy.py             # GET /scrcpy/version, maps errors to HTTP
+    errors.py             # ToolErrorResponse; app-level handlers mapping tool errors to HTTP
+    scrcpy.py             # GET /scrcpy/version
 ```
 The domain code (`tools/`) does not import FastAPI, so a CLI or another router can reuse it. *Alternative:* everything in `main.py`. Rejected: adb and session code would grow straight into it.
 
@@ -54,9 +55,10 @@ Run `[path, "--version"]` with stdout piped, stderr merged into stdout, and stdi
 ### D5. Parsing
 `parse_version(output)` matches the first non-empty line against `^scrcpy\s+(\S+)`. The version is kept as an opaque string (scrcpy versions like `5.0`, `3.3.4`, and possibly `-rc` suffixes). There is no semver parsing until something compares versions.
 
-### D6. HTTP mapping in the router
+### D6. HTTP mapping through app-level exception handlers
 - `ToolUnavailableError` → `503`
 - `ToolExecutionError` → `502`
+- The mapping lives in `routers/errors.py` and is registered once in `main.py` with `add_tool_error_handlers(app)`, so adb and session routers get the same mapping without their own try/except. Each route still lists its 502/503 responses (with the shared `ToolErrorResponse` model) in `responses=`.
 - Response model is `ScrcpyVersionResponse(version: str, path: str)`, so OpenAPI documents the contract for the generated Dart client. The error responses are declared in `responses=` for the same reason.
 - `detail` messages say what failed (not found, exit status N, timeout, unparseable) but leave out raw subprocess output. That keeps responses small and avoids echoing arbitrary text.
 

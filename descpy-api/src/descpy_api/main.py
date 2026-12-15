@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 
+from descpy_api.routers.errors import add_tool_error_handlers
 from descpy_api.routers.scrcpy import router as scrcpy_router
 
 app = FastAPI()
+add_tool_error_handlers(app)
 app.include_router(scrcpy_router)

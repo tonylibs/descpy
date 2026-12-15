@@ -7,6 +7,9 @@ from pathlib import Path
 
 from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
 
+VERSION_TIMEOUT_SECONDS = 5.0
+_NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
 
 @dataclass(frozen=True)
 class ScrcpyVersion:
@@ -14,21 +17,21 @@ class ScrcpyVersion:
     path: Path
 
 
-async def get_scrcpy_version(path: Path, timeout: float = 5) -> ScrcpyVersion:
-    # Windows uvicorn reload uses a loop without asyncio subprocess support.
+async def get_scrcpy_version(path: Path, timeout: float = VERSION_TIMEOUT_SECONDS) -> ScrcpyVersion:
+    # Windows uvicorn reload uses a loop without asyncio subprocess support (see ADR-0002).
     return await asyncio.to_thread(_get_scrcpy_version, path, timeout)
 
 
 def _get_scrcpy_version(path: Path, timeout: float) -> ScrcpyVersion:
-    path = path.resolve()
+    binary = path.resolve()
     try:
         result = subprocess.run(
-            [str(path), "--version"],
+            [str(binary), "--version"],
             check=False,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+            creationflags=_NO_WINDOW_FLAGS,
             timeout=timeout,
         )
     except subprocess.TimeoutExpired as exc:
@@ -40,7 +43,8 @@ def _get_scrcpy_version(path: Path, timeout: float) -> ScrcpyVersion:
         raise ToolExecutionError(
             f"scrcpy version command failed with exit status {result.returncode}"
         )
-    return ScrcpyVersion(parse_version(result.stdout.decode("utf-8", errors="replace")), path)
+    output = result.stdout.decode("utf-8", errors="replace")
+    return ScrcpyVersion(version=parse_version(output), path=binary)
 
 
 def parse_version(output: str) -> str:
