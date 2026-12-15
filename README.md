@@ -1,0 +1,99 @@
+# descpy
+
+A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for mirroring and controlling Android devices.
+
+descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
+
+> **Status: early development.** The Python API (`descpy-api`) currently has one endpoint, which reports the scrcpy version. The Flutter desktop UI, mirroring sessions and adb device management are not built yet.
+
+## How it works
+
+```
+┌──────────────────┐   HTTP (localhost)   ┌──────────────────────┐   subprocess   ┌──────────────┐
+│ Flutter desktop  │ ───────────────────▶ │ descpy-api (FastAPI) │ ─────────────▶ │ scrcpy / adb │
+│ UI (planned)     │                      │ sidecar              │                └──────────────┘
+└──────────────────┘                      └──────────────────────┘
+        ▲                                            ▲
+        │ starts and supervises the sidecar          │ scripts, AI agents
+```
+
+- **descpy-api** is the only component that starts scrcpy and adb. It keeps a single list of devices and sessions that every client sees.
+- **The Flutter app** (planned) starts and supervises the sidecar and provides the UI. It never starts scrcpy or adb sessions itself.
+- Mirroring is shown in scrcpy's own native window, not inside the app.
+- Binaries are found through a bundled `tools.json` manifest, or on `PATH` during development.
+
+The reasoning behind these choices is in [ADR-0001](docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md).
+
+## Quick start
+
+Requirements:
+
+- [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 if needed)
+- `scrcpy` on your `PATH`, or a `tools.json` manifest (see the [descpy-api README](descpy-api/README.md))
+
+```sh
+cd descpy-api
+uv sync
+uv run fastapi dev src/descpy_api/main.py
+```
+
+In another terminal:
+
+```sh
+curl http://127.0.0.1:8000/scrcpy/version
+# {"version":"5.0","path":"C:\\...\\scrcpy.exe"}
+```
+
+No Android device is needed for this check. Interactive API docs are served at http://127.0.0.1:8000/docs.
+
+### Docker
+
+The image includes a static scrcpy 5.0 Linux build:
+
+```sh
+cd descpy-api
+docker compose up --build -d
+curl http://127.0.0.1:8000/scrcpy/version
+```
+
+Inside the container only the version check works: mirroring needs a display and adb access to a device.
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/scrcpy/version` | Returns the scrcpy `version` and the absolute `path` of the binary that was run. Responds `503` if scrcpy can't be found or started, and `502` if it fails, times out (5 s) or prints unrecognized output. |
+
+Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).
+
+## Development
+
+From `descpy-api/`:
+
+```sh
+uv run pytest                                            # unit tests (no device or scrcpy needed)
+uv run pytest -m integration                             # runs the real scrcpy on PATH
+uv run pytest --cov=descpy_api --cov-report=term-missing
+uv run ruff check src tests
+uv run ruff format src tests
+```
+
+The project is developed spec-first:
+
+- [`openspec/specs/`](openspec/specs/) holds the current behavior specs. Changes are proposed and tracked in [`openspec/changes/`](openspec/changes/) and archived once done.
+- [`docs/adr/`](docs/adr/README.md) records architecture decisions.
+
+## Repository layout
+
+```
+descpy-api/   Python FastAPI sidecar that runs scrcpy and adb
+docs/adr/     Architecture decision records
+openspec/     Behavior specs and change proposals
+AGENTS.md     Guidance for AI coding agents
+```
+
+## License
+
+descpy is released under the [MIT License](LICENSE).
+
+scrcpy is a separate project licensed under Apache-2.0. Builds that bundle scrcpy, such as the Docker image, also ship its binaries under their own licenses.
