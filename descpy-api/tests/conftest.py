@@ -1,3 +1,5 @@
+import json
+import subprocess
 import sys
 
 import pytest
@@ -32,6 +34,20 @@ def use_settings():
 
 
 @pytest.fixture
+def use_manifest(tmp_path, use_settings):
+    """Point the app at a tools.json with the given raw content or scrcpy binary path."""
+
+    def apply(*, binary=None, content=None):
+        manifest = tmp_path / "tools.json"
+        if content is None:
+            content = json.dumps({"scrcpy": {"path": str(binary)}})
+        manifest.write_text(content)
+        use_settings(Settings(tools_manifest=manifest))
+
+    return apply
+
+
+@pytest.fixture
 def fake_executable(tmp_path):
     """Build a real, device-free executable for subprocess and HTTP tests."""
     counter = 0
@@ -60,3 +76,20 @@ def fake_executable(tmp_path):
         return path
 
     return make
+
+
+@pytest.fixture
+def spawned(monkeypatch):
+    """Record every Popen call, spawn the real process, and wait for it at teardown."""
+    calls = []
+    create = subprocess.Popen
+
+    def track(*args, **kwargs):
+        process = create(*args, **kwargs)
+        calls.append((args, kwargs, process))
+        return process
+
+    monkeypatch.setattr(subprocess, "Popen", track)
+    yield calls
+    for _args, _kwargs, process in calls:
+        process.wait(timeout=10)

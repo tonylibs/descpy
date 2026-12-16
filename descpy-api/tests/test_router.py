@@ -1,24 +1,3 @@
-import json
-
-import pytest
-
-from descpy_api.config import Settings
-
-
-@pytest.fixture
-def use_manifest(tmp_path, use_settings):
-    """Point the app at a tools.json with the given raw content or scrcpy binary path."""
-
-    def apply(*, binary=None, content=None):
-        manifest = tmp_path / "tools.json"
-        if content is None:
-            content = json.dumps({"scrcpy": {"path": str(binary)}})
-        manifest.write_text(content)
-        use_settings(Settings(tools_manifest=manifest))
-
-    return apply
-
-
 def test_version_returns_version_and_resolved_path(client, use_manifest, fake_executable):
     binary = fake_executable()
     use_manifest(binary=binary)

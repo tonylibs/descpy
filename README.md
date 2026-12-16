@@ -4,21 +4,21 @@ A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for m
 
 descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
 
-> **Status: early development.** The Python API (`descpy-api`) currently has one endpoint, which reports the scrcpy version. The Flutter desktop UI, mirroring sessions and adb device management are not built yet.
+> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows the scrcpy version and opens a mirror window through the Python API (`descpy-api`). Session tracking and adb device management are not built yet.
 
 ## How it works
 
 ```
 ┌──────────────────┐   HTTP (localhost)   ┌──────────────────────┐   subprocess   ┌──────────────┐
 │ Flutter desktop  │ ───────────────────▶ │ descpy-api (FastAPI) │ ─────────────▶ │ scrcpy / adb │
-│ UI (planned)     │                      │ sidecar              │                └──────────────┘
+│ UI (POC)         │                      │ sidecar              │                └──────────────┘
 └──────────────────┘                      └──────────────────────┘
         ▲                                            ▲
         │ starts and supervises the sidecar          │ scripts, AI agents
 ```
 
 - **descpy-api** is the only component that starts scrcpy and adb. It keeps a single list of devices and sessions that every client sees.
-- **The Flutter app** (planned) starts and supervises the sidecar and provides the UI. It never starts scrcpy or adb sessions itself.
+- **The Flutter app** provides the UI. It will also start and supervise the sidecar; for now you start the sidecar by hand. It never starts scrcpy or adb sessions itself.
 - Mirroring is shown in scrcpy's own native window, not inside the app.
 - Binaries are found through a bundled `tools.json` manifest, or on `PATH` during development.
 
@@ -46,6 +46,13 @@ curl http://127.0.0.1:8000/scrcpy/version
 
 No Android device is needed for this check. Interactive API docs are served at http://127.0.0.1:8000/docs.
 
+To try the desktop app, install [Flutter](https://docs.flutter.dev/get-started/install), connect one Android device with USB debugging on, keep the API running, and then:
+
+```sh
+cd descpy-app
+flutter run -d windows
+```
+
 ### Docker
 
 The image includes a static scrcpy 5.0 Linux build:
@@ -63,6 +70,7 @@ Inside the container only the version check works: mirroring needs a display and
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/scrcpy/version` | Returns the scrcpy `version` and the absolute `path` of the binary that was run. Responds `503` if scrcpy can't be found or started, and `502` if it fails, times out (5 s) or prints unrecognized output. |
+| `POST` | `/poc/mirror` | Temporary. Starts scrcpy with fixed options and responds `202` without waiting for it. Responds `503` if scrcpy can't be found or started. |
 
 Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).
 
@@ -86,6 +94,7 @@ The project is developed spec-first:
 ## Repository layout
 
 ```
+descpy-app/   Flutter desktop app
 descpy-api/   Python FastAPI sidecar that runs scrcpy and adb
 docs/adr/     Architecture decision records
 openspec/     Behavior specs and change proposals

@@ -4,7 +4,7 @@ import sys
 import pytest
 
 from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
-from descpy_api.tools.scrcpy import get_scrcpy_version, parse_version
+from descpy_api.tools.scrcpy import get_scrcpy_version, launch_scrcpy, parse_version
 
 REAL_SCRCPY_5_OUTPUT = (
     "scrcpy 5.0 <https://github.com/Genymobile/scrcpy>\n"
@@ -13,21 +13,6 @@ REAL_SCRCPY_5_OUTPUT = (
     " - SDL: 3.2.0 / 3.2.0\n"
     " - libavcodec: 62.0 / 62.0"
 )
-
-
-@pytest.fixture
-def spawned(monkeypatch):
-    """Record every Popen call made by subprocess.run, then spawn the real process."""
-    calls = []
-    create = subprocess.Popen
-
-    def track(*args, **kwargs):
-        process = create(*args, **kwargs)
-        calls.append((args, kwargs, process))
-        return process
-
-    monkeypatch.setattr(subprocess, "Popen", track)
-    return calls
 
 
 @pytest.mark.parametrize(
@@ -92,3 +77,28 @@ async def test_run_unstartable_binary_raises_unavailable(tmp_path):
 async def test_run_unrecognized_output_raises(fake_executable):
     with pytest.raises(ToolExecutionError, match="could not be parsed"):
         await get_scrcpy_version(fake_executable("hello"))
+
+
+@pytest.mark.anyio
+async def test_launch_returns_while_process_is_running(fake_executable, spawned):
+    await launch_scrcpy(fake_executable(sleep=True), ["--max-size=1024"])
+    [(args, _kwargs, process)] = spawned
+    assert process.poll() is None
+    assert args[0][1:] == ["--max-size=1024"]
+
+
+@pytest.mark.anyio
+async def test_launch_hides_console_and_detaches_streams(fake_executable, spawned):
+    await launch_scrcpy(fake_executable(), [])
+    [(_args, kwargs, _process)] = spawned
+    # Nobody reads the output, so a pipe would eventually block scrcpy.
+    for stream in ("stdin", "stdout", "stderr"):
+        assert kwargs[stream] == subprocess.DEVNULL
+    expected_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+    assert kwargs["creationflags"] == expected_flags
+
+
+@pytest.mark.anyio
+async def test_launch_unstartable_binary_raises_unavailable(tmp_path):
+    with pytest.raises(ToolUnavailableError, match="could not be started"):
+        await launch_scrcpy(tmp_path / "missing.exe", [])
