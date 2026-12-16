@@ -4,6 +4,8 @@
 
 - [x] 1.1 Deliver the 112-option model, pure builders, upstream inventory, parameterized validation and argument transport tests, and Python usage documentation; verify focused tests and a regression failure without implementation.
 
+- [x] 1.2 Apply review refactoring: rename to ScrcpyOptions, derive flags from field names, resolve CLI_OPTIONS once, add the optional_bool mode, share validator helpers, split the codec tokenizer, and split the tests by module.
+
 ## 2. Integration verification
 
 - [x] 2.1 Run Python lint, formatting and full tests plus strict OpenSpec validation; compare the local scrcpy 5.0 help inventory, exercise generated diagnostics without a device, and record device-test availability.

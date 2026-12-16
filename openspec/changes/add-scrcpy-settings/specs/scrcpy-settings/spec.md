@@ -7,7 +7,7 @@ Allow Python callers to describe scrcpy options with validated values and genera
 ## ADDED Requirements
 
 ### Requirement: Typed options for the pinned CLI
-The Python interface SHALL represent all 112 scrcpy 5.0 CLI options as flat typed fields, with snake_case names for long options and explicit fields for short-only HID shortcuts. Unknown fields, unintended coercions, invalid field values, and NUL characters SHALL be rejected without filesystem access or device discovery.
+The Python interface SHALL represent all 112 scrcpy 5.0 CLI options as flat typed fields, with snake_case names for long options, show_help for --help, and explicit fields for short-only HID shortcuts. Unknown fields, unintended coercions, invalid field values, and NUL characters SHALL be rejected without filesystem access or device discovery.
 
 #### Scenario: Complete option coverage
 - **WHEN** a caller provides any option from the recorded scrcpy 5.0 option inventory
@@ -17,7 +17,7 @@ The Python interface SHALL represent all 112 scrcpy 5.0 CLI options as flat type
 The builder SHALL emit an argument list ordered alphabetically by field name, using canonical long names except for short-only shortcuts. False switches and absent values SHALL be omitted; explicit zero values SHALL be preserved. Required values SHALL use a single --name=value argument. Option combinations and platform or device support SHALL be checked by scrcpy.
 
 #### Scenario: Text is preserved as one argument
-- **WHEN** settings include a window title containing spaces, quotes, or shell punctuation
+- **WHEN** options include a window title containing spaces, quotes, or shell punctuation
 - **THEN** the builder preserves it in one argument without shell interpretation
 
 ### Requirement: Optional argument semantics

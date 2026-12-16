@@ -12,8 +12,8 @@ Non-goals: HTTP endpoints, session management, UI changes, configuration persist
 
 ## Decisions
 
-- Add a frozen Pydantic ScrcpySettings model in tools/scrcpy_settings.py. Use nullable value fields and false switch defaults so scrcpy owns defaults. Strings remain exact, and invalid types or NULs are rejected.
-- Use explicit field metadata for option spelling and argument mode. Required values serialize with equals; optional tcpip/new_display support booleans and validated strings. pause_on_exit serializes explicit booleans as lowercase values.
+- Add a frozen Pydantic ScrcpyOptions model in tools/scrcpy_options.py, named so it is not confused with the app's pydantic-settings Settings. Use nullable value fields and false switch defaults so scrcpy owns defaults. Strings remain exact, and invalid types or NULs are rejected.
+- Field metadata (CliOption) gives each field one argument mode: switch, value, optional, or optional_bool. Fields use the Switch, Value[T], and OptionalValue[T] aliases. Flags derive from field names; CliOption names a flag only for -K, -M, -G, and --help (field show_help, which avoids shadowing the builtin). CLI_OPTIONS resolves all fields once at import and fails on a field without exactly one CliOption. Required values serialize with equals; optional tcpip/new_display support booleans and validated strings. pause_on_exit (optional_bool) serializes explicit booleans as lowercase values.
 - Keep numeric bounds and compound validators aligned with the pinned C and Android parsers. Dynamic encoder names, paths, and app selectors remain strings. Enum choices use literals. Combination validation remains upstream.
 - Add pure builders in tools/scrcpy_command.py: build_scrcpy_args(settings), build_scrcpy_command(binary, settings), and format_scrcpy_command(command, platform=None). Sort by field name. Use subprocess.list2cmdline for Windows and shlex.join for POSIX previews.
 - Snapshot upstream option names and argument modes independently of runtime field metadata, with source ref and blob SHA. Test every option plus tricky values and real fake-executable argument transport.
@@ -25,6 +25,11 @@ Non-goals: HTTP endpoints, session management, UI changes, configuration persist
 - Validation does not guarantee a working device session: document that scrcpy handles combinations and runtime support.
 - Recording paths and adb-affecting options can cause side effects when executed: model and preview are pure, and future HTTP integration must define an allowlist policy.
 - Windows preview quoting is process-argument quoting, not cmd.exe or PowerShell escaping: document preview-only use.
+
+## Follow-ups
+
+- build_scrcpy_command keeps the binary path as given, because building must stay pure, while launch_scrcpy resolves it. When the sessions API launches built commands, use one path for both the preview and the launch.
+- ScrcpyOptions includes one-shot options (--help, --version, --list-*) and side-effecting ones (--record, adb options). The sessions API should accept a narrower allowlist model that converts to ScrcpyOptions, not ScrcpyOptions itself.
 
 ## Migration Plan
 

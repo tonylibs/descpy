@@ -10,7 +10,7 @@ from pathlib import Path
 from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
 
 VERSION_TIMEOUT_SECONDS = 5.0
-_NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ def _get_scrcpy_version(path: Path, timeout: float) -> ScrcpyVersion:
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            creationflags=_NO_WINDOW_FLAGS,
+            creationflags=NO_WINDOW_FLAGS,
             timeout=timeout,
         )
     except subprocess.TimeoutExpired as exc:
@@ -63,7 +63,7 @@ def _launch_scrcpy(path: Path, args: Sequence[str]) -> None:
             # Nobody reads the output, and a full pipe would block scrcpy.
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            creationflags=_NO_WINDOW_FLAGS,
+            creationflags=NO_WINDOW_FLAGS,
         )
     except OSError as exc:
         raise ToolUnavailableError("scrcpy unavailable: binary could not be started") from exc

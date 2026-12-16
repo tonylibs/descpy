@@ -57,7 +57,7 @@ curl -X POST http://127.0.0.1:8000/poc/mirror
 Use the flat, immutable settings model for all 112 options in the pinned scrcpy
 5.0 CLI. Field names follow long option names with underscores, including
 negative switches such as `no_audio`. The short-only `-K`, `-M`, and `-G` flags
-are `keyboard_hid`, `mouse_hid`, and `gamepad_hid`.
+are `keyboard_hid`, `mouse_hid`, and `gamepad_hid`, and `--help` is `show_help`.
 
 ```python
 from pathlib import Path
@@ -67,13 +67,13 @@ from descpy_api.tools.scrcpy_command import (
     build_scrcpy_command,
     format_scrcpy_command,
 )
-from descpy_api.tools.scrcpy_settings import ScrcpySettings
+from descpy_api.tools.scrcpy_options import ScrcpyOptions
 
-settings = ScrcpySettings(max_size=1024, no_audio=True, window_title="My phone")
-args = build_scrcpy_args(settings)
+options = ScrcpyOptions(max_size=1024, no_audio=True, window_title="My phone")
+args = build_scrcpy_args(options)
 # ["--max-size=1024", "--no-audio", "--window-title=My phone"]
 
-command = build_scrcpy_command(Path("tools/scrcpy.exe"), settings)
+command = build_scrcpy_command(Path("tools/scrcpy.exe"), options)
 print(format_scrcpy_command(command))
 ```
 
@@ -95,7 +95,7 @@ The model rejects unknown fields, invalid types and values, and NUL characters
 with `pydantic.ValidationError`. It validates individual settings; scrcpy checks
 option combinations, platform availability, and device support. Building or
 formatting a command performs no binary discovery, filesystem lookup, or
-process launch. `ScrcpySettings.model_json_schema()` describes the Python
+process launch. `ScrcpyOptions.model_json_schema()` describes the Python
 input shape, and models can be serialized with `model_dump_json()`.
 
 `format_scrcpy_command(command, platform="windows")` uses Windows process
@@ -113,6 +113,11 @@ The tests record upstream option names and argument modes in
 On a scrcpy upgrade, update that inventory from the upstream option table,
 review field validators against both the CLI and server parsers, and run the
 integration help comparison with the matching binary.
+
+To add an option, declare a field named after it, in alphabetical order, as
+`Switch`, `Value[T]` or `OptionalValue[T]`. The flag comes from the field name;
+pass it to `CliOption` only when it differs, as for `show_help`. `CLI_OPTIONS`
+holds the resolved flag and mode of every field.
 
 ## Docker
 
