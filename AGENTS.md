@@ -31,6 +31,23 @@ flutter analyze                                    # includes riverpod_lint
 dart format lib test
 ```
 
+CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`. Run them before pushing, and keep this list and the workflow in sync:
+
+```sh
+# descpy-api/ (CI: Ubuntu and Windows)
+uv sync --frozen
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run pytest
+
+# descpy-app/ (CI: Windows, Flutter 3.50.3)
+flutter pub get
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+flutter build windows --debug
+```
+
 In Docker only the version check works: mirroring needs a display and adb access to a device.
 
 ## Architecture (descpy-api)
