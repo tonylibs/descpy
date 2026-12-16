@@ -91,6 +91,12 @@ Numbers use numeric Python types, except bitrates also accept strings such as
 comma-separated alternatives (`"lctrl,ralt"`); `+` combinations are rejected.
 Paths and free text use strings and are preserved exactly, including spaces.
 
+Some strings are restricted because scrcpy would reject or misread them.
+Bitrates and ports must not have leading zeros, which scrcpy reads as octal
+(`"010M"` would mean 8M). `camera_id`, the encoders and the codec options must
+not contain spaces, line breaks or shell characters. That includes backslashes,
+so a codec option value cannot contain a comma. `record` must not be empty.
+
 The model rejects unknown fields, invalid types and values, and NUL characters
 with `pydantic.ValidationError`. It validates individual settings; scrcpy checks
 option combinations, platform availability, and device support. Building or
@@ -112,7 +118,9 @@ The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.
 On a scrcpy upgrade, update that inventory from the upstream option table,
 review field validators against both the CLI and server parsers, and run the
-integration help comparison with the matching binary.
+integration help comparison with the matching binary. A test fails while the
+Dockerfile and `SCRCPY_CLI_VERSION` name different versions, and CI runs the
+comparison on Ubuntu with the release pinned in the Dockerfile.
 
 To add an option, declare a field named after it, in alphabetical order, as
 `Switch`, `Value[T]` or `OptionalValue[T]`. The flag comes from the field name;
@@ -144,8 +152,8 @@ uv run pytest -m integration
 uv run pytest --cov=descpy_api --cov-report=term-missing
 ```
 
-Unit tests use temporary fake executables. The integration test runs the real
-scrcpy binary and is skipped when scrcpy is absent from `PATH`.
+Unit tests use temporary fake executables. The integration tests run the real
+scrcpy binary and are skipped when scrcpy is absent from `PATH`.
 
 Lint and format:
 

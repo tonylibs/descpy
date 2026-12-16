@@ -1,6 +1,7 @@
 """Typed options for the pinned scrcpy 5.0 CLI, independent of HTTP and the OS.
 
-Bounds follow app/src/cli.c; compound syntax follows the Android server parsers.
+Bounds, bitrates and port ranges follow app/src/cli.c, and forbidden characters follow
+app/src/server.c; other compound syntax follows the Android server parsers.
 Defaults mean "do not pass this option", leaving scrcpy in charge of its defaults.
 """
 
@@ -54,12 +55,14 @@ def reject_nul(text: str, what: str) -> str:
 # Validators for compound CLI strings. Each returns its input unchanged, so the
 # value passed to scrcpy is exactly what the caller supplied.
 
-_BIT_RATE_RE = re.compile(r"([0-9]+)([KMkm]?)")
+# scrcpy parses bitrates and ports with strtol(..., 0), which reads a leading zero as octal.
+_DECIMAL = r"(0|[1-9][0-9]*)"
+_BIT_RATE_RE = re.compile(rf"{_DECIMAL}([KMkm]?)")
 _BIT_RATE_UNITS = {"": 1, "k": 1000, "m": 1_000_000}
 _SIZE_RE = re.compile(r"([0-9]+)x([0-9]+)")
 _CROP_RE = re.compile(r"([0-9]+):([0-9]+):([0-9]+):([0-9]+)")
 _DIGITS_RE = re.compile(r"[0-9]+")
-_PORT_RANGE_RE = re.compile(r"([0-9]+)(?::([0-9]+))?")
+_PORT_RANGE_RE = re.compile(rf"{_DECIMAL}(?::{_DECIMAL})?")
 _IPV6_HOST_RE = re.compile(r"\[([^]]+)\](?::([0-9]+))?")
 _HOST_RE = re.compile(r"([^\s:/+\[\]]+)(?::([0-9]+))?")
 _IPV4_LIKE_RE = re.compile(r"[0-9.]+")
@@ -68,6 +71,9 @@ _INT_RE = re.compile(r"[+-]?[0-9]+")
 # Python's float() also accepts underscores and Unicode digits; the Android parser does not.
 _FLOAT_RE = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 _CODEC_INT_BITS = {"int": 32, "long": 64}
+# scrcpy passes these values to `adb shell` unescaped, so validate_string() in
+# app/src/server.c rejects the characters that are special to a shell.
+_SHELL_CHARS = frozenset(" ;'\"*$?&`#\\|<>[]{}()!~\r\n")
 _SHORTCUT_MOD = "|".join(("lctrl", "rctrl", "lalt", "ralt", "lsuper", "rsuper"))
 
 
@@ -103,7 +109,7 @@ def _bit_rate(value: int | str) -> int | str:
         return value  # Bounded by NonNegI32.
     match = _BIT_RATE_RE.fullmatch(value)
     if match is None:
-        raise ValueError("expected bits/s or an integer with a K or M suffix")
+        raise ValueError("expected an integer without leading zeros and an optional K or M suffix")
     number, suffix = match.groups()
     _nonnegative_i32(int(number) * _BIT_RATE_UNITS[suffix.lower()], "bitrate")
     return value
@@ -146,7 +152,7 @@ def _new_display(value: str) -> str:
 def _port_range(value: str) -> str:
     match = _PORT_RANGE_RE.fullmatch(value)
     if match is None:
-        raise ValueError("expected port or port:port")
+        raise ValueError("expected port or port:port, without leading zeros")
     # scrcpy accepts both ascending and descending ranges.
     for port in match.groups():
         if port is not None:
@@ -186,29 +192,10 @@ def _camera_ar(value: str) -> str:
     return value
 
 
-def _split_codec_options(value: str) -> list[str]:
-    """Split on unescaped commas and unescape, as scrcpy's CodecOption.parse does.
-
-    As upstream, an escape stays pending across ordinary characters, a trailing
-    comma adds no item, and a lone trailing backslash is dropped.
-    """
-    items: list[str] = []
-    current: list[str] = []
-    escape = False
-    for char in value:
-        if escape and char in "\\,":
-            current.append(char)
-            escape = False
-        elif char == "\\":
-            escape = True
-        elif char == ",":
-            items.append("".join(current))
-            current = []
-        else:
-            current.append(char)
-    if current:
-        items.append("".join(current))
-    return items
+def _server_param(value: str) -> str:
+    if not _SHELL_CHARS.isdisjoint(value):
+        raise ValueError("must not contain spaces, line breaks or shell characters")
+    return value
 
 
 def _check_codec_option(item: str) -> None:
@@ -230,8 +217,11 @@ def _check_codec_option(item: str) -> None:
 
 
 def _codec_options(value: str) -> str:
-    for item in _split_codec_options(value):
-        _check_codec_option(item)
+    # Upstream can escape a comma with a backslash, but ServerParam forbids backslashes.
+    # As upstream, an empty value has no items and one trailing comma is ignored.
+    if value:
+        for item in value.removesuffix(",").split(","):
+            _check_codec_option(item)
     return value
 
 
@@ -262,7 +252,9 @@ PortRange = Annotated[str, AfterValidator(_port_range)]
 Tcpip = Annotated[str, AfterValidator(_tcpip)]
 Ipv4 = Annotated[str, AfterValidator(_ipv4)]
 CameraAR = Annotated[str, AfterValidator(_camera_ar)]
-CodecOptions = Annotated[str, AfterValidator(_codec_options)]
+ServerParam = Annotated[str, AfterValidator(_server_param)]
+CodecOptions = Annotated[ServerParam, AfterValidator(_codec_options)]
+RecordPath = Annotated[str, Field(min_length=1)]
 CaptureOrientation = Annotated[str, Field(pattern=r"^(?:@|@?(?:flip)?(?:0|90|180|270))$")]
 MouseBind = Annotated[str, Field(pattern=r"^[+bhsn-]{4}(?::[+bhsn-]{4})?$")]
 ShortcutMod = Annotated[str, Field(pattern=rf"^(?:{_SHORTCUT_MOD})(?:,(?:{_SHORTCUT_MOD}))*$")]
@@ -324,7 +316,7 @@ class ScrcpyOptions(BaseModel):
     audio_codec: Value[AudioCodec] = None
     audio_codec_options: Value[CodecOptions] = None
     audio_dup: Switch = False
-    audio_encoder: Value[str] = None
+    audio_encoder: Value[ServerParam] = None
     audio_output_buffer: Value[AudioOutputBufferMs] = None
     audio_source: Value[AudioSource] = None
     background_color: Value[BackgroundColor] = None
@@ -332,7 +324,7 @@ class ScrcpyOptions(BaseModel):
     camera_facing: Value[CameraFacing] = None
     camera_fps: Value[U16] = None
     camera_high_speed: Switch = False
-    camera_id: Value[str] = None
+    camera_id: Value[ServerParam] = None
     camera_size: Value[Size] = None
     camera_torch: Switch = False
     camera_zoom: Value[NonNegFloat32] = None
@@ -393,7 +385,7 @@ class ScrcpyOptions(BaseModel):
     print_fps: Switch = False
     push_target: Value[str] = None
     raw_key_events: Switch = False
-    record: Value[str] = None
+    record: Value[RecordPath] = None
     record_format: Value[RecordFormat] = None
     record_orientation: Value[RecordOrientation] = None
     render_driver: Value[str] = None
@@ -421,7 +413,7 @@ class ScrcpyOptions(BaseModel):
     video_buffer: Value[BufferMs] = None
     video_codec: Value[VideoCodec] = None
     video_codec_options: Value[CodecOptions] = None
-    video_encoder: Value[str] = None
+    video_encoder: Value[ServerParam] = None
     video_source: Value[VideoSource] = None
     window_borderless: Switch = False
     window_height: Value[U16] = None

@@ -17,7 +17,7 @@ from descpy_api.tools.scrcpy_command import (
     build_scrcpy_command,
     format_scrcpy_command,
 )
-from descpy_api.tools.scrcpy_options import ScrcpyOptions
+from descpy_api.tools.scrcpy_options import SCRCPY_CLI_VERSION, ScrcpyOptions
 
 TEXT_VALUES = [
     "",
@@ -192,11 +192,11 @@ def test_real_process_receives_generated_arguments(tmp_path):
 
 @pytest.mark.integration
 @pytest.mark.skipif(shutil.which("scrcpy") is None, reason="scrcpy is not on PATH")
-def test_real_scrcpy_5_help_matches_inventory():
+def test_real_scrcpy_help_matches_inventory():
     command = build_scrcpy_command(Path(shutil.which("scrcpy")), ScrcpyOptions(show_help=True))
     output = run_quietly(command).stdout.decode("utf-8", errors="replace").replace("\r\n", "\n")
-    if not output.startswith("scrcpy 5.0 "):
-        pytest.skip("option inventory is pinned to scrcpy 5.0")
+    if not output.startswith(f"scrcpy {SCRCPY_CLI_VERSION} "):
+        pytest.skip(f"option inventory is pinned to scrcpy {SCRCPY_CLI_VERSION}")
     section = output.split("Options:\n", 1)[1].split("Shortcuts:\n", 1)[0]
     actual = {}
     for line in section.splitlines():

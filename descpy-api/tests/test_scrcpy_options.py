@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 from pydantic.fields import FieldInfo
@@ -8,7 +11,6 @@ from descpy_api.tools.scrcpy_options import (
     SCRCPY_CLI_VERSION,
     ScrcpyOptions,
     _cli_option,
-    _split_codec_options,
 )
 
 ALL_FIELDS = sorted(field_name(item["option"]) for item in OPTIONS)
@@ -19,6 +21,13 @@ UPSTREAM_MODES = {"optional_bool": "optional"}
 def test_inventory_is_pinned_to_cli_version():
     assert INVENTORY["version"] == SCRCPY_CLI_VERSION == "5.0"
     assert len(OPTIONS) == 112
+
+
+def test_docker_image_bundles_the_cli_version():
+    # CI compares the inventory with the binary pinned here, so the two must move together.
+    dockerfile = (Path(__file__).parents[1] / "Dockerfile").read_text(encoding="utf-8")
+    pins = re.findall(r"/download/v([^/\s]+)/scrcpy-linux-x86_64-v(\S+)\.tar\.gz", dockerfile)
+    assert pins == [(SCRCPY_CLI_VERSION, SCRCPY_CLI_VERSION)]
 
 
 def test_cli_options_match_inventory():
@@ -126,7 +135,7 @@ def test_switches_accept_only_booleans(name, value):
         ("background_color", "#abc"),
         ("audio_codec_options", ""),
         ("video_codec_options", "profile=-1"),
-        ("video_codec_options", r"name:string=a\,b,path:string=C:\\Video,rate:float=1.5"),
+        ("video_codec_options", "name:string=a,profile=1,rate:float=1.5"),
         ("video_codec_options", "name:string=,size:long=9223372036854775807"),
         ("video_codec_options", "key:string=a=b"),
         ("video_codec_options", "profile=1,"),
@@ -158,6 +167,10 @@ def test_valid_values_are_kept_exactly(field, value):
         ("video_bit_rate", True),
         ("video_bit_rate", "1.5M"),
         ("video_bit_rate", "8MB"),
+        # scrcpy reads a leading zero as octal: 08M is an error and 010M means 8M.
+        ("video_bit_rate", "08M"),
+        ("video_bit_rate", "010M"),
+        ("audio_bit_rate", "00"),
         ("window_x", -32768),
         ("window_y", 32768),
         ("window_height", 65536),
@@ -176,6 +189,9 @@ def test_valid_values_are_kept_exactly(field, value):
         ("port", "65536"),
         ("port", "-1:2"),
         ("port", "1:2:3"),
+        ("port", "010"),
+        ("port", "08:09"),
+        ("port", "8:09"),
         ("camera_ar", "0"),
         ("camera_ar", "4:0"),
         ("camera_ar", "NaN"),
@@ -212,6 +228,8 @@ def test_valid_values_are_kept_exactly(field, value):
         ("audio_codec_options", "key"),
         ("audio_codec_options", "=1"),
         ("audio_codec_options", "a=1,,b=2"),
+        ("audio_codec_options", ","),
+        ("audio_codec_options", "a=1,,"),
         ("audio_codec_options", "key:bool=true"),
         ("audio_codec_options", "key:int=1.5"),
         ("audio_codec_options", "key=2147483648"),
@@ -227,6 +245,7 @@ def test_valid_values_are_kept_exactly(field, value):
         ("keyboard", "usb"),
         ("mouse", "usb"),
         ("gamepad", "sdk"),
+        ("record", ""),
         ("record_format", "avi"),
         ("render_fit", "fill"),
         ("verbosity", "warning"),
@@ -248,23 +267,15 @@ def test_invalid_values(field, value):
         ScrcpyOptions(**{field: value})
 
 
+# The characters that validate_string() rejects in scrcpy's app/src/server.c.
+@pytest.mark.parametrize("char", " ;'\"*$?&`#\\|<>[]{}()!~\r\n")
 @pytest.mark.parametrize(
-    "value,items",
-    [
-        ("", []),
-        ("a=1", ["a=1"]),
-        ("a=1,", ["a=1"]),
-        (",", [""]),
-        (r"a:string=x\,y,b=2", ["a:string=x,y", "b=2"]),
-        (r"a:string=C:\\dir", [r"a:string=C:\dir"]),
-        # Upstream drops a lone trailing backslash and keeps an escape pending
-        # across ordinary characters.
-        ("a:string=x\\", ["a:string=x"]),
-        (r"a:string=\q\,", ["a:string=q\\"]),
-    ],
+    "field",
+    ["audio_codec_options", "audio_encoder", "camera_id", "video_codec_options", "video_encoder"],
 )
-def test_codec_options_split_like_upstream(value, items):
-    assert _split_codec_options(value) == items
+def test_server_params_reject_shell_characters(field, char):
+    with pytest.raises(ValidationError, match="shell characters"):
+        ScrcpyOptions(**{field: f"key:string=a{char}b"})
 
 
 @pytest.mark.parametrize("unknown", ["extra_args", "--max-size", "max-size", "m", "help"])
