@@ -1,0 +1,34 @@
+{
+  "skills": {
+    "fastapi": {
+      "commit": "fa942656050bc6f5db4b0191f8edb54cabc8a7af",
+      "computedHash": "c22b192682fb559a76c5b74d5eb491754d8d381707b7f6964111b910ffc0ea1b",
+      "ref": "master",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "flutter-add-widget-test": {
+      "commit": "0ffe36981289c0c551426036efe4b0c72cd8717d",
+      "computedHash": "5cfab5fd20d6b84e28e9b9cc278ac0c3fb2c89a7e850f2b900749b14cb367bbf",
+      "skillPath": "skills/flutter-add-widget-test/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-build-responsive-layout": {
+      "commit": "0ffe36981289c0c551426036efe4b0c72cd8717d",
+      "computedHash": "bdb7ab7ca812ee719237a718376a5f2e15b659201ff66818f1012c5d13751487",
+      "skillPath": "skills/flutter-build-responsive-layout/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    },
+    "flutter-use-http-package": {
+      "commit": "0ffe36981289c0c551426036efe4b0c72cd8717d",
+      "computedHash": "a9271fff9ed45b37f908ed57acb5e68012f97d887771b6a5efe088649a1d5ec3",
+      "skillPath": "skills/flutter-use-http-package/SKILL.md",
+      "source": "flutter/agent-plugins",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

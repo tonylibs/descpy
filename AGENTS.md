@@ -55,15 +55,25 @@ In Docker only the version check works: mirroring needs a display and adb access
 - **Layers**: `routers/` (HTTP) call `tools/` (binary resolution and subprocess execution). Tool code raises `ToolError` subclasses from `tools/errors.py` and knows nothing about HTTP. `routers/errors.py` maps them globally: `ToolUnavailableError` → 503, `ToolExecutionError` → 502. A new error type must be added to `_STATUS_BY_ERROR`. The `detail` message must never echo raw tool output (tests assert this).
 - **Binary resolution** (`tools/resolver.py`): if `DESCPY_TOOLS_MANIFEST` points to a `tools.json` (`{"scrcpy": {"path": "..."}}`), that manifest is authoritative. There is **no PATH fallback** when it is set, and relative paths resolve against the manifest's directory, not the CWD. Without a manifest, binaries come from `PATH`. Flutter will share the same manifest.
 - **Config**: `pydantic-settings` with the `DESCPY_` env prefix. `get_settings()` is `lru_cache`d and injected via `Depends`. Tests override it through `app.dependency_overrides` (the `use_settings` fixture), not through env vars.
-- **Subprocesses**: use blocking `subprocess.run` (or `subprocess.Popen` with output to `DEVNULL` for a launch that must not be waited on) wrapped in `asyncio.to_thread`. **Do not use `asyncio.create_subprocess_exec`**: it raises `NotImplementedError` under the `fastapi dev` reload loop on Windows, and unit tests do not catch this ([ADR-0002](docs/adr/0002-scrcpy-version-subprocess-worker-thread.md)). Always pass `CREATE_NO_WINDOW` on Windows (otherwise a console window flashes when the sidecar runs console-less), use `stdin=DEVNULL`, and set a timeout when waiting. Ruff rule `PLW1510` requires an explicit `check=`.
-- **Tests** need no device or real scrcpy. The `fake_executable` fixture in `tests/conftest.py` writes a `.cmd` script on Windows or a `sh` script elsewhere, with configurable output, exit code and a hang. Only tests marked `integration` touch real scrcpy.
+- **Subprocesses**: use blocking `subprocess.run` for short commands, or `subprocess.Popen` with output to `DEVNULL` for a launch that must not be waited on, both wrapped in `asyncio.to_thread`. Every `Popen` needs a daemon thread that waits for it (see `_launch_scrcpy`), or the child stays a zombie on POSIX. **Do not use `asyncio.create_subprocess_exec`**: it raises `NotImplementedError` under the `fastapi dev` reload loop on Windows, and unit tests do not catch this ([ADR-0002](docs/adr/0002-scrcpy-version-subprocess-worker-thread.md)). Always pass `CREATE_NO_WINDOW` on Windows (otherwise a console window flashes when the sidecar runs console-less), use `stdin=DEVNULL`, and set a timeout when waiting. Ruff rule `PLW1510` requires an explicit `check=`.
+- **Client input**: never accept raw scrcpy arguments from a client. Define a Pydantic model of allowed options and build the argument list from it, because flags such as `--record=<path>` write files.
+- **Web page protection**: every endpoint that changes something must reject web pages. `reject_web_pages` in `routers/poc.py` checks `Origin` and `Host`, but only for `/poc`. Apply it app-wide when the sessions API is added.
+- **Tests** need no device or real scrcpy. Use fake executables, not a mocked `subprocess`, so that tests cover real process behavior. The `fake_executable` fixture in `tests/conftest.py` writes a `.cmd` script on Windows or a `sh` script elsewhere, with configurable output, exit code and a hang. Only tests marked `integration` touch real scrcpy.
 
 ## Architecture (descpy-app)
 
-- `lib/core/` holds config and the `SidecarApi` client. Each feature gets a folder in `lib/features/`. State uses Riverpod, without code generation.
-- The sidecar URL comes from `--dart-define=DESCPY_API_URL`, defaulting to `http://127.0.0.1:8000`.
-- API failures are `SidecarException` subclasses whose `message` is shown to the user. Widget tests override `sidecarApiProvider` with `FakeSidecarApi`.
+- `lib/core/` holds config and the `SidecarApi` client. Each feature gets a folder in `lib/features/`. Features import from `core/`, never from each other. State uses Riverpod, without code generation.
+- The sidecar URL comes from `--dart-define=DESCPY_API_URL`, defaulting to `http://127.0.0.1:8000`. That is fixed at build time. Once the app starts the sidecar itself, pass the runtime port and token in by overriding `appConfigProvider`.
+- API failures are `SidecarException` subclasses whose `message` is shown to the user. Map every failure to one inside the API client, including malformed responses, so that widgets only show a message. Widget tests override `sidecarApiProvider` with `FakeSidecarApi`.
+- In notifiers, call `ref.read` inside the `AsyncValue.guard` closure. Outside it, a provider error escapes and the state stays `AsyncLoading`.
+- Give each screen a widget test in a narrow window with 2x text. Prefer `Wrap` to `Row` for controls next to text of varying length.
 - `POST /poc/mirror` is temporary and will be replaced by a sessions API. Do not build on it.
+
+## Practices for both projects
+
+- The Dart client and the Python models are written by hand, and no test compares them yet. Change both in the same PR. When the sessions API is added, commit FastAPI's `openapi.json` with a test that fails when it changes unexpectedly.
+- Check that a new test fails without the change it covers.
+- Try each user-facing feature once with a real device and once without one, and list both in the PR test plan. The automated tests never run a real mirror.
 
 ## Design constraints (ADR-0001)
 
