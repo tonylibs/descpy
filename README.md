@@ -70,7 +70,7 @@ Inside the container only the version check works: mirroring needs a display and
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/scrcpy/version` | Returns the scrcpy `version` and the absolute `path` of the binary that was run. Responds `503` if scrcpy can't be found or started, and `502` if it fails, times out (5 s) or prints unrecognized output. |
-| `POST` | `/poc/mirror` | Temporary. Starts scrcpy with fixed options and responds `202` without waiting for it. Responds `503` if scrcpy can't be found or started. |
+| `POST` | `/poc/mirror` | Temporary. Starts scrcpy with fixed options and responds `202` without waiting for it. Responds `503` if scrcpy can't be found or started, and `403` to requests from web pages. |
 
 Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).
 

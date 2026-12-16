@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -96,6 +97,17 @@ async def test_launch_hides_console_and_detaches_streams(fake_executable, spawne
         assert kwargs[stream] == subprocess.DEVNULL
     expected_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
     assert kwargs["creationflags"] == expected_flags
+
+
+@pytest.mark.anyio
+async def test_launch_reaps_process_after_it_exits(fake_executable, spawned):
+    await launch_scrcpy(fake_executable(), [])
+    [(_args, _kwargs, process)] = spawned
+    # `returncode` is only set by a wait or poll, and this test makes neither.
+    deadline = time.monotonic() + 10
+    while process.returncode is None and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert process.returncode == 0
 
 
 @pytest.mark.anyio
