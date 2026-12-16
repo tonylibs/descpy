@@ -1,17 +1,43 @@
-# descpy_app
+# descpy-app
 
-A new Flutter project.
+The Flutter desktop UI for descpy. It talks to the [descpy-api](../descpy-api/README.md) sidecar over HTTP and never starts scrcpy or adb itself.
 
-## Getting Started
+This is a proof of concept with one screen: it shows the scrcpy version and opens a mirror window. Only Windows has been tried so far.
 
-This project is a starting point for a Flutter application.
+## Run
 
-A few resources to get you started if this is your first Flutter project:
+Start the sidecar by hand from `descpy-api/`:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+uv run fastapi dev src/descpy_api/main.py
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Then, from `descpy-app/`:
+
+```sh
+flutter run -d windows
+```
+
+The app expects the sidecar at `http://127.0.0.1:8000`. To use another address:
+
+```sh
+flutter run -d windows --dart-define=DESCPY_API_URL=http://127.0.0.1:9000
+```
+
+"launched" means that scrcpy was started. If no mirror window appears, for example because no device is connected, run `scrcpy` in a terminal to see why.
+
+## Check
+
+```sh
+flutter analyze
+flutter test
+dart format lib test
+```
+
+## Layout
+
+```
+lib/core/              Config and the sidecar API client, shared by features
+lib/features/<name>/   One folder per feature: its screen, widgets and providers
+test/                  Mirrors lib/; test/support/ holds the fake API client
+```
