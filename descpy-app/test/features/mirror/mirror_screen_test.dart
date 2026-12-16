@@ -3,6 +3,7 @@ import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_sidecar_api.dart';
 
@@ -70,6 +71,32 @@ void main() {
 
     expect(find.text('launching…'), findsNothing);
     expect(find.textContaining('bad URL'), findsNWidgets(2));
+  });
+
+  testWidgets('keeps the launch control usable in a narrow window', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(240, 600)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpApp(tester, FakeSidecarApi());
+
+    // The page is taller than this window, so scroll as a user would.
+    await tester.ensureVisible(find.text('Open mirror'));
+    await tester.tap(find.text('Open mirror'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('launched'));
+    await tester.pumpAndSettle();
+
+    // An overflow would already have failed the test.
+    expect(find.text('launched').hitTestable(), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('launched')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Open mirror')).dy),
+    );
   });
 
   testWidgets('recovers through refresh after the sidecar was unreachable', (

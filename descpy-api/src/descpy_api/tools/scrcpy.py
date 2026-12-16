@@ -2,6 +2,7 @@ import asyncio
 import re
 import subprocess
 import sys
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,7 +57,7 @@ async def launch_scrcpy(path: Path, args: Sequence[str]) -> None:
 
 def _launch_scrcpy(path: Path, args: Sequence[str]) -> None:
     try:
-        subprocess.Popen(
+        process = subprocess.Popen(
             [str(path.resolve()), *args],
             stdin=subprocess.DEVNULL,
             # Nobody reads the output, and a full pipe would block scrcpy.
@@ -66,6 +67,9 @@ def _launch_scrcpy(path: Path, args: Sequence[str]) -> None:
         )
     except OSError as exc:
         raise ToolUnavailableError("scrcpy unavailable: binary could not be started") from exc
+    # On POSIX an exited child stays a zombie until it is waited for. A daemon thread
+    # does not keep the sidecar alive while a mirror window is open.
+    threading.Thread(target=process.wait, name="scrcpy-reaper", daemon=True).start()
 
 
 def parse_version(output: str) -> str:

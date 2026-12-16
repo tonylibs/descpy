@@ -44,8 +44,9 @@ The timed-out process is killed. The placeholder `GET /` route has been removed.
 
 `POST /poc/mirror` starts scrcpy with fixed options and returns `202` without
 waiting for it. `202` means that scrcpy was started, not that a device is being
-mirrored. If scrcpy can't be found or started, it returns `503`. A sessions API
-will replace this endpoint.
+mirrored. If scrcpy can't be found or started, it returns `503`. Requests
+from web pages of another origin, or for a host other than `127.0.0.1` or
+`localhost`, get `403`. A sessions API will replace this endpoint.
 
 ```sh
 curl -X POST http://127.0.0.1:8000/poc/mirror

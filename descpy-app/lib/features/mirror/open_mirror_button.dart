@@ -16,7 +16,11 @@ class OpenMirrorButton extends ConsumerWidget {
       AsyncData() => ('launched', colors.primary),
     };
 
-    return Row(
+    // Wraps so that the message moves below the button in a narrow window.
+    return Wrap(
+      spacing: 16,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         FilledButton.icon(
           onPressed: launch is AsyncLoading
@@ -25,10 +29,7 @@ class OpenMirrorButton extends ConsumerWidget {
           icon: const Icon(Icons.screen_share_outlined),
           label: const Text('Open mirror'),
         ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(text, style: TextStyle(color: color)),
-        ),
+        Text(text, style: TextStyle(color: color)),
       ],
     );
   }
