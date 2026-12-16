@@ -52,6 +52,68 @@ from web pages of another origin, or for a host other than `127.0.0.1` or
 curl -X POST http://127.0.0.1:8000/poc/mirror
 ```
 
+## Build scrcpy commands from Python
+
+Use the flat, immutable settings model for all 112 options in the pinned scrcpy
+5.0 CLI. Field names follow long option names with underscores, including
+negative switches such as `no_audio`. The short-only `-K`, `-M`, and `-G` flags
+are `keyboard_hid`, `mouse_hid`, and `gamepad_hid`.
+
+```python
+from pathlib import Path
+
+from descpy_api.tools.scrcpy_command import (
+    build_scrcpy_args,
+    build_scrcpy_command,
+    format_scrcpy_command,
+)
+from descpy_api.tools.scrcpy_settings import ScrcpySettings
+
+settings = ScrcpySettings(max_size=1024, no_audio=True, window_title="My phone")
+args = build_scrcpy_args(settings)
+# ["--max-size=1024", "--no-audio", "--window-title=My phone"]
+
+command = build_scrcpy_command(Path("tools/scrcpy.exe"), settings)
+print(format_scrcpy_command(command))
+```
+
+Value options default to `None` and switches to `False`; both are omitted so
+scrcpy supplies its own defaults. Explicit zero values are preserved.
+`tcpip=True` and `new_display=True` emit bare flags; strings supply their
+values, for example `tcpip="+192.168.1.2:5555"` or `new_display="/240"`.
+`pause_on_exit=False` explicitly emits `--pause-on-exit=false`.
+
+Numbers use numeric Python types, except bitrates also accept strings such as
+`"8M"`. Fixed choices use strings such as `video_codec="h265"` and
+`display_orientation="90"`. Compound options use validated CLI strings:
+`crop="800:600:0:0"`, `port="27183:27199"`, or
+`video_codec_options="profile=1"`. In scrcpy 5.0 shortcut modifiers are
+comma-separated alternatives (`"lctrl,ralt"`); `+` combinations are rejected.
+Paths and free text use strings and are preserved exactly, including spaces.
+
+The model rejects unknown fields, invalid types and values, and NUL characters
+with `pydantic.ValidationError`. It validates individual settings; scrcpy checks
+option combinations, platform availability, and device support. Building or
+formatting a command performs no binary discovery, filesystem lookup, or
+process launch. `ScrcpySettings.model_json_schema()` describes the Python
+input shape, and models can be serialized with `model_dump_json()`.
+
+`format_scrcpy_command(command, platform="windows")` uses Windows process
+argument quoting; `platform="posix"` uses POSIX shell quoting. Omitting
+`platform` selects the host. The string is a preview; Windows output is not
+cmd.exe or PowerShell escaping. Execute argument lists directly with
+`shell=False`, using the sidecar's existing subprocess helpers.
+
+This model is not exposed by HTTP and is not an HTTP authorization policy.
+Recording, adb, and device-setting options still require authorization when
+executed. The temporary mirror route keeps its fixed arguments.
+
+The tests record upstream option names and argument modes in
+`tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.
+On a scrcpy upgrade, update that inventory from the upstream option table,
+review field validators against both the CLI and server parsers, and run the
+integration help comparison with the matching binary.
+
 ## Docker
 
 From `descpy-api/`:

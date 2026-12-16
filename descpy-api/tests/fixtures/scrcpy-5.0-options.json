@@ -1,0 +1,475 @@
+{
+  "version": "5.0",
+  "source": "https://github.com/Genymobile/scrcpy/blob/v5.0/app/src/cli.c",
+  "sha": "c751ec860efd357eb6d4111e6268ab75a474f02b",
+  "options": [
+    {
+      "option": "--always-on-top",
+      "mode": "switch"
+    },
+    {
+      "option": "--angle",
+      "mode": "value"
+    },
+    {
+      "option": "--audio-bit-rate",
+      "mode": "value"
+    },
+    {
+      "option": "--audio-buffer",
+      "mode": "value"
+    },
+    {
+      "option": "--audio-codec",
+      "mode": "value"
+    },
+    {
+      "option": "--audio-codec-options",
+      "mode": "value"
+    },
+    {
+      "option": "--audio-dup",
+      "mode": "switch"
+    },
+    {
+      "option": "--audio-encoder",
+      "mode": "value"
+    },
+    {
+      "option": "--audio-source",
+      "mode": "value"
+    },
+    {
+      "option": "--audio-output-buffer",
+      "mode": "value"
+    },
+    {
+      "option": "--video-bit-rate",
+      "short": "-b",
+      "mode": "value"
+    },
+    {
+      "option": "--background-color",
+      "mode": "value"
+    },
+    {
+      "option": "--camera-ar",
+      "mode": "value"
+    },
+    {
+      "option": "--camera-facing",
+      "mode": "value"
+    },
+    {
+      "option": "--camera-fps",
+      "mode": "value"
+    },
+    {
+      "option": "--camera-high-speed",
+      "mode": "switch"
+    },
+    {
+      "option": "--camera-id",
+      "mode": "value"
+    },
+    {
+      "option": "--camera-size",
+      "mode": "value"
+    },
+    {
+      "option": "--camera-torch",
+      "mode": "switch"
+    },
+    {
+      "option": "--camera-zoom",
+      "mode": "value"
+    },
+    {
+      "option": "--capture-orientation",
+      "mode": "value"
+    },
+    {
+      "option": "--crop",
+      "mode": "value"
+    },
+    {
+      "option": "--select-usb",
+      "short": "-d",
+      "mode": "switch"
+    },
+    {
+      "option": "--disable-screensaver",
+      "mode": "switch"
+    },
+    {
+      "option": "--display-id",
+      "mode": "value"
+    },
+    {
+      "option": "--display-ime-policy",
+      "mode": "value"
+    },
+    {
+      "option": "--display-orientation",
+      "mode": "value"
+    },
+    {
+      "option": "--select-tcpip",
+      "short": "-e",
+      "mode": "switch"
+    },
+    {
+      "option": "--fullscreen",
+      "short": "-f",
+      "mode": "switch"
+    },
+    {
+      "option": "--force-adb-forward",
+      "mode": "switch"
+    },
+    {
+      "option": "-G",
+      "short": "-G",
+      "mode": "switch"
+    },
+    {
+      "option": "--gamepad",
+      "mode": "value"
+    },
+    {
+      "option": "--help",
+      "short": "-h",
+      "mode": "switch"
+    },
+    {
+      "option": "--hwdec",
+      "mode": "value"
+    },
+    {
+      "option": "--ignore-video-encoder-constraints",
+      "mode": "switch"
+    },
+    {
+      "option": "-K",
+      "short": "-K",
+      "mode": "switch"
+    },
+    {
+      "option": "--keep-active",
+      "mode": "switch"
+    },
+    {
+      "option": "--keyboard",
+      "mode": "value"
+    },
+    {
+      "option": "--kill-adb-on-close",
+      "mode": "switch"
+    },
+    {
+      "option": "--legacy-paste",
+      "mode": "switch"
+    },
+    {
+      "option": "--list-apps",
+      "mode": "switch"
+    },
+    {
+      "option": "--list-cameras",
+      "mode": "switch"
+    },
+    {
+      "option": "--list-camera-sizes",
+      "mode": "switch"
+    },
+    {
+      "option": "--list-displays",
+      "mode": "switch"
+    },
+    {
+      "option": "--list-encoders",
+      "mode": "switch"
+    },
+    {
+      "option": "--max-size",
+      "short": "-m",
+      "mode": "value"
+    },
+    {
+      "option": "-M",
+      "short": "-M",
+      "mode": "switch"
+    },
+    {
+      "option": "--max-fps",
+      "mode": "value"
+    },
+    {
+      "option": "--min-size-alignment",
+      "mode": "value"
+    },
+    {
+      "option": "--mouse",
+      "mode": "value"
+    },
+    {
+      "option": "--mouse-bind",
+      "mode": "value"
+    },
+    {
+      "option": "--no-control",
+      "short": "-n",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-playback",
+      "short": "-N",
+      "mode": "switch"
+    },
+    {
+      "option": "--new-display",
+      "mode": "optional"
+    },
+    {
+      "option": "--no-audio",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-audio-playback",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-cleanup",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-clipboard-autosync",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-downsize-on-error",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-key-repeat",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-mipmaps",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-mouse-hover",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-power-on",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-terminal-title",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-vd-destroy-content",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-vd-system-decorations",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-video",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-video-playback",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-window",
+      "mode": "switch"
+    },
+    {
+      "option": "--no-window-aspect-ratio-lock",
+      "mode": "switch"
+    },
+    {
+      "option": "--orientation",
+      "mode": "value"
+    },
+    {
+      "option": "--otg",
+      "mode": "switch"
+    },
+    {
+      "option": "--port",
+      "short": "-p",
+      "mode": "value"
+    },
+    {
+      "option": "--pause-on-exit",
+      "mode": "optional"
+    },
+    {
+      "option": "--power-off-on-close",
+      "mode": "switch"
+    },
+    {
+      "option": "--prefer-text",
+      "mode": "switch"
+    },
+    {
+      "option": "--print-fps",
+      "mode": "switch"
+    },
+    {
+      "option": "--push-target",
+      "mode": "value"
+    },
+    {
+      "option": "--record",
+      "short": "-r",
+      "mode": "value"
+    },
+    {
+      "option": "--raw-key-events",
+      "mode": "switch"
+    },
+    {
+      "option": "--record-format",
+      "mode": "value"
+    },
+    {
+      "option": "--record-orientation",
+      "mode": "value"
+    },
+    {
+      "option": "--render-driver",
+      "mode": "value"
+    },
+    {
+      "option": "--render-fit",
+      "mode": "value"
+    },
+    {
+      "option": "--require-audio",
+      "mode": "switch"
+    },
+    {
+      "option": "--serial",
+      "short": "-s",
+      "mode": "value"
+    },
+    {
+      "option": "--turn-screen-off",
+      "short": "-S",
+      "mode": "switch"
+    },
+    {
+      "option": "--screen-off-timeout",
+      "mode": "value"
+    },
+    {
+      "option": "--shortcut-mod",
+      "mode": "value"
+    },
+    {
+      "option": "--start-app",
+      "mode": "value"
+    },
+    {
+      "option": "--show-touches",
+      "short": "-t",
+      "mode": "switch"
+    },
+    {
+      "option": "--tcpip",
+      "mode": "optional"
+    },
+    {
+      "option": "--time-limit",
+      "mode": "value"
+    },
+    {
+      "option": "--tunnel-host",
+      "mode": "value"
+    },
+    {
+      "option": "--tunnel-port",
+      "mode": "value"
+    },
+    {
+      "option": "--version",
+      "short": "-v",
+      "mode": "switch"
+    },
+    {
+      "option": "--verbosity",
+      "short": "-V",
+      "mode": "value"
+    },
+    {
+      "option": "--v4l2-sink",
+      "mode": "value"
+    },
+    {
+      "option": "--v4l2-buffer",
+      "mode": "value"
+    },
+    {
+      "option": "--video-buffer",
+      "mode": "value"
+    },
+    {
+      "option": "--video-codec",
+      "mode": "value"
+    },
+    {
+      "option": "--video-codec-options",
+      "mode": "value"
+    },
+    {
+      "option": "--video-encoder",
+      "mode": "value"
+    },
+    {
+      "option": "--video-source",
+      "mode": "value"
+    },
+    {
+      "option": "--stay-awake",
+      "short": "-w",
+      "mode": "switch"
+    },
+    {
+      "option": "--window-borderless",
+      "mode": "switch"
+    },
+    {
+      "option": "--window-title",
+      "mode": "value"
+    },
+    {
+      "option": "--window-x",
+      "mode": "value"
+    },
+    {
+      "option": "--window-y",
+      "mode": "value"
+    },
+    {
+      "option": "--window-width",
+      "mode": "value"
+    },
+    {
+      "option": "--window-height",
+      "mode": "value"
+    },
+    {
+      "option": "--flex-display",
+      "short": "-x",
+      "mode": "switch"
+    }
+  ]
+}
