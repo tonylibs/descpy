@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Project
 
-descpy is a desktop GUI for scrcpy (Android screen mirroring). Per [ADR-0001](docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md), it is a Flutter desktop frontend (not yet in this repo) talking to a local Python FastAPI sidecar, `descpy-api/`. The sidecar API must also serve non-GUI clients (scripts, AI agents).
+descpy is a desktop GUI for scrcpy (Android screen mirroring). Per [ADR-0001](docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md), it is a Flutter desktop frontend, `descpy-app/` (currently a one-screen POC), talking to a local Python FastAPI sidecar, `descpy-api/`. The sidecar API must also serve non-GUI clients (scripts, AI agents).
 
 ## Commands
 
@@ -22,6 +22,15 @@ uv run ruff format src tests
 docker compose up --build -d                       # image bundles static scrcpy 5.0 Linux
 ```
 
+Flutter work happens in `descpy-app/` (the Dart package is named `descpy_app`):
+
+```sh
+flutter run -d windows                             # start the sidecar by hand first
+flutter test
+flutter analyze                                    # includes riverpod_lint
+dart format lib test
+```
+
 In Docker only the version check works: mirroring needs a display and adb access to a device.
 
 ## Architecture (descpy-api)
@@ -29,8 +38,15 @@ In Docker only the version check works: mirroring needs a display and adb access
 - **Layers**: `routers/` (HTTP) call `tools/` (binary resolution and subprocess execution). Tool code raises `ToolError` subclasses from `tools/errors.py` and knows nothing about HTTP. `routers/errors.py` maps them globally: `ToolUnavailableError` → 503, `ToolExecutionError` → 502. A new error type must be added to `_STATUS_BY_ERROR`. The `detail` message must never echo raw tool output (tests assert this).
 - **Binary resolution** (`tools/resolver.py`): if `DESCPY_TOOLS_MANIFEST` points to a `tools.json` (`{"scrcpy": {"path": "..."}}`), that manifest is authoritative. There is **no PATH fallback** when it is set, and relative paths resolve against the manifest's directory, not the CWD. Without a manifest, binaries come from `PATH`. Flutter will share the same manifest.
 - **Config**: `pydantic-settings` with the `DESCPY_` env prefix. `get_settings()` is `lru_cache`d and injected via `Depends`. Tests override it through `app.dependency_overrides` (the `use_settings` fixture), not through env vars.
-- **Subprocesses**: use blocking `subprocess.run` wrapped in `asyncio.to_thread`. **Do not use `asyncio.create_subprocess_exec`**: it raises `NotImplementedError` under the `fastapi dev` reload loop on Windows, and unit tests do not catch this ([ADR-0002](docs/adr/0002-scrcpy-version-subprocess-worker-thread.md)). Always pass `CREATE_NO_WINDOW` on Windows (otherwise a console window flashes when the sidecar runs console-less), use `stdin=DEVNULL`, and set a timeout. Ruff rule `PLW1510` requires an explicit `check=`.
+- **Subprocesses**: use blocking `subprocess.run` (or `subprocess.Popen` with output to `DEVNULL` for a launch that must not be waited on) wrapped in `asyncio.to_thread`. **Do not use `asyncio.create_subprocess_exec`**: it raises `NotImplementedError` under the `fastapi dev` reload loop on Windows, and unit tests do not catch this ([ADR-0002](docs/adr/0002-scrcpy-version-subprocess-worker-thread.md)). Always pass `CREATE_NO_WINDOW` on Windows (otherwise a console window flashes when the sidecar runs console-less), use `stdin=DEVNULL`, and set a timeout when waiting. Ruff rule `PLW1510` requires an explicit `check=`.
 - **Tests** need no device or real scrcpy. The `fake_executable` fixture in `tests/conftest.py` writes a `.cmd` script on Windows or a `sh` script elsewhere, with configurable output, exit code and a hang. Only tests marked `integration` touch real scrcpy.
+
+## Architecture (descpy-app)
+
+- `lib/core/` holds config and the `SidecarApi` client. Each feature gets a folder in `lib/features/`. State uses Riverpod, without code generation.
+- The sidecar URL comes from `--dart-define=DESCPY_API_URL`, defaulting to `http://127.0.0.1:8000`.
+- API failures are `SidecarException` subclasses whose `message` is shown to the user. Widget tests override `sidecarApiProvider` with `FakeSidecarApi`.
+- `POST /poc/mirror` is temporary and will be replaced by a sessions API. Do not build on it.
 
 ## Design constraints (ADR-0001)
 

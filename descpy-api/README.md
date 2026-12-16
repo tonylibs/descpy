@@ -40,6 +40,18 @@ message. There is no PATH fallback when a manifest is configured. A non-zero
 exit, a five-second timeout, or unrecognized version output returns `502`.
 The timed-out process is killed. The placeholder `GET /` route has been removed.
 
+## Open a mirror (temporary)
+
+`POST /poc/mirror` starts scrcpy with fixed options and returns `202` without
+waiting for it. `202` means that scrcpy was started, not that a device is being
+mirrored. If scrcpy can't be found or started, it returns `503`. Requests
+from web pages of another origin, or for a host other than `127.0.0.1` or
+`localhost`, get `403`. A sessions API will replace this endpoint.
+
+```sh
+curl -X POST http://127.0.0.1:8000/poc/mirror
+```
+
 ## Docker
 
 From `descpy-api/`:
