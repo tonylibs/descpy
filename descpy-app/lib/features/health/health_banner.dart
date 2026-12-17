@@ -1,6 +1,6 @@
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/features/health/retry_button.dart';
-import 'package:descpy_app/features/health/status_colors.dart';
+import 'package:descpy_app/core/theme/status_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HealthBanner extends StatelessWidget {

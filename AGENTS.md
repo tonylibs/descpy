@@ -15,7 +15,7 @@ uv sync
 uv run fastapi dev src/descpy_api/main.py          # dev server on 127.0.0.1:8000
 uv run pytest                                      # all tests
 uv run pytest tests/test_router.py::test_missing_binary_returns_503   # single test
-uv run pytest -m integration                       # needs real scrcpy on PATH, else skipped
+uv run pytest -m integration                       # needs real scrcpy and adb on PATH, else skipped
 uv run pytest --cov=descpy_api --cov-report=term-missing
 uv run ruff check src tests
 uv run ruff format src tests
@@ -53,12 +53,12 @@ In Docker only the version check works: mirroring needs a display and adb access
 ## Architecture (descpy-api)
 
 - **Layers**: `routers/` (HTTP) call `tools/` (binary resolution and subprocess execution). Tool code raises `ToolError` subclasses from `tools/errors.py` and knows nothing about HTTP. `routers/errors.py` maps them globally: `ToolUnavailableError` → 503, `ToolExecutionError` → 502. A new error type must be added to `_STATUS_BY_ERROR`. The `detail` message must never echo raw tool output (tests assert this).
-- **Binary resolution** (`tools/resolver.py`): if `DESCPY_TOOLS_MANIFEST` points to a `tools.json` (`{"scrcpy": {"path": "..."}}`), that manifest is authoritative. There is **no PATH fallback** when it is set, and relative paths resolve against the manifest's directory, not the CWD. Without a manifest, binaries come from `PATH`. Flutter will share the same manifest.
+- **Binary resolution** (`tools/resolver.py`): if `DESCPY_TOOLS_MANIFEST` points to a `tools.json` (`{"scrcpy": {"path": "..."}, "adb": {"path": "..."}}`), that manifest is authoritative. There is **no PATH fallback** when it is set, and relative paths resolve against the manifest's directory, not the CWD. Without a manifest, binaries come from `PATH`. Flutter will share the same manifest.
 - **Config**: `pydantic-settings` with the `DESCPY_` env prefix. `get_settings()` is `lru_cache`d and injected via `Depends`. Tests override it through `app.dependency_overrides` (the `use_settings` fixture), not through env vars.
-- **Subprocesses**: use blocking `subprocess.run` for short commands, or `subprocess.Popen` with output to `DEVNULL` for a launch that must not be waited on, both wrapped in `asyncio.to_thread`. Every `Popen` needs a daemon thread that waits for it (see `_launch_scrcpy`), or the child stays a zombie on POSIX. **Do not use `asyncio.create_subprocess_exec`**: it raises `NotImplementedError` under the `fastapi dev` reload loop on Windows, and unit tests do not catch this ([ADR-0002](docs/adr/0002-scrcpy-version-subprocess-worker-thread.md)). Always pass `CREATE_NO_WINDOW` on Windows (otherwise a console window flashes when the sidecar runs console-less), use `stdin=DEVNULL`, and set a timeout when waiting. Ruff rule `PLW1510` requires an explicit `check=`.
+- **Subprocesses**: use `run_tool` (`tools/process.py`, a blocking `subprocess.run`) for short commands, or `subprocess.Popen` with output to `DEVNULL` for a launch that must not be waited on, both wrapped in `asyncio.to_thread`. Every `Popen` needs a daemon thread that waits for it (see `_launch_scrcpy`), or the child stays a zombie on POSIX. **Do not use `asyncio.create_subprocess_exec`**: it raises `NotImplementedError` under the `fastapi dev` reload loop on Windows, and unit tests do not catch this ([ADR-0002](docs/adr/0002-scrcpy-version-subprocess-worker-thread.md)). Start scrcpy with `ADB` set to the sidecar's adb: two adb versions stop each other's server, which ends running mirrors. Always pass `CREATE_NO_WINDOW` on Windows (otherwise a console window flashes when the sidecar runs console-less), use `stdin=DEVNULL`, and set a timeout when waiting. Ruff rule `PLW1510` requires an explicit `check=`.
 - **Client input**: never accept raw scrcpy arguments from a client. Define a Pydantic model of allowed options and build the argument list from it, because flags such as `--record=<path>` write files.
-- **Web page protection**: every endpoint that changes something must reject web pages. `reject_web_pages` in `routers/poc.py` checks `Origin` and `Host`, but only for `/poc`. Apply it app-wide when the sessions API is added.
-- **Tests** need no device or real scrcpy. Use fake executables, not a mocked `subprocess`, so that tests cover real process behavior. The `fake_executable` fixture in `tests/conftest.py` writes a `.cmd` script on Windows or a `sh` script elsewhere, with configurable output, exit code and a hang. Only tests marked `integration` touch real scrcpy.
+- **Web page protection**: every endpoint that changes something or returns private data, such as device serials, must reject web pages. `reject_web_pages` in `routers/web_pages.py` checks `Origin` and `Host`, but only for `/poc` and `/devices`. Apply it app-wide when the sessions API is added.
+- **Tests** need no device or real scrcpy. Use fake executables, not a mocked `subprocess`, so that tests cover real process behavior. The `fake_executable` fixture in `tests/conftest.py` writes a `.cmd` script on Windows or a `sh` script elsewhere, with configurable output, exit code and a hang, also per argument list. `fake_adb` builds on it. Only tests marked `integration` touch real scrcpy and adb.
 
 ## Architecture (descpy-app)
 
@@ -68,7 +68,7 @@ In Docker only the version check works: mirroring needs a display and adb access
 - Readiness to mirror lives in `core/health/`. Every session action is disabled unless `canMirrorProvider` is true, and invalidates `healthProvider` when it fails. Texts in `GET /health` must not name internal tools.
 - In notifiers, call `ref.read` inside the `AsyncValue.guard` closure. Outside it, a provider error escapes and the state stays `AsyncLoading`. To detect a rebuild across an `await`, store `final ref = this.ref` first: Riverpod reuses the notifier, and `this.ref.mounted` is always true after a rebuild.
 - Give each screen a widget test in a narrow window with 2x text. Prefer `Wrap` to `Row` for controls next to text of varying length.
-- `POST /poc/mirror` is temporary and will be replaced by a sessions API. Do not build on it.
+- `POST /poc/mirror` is temporary and will be replaced by a sessions API. Its device `serial` is a deliberate exception for the Mirror buttons (DESCPY-2). Do not build on it further.
 
 ## Practices for both projects
 

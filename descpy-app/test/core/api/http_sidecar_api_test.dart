@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/http_sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
@@ -46,16 +48,79 @@ void main() {
     );
   });
 
-  test('opens the mirror with POST /poc/mirror', () async {
-    final requests = <String>[];
+  test('fetches devices in each state from GET /devices', () async {
     final api = apiWith((request) async {
-      requests.add('${request.method} ${request.url.path}');
+      expect(request.method, 'GET');
+      expect(request.url.toString(), 'http://127.0.0.1:8000/devices');
+      return http.Response(
+        '{"devices":['
+        '{"name":"Pixel 8","serial":"1A","state":"ready"},'
+        '{"name":"2B","serial":"2B","state":"unauthorized"},'
+        '{"name":"Moto G","serial":"3C","state":"offline"}]}',
+        200,
+      );
+    });
+
+    final devices = await api.fetchDevices();
+
+    expect(devices.map((d) => (d.name, d.serial, d.state)), [
+      ('Pixel 8', '1A', DeviceState.ready),
+      ('2B', '2B', DeviceState.unauthorized),
+      ('Moto G', '3C', DeviceState.offline),
+    ]);
+  });
+
+  test('fetches an empty device list', () async {
+    final api = apiWith((_) async => http.Response('{"devices":[]}', 200));
+
+    expect(await api.fetchDevices(), isEmpty);
+  });
+
+  test('reads device names as UTF-8', () async {
+    const body =
+        '{"devices":[{"name":"Điện thoại","serial":"1A","state":"ready"}]}';
+    final api = apiWith(
+      (_) async => http.Response.bytes(
+        utf8.encode(body),
+        200,
+        headers: {'content-type': 'application/json'},
+      ),
+    );
+
+    expect((await api.fetchDevices()).single.name, 'Điện thoại');
+  });
+
+  for (final body in [
+    '<html>',
+    '[]',
+    '{}',
+    '{"devices":null}',
+    '{"devices":["1A"]}',
+    '{"devices":[{"serial":"1A","state":"ready"}]}',
+    '{"devices":[{"name":"Pixel 8","state":"ready"}]}',
+    '{"devices":[{"name":"Pixel 8","serial":"1A"}]}',
+    '{"devices":[{"name":"Pixel 8","serial":"1A","state":"lost"}]}',
+  ]) {
+    test('rejects an unexpected devices body: $body', () async {
+      final api = apiWith((_) async => http.Response(body, 200));
+
+      await expectLater(
+        api.fetchDevices(),
+        throwsResponseError('unexpected response from sidecar'),
+      );
+    });
+  }
+
+  test('mirrors a device by posting its serial to /poc/mirror', () async {
+    final api = apiWith((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/poc/mirror');
+      expect(request.headers['content-type'], startsWith('application/json'));
+      expect(jsonDecode(request.body), {'serial': '1A2B3C4D'});
       return http.Response('', 202);
     });
 
-    await api.openMirror();
-
-    expect(requests, ['POST /poc/mirror']);
+    await api.openMirror('1A2B3C4D');
   });
 
   test('reports the detail message of an error response', () async {
@@ -64,7 +129,7 @@ void main() {
     );
 
     await expectLater(
-      api.openMirror(),
+      api.openMirror('1A'),
       throwsResponseError('scrcpy unavailable'),
     );
   });
@@ -73,7 +138,7 @@ void main() {
     final api = apiWith((_) async => http.Response('<html>', 500));
 
     await expectLater(
-      api.openMirror(),
+      api.openMirror('1A'),
       throwsResponseError('sidecar returned HTTP 500'),
     );
   });
@@ -127,7 +192,7 @@ void main() {
     );
 
     await expectLater(
-      api.openMirror(),
+      api.openMirror('1A'),
       throwsA(isA<SidecarUnreachableException>()),
     );
   });

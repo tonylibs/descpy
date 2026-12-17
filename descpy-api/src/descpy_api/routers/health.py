@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import Annotated, NamedTuple
 
@@ -5,6 +6,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from descpy_api.config import Settings, get_settings
+from descpy_api.tools.adb import get_adb_version
 from descpy_api.tools.errors import ToolError, ToolExecutionError, ToolUnavailableError
 from descpy_api.tools.resolver import resolve_tool
 from descpy_api.tools.scrcpy import get_scrcpy_version
@@ -44,7 +46,10 @@ PROBLEM_BY_ERROR: dict[type[ToolError], Problem] = {
 async def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
     """Report whether descpy is ready to mirror; an unhealthy result is also a 200."""
     try:
-        await get_scrcpy_version(resolve_tool("scrcpy", settings))
+        scrcpy = resolve_tool("scrcpy", settings)
+        adb = resolve_tool("adb", settings)
+        # In parallel, so that two slow tools don't exceed the app's request timeout.
+        await asyncio.gather(get_scrcpy_version(scrcpy), get_adb_version(adb))
     except ToolError as exc:
         logger.warning(
             "health check failed: %s (tools manifest: %s)",

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
@@ -13,8 +14,13 @@ class HttpSidecarApi implements SidecarApi {
     this.timeout = _defaultTimeout,
   });
 
-  // Longer than the sidecar's own five-second limit for the health check.
+  // Longer than the sidecar's own limits: five seconds for the health check, and
+  // seven for listing devices with their names.
   static const _defaultTimeout = Duration(seconds: 10);
+
+  static const _unexpectedResponse = SidecarResponseException(
+    'unexpected response from sidecar',
+  );
 
   final Uri baseUrl;
   final http.Client client;
@@ -31,15 +37,44 @@ class HttpSidecarApi implements SidecarApi {
         'hint': final String hint,
       } =>
         Unhealthy(reason: reason, hint: hint),
-      _ => throw const SidecarResponseException(
-        'unexpected response from sidecar',
-      ),
+      _ => throw _unexpectedResponse,
     };
   }
 
   @override
-  Future<void> openMirror() async {
-    await _send(client.post(baseUrl.resolve('/poc/mirror')));
+  Future<List<Device>> fetchDevices() async {
+    final response = await _send(client.get(baseUrl.resolve('/devices')));
+    return switch (_decodeObject(response)) {
+      {'devices': final List<Object?> items} => [
+        for (final item in items) _parseDevice(item),
+      ],
+      _ => throw _unexpectedResponse,
+    };
+  }
+
+  @override
+  Future<void> openMirror(String serial) async {
+    await _send(
+      client.post(
+        baseUrl.resolve('/poc/mirror'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode({'serial': serial}),
+      ),
+    );
+  }
+
+  Device _parseDevice(Object? item) {
+    if (item case {
+      'name': final String name,
+      'serial': final String serial,
+      'state': final String stateName,
+    }) {
+      final state = DeviceState.values.asNameMap()[stateName];
+      if (state != null) {
+        return Device(name: name, serial: serial, state: state);
+      }
+    }
+    throw _unexpectedResponse;
   }
 
   Future<http.Response> _send(Future<http.Response> request) async {
