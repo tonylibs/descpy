@@ -4,7 +4,7 @@ A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for m
 
 descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
 
-> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows the scrcpy version and opens a mirror window through the Python API (`descpy-api`). Session tracking and adb device management are not built yet.
+> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror and opens a mirror window through the Python API (`descpy-api`). Session tracking and adb device management are not built yet.
 
 ## How it works
 
@@ -69,6 +69,7 @@ Inside the container only the version check works: mirroring needs a display and
 
 | Method | Path | Description |
 |---|---|---|
+| `GET` | `/health` | Reports whether descpy is ready to mirror: `healthy`, plus a user-friendly `reason` and `hint` when it isn't. Always `200`; the technical cause is in the sidecar's log. |
 | `GET` | `/scrcpy/version` | Returns the scrcpy `version` and the absolute `path` of the binary that was run. Responds `503` if scrcpy can't be found or started, and `502` if it fails, times out (5 s) or prints unrecognized output. |
 | `POST` | `/poc/mirror` | Temporary. Starts scrcpy with fixed options and responds `202` without waiting for it. Responds `503` if scrcpy can't be found or started, and `403` to requests from web pages. |
 

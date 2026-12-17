@@ -1,13 +1,11 @@
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 
-final scrcpyVersionProvider = FutureProvider<String>(
-  (ref) => ref.watch(sidecarApiProvider).fetchScrcpyVersion(),
-);
-
-/// State of the last "Open mirror" click; null until the first one.
+/// State of the last "Open mirror" click; null until the first one, and again
+/// after readiness changes.
 final mirrorLaunchProvider =
     NotifierProvider<MirrorLaunchNotifier, AsyncValue<void>?>(
       MirrorLaunchNotifier.new,
@@ -15,13 +13,23 @@ final mirrorLaunchProvider =
 
 class MirrorLaunchNotifier extends Notifier<AsyncValue<void>?> {
   @override
-  AsyncValue<void>? build() => null;
+  AsyncValue<void>? build() {
+    // Rebuilds on a change, so that an outdated launch message disappears.
+    ref.watch(canMirrorProvider);
+    return null;
+  }
 
   Future<void> launch() async {
+    // The getter returns a new ref after a rebuild, which would look mounted.
+    final ref = this.ref;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(
+    final result = await AsyncValue.guard(
       () => ref.read(sidecarApiProvider).openMirror(),
     );
+    // Readiness changed meanwhile, so this result is outdated.
+    if (!ref.mounted) return;
+    state = result;
+    if (result.hasError) ref.invalidate(healthProvider);
   }
 }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:http/http.dart' as http;
@@ -12,7 +13,7 @@ class HttpSidecarApi implements SidecarApi {
     this.timeout = _defaultTimeout,
   });
 
-  // Longer than the sidecar's own five-second limit for the version check.
+  // Longer than the sidecar's own five-second limit for the health check.
   static const _defaultTimeout = Duration(seconds: 10);
 
   final Uri baseUrl;
@@ -20,14 +21,20 @@ class HttpSidecarApi implements SidecarApi {
   final Duration timeout;
 
   @override
-  Future<String> fetchScrcpyVersion() async {
-    final response = await _send(
-      client.get(baseUrl.resolve('/scrcpy/version')),
-    );
-    if (_decodeObject(response) case {'version': final String version}) {
-      return version;
-    }
-    throw const SidecarResponseException('unexpected response from sidecar');
+  Future<HealthReport> fetchHealth() async {
+    final response = await _send(client.get(baseUrl.resolve('/health')));
+    return switch (_decodeObject(response)) {
+      {'healthy': true} => const Healthy(),
+      {
+        'healthy': false,
+        'reason': final String reason,
+        'hint': final String hint,
+      } =>
+        Unhealthy(reason: reason, hint: hint),
+      _ => throw const SidecarResponseException(
+        'unexpected response from sidecar',
+      ),
+    };
   }
 
   @override

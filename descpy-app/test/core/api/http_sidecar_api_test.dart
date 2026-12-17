@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/http_sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,14 +20,30 @@ Matcher throwsResponseError(String message) => throwsA(
 );
 
 void main() {
-  test('fetches the version from GET /scrcpy/version', () async {
+  test('fetches a healthy report from GET /health', () async {
     final api = apiWith((request) async {
       expect(request.method, 'GET');
-      expect(request.url.toString(), 'http://127.0.0.1:8000/scrcpy/version');
-      return http.Response(r'{"version":"5.0","path":"C:\\scrcpy.exe"}', 200);
+      expect(request.url.toString(), 'http://127.0.0.1:8000/health');
+      return http.Response('{"healthy":true,"reason":null,"hint":null}', 200);
     });
 
-    expect(await api.fetchScrcpyVersion(), '5.0');
+    expect(await api.fetchHealth(), isA<Healthy>());
+  });
+
+  test('fetches the reason and hint of an unhealthy report', () async {
+    final api = apiWith(
+      (_) async => http.Response(
+        '{"healthy":false,"reason":"It broke.","hint":"Fix it."}',
+        200,
+      ),
+    );
+
+    expect(
+      await api.fetchHealth(),
+      isA<Unhealthy>()
+          .having((report) => report.reason, 'reason', 'It broke.')
+          .having((report) => report.hint, 'hint', 'Fix it.'),
+    );
   });
 
   test('opens the mirror with POST /poc/mirror', () async {
@@ -61,18 +78,25 @@ void main() {
     );
   });
 
-  for (final body in ['<html>', '[]', '{"version":5}']) {
-    test('rejects an unexpected version body: $body', () async {
+  for (final body in [
+    '<html>',
+    '[]',
+    '{}',
+    '{"healthy":"yes"}',
+    '{"healthy":false,"reason":"It broke.","hint":null}',
+    '{"healthy":false,"reason":null,"hint":"Fix it."}',
+  ]) {
+    test('rejects an unexpected health body: $body', () async {
       final api = apiWith((_) async => http.Response(body, 200));
 
       await expectLater(
-        api.fetchScrcpyVersion(),
+        api.fetchHealth(),
         throwsResponseError('unexpected response from sidecar'),
       );
     });
   }
 
-  test('rejects a version body that is not valid UTF-8', () async {
+  test('rejects a health body that is not valid UTF-8', () async {
     final api = apiWith(
       (_) async => http.Response.bytes(
         [0xff, 0xfe],
@@ -82,7 +106,7 @@ void main() {
     );
 
     await expectLater(
-      api.fetchScrcpyVersion(),
+      api.fetchHealth(),
       throwsResponseError('unexpected response from sidecar'),
     );
   });
@@ -91,7 +115,7 @@ void main() {
     final api = apiWith((_) async => throw http.ClientException('refused'));
 
     await expectLater(
-      api.fetchScrcpyVersion(),
+      api.fetchHealth(),
       throwsA(isA<SidecarUnreachableException>()),
     );
   });

@@ -1,0 +1,88 @@
+import 'package:descpy_app/core/api/health_report.dart';
+import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/features/health/health_banner.dart';
+import 'package:descpy_app/features/health/health_status.dart';
+import 'package:descpy_app/features/health/service_down_view.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The app frame: shows readiness around [child], or instead of it when the
+/// service is down.
+class HealthShell extends ConsumerWidget {
+  const HealthShell({required this.child, super.key});
+
+  static const _narrowWidth = 480.0;
+
+  // Shown for an error or malformed answer, whose own text is too technical.
+  static const _unusableAnswer = Unhealthy(
+    reason: "descpy couldn't check its setup.",
+    hint: "Try again. If that doesn't help, restart descpy.",
+  );
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final health = ref.watch(healthProvider);
+    final isNarrow = MediaQuery.sizeOf(context).width < _narrowWidth;
+    final padding = EdgeInsets.all(isNarrow ? 16 : 40);
+
+    // Errors come first: a failed check still carries the last good value.
+    final (status, problem) = switch (health) {
+      AsyncValue(error: SidecarUnreachableException()) => (null, null),
+      AsyncValue(hasError: true) => (HealthStatusKind.issue, _unusableAnswer),
+      AsyncValue(value: final Unhealthy report) => (
+        HealthStatusKind.issue,
+        report,
+      ),
+      AsyncValue(value: Healthy()) => (HealthStatusKind.ready, null),
+      _ => (HealthStatusKind.checking, null),
+    };
+
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: padding.copyWith(bottom: 0),
+            sliver: SliverToBoxAdapter(child: _header(context, status)),
+          ),
+          SliverPadding(
+            padding: padding.copyWith(top: 32),
+            sliver: status == null
+                ? const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: ServiceDownView(),
+                  )
+                : SliverToBoxAdapter(child: _page(problem)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, HealthStatusKind? status) {
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      children: [
+        Text('descpy', style: Theme.of(context).textTheme.displaySmall),
+        if (status != null) HealthStatus(status),
+      ],
+    );
+  }
+
+  Widget _page(Unhealthy? problem) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (problem != null) ...[
+          HealthBanner(problem),
+          const SizedBox(height: 24),
+        ],
+        child,
+      ],
+    );
+  }
+}

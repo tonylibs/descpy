@@ -40,6 +40,26 @@ message. There is no PATH fallback when a manifest is configured. A non-zero
 exit, a five-second timeout, or unrecognized version output returns `502`.
 The timed-out process is killed. The placeholder `GET /` route has been removed.
 
+## Health check
+
+`GET /health` tells whether descpy is ready to mirror. No device is needed.
+
+```sh
+curl http://127.0.0.1:8000/health
+# {"healthy":true,"reason":null,"hint":null}
+```
+
+When something is wrong, the response is still `200`, with `healthy` set to
+`false` and a `reason` and `hint` to show to the user:
+
+```json
+{"healthy":false,"reason":"A required component is missing or damaged.","hint":"Reinstall descpy, then try again."}
+```
+
+The response never names internal tools. The technical cause, such as scrcpy
+missing from `PATH`, is logged as a warning in the sidecar's terminal. Use
+`GET /scrcpy/version` for tool details.
+
 ## Open a mirror (temporary)
 
 `POST /poc/mirror` starts scrcpy with fixed options and returns `202` without
