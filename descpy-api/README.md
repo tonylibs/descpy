@@ -19,7 +19,7 @@ Example response:
 {"version":"5.0","path":"C:\\app\\tools\\scrcpy\\scrcpy.exe"}
 ```
 
-By default, scrcpy is found on `PATH`. For a bundled binary, set
+By default, scrcpy and adb are found on `PATH`. For bundled binaries, set
 `DESCPY_TOOLS_MANIFEST` to a `tools.json` file, for example in PowerShell:
 
 ```powershell
@@ -30,8 +30,11 @@ uv run fastapi dev src/descpy_api/main.py
 Example `tools.json`:
 
 ```json
-{"scrcpy": {"path": "scrcpy/scrcpy.exe"}}
+{"scrcpy": {"path": "scrcpy/scrcpy.exe"}, "adb": {"path": "scrcpy/adb.exe"}}
 ```
+
+Both entries are required: without `adb`, descpy can't list devices and reports
+that it is not ready to mirror.
 
 Relative binary paths are resolved against the manifest's directory; absolute
 paths also work. A configured manifest is authoritative: invalid or missing
@@ -42,7 +45,8 @@ The timed-out process is killed. The placeholder `GET /` route has been removed.
 
 ## Health check
 
-`GET /health` tells whether descpy is ready to mirror. No device is needed.
+`GET /health` tells whether descpy is ready to mirror, which needs a working
+scrcpy and adb. No device is needed.
 
 ```sh
 curl http://127.0.0.1:8000/health
@@ -60,17 +64,51 @@ The response never names internal tools. The technical cause, such as scrcpy
 missing from `PATH`, is logged as a warning in the sidecar's terminal. Use
 `GET /scrcpy/version` for tool details.
 
+## List devices
+
+`GET /devices` lists the attached Android devices:
+
+```sh
+curl http://127.0.0.1:8000/devices
+# {"devices":[{"name":"Galaxy S23","serial":"R5CT1234","state":"ready"}]}
+```
+
+| `state` | Meaning |
+|---|---|
+| `ready` | Can be mirrored |
+| `unauthorized` | The user still has to allow USB debugging on the device |
+| `offline` | Anything else: not responding, in recovery mode, or no USB permission on Linux |
+
+`name` is the name set on the device, or its model or serial when that can't be
+read, for example because the device isn't ready. A phone attached over both USB
+and Wi-Fi appears twice, with two serials.
+
+The first request starts adb's background server if it isn't running, which
+takes about two seconds. If adb can't be found or started, the response is
+`503`; if it fails or takes more than five seconds, `502`. Requests from web
+pages get `403`, as for the mirror endpoint below.
+
 ## Open a mirror (temporary)
 
 `POST /poc/mirror` starts scrcpy with fixed options and returns `202` without
 waiting for it. `202` means that scrcpy was started, not that a device is being
-mirrored. If scrcpy can't be found or started, it returns `503`. Requests
+mirrored. If scrcpy or adb can't be found or started, it returns `503`. Requests
 from web pages of another origin, or for a host other than `127.0.0.1` or
 `localhost`, get `403`. A sessions API will replace this endpoint.
 
 ```sh
 curl -X POST http://127.0.0.1:8000/poc/mirror
 ```
+
+To choose the device, send its serial from `GET /devices`. Without one, scrcpy
+picks the device, and opens nothing when several are attached.
+
+```sh
+curl -X POST http://127.0.0.1:8000/poc/mirror -H "Content-Type: application/json" -d '{"serial":"R5CT1234"}'
+```
+
+scrcpy is started with the sidecar's adb, because two adb versions would keep
+stopping each other's server.
 
 ## Build scrcpy commands from Python
 
@@ -132,7 +170,7 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
-executed. The temporary mirror route keeps its fixed arguments.
+executed. The temporary mirror route accepts only a device serial.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.
@@ -173,7 +211,8 @@ uv run pytest --cov=descpy_api --cov-report=term-missing
 ```
 
 Unit tests use temporary fake executables. The integration tests run the real
-scrcpy binary and are skipped when scrcpy is absent from `PATH`.
+scrcpy and adb, and are skipped when those are absent from `PATH`. They need no
+device, but leave adb's background server running.
 
 Lint and format:
 

@@ -30,18 +30,33 @@ def test_real_scrcpy_on_path_is_healthy(client, use_settings):
 
 
 @pytest.mark.integration
+@pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
+def test_real_adb_on_path_lists_devices(client, use_settings):
+    use_settings(Settings(tools_manifest=None))
+    response = client.get("/devices")
+    assert response.status_code == 200
+    # Any number of devices may be attached.
+    for device in response.json()["devices"]:
+        assert device["name"]
+        assert device["serial"]
+        assert device["state"] in {"ready", "unauthorized", "offline"}
+
+
+@pytest.mark.integration
 @pytest.mark.anyio
 @pytest.mark.skipif(sys.platform != "win32", reason="the hang only affects Windows")
 @pytest.mark.skipif(shutil.which("scrcpy") is None, reason="scrcpy is not on PATH")
+@pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
 async def test_real_scrcpy_exits_after_failed_connection(spawned):
     """Without the SDL variable most launches never exit (see ADR-0003).
 
     The hang is a race, so launch several times. The first launch may start the adb server,
     which takes long enough to avoid it.
     """
+    scrcpy, adb = Path(shutil.which("scrcpy")), Path(shutil.which("adb"))
     try:
         for _ in range(HANG_TEST_LAUNCHES):
-            await launch_scrcpy(Path(shutil.which("scrcpy")), ["--serial=descpy-no-such-device"])
+            await launch_scrcpy(scrcpy, ["--serial=descpy-no-such-device"], adb=adb)
             process = spawned[-1][2]
             assert process.wait(timeout=15) == 1
     except subprocess.TimeoutExpired:

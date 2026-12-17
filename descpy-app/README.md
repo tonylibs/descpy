@@ -2,7 +2,7 @@
 
 The Flutter desktop UI for descpy. It talks to the [descpy-api](../descpy-api/README.md) sidecar over HTTP and never starts scrcpy or adb itself.
 
-This is a proof of concept with one screen: it shows whether descpy is ready to mirror and opens a mirror window. Only Windows has been tried so far.
+This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, and opens a mirror window for one of them. Only Windows has been tried so far.
 
 ## Run
 
@@ -24,9 +24,11 @@ The app expects the sidecar at `http://127.0.0.1:8000`. To use another address:
 flutter run -d windows --dart-define=DESCPY_API_URL=http://127.0.0.1:9000
 ```
 
-The header shows "Ready" when mirroring can work. Otherwise the app says what is wrong, without technical details. Look in the sidecar's terminal for the cause, for example scrcpy missing from `PATH`. Retry checks again; it does not start the sidecar.
+The header shows "Ready" when mirroring can work. Otherwise the app says what is wrong, without technical details. Look in the sidecar's terminal for the cause, for example scrcpy or adb missing from `PATH`. Retry checks again; it does not start the sidecar.
 
-"launched" means that scrcpy was started. If no mirror window appears, for example because no device is connected, run `scrcpy` in a terminal to see why.
+The Devices section lists phones by name. A phone that can't be mirrored yet has a hint instead of a Mirror button. The list doesn't update by itself: use the refresh button after plugging in a phone or allowing USB debugging. A ready phone can be selected by clicking its row, but nothing uses the selection yet.
+
+"launched" next to a Mirror button means that scrcpy was started for that phone. If no mirror window appears, for example because the phone was unplugged meanwhile, run `scrcpy` in a terminal to see why.
 
 ## Check
 

@@ -2,32 +2,26 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Response, status
+from pydantic import BaseModel, ConfigDict, Field
 
 from descpy_api.config import Settings, get_settings
 from descpy_api.routers.errors import ToolErrorResponse
+from descpy_api.routers.web_pages import WEB_PAGE_RESPONSES, reject_web_pages
 from descpy_api.tools.resolver import resolve_tool
 from descpy_api.tools.scrcpy import launch_scrcpy
-
-MIRROR_ARGS = ("--window-title=descpy-poc", "--max-size=1024")
-
-_LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost"})
-
-
-def reject_web_pages(request: Request) -> None:
-    """Stop web pages from calling this API through the user's browser.
-
-    Browsers send `Origin` with every cross-site POST, and the Host check covers DNS
-    rebinding. Local programs are not stopped: that needs the per-launch token (ADR-0001).
-    """
-    origin = request.headers.get("origin")
-    own_origin = f"{request.url.scheme}://{request.url.netloc}"
-    is_local_host = request.url.hostname in _LOCAL_HOSTS
-    if not is_local_host or (origin is not None and origin != own_origin):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "cross-site requests are not allowed")
-
+from descpy_api.tools.scrcpy_command import build_scrcpy_args
+from descpy_api.tools.scrcpy_options import ScrcpyOptions
 
 router = APIRouter(prefix="/poc", tags=["poc"], dependencies=[Depends(reject_web_pages)])
+
+
+class MirrorRequest(BaseModel):
+    """The device to mirror, by its serial from `GET /devices`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    serial: Annotated[str, Field(pattern=r"^[^\x00]+$")]
 
 
 @router.post(
@@ -35,17 +29,29 @@ router = APIRouter(prefix="/poc", tags=["poc"], dependencies=[Depends(reject_web
     status_code=status.HTTP_202_ACCEPTED,
     response_class=Response,
     responses={
-        status.HTTP_403_FORBIDDEN: {
-            "model": ToolErrorResponse,
-            "description": "The request came from a web page or used a non-local host name",
-        },
+        **WEB_PAGE_RESPONSES,
         status.HTTP_503_SERVICE_UNAVAILABLE: {
             "model": ToolErrorResponse,
-            "description": "scrcpy is unavailable",
+            "description": "scrcpy or adb is unavailable",
         },
     },
 )
-async def open_mirror(settings: Annotated[Settings, Depends(get_settings)]) -> Response:
-    """Launch scrcpy; 202 means it was started, not that a device was mirrored."""
-    await launch_scrcpy(resolve_tool("scrcpy", settings), MIRROR_ARGS)
+async def open_mirror(
+    settings: Annotated[Settings, Depends(get_settings)],
+    mirror: MirrorRequest | None = None,
+) -> Response:
+    """Launch scrcpy; 202 means it was started, not that a device was mirrored.
+
+    Without a body, scrcpy picks the device, which fails when several are attached.
+    """
+    options = ScrcpyOptions(
+        window_title="descpy-poc",
+        max_size=1024,
+        serial=mirror.serial if mirror else None,
+    )
+    await launch_scrcpy(
+        resolve_tool("scrcpy", settings),
+        build_scrcpy_args(options),
+        adb=resolve_tool("adb", settings),
+    )
     return Response(status_code=status.HTTP_202_ACCEPTED)

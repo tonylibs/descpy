@@ -1,4 +1,4 @@
-import 'package:descpy_app/features/health/status_colors.dart';
+import 'package:descpy_app/core/theme/status_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum HealthStatusKind {

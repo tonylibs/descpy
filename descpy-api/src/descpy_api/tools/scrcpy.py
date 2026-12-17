@@ -2,16 +2,15 @@ import asyncio
 import os
 import re
 import subprocess
-import sys
 import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.tools.process import NO_WINDOW_FLAGS, run_tool
 
 VERSION_TIMEOUT_SECONDS = 5.0
-NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 # SDL's device detection can deadlock with scrcpy's exit on Windows, so that scrcpy never
 # exits after a failed connection (see ADR-0003). Other platforms ignore the variable.
 SCRCPY_ENV = {"SDL_WINDOWS_DETECT_DEVICE_HOTPLUG": "0"}
@@ -24,42 +23,25 @@ class ScrcpyVersion:
 
 
 async def get_scrcpy_version(path: Path, timeout: float = VERSION_TIMEOUT_SECONDS) -> ScrcpyVersion:
-    # Windows uvicorn reload uses a loop without asyncio subprocess support (see ADR-0002).
-    return await asyncio.to_thread(_get_scrcpy_version, path, timeout)
-
-
-def _get_scrcpy_version(path: Path, timeout: float) -> ScrcpyVersion:
     binary = path.resolve()
-    try:
-        result = subprocess.run(
-            [str(binary), "--version"],
-            check=False,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            creationflags=NO_WINDOW_FLAGS,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired as exc:
-        # subprocess.run kills and waits for the child before raising.
-        raise ToolExecutionError("scrcpy version command timed out") from exc
-    except OSError as exc:
-        raise ToolUnavailableError("scrcpy unavailable: binary could not be started") from exc
-    if result.returncode != 0:
-        raise ToolExecutionError(
-            f"scrcpy version command failed with exit status {result.returncode}"
-        )
-    output = result.stdout.decode("utf-8", errors="replace")
+    # Windows uvicorn reload uses a loop without asyncio subprocess support (see ADR-0002).
+    output = await asyncio.to_thread(
+        run_tool, binary, ["--version"], tool="scrcpy", command="version", timeout=timeout
+    )
     return ScrcpyVersion(version=parse_version(output), path=binary)
 
 
-async def launch_scrcpy(path: Path, args: Sequence[str]) -> None:
-    """Start scrcpy and return without waiting for it to exit."""
+async def launch_scrcpy(path: Path, args: Sequence[str], *, adb: Path) -> None:
+    """Start scrcpy and return without waiting for it to exit.
+
+    scrcpy uses the given adb. Two adb versions would keep stopping each other's server,
+    so listing devices with another one could end a running mirror.
+    """
     # Process creation blocks, so it runs in a worker thread like the version check.
-    await asyncio.to_thread(_launch_scrcpy, path, args)
+    await asyncio.to_thread(_launch_scrcpy, path, args, adb)
 
 
-def _launch_scrcpy(path: Path, args: Sequence[str]) -> None:
+def _launch_scrcpy(path: Path, args: Sequence[str], adb: Path) -> None:
     try:
         process = subprocess.Popen(
             [str(path.resolve()), *args],
@@ -68,7 +50,7 @@ def _launch_scrcpy(path: Path, args: Sequence[str]) -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             creationflags=NO_WINDOW_FLAGS,
-            env={**os.environ, **SCRCPY_ENV},
+            env={**os.environ, **SCRCPY_ENV, "ADB": str(adb.resolve())},
         )
     except OSError as exc:
         raise ToolUnavailableError("scrcpy unavailable: binary could not be started") from exc
