@@ -52,6 +52,81 @@ from web pages of another origin, or for a host other than `127.0.0.1` or
 curl -X POST http://127.0.0.1:8000/poc/mirror
 ```
 
+## Build scrcpy commands from Python
+
+Use the flat, immutable settings model for all 112 options in the pinned scrcpy
+5.0 CLI. Field names follow long option names with underscores, including
+negative switches such as `no_audio`. The short-only `-K`, `-M`, and `-G` flags
+are `keyboard_hid`, `mouse_hid`, and `gamepad_hid`, and `--help` is `show_help`.
+
+```python
+from pathlib import Path
+
+from descpy_api.tools.scrcpy_command import (
+    build_scrcpy_args,
+    build_scrcpy_command,
+    format_scrcpy_command,
+)
+from descpy_api.tools.scrcpy_options import ScrcpyOptions
+
+options = ScrcpyOptions(max_size=1024, no_audio=True, window_title="My phone")
+args = build_scrcpy_args(options)
+# ["--max-size=1024", "--no-audio", "--window-title=My phone"]
+
+command = build_scrcpy_command(Path("tools/scrcpy.exe"), options)
+print(format_scrcpy_command(command))
+```
+
+Value options default to `None` and switches to `False`; both are omitted so
+scrcpy supplies its own defaults. Explicit zero values are preserved.
+`tcpip=True` and `new_display=True` emit bare flags; strings supply their
+values, for example `tcpip="+192.168.1.2:5555"` or `new_display="/240"`.
+`pause_on_exit=False` explicitly emits `--pause-on-exit=false`.
+
+Numbers use numeric Python types, except bitrates also accept strings such as
+`"8M"`. Fixed choices use strings such as `video_codec="h265"` and
+`display_orientation="90"`. Compound options use validated CLI strings:
+`crop="800:600:0:0"`, `port="27183:27199"`, or
+`video_codec_options="profile=1"`. In scrcpy 5.0 shortcut modifiers are
+comma-separated alternatives (`"lctrl,ralt"`); `+` combinations are rejected.
+Paths and free text use strings and are preserved exactly, including spaces.
+
+Some strings are restricted because scrcpy would reject or misread them.
+Bitrates and ports must not have leading zeros, which scrcpy reads as octal
+(`"010M"` would mean 8M). `camera_id`, the encoders and the codec options must
+not contain spaces, line breaks or shell characters. That includes backslashes,
+so a codec option value cannot contain a comma. `record` must not be empty.
+
+The model rejects unknown fields, invalid types and values, and NUL characters
+with `pydantic.ValidationError`. It validates individual settings; scrcpy checks
+option combinations, platform availability, and device support. Building or
+formatting a command performs no binary discovery, filesystem lookup, or
+process launch. `ScrcpyOptions.model_json_schema()` describes the Python
+input shape, and models can be serialized with `model_dump_json()`.
+
+`format_scrcpy_command(command, platform="windows")` uses Windows process
+argument quoting; `platform="posix"` uses POSIX shell quoting. Omitting
+`platform` selects the host. The string is a preview; Windows output is not
+cmd.exe or PowerShell escaping. Execute argument lists directly with
+`shell=False`, using the sidecar's existing subprocess helpers.
+
+This model is not exposed by HTTP and is not an HTTP authorization policy.
+Recording, adb, and device-setting options still require authorization when
+executed. The temporary mirror route keeps its fixed arguments.
+
+The tests record upstream option names and argument modes in
+`tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.
+On a scrcpy upgrade, update that inventory from the upstream option table,
+review field validators against both the CLI and server parsers, and run the
+integration help comparison with the matching binary. A test fails while the
+Dockerfile and `SCRCPY_CLI_VERSION` name different versions, and CI runs the
+comparison on Ubuntu with the release pinned in the Dockerfile.
+
+To add an option, declare a field named after it, in alphabetical order, as
+`Switch`, `Value[T]` or `OptionalValue[T]`. The flag comes from the field name;
+pass it to `CliOption` only when it differs, as for `show_help`. `CLI_OPTIONS`
+holds the resolved flag and mode of every field.
+
 ## Docker
 
 From `descpy-api/`:
@@ -77,8 +152,8 @@ uv run pytest -m integration
 uv run pytest --cov=descpy_api --cov-report=term-missing
 ```
 
-Unit tests use temporary fake executables. The integration test runs the real
-scrcpy binary and is skipped when scrcpy is absent from `PATH`.
+Unit tests use temporary fake executables. The integration tests run the real
+scrcpy binary and are skipped when scrcpy is absent from `PATH`.
 
 Lint and format:
 

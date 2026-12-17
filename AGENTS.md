@@ -34,7 +34,7 @@ dart format lib test
 CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`. Run them before pushing, and keep this list and the workflow in sync:
 
 ```sh
-# descpy-api/ (CI: Ubuntu and Windows)
+# descpy-api/ (CI: Ubuntu and Windows; Ubuntu also installs the Dockerfile's scrcpy, so integration tests run)
 uv sync --frozen
 uv run ruff check src tests
 uv run ruff format --check src tests

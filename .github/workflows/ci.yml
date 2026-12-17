@@ -36,6 +36,19 @@ jobs:
         with:
           working-directory: descpy-api
           enable-cache: true
+      # The Dockerfile holds the only scrcpy pin. With that binary on PATH, pytest also
+      # runs the integration tests, which compare its --help with the option inventory.
+      - name: Install the scrcpy release pinned in the Dockerfile
+        if: runner.os == 'Linux'
+        run: |
+          url=$(grep -oE 'https://[^ ]+/scrcpy-linux-x86_64-v[^ ]+\.tar\.gz' Dockerfile)
+          sha256=$(grep -oP 'checksum=sha256:\K[0-9a-f]{64}' Dockerfile)
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/scrcpy.tar.gz" "$url"
+          echo "$sha256  $RUNNER_TEMP/scrcpy.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/scrcpy"
+          tar -xzf "$RUNNER_TEMP/scrcpy.tar.gz" -C "$RUNNER_TEMP/scrcpy" --strip-components=1
+          "$RUNNER_TEMP/scrcpy/scrcpy" --version
+          echo "$RUNNER_TEMP/scrcpy" >> "$GITHUB_PATH"
       - run: uv sync --frozen
       - run: uv run ruff check src tests
       - run: uv run ruff format --check src tests
