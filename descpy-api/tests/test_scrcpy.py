@@ -100,6 +100,17 @@ async def test_launch_hides_console_and_detaches_streams(fake_executable, spawne
 
 
 @pytest.mark.anyio
+async def test_launch_disables_sdl_device_detection(fake_executable, spawned, monkeypatch):
+    # With detection on, scrcpy can hang instead of exiting (see ADR-0003).
+    monkeypatch.setenv("SDL_WINDOWS_DETECT_DEVICE_HOTPLUG", "1")
+    monkeypatch.setenv("DESCPY_TEST_INHERITED", "kept")
+    await launch_scrcpy(fake_executable(), [])
+    [(_args, kwargs, _process)] = spawned
+    assert kwargs["env"]["SDL_WINDOWS_DETECT_DEVICE_HOTPLUG"] == "0"
+    assert kwargs["env"]["DESCPY_TEST_INHERITED"] == "kept"
+
+
+@pytest.mark.anyio
 async def test_launch_reaps_process_after_it_exits(fake_executable, spawned):
     await launch_scrcpy(fake_executable(), [])
     [(_args, _kwargs, process)] = spawned

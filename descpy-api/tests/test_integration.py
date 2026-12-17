@@ -1,8 +1,14 @@
 import shutil
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
 from descpy_api.config import Settings
+from descpy_api.tools.scrcpy import launch_scrcpy
+
+HANG_TEST_LAUNCHES = 5
 
 
 @pytest.mark.integration
@@ -21,3 +27,25 @@ def test_real_scrcpy_on_path_is_healthy(client, use_settings):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["healthy"] is True
+
+
+@pytest.mark.integration
+@pytest.mark.anyio
+@pytest.mark.skipif(sys.platform != "win32", reason="the hang only affects Windows")
+@pytest.mark.skipif(shutil.which("scrcpy") is None, reason="scrcpy is not on PATH")
+async def test_real_scrcpy_exits_after_failed_connection(spawned):
+    """Without the SDL variable most launches never exit (see ADR-0003).
+
+    The hang is a race, so launch several times. The first launch may start the adb server,
+    which takes long enough to avoid it.
+    """
+    try:
+        for _ in range(HANG_TEST_LAUNCHES):
+            await launch_scrcpy(Path(shutil.which("scrcpy")), ["--serial=descpy-no-such-device"])
+            process = spawned[-1][2]
+            assert process.wait(timeout=15) == 1
+    except subprocess.TimeoutExpired:
+        pytest.fail("scrcpy did not exit after a failed connection")
+    finally:
+        for _args, _kwargs, process in spawned:
+            process.kill()

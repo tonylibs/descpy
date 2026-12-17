@@ -1,4 +1,5 @@
 import asyncio
+import os
 import re
 import subprocess
 import sys
@@ -11,6 +12,9 @@ from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
 
 VERSION_TIMEOUT_SECONDS = 5.0
 NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+# SDL's device detection can deadlock with scrcpy's exit on Windows, so that scrcpy never
+# exits after a failed connection (see ADR-0003). Other platforms ignore the variable.
+SCRCPY_ENV = {"SDL_WINDOWS_DETECT_DEVICE_HOTPLUG": "0"}
 
 
 @dataclass(frozen=True)
@@ -64,6 +68,7 @@ def _launch_scrcpy(path: Path, args: Sequence[str]) -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             creationflags=NO_WINDOW_FLAGS,
+            env={**os.environ, **SCRCPY_ENV},
         )
     except OSError as exc:
         raise ToolUnavailableError("scrcpy unavailable: binary could not be started") from exc
