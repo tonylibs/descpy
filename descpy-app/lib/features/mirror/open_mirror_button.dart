@@ -1,3 +1,4 @@
+import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/features/mirror/mirror_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ class OpenMirrorButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final canMirror = ref.watch(canMirrorProvider);
     final launch = ref.watch(mirrorLaunchProvider);
     final colors = Theme.of(context).colorScheme;
     final (text, color) = switch (launch) {
@@ -23,9 +25,9 @@ class OpenMirrorButton extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         FilledButton.icon(
-          onPressed: launch is AsyncLoading
-              ? null
-              : ref.read(mirrorLaunchProvider.notifier).launch,
+          onPressed: canMirror && launch is! AsyncLoading
+              ? ref.read(mirrorLaunchProvider.notifier).launch
+              : null,
           icon: const Icon(Icons.screen_share_outlined),
           label: const Text('Open mirror'),
         ),

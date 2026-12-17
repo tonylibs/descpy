@@ -1,3 +1,4 @@
+import 'package:descpy_app/features/health/health_shell.dart';
 import 'package:descpy_app/features/mirror/mirror_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +14,7 @@ class DescpyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
-      home: const MirrorScreen(),
+      home: const HealthShell(child: MirrorScreen()),
     );
   }
 
