@@ -1,0 +1,101 @@
+# app-health Specification
+
+## Purpose
+
+Tells users and API clients whether descpy is ready to mirror and, when it isn't, what to do about it, without exposing the internal tools it depends on.
+
+## Requirements
+
+### Requirement: Report overall health
+The API SHALL expose `GET /health`. Whenever the check completes, it SHALL respond `200` with a JSON body containing the boolean `healthy` and the fields `reason` and `hint`. descpy is healthy when the mirroring tool can be located, started and identified. The request SHALL NOT start mirroring, open a window, or require a connected device.
+
+#### Scenario: Ready to mirror
+- **WHEN** a client calls `GET /health` and the mirroring tool reports its version
+- **THEN** the API responds `200` with `{"healthy": true, "reason": null, "hint": null}`
+
+#### Scenario: No device connected
+- **WHEN** a client calls `GET /health` while no Android device is attached and the mirroring tool works
+- **THEN** the API responds `200` with `healthy` set to `true`
+
+### Requirement: Explain an unhealthy state
+When descpy is unhealthy, `GET /health` SHALL still respond `200`, with `healthy` set to `false`, a non-empty `reason` that says what is wrong, and a non-empty `hint` that says what the user can do.
+
+#### Scenario: Component missing
+- **WHEN** the mirroring tool can't be found or started, or the configured tools manifest is invalid
+- **THEN** `reason` is "A required component is missing or damaged." and `hint` is "Reinstall descpy, then try again."
+
+#### Scenario: Component not working
+- **WHEN** the mirroring tool starts but fails, exceeds its time limit, or prints unrecognized output
+- **THEN** `reason` is "A required component isn't working." and `hint` is "Try again. If that doesn't help, reinstall descpy."
+
+### Requirement: Keep internal details out of the health response
+The `GET /health` response SHALL NOT contain the names of internal tools, file paths, exit codes or tool output, in either field names or values.
+
+#### Scenario: Failing tool prints output
+- **WHEN** the mirroring tool exits with status `9` after printing `private output`
+- **THEN** the response contains none of `scrcpy`, `adb`, the tool's path, the exit status or `private output`
+
+### Requirement: Log the cause of an unhealthy state
+When a health check finds a problem, the sidecar SHALL log a warning that names the failing tool and the technical cause. A healthy check SHALL NOT log a warning.
+
+#### Scenario: Tool missing
+- **WHEN** `GET /health` reports unhealthy because the mirroring tool was not found
+- **THEN** the sidecar log contains a warning that names the tool and says it was not found
+
+### Requirement: Show readiness in the app header
+The app SHALL check health when it starts and show the result as a text status next to the app name. The status SHALL be readable without relying on color.
+
+#### Scenario: Healthy
+- **WHEN** the health check reports healthy
+- **THEN** the header shows "Ready", no banner is shown, and session actions are enabled
+
+#### Scenario: First check in progress
+- **WHEN** the app has started and the first check has not finished
+- **THEN** the header shows "Checking…", no banner is shown, and session actions are disabled
+
+### Requirement: Explain problems and block session actions in the app
+When descpy is unhealthy, the app SHALL show the status "Issue" and a banner with the title "Can't mirror devices", the reason, the hint and a Retry button. Session actions SHALL be disabled, and the rest of the page SHALL stay visible.
+
+#### Scenario: Unhealthy
+- **WHEN** the health check reports unhealthy with a reason and a hint
+- **THEN** the header shows "Issue", the banner shows that reason and hint with a Retry button, and session actions are disabled
+
+#### Scenario: Narrow window with large text
+- **WHEN** the banner is shown in a narrow window with text at twice the normal size
+- **THEN** the whole message can be read and Retry can be activated
+
+### Requirement: Handle an unusable health answer
+When the service answers the health check with an error or an unexpected body, the app SHALL treat descpy as unhealthy and show a general reason and hint. It SHALL NOT show the status code or the raw error.
+
+#### Scenario: Service error
+- **WHEN** the health check is answered with HTTP `500`
+- **THEN** the banner shows "descpy couldn't check its setup." and "Try again. If that doesn't help, restart descpy.", and session actions are disabled
+
+### Requirement: Show when the service is down
+When the service can't be reached or doesn't answer in time, the app SHALL replace the page content with the message "descpy service isn't running" and a Retry button. The header SHALL show the app name without a status.
+
+#### Scenario: Service not running
+- **WHEN** the app starts while the service is not running
+- **THEN** the app shows "descpy service isn't running" and Retry, with no banner and no session actions
+
+### Requirement: Check again on request
+Activating Retry SHALL run the health check again and update the app to match the result. While the check runs, the current view SHALL stay visible and Retry SHALL be disabled.
+
+#### Scenario: Problem fixed
+- **WHEN** the user fixes the problem and activates Retry
+- **THEN** the banner or service-down view disappears, the header shows "Ready", and session actions are enabled
+
+#### Scenario: Problem remains
+- **WHEN** the user activates Retry and the problem is still there
+- **THEN** the same view stays, and Retry can be activated again
+
+### Requirement: Check again after a failed session action
+When a session action fails, the app SHALL run the health check again, so that the readiness shown matches the current state.
+
+#### Scenario: Service stopped after startup
+- **WHEN** the header shows "Ready", the service stops, and the user activates a session action
+- **THEN** the app shows the "descpy service isn't running" view
+
+#### Scenario: Action fails while healthy
+- **WHEN** a session action fails and the new check still reports healthy
+- **THEN** the header still shows "Ready", and the error of the failed action stays visible
