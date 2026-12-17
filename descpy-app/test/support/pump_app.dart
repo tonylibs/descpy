@@ -42,3 +42,20 @@ bool isButtonEnabled(WidgetTester tester, String label) => tester
       ),
     )
     .enabled;
+
+/// Whether the refresh button of the Devices section can be pressed.
+bool isRefreshEnabled(WidgetTester tester) =>
+    tester
+        .widget<IconButton>(
+          find.ancestor(
+            of: find.byIcon(Icons.refresh),
+            matching: find.byType(IconButton),
+          ),
+        )
+        .onPressed !=
+    null;
+
+Future<void> tapRefresh(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Refresh devices'));
+  await tester.pumpAndSettle();
+}
