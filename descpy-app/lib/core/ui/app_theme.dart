@@ -50,6 +50,8 @@ class AppTheme extends StatelessWidget {
         $card: colors.surfaceContainer,
         $selectedCard: colors.secondaryContainer,
         $danger: colors.error,
+        $tooltip: colors.inverseSurface,
+        $onTooltip: colors.onInverseSurface,
         ...switch (theme.brightness) {
           Brightness.light => _lightStatusColors,
           Brightness.dark => _darkStatusColors,

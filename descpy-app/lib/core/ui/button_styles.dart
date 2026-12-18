@@ -6,9 +6,28 @@ const _minHeight = 40.0;
 const _iconSize = 18.0;
 const _cornerRadius = 8.0;
 
+const _iconButtonSize = 40.0;
+const _iconButtonIconSize = 24.0;
+
 const _focusWidth = 2.0;
-// Leaves a gap as wide as the outline between it and the button.
+// Leaves a gap as wide as the outline between it and the control.
 const _focusAlign = 3.0;
+
+/// The keyboard focus outline of a control with these corners, in [color].
+///
+/// Use it as the control's foreground decoration: painted over the control,
+/// so that focus doesn't change its size.
+BoxDecorationMix focusOutline(ColorToken color, double cornerRadius) =>
+    BoxDecorationMix(
+      borderRadius: .circular(cornerRadius),
+      border: BoxBorderMix.all(
+        BorderSideMix(
+          color: color(),
+          width: _focusWidth,
+          strokeAlign: _focusAlign,
+        ),
+      ),
+    );
 
 /// The main action of a page.
 final primaryButtonStyle = _baseStyle(foreground: $onAccent, focus: $text)
@@ -26,6 +45,29 @@ ButtonStyler outlinedButtonStyle(ColorToken foreground) =>
         .onDisabled(
           _disabledStyle.border(_outline($text().withValues(alpha: 0.12))),
         );
+
+/// A button that shows only an icon, on the page background.
+final iconButtonStyle = IconButtonStyler()
+    .size(_iconButtonSize, _iconButtonSize)
+    .alignment(Alignment.center)
+    .borderRadius(.circular(_cornerRadius))
+    .iconColor($textMuted())
+    .iconSize(_iconButtonIconSize)
+    .onHovered(IconButtonStyler().color($text().withValues(alpha: 0.08)))
+    .onPressed(IconButtonStyler().color($text().withValues(alpha: 0.16)))
+    .onDisabled(IconButtonStyler().iconColor($text().withValues(alpha: 0.38)))
+    .onFocusVisible(
+      IconButtonStyler().foregroundDecoration(
+        focusOutline($text, _cornerRadius),
+      ),
+    );
+
+/// The short text shown while the pointer is over a control.
+final tooltipStyle = TooltipStyler()
+    .color($tooltip())
+    .padding(.symmetric(horizontal: $spaceSmall(), vertical: 4))
+    .borderRadius(.circular(4))
+    .label(TextStyler().style($smallText.mix()).color($onTooltip()));
 
 final _disabledStyle = ButtonStyler()
     .labelColor($text().withValues(alpha: 0.38))
@@ -46,17 +88,5 @@ ButtonStyler _baseStyle({
     .iconColor(foreground())
     .iconSize(_iconSize)
     .onFocusVisible(
-      // Painted over the button, so that focus doesn't change its size.
-      ButtonStyler().foregroundDecoration(
-        BoxDecorationMix(
-          borderRadius: .circular(_cornerRadius),
-          border: BoxBorderMix.all(
-            BorderSideMix(
-              color: focus(),
-              width: _focusWidth,
-              strokeAlign: _focusAlign,
-            ),
-          ),
-        ),
-      ),
+      ButtonStyler().foregroundDecoration(focusOutline(focus, _cornerRadius)),
     );

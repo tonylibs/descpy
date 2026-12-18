@@ -1,0 +1,27 @@
+# Design
+
+## Context
+
+ADR-0003 says: Remix when it has the control and its layout fits, otherwise Naked UI for the behavior and Mix for the look. Remix has an icon button and a tooltip, but no selectable row.
+
+## Decisions
+
+### D1: Refresh is a Remix icon button with a Remix tooltip
+
+`RemixIconButton` requires a semantic label, so the button's name and its tooltip are both "Refresh devices". The Material button only had the tooltip.
+
+### D2: The row is a `NakedButton` with a Mix `StyleBuilder`
+
+The `StyleBuilder` gets the button's `WidgetStatesController`, so `onHovered`, `onPressed`, `onDisabled` and `onFocusVisible` work. Selection picks one of two styles, because a selected variant would be overridden by the hover variant. An inner box tints the row under its content on hover and press, so buttons in the row aren't dimmed.
+
+A row that can't be selected is no `NakedButton`, so that screen readers don't get a disabled button where Material had none. It uses a controller that is always disabled.
+
+The `selected` flag is set inside the `NakedButton`, so that it joins the button's semantics node. Naked UI doesn't export `MergeNakedButtonSemantics`, which would allow it outside.
+
+### D3: One workaround for long clicks
+
+naked_ui 2.0.0-rc.4 sees a click held for 500 ms as a long press and ignores it without a long-press action. `ClickOfAnyLength` passes one, records that it fired, and calls `onPressed` when the pointer is released over the control. It passes the action only while a pointer is down, which needs one frame between the press and the 500 ms. The app draws that frame after every pointer down.
+
+## Risks
+
+- Remove `ClickOfAnyLength` once a naked_ui release has the fix from its main branch.

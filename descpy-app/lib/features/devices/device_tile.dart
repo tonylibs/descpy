@@ -1,4 +1,5 @@
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mix/mix.dart';
@@ -15,7 +16,6 @@ class DeviceTile extends StatelessWidget {
 
   static const _dotSize = 10.0;
   static const _infoWidth = 420.0;
-  static const _radius = BorderRadius.all(Radius.circular(12));
 
   final Device device;
   final bool isSelected;
@@ -24,42 +24,22 @@ class DeviceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = $accent.resolve(context);
-    return Semantics(
-      container: true,
-      button: device.isReady,
-      selected: isSelected,
-      child: Material(
-        color: (isSelected ? $selectedCard : $card).resolve(context),
-        shape: RoundedRectangleBorder(
-          borderRadius: _radius,
-          side: BorderSide(
-            // Always there, so that selecting doesn't change the size.
-            color: isSelected ? border : border.withValues(alpha: 0),
+    return SelectableRow(
+      isSelected: isSelected,
+      onSelect: device.isReady ? onSelect : null,
+      // Wraps so that the action moves below the name in a narrow window.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 12,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _infoWidth),
+            child: _info(),
           ),
-        ),
-        child: InkWell(
-          borderRadius: _radius,
-          onTap: device.isReady ? onSelect : null,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            // Wraps so that the action moves below the name in a narrow window.
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: _infoWidth),
-                  child: _info(),
-                ),
-                ?action,
-              ],
-            ),
-          ),
-        ),
+          ?action,
+        ],
       ),
     );
   }

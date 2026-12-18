@@ -225,7 +225,7 @@ packages:
     source: hosted
     version: "2.2.0"
   naked_ui:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: naked_ui
       sha256: "552d6b08671a283f20cdec07d3a7d5eb29969f576133503646c619cf9bd08233"
