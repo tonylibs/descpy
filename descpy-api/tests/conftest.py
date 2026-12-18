@@ -143,7 +143,10 @@ class FakeTracker:
 
     def __init__(self, folder: Path):
         self.folder = folder
-        self.command = [sys.executable, str(FAKE_TRACKER), str(folder)]
+        # A venv's python.exe on Windows starts the real one as its child, so the
+        # script's parent would be that launcher instead of the process descpy starts.
+        python = getattr(sys, "_base_executable", sys.executable)
+        self.command = [python, str(FAKE_TRACKER), str(folder)]
         self._sent = 0
 
     def send(self, *lines: str, newline: str = "\n") -> None:

@@ -152,10 +152,10 @@ def _read_lists(
 class DeviceFeed:
     """Named device lists from a tracker, without short states or repeats."""
 
-    def __init__(self, source: DeviceSource, adb: Path, *, settle: float = SETTLE_SECONDS):
+    def __init__(self, source: DeviceSource, adb: Path, *, settle: float | None = None):
         self._source = source
         self._adb = adb
-        self._settle = settle
+        self._settle = SETTLE_SECONDS if settle is None else settle
         # Items taken from the source but not handled yet.
         self._held: list[_Item | ToolError] = []
         self._own_names: dict[str, str] = {}
@@ -168,7 +168,7 @@ class DeviceFeed:
         adb: Path,
         *,
         timeout: float = LIST_TIMEOUT_SECONDS,
-        settle: float = SETTLE_SECONDS,
+        settle: float | None = None,
     ) -> "DeviceFeed":
         """Start tracking and wait for the first list, so that errors come before a stream.
 

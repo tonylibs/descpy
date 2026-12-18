@@ -88,6 +88,34 @@ takes about two seconds. If adb can't be found or started, the response is
 `503`; if it fails or takes more than five seconds, `502`. Requests from web
 pages get `403`, as for the mirror endpoint below.
 
+## Follow device changes
+
+`GET /devices/events` sends the same list as a
+[server-sent event](https://html.spec.whatwg.org/multipage/server-sent-events.html)
+at once, and again whenever a device is plugged in, removed or changes state:
+
+```sh
+curl -N http://127.0.0.1:8000/devices/events
+# data: {"devices":[]}
+#
+# data: {"devices":[{"name":"Galaxy S23","serial":"R5CT1234","state":"ready"}]}
+```
+
+Each event holds the whole list, so a client only keeps the latest one. States
+that last less than about 200 ms, such as the `offline` a phone shows while it
+connects, are not sent, and neither is a list that didn't change. After 15 seconds
+without a change, the stream sends a `: ping` comment, so a client that hears
+nothing for much longer can assume the connection is lost.
+
+Each open stream runs its own `adb track-devices`, which ends when the client
+leaves. Errors before the first event get the same `503`, `502` and `403` as
+`GET /devices`. A later failure, such as adb's server being stopped, is logged
+and ends the stream: reconnect to start again. Stopping the sidecar ends open
+streams too ([ADR-0004](../docs/adr/0004-push-sidecar-events-over-server-sent-events.md)).
+
+Both endpoints list devices by serial, so a device keeps its place when its name
+or state changes.
+
 ## Open a mirror (temporary)
 
 `POST /poc/mirror` starts scrcpy with fixed options and returns `202` without

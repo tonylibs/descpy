@@ -1,0 +1,205 @@
+import asyncio
+import ctypes
+import json
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import httpx
+import pytest
+
+from descpy_api.shutdown import end_on_shutdown, end_streams_on_shutdown
+
+SERVE_APP = Path(__file__).with_name("serve_app.py")
+READY_LINE = "1A2B3C4D       device product:shiba model:Pixel_8 device:shiba transport_id:1"
+STARTUP_SECONDS = 20
+STOP_SECONDS = 5
+
+
+# The lifespan
+
+
+@pytest.fixture
+def restore_sigint():
+    original = signal.getsignal(signal.SIGINT)
+    yield
+    signal.signal(signal.SIGINT, original)
+
+
+@pytest.mark.anyio
+async def test_signal_ends_open_streams_first(restore_sigint):
+    calls = []
+    signal.signal(signal.SIGINT, lambda sig, _frame: calls.append(("server", sig)))
+    async with end_streams_on_shutdown(None):
+        with end_on_shutdown(lambda: calls.append("stream")):
+            signal.getsignal(signal.SIGINT)(signal.SIGINT, None)
+            await asyncio.sleep(0)
+    assert calls == [("server", signal.SIGINT), "stream"]
+
+
+@pytest.mark.anyio
+async def test_closed_streams_are_not_ended(restore_sigint):
+    calls = []
+    signal.signal(signal.SIGINT, lambda _sig, _frame: None)
+    async with end_streams_on_shutdown(None):
+        with end_on_shutdown(lambda: calls.append("stream")):
+            pass
+        signal.getsignal(signal.SIGINT)(signal.SIGINT, None)
+        await asyncio.sleep(0)
+    assert calls == []
+
+
+@pytest.mark.anyio
+async def test_lifespan_restores_the_handlers(restore_sigint):
+    def handler(_sig, _frame):
+        pass
+
+    signal.signal(signal.SIGINT, handler)
+    async with end_streams_on_shutdown(None):
+        assert signal.getsignal(signal.SIGINT) is not handler
+    assert signal.getsignal(signal.SIGINT) is handler
+
+
+@pytest.mark.anyio
+async def test_default_handlers_are_left_alone(restore_sigint):
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    async with end_streams_on_shutdown(None):
+        assert signal.getsignal(signal.SIGINT) is signal.SIG_DFL
+
+
+@pytest.mark.anyio
+async def test_lifespan_does_nothing_outside_the_main_thread(restore_sigint):
+    def handler(_sig, _frame):
+        pass
+
+    signal.signal(signal.SIGINT, handler)
+
+    async def enter():
+        async with end_streams_on_shutdown(None):
+            return signal.getsignal(signal.SIGINT)
+
+    assert await asyncio.to_thread(asyncio.run, enter()) is handler
+
+
+# A real server
+
+
+def is_running(pid):
+    if sys.platform != "win32":
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        return True
+    from ctypes import wintypes
+
+    synchronize, wait_timeout = 0x00100000, 0x102
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel32.WaitForSingleObject.restype = wintypes.DWORD
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    handle = kernel32.OpenProcess(synchronize, False, pid)
+    if not handle:
+        return False
+    try:
+        return kernel32.WaitForSingleObject(handle, 0) == wait_timeout
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def wait_until(condition, seconds):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if condition():
+            return True
+        time.sleep(0.05)
+    return condition()
+
+
+def free_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+class Server:
+    def __init__(self, process, url, folder):
+        self.process = process
+        self.url = url
+        self.folder = folder
+
+    def stop(self):
+        (self.folder / "stop").touch()
+
+
+@pytest.fixture
+def server(tmp_path, fake_adb, fake_tracker):
+    """Run the sidecar with a fake adb that follows devices, and stop it at teardown."""
+    tracker = fake_tracker()
+    tracker.send(READY_LINE)
+    manifest = tmp_path / "tools.json"
+    manifest.write_text(json.dumps({"adb": {"path": str(fake_adb(tracker=tracker))}}))
+    port = free_port()
+    log = (tmp_path / "server.log").open("wb")
+    process = subprocess.Popen(
+        [sys.executable, str(SERVE_APP), str(port), str(tmp_path)],
+        env={**os.environ, "DESCPY_TOOLS_MANIFEST": str(manifest)},
+        stdin=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+    )
+    url = f"http://127.0.0.1:{port}"
+
+    def answers():
+        try:
+            return httpx.get(f"{url}/openapi.json", timeout=1).status_code == 200
+        except httpx.TransportError:
+            return False
+
+    try:
+        assert wait_until(answers, STARTUP_SECONDS), "the sidecar did not start"
+        yield Server(process, url, tmp_path), tracker
+    finally:
+        process.kill()
+        process.wait()
+        log.close()
+
+
+def first_event(lines):
+    return json.loads(next(line for line in lines if line.startswith("data: "))[6:])
+
+
+def test_leaving_the_stream_ends_adb(server):
+    server, tracker = server
+    with httpx.stream("GET", f"{server.url}/devices/events", timeout=10) as response:
+        # Dropping the line iterator would close the connection.
+        lines = response.iter_lines()
+        assert first_event(lines)["devices"][0]["serial"] == "1A2B3C4D"
+        time.sleep(0.5)
+        assert is_running(tracker.pid)
+    assert wait_until(lambda: not is_running(tracker.pid), STOP_SECONDS)
+
+
+def test_server_stops_with_a_stream_open(server):
+    server, tracker = server
+    with httpx.stream("GET", f"{server.url}/devices/events", timeout=10) as response:
+        lines = response.iter_lines()
+        first_event(lines)
+        server.stop()
+        start = time.monotonic()
+        # Only the blank line that ends the first event is left. On Windows the
+        # connection is sometimes reset as the server process exits; without the
+        # fix, reading waits for the timeout instead.
+        try:
+            assert list(lines) == [""]
+        except httpx.ReadError:
+            pass
+    server.process.wait(timeout=STOP_SECONDS * 3)
+    assert time.monotonic() - start < STOP_SECONDS
+    assert not is_running(tracker.pid)

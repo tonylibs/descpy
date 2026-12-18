@@ -17,10 +17,10 @@ Work test-first: write each test, see it fail, then implement. The API and the a
 
 ## 3. API endpoint (`descpy-api/`)
 
-- [ ] 3.1 Add `GET /devices/events` (design D3); verify tests for the exact events, `502` and `503` without raw output, `403` for the web page cases with nothing started, and the OpenAPI documentation
-- [ ] 3.2 End streams on shutdown (design D4); verify tests against a real uvicorn server that a client leaving ends the tracker process, and that the server stops within a few seconds with a stream open, on Windows and Linux
-- [ ] 3.3 Add an `integration` test that reads the first event from the real adb; verify it passes locally without a device being required
-- [ ] 3.4 Document the endpoint in `descpy-api/README.md` and the root `README.md`, and the stream and shutdown rules in `AGENTS.md`; verify the documented `curl` command works as written
+- [x] 3.1 Add `GET /devices/events` (design D3); verify tests for the exact events, `502` and `503` without raw output, `403` for the web page cases with nothing started, and the OpenAPI documentation
+- [x] 3.2 End streams on shutdown (design D4); verify tests against a real uvicorn server that a client leaving ends the tracker process, and that the server stops within a few seconds with a stream open, on Windows and Linux
+- [x] 3.3 Add an `integration` test that reads the first event from the real adb; verify it passes locally without a device being required
+- [x] 3.4 Document the endpoint in `descpy-api/README.md` and the root `README.md`, and the stream and shutdown rules in `AGENTS.md`; verify the documented `curl` command works as written
 
 ## 4. App device state (`descpy-app/`)
 

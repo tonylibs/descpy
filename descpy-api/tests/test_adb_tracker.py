@@ -337,3 +337,12 @@ async def test_closing_the_feed_ends_it_at_once(fake_adb):
     feed.close()
     assert await asyncio.wait_for(waiting, 1) is None
     assert source.closed
+
+
+@pytest.mark.anyio
+async def test_closed_feed_reports_no_more_lists(fake_adb):
+    source = Source()
+    feed = feed_from(source, fake_adb(), settle=0)
+    feed.close()
+    source.put([])
+    assert await feed.next() is None
