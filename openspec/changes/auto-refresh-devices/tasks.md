@@ -30,11 +30,11 @@ Work test-first: write each test, see it fail, then implement. The API and the a
 
 ## 5. App device views (`descpy-app/`)
 
-- [ ] 5.1 Update rows live, with a key per device (design D8); verify widget tests that a phone appears, disappears and becomes ready in place, that the last one leaves the empty state, and that another row keeps its launch result and selection
-- [ ] 5.2 Show "Reconnecting…"; verify widget tests that the list stays and refresh is enabled, that the hint disappears, that screen readers get it, and that refresh with the service down leads to the service-down view
-- [ ] 5.3 Retry a failed list without user action; verify a widget test that the message is replaced by the devices
-- [ ] 5.4 Verify with a widget test that the section with the hint works in a 240-pixel-wide window with 2x text
-- [ ] 5.5 Update `descpy-app/README.md` and the app notes in `AGENTS.md`; verify neither says that the list needs a manual refresh
+- [x] 5.1 Update rows live, with a key per device (design D8); verify widget tests that a phone appears, disappears and becomes ready in place, that the last one leaves the empty state, and that another row keeps its launch result and selection
+- [x] 5.2 Show "Reconnecting…"; verify widget tests that the list stays and refresh is enabled, that the hint disappears, that screen readers get it, and that refresh with the service down leads to the service-down view
+- [x] 5.3 Retry a failed list without user action; verify a widget test that the message is replaced by the devices
+- [x] 5.4 Verify with a widget test that the section with the hint works in a 240-pixel-wide window with 2x text
+- [x] 5.5 Update `descpy-app/README.md` and the app notes in `AGENTS.md`; verify neither says that the list needs a manual refresh
 
 ## 6. Integration checks
 

@@ -26,7 +26,7 @@ flutter run -d windows --dart-define=DESCPY_API_URL=http://127.0.0.1:9000
 
 The header shows "Ready" when mirroring can work. Otherwise the app says what is wrong, without technical details. Look in the sidecar's terminal for the cause, for example scrcpy or adb missing from `PATH`. Retry checks again; it does not start the sidecar.
 
-The Devices section lists phones by name. A phone that can't be mirrored yet has a hint instead of a Mirror button. The list doesn't update by itself: use the refresh button after plugging in a phone or allowing USB debugging. A ready phone can be selected by clicking its row, but nothing uses the selection yet.
+The Devices section lists phones by name. A phone that can't be mirrored yet has a hint instead of a Mirror button. The list follows the sidecar's device events, so a phone appears, changes state or disappears within about a second. If the connection to the sidecar is lost, the list stays with a "Reconnecting…" hint while the app tries again every second. The refresh button starts over, as a fallback. A ready phone can be selected by clicking its row, but nothing uses the selection yet.
 
 "launched" next to a Mirror button means that scrcpy was started for that phone. If no mirror window appears, for example because the phone was unplugged meanwhile, run `scrcpy` in a terminal to see why.
 
