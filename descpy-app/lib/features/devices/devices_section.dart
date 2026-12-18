@@ -1,9 +1,11 @@
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/devices/device_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mix/mix.dart';
 
 /// The attached devices, with [actionBuilder]'s widget on each ready one.
 class DevicesSection extends ConsumerWidget {
@@ -31,9 +33,9 @@ class DevicesSection extends ConsumerWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(
+                  child: StyledText(
                     'Devices',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: TextStyler().style($headingText.mix()),
                   ),
                 ),
               ),
@@ -97,25 +99,25 @@ class DevicesSection extends ConsumerWidget {
 class _Message extends StatelessWidget {
   const _Message(this.text);
 
+  static final _boxStyle = BoxStyler()
+      .width(double.infinity)
+      .padding(.symmetric(horizontal: $spaceMedium(), vertical: 32))
+      .borderRadius(.circular(12))
+      .border(.all(.color($softOutline())));
+  static final _textStyle = TextStyler()
+      .style($bodyText.mix())
+      .color($textMuted())
+      .textAlign(.center);
+
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant),
-      ),
+    return Box(
+      style: _boxStyle,
       child: Semantics(
         liveRegion: true,
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: colors.onSurfaceVariant),
-        ),
+        child: StyledText(text, style: _textStyle),
       ),
     );
   }

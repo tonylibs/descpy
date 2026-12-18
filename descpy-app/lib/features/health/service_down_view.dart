@@ -1,5 +1,7 @@
+import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/health/retry_button.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mix/mix.dart';
 
 class ServiceDownView extends StatelessWidget {
   const ServiceDownView({super.key});
@@ -11,10 +13,9 @@ class ServiceDownView extends StatelessWidget {
       children: [
         Semantics(
           liveRegion: true,
-          child: Text(
+          child: StyledText(
             "descpy service isn't running",
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge,
+            style: TextStyler().style($headingText.mix()).textAlign(.center),
           ),
         ),
         const SizedBox(height: 20),
