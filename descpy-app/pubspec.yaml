@@ -37,6 +37,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.5.0
   http: ^1.7.0
+  mix: ^2.5.0
+  # Exact, because release candidates can have breaking changes.
+  remix: 1.0.0-rc.7
 
 dev_dependencies:
   flutter_test:

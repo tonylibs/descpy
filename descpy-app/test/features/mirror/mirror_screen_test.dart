@@ -4,6 +4,7 @@ import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/features/mirror/mirror_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,6 +100,33 @@ void main() {
     expect(find.text('launched'), findsNothing);
     expect(isButtonEnabled(tester, 'Open mirror'), isFalse);
   });
+
+  for (final (name, key) in [
+    ('Enter', LogicalKeyboardKey.enter),
+    ('Space', LogicalKeyboardKey.space),
+  ]) {
+    testWidgets('opens a mirror with Tab and $name', (tester) async {
+      final api = FakeSidecarApi();
+      await pumpApp(tester, api);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+
+      expect(api.mirrorCalls, 1);
+    });
+
+    testWidgets('ignores Tab and $name while not ready', (tester) async {
+      final api = FakeSidecarApi()..healthGate = Completer();
+      await pumpApp(tester, api);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+
+      expect(api.mirrorCalls, 0);
+    });
+  }
 
   testWidgets('keeps the launch control usable in a narrow window', (
     tester,

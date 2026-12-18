@@ -208,6 +208,30 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.0"
+  mix:
+    dependency: "direct main"
+    description:
+      name: mix
+      sha256: b91605ce07d05032dd80701e36635afd856612c159f2ef8d77e6bac25f41b308
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.5.0"
+  mix_annotations:
+    dependency: transitive
+    description:
+      name: mix_annotations
+      sha256: "13e574f43b98d38b6a94733b6222f2a5a26b0e00a8854dacb27fed1b2e9f2721"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.2.0"
+  naked_ui:
+    dependency: transitive
+    description:
+      name: naked_ui
+      sha256: "552d6b08671a283f20cdec07d3a7d5eb29969f576133503646c619cf9bd08233"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.0.0-rc.4"
   path:
     dependency: transitive
     description:
@@ -216,6 +240,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.1"
+  remix:
+    dependency: "direct main"
+    description:
+      name: remix
+      sha256: "2daad0ef1b1407024a3b0dff1cd87ee352d742d6fae14aaf42b56393900a7440"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0-rc.7"
   riverpod:
     dependency: transitive
     description:

@@ -1,26 +1,35 @@
 import 'package:descpy_app/core/api/health_report.dart';
+import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/health/retry_button.dart';
-import 'package:descpy_app/features/health/status_colors.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:mix/mix.dart';
 
 class HealthBanner extends StatelessWidget {
   const HealthBanner(this.problem, {super.key});
 
   static const _messageWidth = 480.0;
 
+  static final _boxStyle = BoxStyler()
+      .width(double.infinity)
+      .padding(.all($spaceMedium()))
+      .color($issueContainer())
+      .borderRadius(.circular(12))
+      .border(.all(.color($issue())));
+  static final _iconStyle = IconStyler().color($issue());
+  static final _titleStyle = TextStyler()
+      .style($titleText.mix())
+      .color($onIssueContainer());
+  static final _bodyStyle = TextStyler()
+      .style($bodyText.mix())
+      .color($onIssueContainer());
+
   final Unhealthy problem;
 
   @override
   Widget build(BuildContext context) {
-    final colors = StatusColors.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.issueContainer,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.issue),
-      ),
+    return Box(
+      style: _boxStyle,
       // Wraps so that Retry moves below the message in a narrow window.
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -30,24 +39,20 @@ class HealthBanner extends StatelessWidget {
         children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: _messageWidth),
-            child: _message(context, colors),
+            child: _message(),
           ),
-          RetryButton(color: colors.onIssueContainer),
+          const RetryButton(foreground: $onIssueContainer),
         ],
       ),
     );
   }
 
-  Widget _message(BuildContext context, StatusColors colors) {
-    final textTheme = Theme.of(context).textTheme.apply(
-      bodyColor: colors.onIssueContainer,
-      displayColor: colors.onIssueContainer,
-    );
+  Widget _message() {
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.warning_amber_rounded, color: colors.issue),
+        StyledIcon(icon: Icons.warning_amber_rounded, style: _iconStyle),
         const SizedBox(width: 12),
         Flexible(
           // Read out as one message when the banner appears.
@@ -57,10 +62,10 @@ class HealthBanner extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Can't mirror devices", style: textTheme.titleMedium),
+                  StyledText("Can't mirror devices", style: _titleStyle),
                   const SizedBox(height: 4),
-                  Text(problem.reason, style: textTheme.bodyMedium),
-                  Text(problem.hint, style: textTheme.bodyMedium),
+                  StyledText(problem.reason, style: _bodyStyle),
+                  StyledText(problem.hint, style: _bodyStyle),
                 ],
               ),
             ),

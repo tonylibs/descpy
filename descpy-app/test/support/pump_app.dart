@@ -1,6 +1,7 @@
 import 'package:descpy_app/app.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,12 +34,19 @@ void useNarrowWindowWithLargeText(WidgetTester tester) {
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
 
-/// Whether the button with this label can be pressed.
-bool isButtonEnabled(WidgetTester tester, String label) => tester
-    .widget<ButtonStyleButton>(
-      find.ancestor(
-        of: find.text(label),
-        matching: find.bySubtype<ButtonStyleButton>(),
-      ),
-    )
-    .enabled;
+/// Puts the system in light or dark mode, also while the app is running.
+void useSystemBrightness(WidgetTester tester, Brightness brightness) {
+  tester.platformDispatcher.platformBrightnessTestValue = brightness;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+}
+
+/// Whether the button with this label can be pressed, as a screen reader
+/// would find it.
+bool isButtonEnabled(WidgetTester tester, String label) {
+  final data = tester.getSemantics(find.text(label)).getSemanticsData();
+  expect(data.label, label);
+  expect(data.flagsCollection.isButton, isTrue, reason: '$label is a button');
+  final canPress = data.hasAction(SemanticsAction.tap);
+  expect(data.flagsCollection.isEnabled.toBoolOrNull(), canPress);
+  return canPress;
+}
