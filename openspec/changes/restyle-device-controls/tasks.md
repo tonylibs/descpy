@@ -8,7 +8,7 @@ Work test-first: write each test, see it fail, then implement. All work is in `d
 
 ## 2. Refresh button
 
-- [x] 2.1 Add `$tooltip` and `$onTooltip`, `iconButtonStyle` and `tooltipStyle`, and `AppIconButton` (design D1); verify with widget tests clicks of any length, release elsewhere, Tab with Enter or Space, the tooltip on hover, disabled, hovered, pressed and focus looks, and tooltip text contrast of at least 4.5:1 in both modes
+- [x] 2.1 Add `$tooltip` and `$onTooltip`, `iconButtonStyle` and `tooltipStyle`, and `AppIconButton` (design D1); verify with widget tests clicks of any length, release elsewhere, a name that is only the tooltip, Tab with Enter or Space, the tooltip on hover, disabled, hovered, pressed and focus looks, and tooltip text contrast of at least 4.5:1 in both modes
 - [x] 2.2 Use it in `DevicesSection`, and make `isRefreshEnabled` read semantics; verify that the device tests pass unchanged
 
 ## 3. Device row

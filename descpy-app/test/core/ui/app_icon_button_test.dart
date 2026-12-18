@@ -92,6 +92,8 @@ void main() {
 
     final data = semanticsOf(tester);
     expect(data.tooltip, 'Refresh devices');
+    // Only once: Windows reads the label and the tooltip.
+    expect(data.label, isEmpty);
     expect(data.flagsCollection.isButton, isTrue);
     expect(data.flagsCollection.isEnabled.toBoolOrNull(), isTrue);
     expect(data.hasAction(SemanticsAction.tap), isTrue);

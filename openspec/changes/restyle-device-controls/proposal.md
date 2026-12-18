@@ -6,12 +6,12 @@
 
 ## What Changes
 
-- **App**: the refresh button becomes `AppIconButton`, a `RemixIconButton` with a `RemixTooltip`, styled with tokens.
+- **App**: the refresh button becomes `AppIconButton`, a `NakedButton` with a `RemixTooltip`, styled with tokens through a Remix `IconButtonStyler`.
 - **App**: the device row becomes `SelectableRow`, built on Naked UI's `NakedButton` with a Mix look. Its states come from the tokens: hovered, pressed, selected, not selectable, and keyboard focus.
 - **App**: `ClickOfAnyLength` takes over the workaround for naked_ui 2.0.0-rc.4, which ignores a click held for half a second or longer. `AppButton`, `AppIconButton` and `SelectableRow` share it. It offers the long-press action only while a pointer is down, so screen readers no longer get a long press that does nothing.
 - **App**: `$tooltip` and `$onTooltip` tokens, and `naked_ui` as a direct, exactly pinned dependency.
 
-Screen readers get the same nodes as before: the row is a selectable container, and a button only when it can be selected. The refresh button keeps its "Refresh devices" tooltip and also gets it as its name, which `RemixIconButton` requires.
+Screen readers get the same nodes as before: the row is a selectable container, and a button only when it can be selected. The refresh button keeps "Refresh devices" as its tooltip and only name.
 
 Out of scope: other screens, and replacing `Icons` from `material_ui`.
 

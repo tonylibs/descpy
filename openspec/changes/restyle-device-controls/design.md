@@ -6,9 +6,9 @@ ADR-0003 says: Remix when it has the control and its layout fits, otherwise Nake
 
 ## Decisions
 
-### D1: Refresh is a Remix icon button with a Remix tooltip
+### D1: Refresh is a Naked UI button with a Remix tooltip
 
-`RemixIconButton` requires a semantic label, so the button's name and its tooltip are both "Refresh devices". The Material button only had the tooltip.
+`RemixIconButton` requires a semantic label. With the tooltip, Windows reads the button as "Refresh devices. Refresh devices", where the Material button had the tooltip only. So, as ADR-0003 allows when Remix doesn't fit, `AppIconButton` is a `NakedButton` inside a `RemixTooltip`, drawn by a Mix `StyleBuilder` with a Remix `IconButtonStyler`.
 
 ### D2: The row is a `NakedButton` with a Mix `StyleBuilder`
 
