@@ -11,6 +11,9 @@ from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
 from descpy_api.tools.process import NO_WINDOW_FLAGS, run_tool
 
 VERSION_TIMEOUT_SECONDS = 5.0
+# SDL's device detection can deadlock with scrcpy's exit on Windows, so that scrcpy never
+# exits after a failed connection (see ADR-0003). Other platforms ignore the variable.
+SCRCPY_ENV = {"SDL_WINDOWS_DETECT_DEVICE_HOTPLUG": "0"}
 
 
 @dataclass(frozen=True)
@@ -47,7 +50,7 @@ def _launch_scrcpy(path: Path, args: Sequence[str], adb: Path) -> None:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             creationflags=NO_WINDOW_FLAGS,
-            env={**os.environ, "ADB": str(adb.resolve())},
+            env={**os.environ, **SCRCPY_ENV, "ADB": str(adb.resolve())},
         )
     except OSError as exc:
         raise ToolUnavailableError("scrcpy unavailable: binary could not be started") from exc
