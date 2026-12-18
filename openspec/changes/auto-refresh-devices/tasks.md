@@ -38,7 +38,7 @@ Work test-first: write each test, see it fail, then implement. The API and the a
 
 ## 6. Integration checks
 
-- [ ] 6.1 Run every CI command listed in `AGENTS.md` for both projects; verify all pass, and that `uv run pytest --cov=descpy_api` reports at least 80%
+- [x] 6.1 Run every CI command listed in `AGENTS.md` for both projects; verify all pass, and that `uv run pytest --cov=descpy_api` reports at least 80%
 - [ ] 6.2 Run the app against `fastapi dev` on Windows with a real phone: connect, disconnect, and reconnect it, and restart the sidecar while the app is open; verify the list follows within about a second, the hint appears and goes, saving a Python file still reloads the sidecar, and a running mirror isn't interrupted
 - [ ] 6.3 Repeat with a stand-in adb for unauthorized to ready, several phones and the last one removed; verify no row flickers or moves
 - [ ] 6.4 With a USB phone, plug in, allow debugging and unplug; this needs the project owner. Record the results of 6.2 to 6.4 for the PR test plan

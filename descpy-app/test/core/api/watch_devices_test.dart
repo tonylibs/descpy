@@ -161,6 +161,7 @@ void main() {
     'not json',
     '[]',
     '{"devices":null}',
+    '{"devices":[$pixel,$pixel]}',
     '{}',
     '{"devices":["1A"]}',
     '{"devices":[{"serial":"1A","state":"ready"}]}',

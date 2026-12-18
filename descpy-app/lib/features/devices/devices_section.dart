@@ -46,7 +46,11 @@ class DevicesSection extends ConsumerWidget {
               ),
             ],
           ),
-          if (devices?.value?.isReconnecting ?? false)
+          // A failed load keeps the previous value, which may be reconnecting.
+          if (devices case AsyncValue(
+            hasError: false,
+            value: DeviceList(isReconnecting: true),
+          ))
             const _ReconnectingHint(),
           const SizedBox(height: 8),
           devices == null ? _notReady(ref) : _body(ref, devices),

@@ -62,12 +62,18 @@ class HttpSidecarApi implements SidecarApi {
     );
   }
 
-  List<Device> _parseDevices(Object? body) => switch (body) {
-    {'devices': final List<Object?> items} => [
-      for (final item in items) _parseDevice(item),
-    ],
-    _ => throw _unexpectedResponse,
-  };
+  List<Device> _parseDevices(Object? body) {
+    final devices = switch (body) {
+      {'devices': final List<Object?> items} => [
+        for (final item in items) _parseDevice(item),
+      ],
+      _ => throw _unexpectedResponse,
+    };
+    // Rows are keyed by serial, so a repeated one can't be shown.
+    final serials = {for (final device in devices) device.serial};
+    if (serials.length != devices.length) throw _unexpectedResponse;
+    return devices;
+  }
 
   Device _parseDevice(Object? item) {
     if (item case {
@@ -143,12 +149,12 @@ class _DeviceStream {
     final http.StreamedResponse response;
     try {
       response = await _api.client.send(request).timeout(_api.timeout);
-    } on TimeoutException {
-      return _fail(const SidecarUnreachableException());
-    } on http.ClientException {
+      // A timeout, a refused or broken connection, or any other I/O failure.
+    } on Exception {
       return _fail(const SidecarUnreachableException());
     }
-    if (_controller.isClosed) return;
+    // Cancelled or failed meanwhile: the abort trigger ends the response.
+    if (_abort.isCompleted) return;
     if (response.statusCode < 200 || response.statusCode >= 300) {
       return _failWith(response);
     }
@@ -175,9 +181,7 @@ class _DeviceStream {
       final response = await http.Response.fromStream(streamed)
           .timeout(_api.timeout);
       _fail(SidecarResponseException(_api._errorMessage(response)));
-    } on TimeoutException {
-      _fail(const SidecarUnreachableException());
-    } on http.ClientException {
+    } on Exception {
       _fail(const SidecarUnreachableException());
     }
   }

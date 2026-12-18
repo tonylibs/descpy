@@ -466,6 +466,22 @@ void liveUpdates() {
     expect(find.text('Devices'), findsNothing);
   });
 
+  testWidgets('shows no hint once reconnecting fails with an error', (
+    tester,
+  ) async {
+    final api = FakeSidecarApi();
+    await pumpApp(tester, api);
+    api.watch.fail(unreachable);
+    await tester.pumpAndSettle();
+    expect(find.text(reconnectingText), findsOneWidget);
+
+    api.devicesError = const SidecarResponseException('adb devices failed');
+    await waitForReconnect(tester);
+
+    expect(find.text(failedText), findsOneWidget);
+    expect(find.text(reconnectingText), findsNothing);
+  });
+
   testWidgets('loads the devices again by itself after a failure', (
     tester,
   ) async {
