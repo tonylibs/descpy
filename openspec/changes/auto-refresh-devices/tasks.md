@@ -24,9 +24,9 @@ Work test-first: write each test, see it fail, then implement. The API and the a
 
 ## 4. App device state (`descpy-app/`)
 
-- [ ] 4.1 Replace `fetchDevices()` with `watchDevices()` in `SidecarApi`, `HttpSidecarApi` and `FakeSidecarApi` (design D5); verify client tests for several events, events split across chunks, UTF-8 names split across chunks, comments, malformed events, an error status, a refused and a broken connection, silence, the end of the stream, and that canceling closes the connection before and after the headers
-- [ ] 4.2 Change `devicesProvider` to the reconnecting stream (design D6); verify provider tests for each cell of the table, the one-second delay, one health check per series of failures, and that disposing stops both the connection and the attempts
-- [ ] 4.3 Clear the selection (design D7); verify provider tests for unplugged, not ready, plugged in again, a failed list, and kept while reconnecting
+- [x] 4.1 Replace `fetchDevices()` with `watchDevices()` in `SidecarApi`, `HttpSidecarApi` and `FakeSidecarApi` (design D5); verify client tests for several events, events split across chunks, UTF-8 names split across chunks, comments, malformed events, an error status, a refused and a broken connection, silence, the end of the stream, and that canceling closes the connection before and after the headers
+- [x] 4.2 Change `devicesProvider` to the reconnecting stream (design D6); verify provider tests for each cell of the table, the one-second delay, one health check per series of failures, and that disposing stops both the connection and the attempts
+- [x] 4.3 Clear the selection (design D7); verify provider tests for unplugged, not ready, plugged in again, a failed list, and kept while reconnecting
 
 ## 5. App device views (`descpy-app/`)
 

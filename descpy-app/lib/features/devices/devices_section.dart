@@ -46,6 +46,8 @@ class DevicesSection extends ConsumerWidget {
               ),
             ],
           ),
+          if (devices?.value?.isReconnecting ?? false)
+            const _ReconnectingHint(),
           const SizedBox(height: 8),
           devices == null ? _notReady(ref) : _body(ref, devices),
         ],
@@ -61,16 +63,15 @@ class DevicesSection extends ConsumerWidget {
         : const _Message('Devices appear here once descpy is ready.');
   }
 
-  Widget _body(WidgetRef ref, AsyncValue<List<Device>> devices) {
+  Widget _body(WidgetRef ref, AsyncValue<DeviceList> devices) {
     return switch (devices) {
       // Comes first: a failed load still carries the previous list.
       AsyncValue(hasError: true) => const _Message(
         "Couldn't load devices. Refresh to try again.",
       ),
-      AsyncValue(value: final devices?) when devices.isEmpty => const _Message(
-        'Plug in an Android phone with USB debugging on',
-      ),
-      AsyncValue(value: final devices?) => _list(ref, devices),
+      AsyncValue(value: DeviceList(:final devices)) when devices.isEmpty =>
+        const _Message('Plug in an Android phone with USB debugging on'),
+      AsyncValue(value: DeviceList(:final devices)) => _list(ref, devices),
       _ => const _Message('Looking for devices…'),
     };
   }
@@ -82,6 +83,8 @@ class DevicesSection extends ConsumerWidget {
       children: [
         for (final device in devices)
           DeviceTile(
+            // Keeps a row's state, such as a launch result, when others change.
+            key: ValueKey(device.serial),
             device: device,
             isSelected: device.serial == selected?.serial,
             onSelect: () =>
@@ -89,6 +92,25 @@ class DevicesSection extends ConsumerWidget {
             action: device.isReady ? actionBuilder(device) : null,
           ),
       ],
+    );
+  }
+}
+
+/// Shown while the list may be outdated because updates stopped.
+class _ReconnectingHint extends StatelessWidget {
+  const _ReconnectingHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        'Reconnecting…',
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }

@@ -12,11 +12,15 @@ class HttpSidecarApi implements SidecarApi {
     required this.baseUrl,
     required this.client,
     this.timeout = _defaultTimeout,
+    this.silenceLimit = _defaultSilenceLimit,
   });
 
   // Longer than the sidecar's own limits: five seconds for the health check, and
   // seven for listing devices with their names.
   static const _defaultTimeout = Duration(seconds: 10);
+
+  // Three times the sidecar's 15-second keepalive.
+  static const _defaultSilenceLimit = Duration(seconds: 45);
 
   static const _unexpectedResponse = SidecarResponseException(
     'unexpected response from sidecar',
@@ -25,6 +29,9 @@ class HttpSidecarApi implements SidecarApi {
   final Uri baseUrl;
   final http.Client client;
   final Duration timeout;
+
+  /// How long a device stream may stay silent before it counts as broken.
+  final Duration silenceLimit;
 
   @override
   Future<HealthReport> fetchHealth() async {
@@ -42,15 +49,7 @@ class HttpSidecarApi implements SidecarApi {
   }
 
   @override
-  Future<List<Device>> fetchDevices() async {
-    final response = await _send(client.get(baseUrl.resolve('/devices')));
-    return switch (_decodeObject(response)) {
-      {'devices': final List<Object?> items} => [
-        for (final item in items) _parseDevice(item),
-      ],
-      _ => throw _unexpectedResponse,
-    };
-  }
+  Stream<List<Device>> watchDevices() => _DeviceStream(this).stream;
 
   @override
   Future<void> openMirror(String serial) async {
@@ -62,6 +61,13 @@ class HttpSidecarApi implements SidecarApi {
       ),
     );
   }
+
+  List<Device> _parseDevices(Object? body) => switch (body) {
+    {'devices': final List<Object?> items} => [
+      for (final item in items) _parseDevice(item),
+    ],
+    _ => throw _unexpectedResponse,
+  };
 
   Device _parseDevice(Object? item) {
     if (item case {
@@ -107,5 +113,119 @@ class HttpSidecarApi implements SidecarApi {
     } on FormatException {
       return null;
     }
+  }
+}
+
+/// One `GET /devices/events` connection, read as server-sent events.
+///
+/// Only `data:` lines and the blank lines that end events matter; comments and
+/// other fields only show that the connection is alive.
+class _DeviceStream {
+  _DeviceStream(this._api) {
+    _controller = StreamController(onListen: _open, onCancel: _close);
+  }
+
+  final HttpSidecarApi _api;
+  late final StreamController<List<Device>> _controller;
+  final _abort = Completer<void>();
+  StreamSubscription<String>? _lines;
+  Timer? _silence;
+  final _data = <String>[];
+
+  Stream<List<Device>> get stream => _controller.stream;
+
+  Future<void> _open() async {
+    final request = http.AbortableRequest(
+      'GET',
+      _api.baseUrl.resolve('/devices/events'),
+      abortTrigger: _abort.future,
+    )..headers['accept'] = 'text/event-stream';
+    final http.StreamedResponse response;
+    try {
+      response = await _api.client.send(request).timeout(_api.timeout);
+    } on TimeoutException {
+      return _fail(const SidecarUnreachableException());
+    } on http.ClientException {
+      return _fail(const SidecarUnreachableException());
+    }
+    if (_controller.isClosed) return;
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      return _failWith(response);
+    }
+    _resetSilence();
+    _lines = response.stream
+        .map((chunk) {
+          _resetSilence();
+          return chunk;
+        })
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen(
+          _onLine,
+          onError: (Object error) => _fail(switch (error) {
+            FormatException() => HttpSidecarApi._unexpectedResponse,
+            _ => const SidecarUnreachableException(),
+          }),
+          onDone: _end,
+        );
+  }
+
+  Future<void> _failWith(http.StreamedResponse streamed) async {
+    try {
+      final response = await http.Response.fromStream(streamed)
+          .timeout(_api.timeout);
+      _fail(SidecarResponseException(_api._errorMessage(response)));
+    } on TimeoutException {
+      _fail(const SidecarUnreachableException());
+    } on http.ClientException {
+      _fail(const SidecarUnreachableException());
+    }
+  }
+
+  void _onLine(String line) {
+    if (line.isEmpty) return _dispatch();
+    if (line.startsWith('data:')) {
+      final value = line.substring(5);
+      _data.add(value.startsWith(' ') ? value.substring(1) : value);
+    }
+  }
+
+  void _dispatch() {
+    if (_data.isEmpty) return;
+    final text = _data.join('\n');
+    _data.clear();
+    try {
+      _controller.add(_api._parseDevices(jsonDecode(text)));
+    } on FormatException {
+      _fail(HttpSidecarApi._unexpectedResponse);
+    } on SidecarResponseException catch (error) {
+      _fail(error);
+    }
+  }
+
+  void _resetSilence() {
+    _silence?.cancel();
+    _silence = Timer(
+      _api.silenceLimit,
+      () => _fail(const SidecarUnreachableException()),
+    );
+  }
+
+  void _fail(SidecarException error) {
+    if (_controller.isClosed) return;
+    _controller.addError(error);
+    _end();
+  }
+
+  void _end() {
+    if (_controller.isClosed) return;
+    unawaited(_close());
+    unawaited(_controller.close());
+  }
+
+  Future<void> _close() async {
+    _silence?.cancel();
+    if (!_abort.isCompleted) _abort.complete();
+    await _lines?.cancel();
   }
 }
