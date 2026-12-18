@@ -2,13 +2,13 @@
 
 ## Context
 
-ADR-0003 says: Remix when it has the control and its layout fits, otherwise Naked UI for the behavior and Mix for the look. Remix has an icon button and a tooltip, but no selectable row.
+ADR-0004 says: Remix when it has the control and its layout fits, otherwise Naked UI for the behavior and Mix for the look. Remix has an icon button and a tooltip, but no selectable row.
 
 ## Decisions
 
 ### D1: Refresh is a Naked UI button with a Remix tooltip
 
-`RemixIconButton` requires a semantic label. With the tooltip, Windows reads the button as "Refresh devices. Refresh devices", where the Material button had the tooltip only. So, as ADR-0003 allows when Remix doesn't fit, `AppIconButton` is a `NakedButton` inside a `RemixTooltip`, drawn by a Mix `StyleBuilder` with a Remix `IconButtonStyler`.
+`RemixIconButton` requires a semantic label. With the tooltip, Windows reads the button as "Refresh devices. Refresh devices", where the Material button had the tooltip only. So, as ADR-0004 allows when Remix doesn't fit, `AppIconButton` is a `NakedButton` inside a `RemixTooltip`, drawn by a Mix `StyleBuilder` with a Remix `IconButtonStyler`.
 
 ### D2: The row is a `NakedButton` with a Mix `StyleBuilder`
 

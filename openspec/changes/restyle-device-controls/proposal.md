@@ -2,7 +2,7 @@
 
 ## Why
 
-`adopt-mix-remix-styling` moved the app to Mix tokens and Remix buttons, but left two controls of the Devices section as Material: the selectable device row (`Material` and `InkWell`) and the refresh `IconButton`. They don't follow ADR-0003, they style their states apart from the tokens, and the row has no visible keyboard focus.
+`adopt-mix-remix-styling` moved the app to Mix tokens and Remix buttons, but left two controls of the Devices section as Material: the selectable device row (`Material` and `InkWell`) and the refresh `IconButton`. They don't follow ADR-0004, they style their states apart from the tokens, and the row has no visible keyboard focus.
 
 ## What Changes
 
