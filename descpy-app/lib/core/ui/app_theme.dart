@@ -46,6 +46,9 @@ class AppTheme extends StatelessWidget {
         $text: colors.onSurface,
         $textMuted: colors.onSurfaceVariant,
         $outline: colors.outline,
+        $softOutline: colors.outlineVariant,
+        $card: colors.surfaceContainer,
+        $selectedCard: colors.secondaryContainer,
         $danger: colors.error,
         ...switch (theme.brightness) {
           Brightness.light => _lightStatusColors,
@@ -58,6 +61,7 @@ class AppTheme extends StatelessWidget {
         $titleText: texts.titleMedium!,
         $bodyText: texts.bodyMedium!,
         $labelText: texts.labelLarge!,
+        $smallText: texts.bodySmall!,
       },
       spaces: {$spaceSmall: 8, $spaceMedium: 16},
       child: child,

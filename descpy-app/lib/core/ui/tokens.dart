@@ -8,6 +8,9 @@ const $onAccent = ColorToken('onAccent');
 const $text = ColorToken('text');
 const $textMuted = ColorToken('textMuted');
 const $outline = ColorToken('outline');
+const $softOutline = ColorToken('softOutline');
+const $card = ColorToken('card');
+const $selectedCard = ColorToken('selectedCard');
 const $danger = ColorToken('danger');
 const $ready = ColorToken('ready');
 const $issue = ColorToken('issue');
@@ -19,6 +22,7 @@ const $headingText = TextStyleToken('headingText');
 const $titleText = TextStyleToken('titleText');
 const $bodyText = TextStyleToken('bodyText');
 const $labelText = TextStyleToken('labelText');
+const $smallText = TextStyleToken('smallText');
 
 const $spaceSmall = SpaceToken('spaceSmall');
 const $spaceMedium = SpaceToken('spaceMedium');

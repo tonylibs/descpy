@@ -8,15 +8,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:mix/mix.dart';
 
-class OpenMirrorButton extends ConsumerWidget {
-  const OpenMirrorButton({super.key});
+/// Mirrors the device with this serial, and shows how the last launch went.
+class MirrorButton extends ConsumerWidget {
+  const MirrorButton(this.serial, {super.key});
+
+  final String serial;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final canMirror = ref.watch(canMirrorProvider);
-    final launch = ref.watch(mirrorLaunchProvider);
+    final launch = ref.watch(mirrorLaunchProvider(serial));
     final (text, color) = switch (launch) {
-      null => ('', $textMuted),
+      null => (null, $textMuted),
       AsyncLoading() => ('launching…', $textMuted),
       AsyncError(:final error) => (errorMessage(error), $danger),
       AsyncData() => ('launched', $accent),
@@ -24,22 +27,23 @@ class OpenMirrorButton extends ConsumerWidget {
 
     // Wraps so that the message moves below the button in a narrow window.
     return Wrap(
-      spacing: 16,
+      spacing: 12,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         AppButton(
-          label: 'Open mirror',
+          label: 'Mirror',
           leadingIcon: Icons.screen_share_outlined,
           style: primaryButtonStyle,
           onPressed: canMirror && launch is! AsyncLoading
-              ? ref.read(mirrorLaunchProvider.notifier).launch
+              ? ref.read(mirrorLaunchProvider(serial).notifier).launch
               : null,
         ),
-        StyledText(
-          text,
-          style: TextStyler().style($bodyText.mix()).color(color()),
-        ),
+        if (text != null)
+          StyledText(
+            text,
+            style: TextStyler().style($bodyText.mix()).color(color()),
+          ),
       ],
     );
   }

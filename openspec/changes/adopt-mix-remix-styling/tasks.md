@@ -25,6 +25,7 @@ Work test-first: write each test, see it fail, then implement. All work is in `d
 - [x] 4.1 Restyle `HealthStatus`, `HealthBanner`, `ServiceDownView` and the header in `HealthShell` with tokens (design D6); verify that the existing tests pass unchanged, including the banner announcement
 - [x] 4.2 Delete `status_colors.dart`; verify that `flutter analyze` is clean, and that a search of `lib/features/` finds no `Color(0x`, `Colors.`, `Theme.of` or `StatusColors`
 - [x] 4.3 Verify with widget tests that the healthy page, the banner and the service-down view meet `textContrastGuideline` in light and dark mode
+- [x] 4.4 After merging `list-devices` from `main`: give `MirrorButton` the `AppButton` and its message tokens, and move the colors and text of `DeviceTile` and `DevicesSection` to tokens (adds `$card`, `$selectedCard`, `$softOutline` and `$smallText`); verify that the device tests from `main` pass with only the test helpers changed, and that the contrast tests now cover the device list
 
 ## 5. Integration checks
 

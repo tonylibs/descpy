@@ -24,7 +24,7 @@ void main() {
 
     expect(find.text('Checking…'), findsOneWidget);
     expect(find.text(bannerTitle), findsNothing);
-    expect(isButtonEnabled(tester, 'Open mirror'), isFalse);
+    expect(find.text('Mirror'), findsNothing);
 
     api.healthGate!.complete();
     await tester.pumpAndSettle();
@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Ready'), findsOneWidget);
     expect(find.text(bannerTitle), findsNothing);
     expect(find.text('Retry'), findsNothing);
-    expect(isButtonEnabled(tester, 'Open mirror'), isTrue);
+    expect(isButtonEnabled(tester, 'Mirror'), isTrue);
   });
 
   testWidgets('explains a problem and keeps the page visible', (tester) async {
@@ -50,7 +50,7 @@ void main() {
     expect(find.text(missing.reason), findsOneWidget);
     expect(find.text(missing.hint), findsOneWidget);
     expect(isButtonEnabled(tester, 'Retry'), isTrue);
-    expect(isButtonEnabled(tester, 'Open mirror'), isFalse);
+    expect(find.text('Mirror'), findsNothing);
   });
 
   testWidgets('announces the banner to screen readers', (tester) async {
@@ -82,7 +82,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('500'), findsNothing);
-    expect(isButtonEnabled(tester, 'Open mirror'), isFalse);
+    expect(find.text('Mirror'), findsNothing);
   });
 
   testWidgets('shows a problem when the API client cannot be created', (
@@ -103,7 +103,7 @@ void main() {
     expect(find.text(serviceDown), findsOneWidget);
     expect(isButtonEnabled(tester, 'Retry'), isTrue);
     expect(find.text('descpy'), findsOneWidget);
-    for (final text in ['Ready', 'Issue', bannerTitle, 'Open mirror']) {
+    for (final text in ['Ready', 'Issue', bannerTitle, 'Devices']) {
       expect(find.text(text), findsNothing, reason: text);
     }
   });
@@ -130,7 +130,7 @@ void main() {
 
     expect(find.text('Ready'), findsOneWidget);
     expect(find.text(bannerTitle), findsNothing);
-    expect(isButtonEnabled(tester, 'Open mirror'), isTrue);
+    expect(isButtonEnabled(tester, 'Mirror'), isTrue);
   });
 
   testWidgets('keeps the service-down view until Retry succeeds', (

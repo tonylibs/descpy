@@ -30,7 +30,7 @@ Out of scope:
 
 ## Impact
 
-- **App code**: a new `lib/core/ui/` folder, and changes to `app.dart`, `features/health/` and `OpenMirrorButton`. `status_colors.dart` is deleted.
+- **App code**: a new `lib/core/ui/` folder, and changes to `app.dart`, `features/health/` and `OpenMirrorButton`, which `list-devices` renamed to `MirrorButton`. `status_colors.dart` is deleted. After merging `list-devices`, the colors and text of `features/devices/` also come from tokens, while its selectable row and refresh button stay Material for now.
 - **Tests**: the `isButtonEnabled` helper looks for Material buttons, so it has to change. The existing widget tests otherwise stay as they are and show that behavior is preserved.
 - **Dependencies**: `mix`, and `remix` pinned to a release candidate. No code generation.
 - **API**: none.

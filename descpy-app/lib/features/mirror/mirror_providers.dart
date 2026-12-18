@@ -4,14 +4,18 @@ import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 
-/// State of the last "Open mirror" click; null until the first one, and again
-/// after readiness changes.
-final mirrorLaunchProvider =
-    NotifierProvider<MirrorLaunchNotifier, AsyncValue<void>?>(
+/// State of the last "Mirror" click for the device with the given serial; null
+/// until the first one, and again after readiness changes.
+final mirrorLaunchProvider = NotifierProvider.autoDispose
+    .family<MirrorLaunchNotifier, AsyncValue<void>?, String>(
       MirrorLaunchNotifier.new,
     );
 
 class MirrorLaunchNotifier extends Notifier<AsyncValue<void>?> {
+  MirrorLaunchNotifier(this.serial);
+
+  final String serial;
+
   @override
   AsyncValue<void>? build() {
     // Rebuilds on a change, so that an outdated launch message disappears.
@@ -24,9 +28,9 @@ class MirrorLaunchNotifier extends Notifier<AsyncValue<void>?> {
     final ref = this.ref;
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
-      () => ref.read(sidecarApiProvider).openMirror(),
+      () => ref.read(sidecarApiProvider).openMirror(serial),
     );
-    // Readiness changed meanwhile, so this result is outdated.
+    // Readiness changed or the device is gone, so this result is outdated.
     if (!ref.mounted) return;
     state = result;
     if (result.hasError) ref.invalidate(healthProvider);

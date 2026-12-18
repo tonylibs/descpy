@@ -1,5 +1,5 @@
 import 'package:descpy_app/core/ui/tokens.dart';
-import 'package:descpy_app/features/mirror/mirror_screen.dart';
+import 'package:descpy_app/features/devices/devices_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +18,7 @@ void main() {
       useSystemBrightness(tester, brightness);
       await pumpApp(tester, FakeSidecarApi());
 
-      final context = tester.element(find.byType(MirrorScreen));
+      final context = tester.element(find.byType(DevicesSection));
       final theme = Theme.of(context);
       expect(theme.brightness, brightness);
       expect($accent.resolve(context), theme.colorScheme.primary);
@@ -31,7 +31,7 @@ void main() {
   testWidgets('follows the system mode while the app is open', (tester) async {
     useSystemBrightness(tester, Brightness.light);
     await pumpApp(tester, FakeSidecarApi());
-    final context = tester.element(find.byType(MirrorScreen));
+    final context = tester.element(find.byType(DevicesSection));
     final lightAccent = $accent.resolve(context);
 
     useSystemBrightness(tester, Brightness.dark);
@@ -47,7 +47,7 @@ void main() {
 
     late Color issue;
     final dialog = showDialog<void>(
-      context: tester.element(find.byType(MirrorScreen)),
+      context: tester.element(find.byType(DevicesSection)),
       builder: (context) {
         issue = $issue.resolve(context);
         return const SizedBox();
@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(issue, lightIssue);
-    Navigator.of(tester.element(find.byType(MirrorScreen))).pop();
+    Navigator.of(tester.element(find.byType(DevicesSection))).pop();
     await dialog;
   });
 }

@@ -1,4 +1,5 @@
 import functools
+import json
 import logging
 
 import pytest
@@ -83,6 +84,31 @@ def test_hanging_tool_is_unhealthy(client, use_manifest, fake_executable, monkey
     monkeypatch.setattr(health, "get_scrcpy_version", short_check)
     use_manifest(binary=fake_executable(sleep=True))
     assert client.get("/health").json() == NOT_WORKING
+
+
+def test_missing_adb_is_unhealthy(client, use_manifest, fake_executable, caplog):
+    scrcpy = {"path": str(fake_executable())}
+    use_manifest(content=json.dumps({"scrcpy": scrcpy}))
+    assert client.get("/health").json() == MISSING
+    [record] = warnings(caplog)
+    assert "adb unavailable: manifest missing adb.path" in record.getMessage()
+
+
+@pytest.mark.parametrize(
+    "version",
+    [
+        pytest.param({"output": "private output", "exit_code": 9}, id="non-zero-exit"),
+        pytest.param({"output": "private output"}, id="unrecognized-output"),
+    ],
+)
+def test_failing_adb_is_unhealthy_without_details(
+    client, use_manifest, fake_executable, fake_adb, version
+):
+    use_manifest(binary=fake_executable(), adb=fake_adb(version=version))
+    response = client.get("/health")
+    assert response.json() == NOT_WORKING
+    for detail in ("scrcpy", "adb", "9", "private output"):
+        assert detail not in response.text
 
 
 def test_every_tool_error_has_user_facing_text():
