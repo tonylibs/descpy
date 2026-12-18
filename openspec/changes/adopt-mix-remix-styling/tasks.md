@@ -10,7 +10,7 @@ Work test-first: write each test, see it fail, then implement. All work is in `d
 ## 2. Tokens and theme
 
 - [x] 2.1 Add `core/ui/tokens.dart` and `core/ui/app_theme.dart` with `AppTheme` (design D3), and use it in `app.dart`; verify with widget tests that tokens have the right values in light and dark mode, that they change when the system mode changes while the app is open, and that they are available in a dialog
-- [x] 2.2 Write ADR-0003 in `docs/adr/` for Mix, Remix and Naked UI (design D1, D2 and D4), and add it to the index; verify that the index link opens it
+- [x] 2.2 Write ADR-0004 in `docs/adr/` for Mix, Remix and Naked UI (design D1, D2 and D4), and add it to the index; verify that the index link opens it
 - [x] 2.3 Add the rules to `AGENTS.md`: which library to use when, tokens instead of raw colors in features, and no `withMaterial`, `.onDark()` or `.onLight()`. Add `core/ui/` to the layout in `descpy-app/README.md`; verify that both match the code
 
 ## 3. Buttons

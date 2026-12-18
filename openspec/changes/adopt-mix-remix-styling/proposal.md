@@ -34,4 +34,4 @@ Out of scope:
 - **Tests**: the `isButtonEnabled` helper looks for Material buttons, so it has to change. The existing widget tests otherwise stay as they are and show that behavior is preserved.
 - **Dependencies**: `mix`, and `remix` pinned to a release candidate. No code generation.
 - **API**: none.
-- **Docs**: a new ADR-0003, `AGENTS.md` and `descpy-app/README.md`.
+- **Docs**: a new ADR-0004, `AGENTS.md` and `descpy-app/README.md`.

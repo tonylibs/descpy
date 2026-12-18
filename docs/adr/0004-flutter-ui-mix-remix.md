@@ -1,4 +1,4 @@
-# ADR-0003: Style the Flutter app with Mix, and build controls on Remix
+# ADR-0004: Style the Flutter app with Mix, and build controls on Remix
 
 **Date**: 2026-12-18
 **Status**: accepted
