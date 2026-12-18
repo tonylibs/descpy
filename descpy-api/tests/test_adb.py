@@ -168,8 +168,8 @@ async def test_devices_that_are_not_ready_are_not_asked(fake_adb, spawned):
         "5E6F                   offline product:x model:Moto_G device:y transport_id:2",
     )
     assert await list_devices(binary) == [
-        Device(name="R5CT1234", serial="R5CT1234", state=DeviceState.UNAUTHORIZED),
         Device(name="Moto G", serial="5E6F", state=DeviceState.OFFLINE),
+        Device(name="R5CT1234", serial="R5CT1234", state=DeviceState.UNAUTHORIZED),
     ]
     assert [args[0][1:] for args, _kwargs, _process in spawned] == [["devices", "-l"]]
 
@@ -185,3 +185,12 @@ async def test_hanging_listing_raises(fake_adb, monkeypatch):
     monkeypatch.setattr(adb, "LIST_TIMEOUT_SECONDS", 0.05)
     with pytest.raises(ToolExecutionError, match="timed out"):
         await list_devices(fake_adb(devices={"sleep": True}))
+
+
+@pytest.mark.anyio
+async def test_devices_are_listed_by_serial(fake_adb):
+    binary = fake_adb(
+        "5E6F                   offline transport_id:2",
+        "1A2B3C4D               unauthorized transport_id:1",
+    )
+    assert [device.serial for device in await list_devices(binary)] == ["1A2B3C4D", "5E6F"]

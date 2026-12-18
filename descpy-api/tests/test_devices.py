@@ -20,8 +20,8 @@ def test_lists_devices_in_each_state(client, use_manifest, fake_adb):
     assert response.json() == {
         "devices": [
             {"name": "Work phone", "serial": "1A2B3C4D", "state": "ready"},
-            {"name": "R5CT1234", "serial": "R5CT1234", "state": "unauthorized"},
             {"name": "Moto G", "serial": "5E6F", "state": "offline"},
+            {"name": "R5CT1234", "serial": "R5CT1234", "state": "unauthorized"},
         ]
     }
 
