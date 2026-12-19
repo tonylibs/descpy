@@ -7,8 +7,9 @@ from pathlib import Path
 import pytest
 
 from descpy_api.config import Settings
-from descpy_api.tools.adb_tracker import DeviceFeed
-from descpy_api.tools.scrcpy import launch_scrcpy
+from descpy_api.infrastructure.adb.tracker import DeviceFeed
+from descpy_api.infrastructure.core.process_runner import ProcessRunner
+from descpy_api.infrastructure.scrcpy.adapter import launch_scrcpy
 
 HANG_TEST_LAUNCHES = 5
 
@@ -48,7 +49,7 @@ def test_real_adb_on_path_lists_devices(client, use_settings):
 @pytest.mark.anyio
 @pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
 async def test_real_adb_on_path_reports_device_changes():
-    feed = await DeviceFeed.open(Path(shutil.which("adb")))
+    feed = await DeviceFeed.open(ProcessRunner(), Path(shutil.which("adb")))
     try:
         devices = await asyncio.wait_for(feed.next(), 10)
         assert devices is not None
@@ -72,7 +73,9 @@ async def test_real_scrcpy_exits_after_failed_connection(spawned):
     scrcpy, adb = Path(shutil.which("scrcpy")), Path(shutil.which("adb"))
     try:
         for _ in range(HANG_TEST_LAUNCHES):
-            await launch_scrcpy(scrcpy, ["--serial=descpy-no-such-device"], adb=adb)
+            await launch_scrcpy(
+                ProcessRunner(), scrcpy, ["--serial=descpy-no-such-device"], adb=adb
+            )
             process = spawned[-1][2]
             assert process.wait(timeout=15) == 1
     except subprocess.TimeoutExpired:

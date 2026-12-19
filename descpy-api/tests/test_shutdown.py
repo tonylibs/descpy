@@ -12,7 +12,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from descpy_api.shutdown import end_on_shutdown, end_streams_on_shutdown
+from descpy_api.api.shutdown import end_on_shutdown, end_streams_on_shutdown
 
 SERVE_APP = Path(__file__).with_name("serve_app.py")
 READY_LINE = "1A2B3C4D       device product:shiba model:Pixel_8 device:shiba transport_id:1"

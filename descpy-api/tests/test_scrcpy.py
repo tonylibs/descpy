@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import time
@@ -5,10 +6,18 @@ from pathlib import Path
 
 import pytest
 
-from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
-from descpy_api.tools.scrcpy import get_scrcpy_version, launch_scrcpy, parse_version
+from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.domain.scrcpy.entities import ScrcpyVersion
+from descpy_api.infrastructure.core.process_runner import ProcessRunner
+from descpy_api.infrastructure.scrcpy.adapter import (
+    ScrcpyAdapter,
+    get_scrcpy_version,
+    launch_scrcpy,
+    parse_version,
+)
 
 ADB = Path("tools/adb.exe")
+RUNNER = ProcessRunner()
 REAL_SCRCPY_5_OUTPUT = (
     "scrcpy 5.0 <https://github.com/Genymobile/scrcpy>\n"
     "\n"
@@ -40,14 +49,23 @@ def test_parse_version_rejects_unrecognized_output(output):
 @pytest.mark.anyio
 async def test_run_returns_version_and_resolved_path(fake_executable):
     path = fake_executable("scrcpy 5.0\ndependencies")
-    result = await get_scrcpy_version(path)
+    result = await get_scrcpy_version(RUNNER, path)
     assert result.version == "5.0"
     assert result.path == path.resolve()
 
 
 @pytest.mark.anyio
+async def test_adapter_uses_the_binary_of_the_manifest(fake_executable, tmp_path):
+    path = fake_executable("scrcpy 5.0")
+    manifest = tmp_path / "tools.json"
+    manifest.write_text(json.dumps({"scrcpy": {"path": str(path)}}))
+    result = await ScrcpyAdapter(ProcessRunner(manifest)).get_version()
+    assert result == ScrcpyVersion(version="5.0", path=path.resolve())
+
+
+@pytest.mark.anyio
 async def test_run_hides_console_and_closes_stdin(fake_executable, spawned):
-    await get_scrcpy_version(fake_executable())
+    await get_scrcpy_version(RUNNER, fake_executable())
     [(args, kwargs, _process)] = spawned
     assert args[0][1:] == ["--version"]
     assert kwargs["stdin"] == subprocess.DEVNULL
@@ -59,13 +77,13 @@ async def test_run_hides_console_and_closes_stdin(fake_executable, spawned):
 @pytest.mark.anyio
 async def test_run_nonzero_exit_raises_with_status(fake_executable):
     with pytest.raises(ToolExecutionError, match="exit status 7"):
-        await get_scrcpy_version(fake_executable("private output", exit_code=7))
+        await get_scrcpy_version(RUNNER, fake_executable("private output", exit_code=7))
 
 
 @pytest.mark.anyio
 async def test_run_timeout_raises_and_kills_process(fake_executable, spawned):
     with pytest.raises(ToolExecutionError, match="timed out"):
-        await get_scrcpy_version(fake_executable(sleep=True), timeout=0.05)
+        await get_scrcpy_version(RUNNER, fake_executable(sleep=True), timeout=0.05)
     [(_args, _kwargs, process)] = spawned
     assert process.poll() is not None
 
@@ -73,18 +91,18 @@ async def test_run_timeout_raises_and_kills_process(fake_executable, spawned):
 @pytest.mark.anyio
 async def test_run_unstartable_binary_raises_unavailable(tmp_path):
     with pytest.raises(ToolUnavailableError, match="unavailable"):
-        await get_scrcpy_version(tmp_path / "missing.exe")
+        await get_scrcpy_version(RUNNER, tmp_path / "missing.exe")
 
 
 @pytest.mark.anyio
 async def test_run_unrecognized_output_raises(fake_executable):
     with pytest.raises(ToolExecutionError, match="could not be parsed"):
-        await get_scrcpy_version(fake_executable("hello"))
+        await get_scrcpy_version(RUNNER, fake_executable("hello"))
 
 
 @pytest.mark.anyio
 async def test_launch_returns_while_process_is_running(fake_executable, spawned):
-    await launch_scrcpy(fake_executable(sleep=True), ["--max-size=1024"], adb=ADB)
+    await launch_scrcpy(RUNNER, fake_executable(sleep=True), ["--max-size=1024"], adb=ADB)
     [(args, _kwargs, process)] = spawned
     assert process.poll() is None
     assert args[0][1:] == ["--max-size=1024"]
@@ -92,7 +110,7 @@ async def test_launch_returns_while_process_is_running(fake_executable, spawned)
 
 @pytest.mark.anyio
 async def test_launch_hides_console_and_detaches_streams(fake_executable, spawned):
-    await launch_scrcpy(fake_executable(), [], adb=ADB)
+    await launch_scrcpy(RUNNER, fake_executable(), [], adb=ADB)
     [(_args, kwargs, _process)] = spawned
     # Nobody reads the output, so a pipe would eventually block scrcpy.
     for stream in ("stdin", "stdout", "stderr"):
@@ -106,7 +124,7 @@ async def test_launch_disables_sdl_device_detection(fake_executable, spawned, mo
     # With detection on, scrcpy can hang instead of exiting (see ADR-0003).
     monkeypatch.setenv("SDL_WINDOWS_DETECT_DEVICE_HOTPLUG", "1")
     monkeypatch.setenv("DESCPY_TEST_INHERITED", "kept")
-    await launch_scrcpy(fake_executable(), [], adb=ADB)
+    await launch_scrcpy(RUNNER, fake_executable(), [], adb=ADB)
     [(_args, kwargs, _process)] = spawned
     assert kwargs["env"]["SDL_WINDOWS_DETECT_DEVICE_HOTPLUG"] == "0"
     assert kwargs["env"]["DESCPY_TEST_INHERITED"] == "kept"
@@ -116,7 +134,7 @@ async def test_launch_disables_sdl_device_detection(fake_executable, spawned, mo
 async def test_launch_makes_scrcpy_use_the_given_adb(fake_executable, spawned, monkeypatch):
     monkeypatch.setenv("ADB", "other-adb")
     monkeypatch.setenv("DESCPY_TEST_MARKER", "kept")
-    await launch_scrcpy(fake_executable(), [], adb=ADB)
+    await launch_scrcpy(RUNNER, fake_executable(), [], adb=ADB)
     [(_args, kwargs, _process)] = spawned
     assert kwargs["env"]["ADB"] == str(ADB.resolve())
     assert kwargs["env"]["DESCPY_TEST_MARKER"] == "kept"
@@ -124,7 +142,7 @@ async def test_launch_makes_scrcpy_use_the_given_adb(fake_executable, spawned, m
 
 @pytest.mark.anyio
 async def test_launch_reaps_process_after_it_exits(fake_executable, spawned):
-    await launch_scrcpy(fake_executable(), [], adb=ADB)
+    await launch_scrcpy(RUNNER, fake_executable(), [], adb=ADB)
     [(_args, _kwargs, process)] = spawned
     # `returncode` is only set by a wait or poll, and this test makes neither.
     deadline = time.monotonic() + 10
@@ -136,4 +154,4 @@ async def test_launch_reaps_process_after_it_exits(fake_executable, spawned):
 @pytest.mark.anyio
 async def test_launch_unstartable_binary_raises_unavailable(tmp_path):
     with pytest.raises(ToolUnavailableError, match="could not be started"):
-        await launch_scrcpy(tmp_path / "missing.exe", [], adb=ADB)
+        await launch_scrcpy(RUNNER, tmp_path / "missing.exe", [], adb=ADB)

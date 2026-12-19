@@ -2,17 +2,18 @@ import logging
 
 import pytest
 
-from descpy_api.tools import adb
-from descpy_api.tools.adb import (
+from descpy_api.domain.devices.entities import Device, DeviceState
+from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.infrastructure.adb import adapter
+from descpy_api.infrastructure.adb.adapter import (
     AttachedDevice,
-    Device,
-    DeviceState,
     get_adb_version,
     list_devices,
     parse_devices,
 )
-from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
+RUNNER = ProcessRunner()
 USB_LINE = (
     "1A2B3C4D               device usb:1-1 product:shiba model:Pixel_8 device:shiba transport_id:1"
 )
@@ -30,32 +31,32 @@ def attached(serial, state=DeviceState.READY, model=None):
 
 @pytest.mark.anyio
 async def test_version_is_parsed(fake_adb):
-    assert await get_adb_version(fake_adb()) == "1.0.41"
+    assert await get_adb_version(RUNNER, fake_adb()) == "1.0.41"
 
 
 @pytest.mark.anyio
 @pytest.mark.parametrize("output", ["", "hello", "hello\nAndroid Debug Bridge version 1.0.41"])
 async def test_unrecognized_version_output_raises(fake_adb, output):
     with pytest.raises(ToolExecutionError, match="could not be parsed"):
-        await get_adb_version(fake_adb(version={"output": output}))
+        await get_adb_version(RUNNER, fake_adb(version={"output": output}))
 
 
 @pytest.mark.anyio
 async def test_failing_version_command_raises(fake_adb):
     with pytest.raises(ToolExecutionError, match="adb version command failed with exit status 7"):
-        await get_adb_version(fake_adb(version={"output": "private", "exit_code": 7}))
+        await get_adb_version(RUNNER, fake_adb(version={"output": "private", "exit_code": 7}))
 
 
 @pytest.mark.anyio
 async def test_hanging_version_command_raises(fake_adb):
     with pytest.raises(ToolExecutionError, match="timed out"):
-        await get_adb_version(fake_adb(version={"sleep": True}), timeout=0.05)
+        await get_adb_version(RUNNER, fake_adb(version={"sleep": True}), timeout=0.05)
 
 
 @pytest.mark.anyio
 async def test_unstartable_adb_is_unavailable(tmp_path):
     with pytest.raises(ToolUnavailableError, match="adb unavailable"):
-        await get_adb_version(tmp_path / "missing.exe")
+        await get_adb_version(RUNNER, tmp_path / "missing.exe")
 
 
 @pytest.mark.parametrize(
@@ -133,7 +134,7 @@ async def test_ready_devices_use_their_own_names(fake_adb):
         WIFI_LINE,
         names={"1A2B3C4D": {"output": "Work phone"}, WIFI_SERIAL: {"output": "Galaxy S25"}},
     )
-    assert await list_devices(binary) == [
+    assert await list_devices(RUNNER, binary) == [
         Device(name="Work phone", serial="1A2B3C4D", state=DeviceState.READY),
         Device(name="Galaxy S25", serial=WIFI_SERIAL, state=DeviceState.READY),
     ]
@@ -150,14 +151,14 @@ async def test_ready_devices_use_their_own_names(fake_adb):
     ],
 )
 async def test_name_falls_back_to_the_model(fake_adb, monkeypatch, reply):
-    monkeypatch.setattr(adb, "NAME_TIMEOUT_SECONDS", 0.5)
-    [device] = await list_devices(fake_adb(USB_LINE, names={"1A2B3C4D": reply}))
+    monkeypatch.setattr(adapter, "NAME_TIMEOUT_SECONDS", 0.5)
+    [device] = await list_devices(RUNNER, fake_adb(USB_LINE, names={"1A2B3C4D": reply}))
     assert device.name == "Pixel 8"
 
 
 @pytest.mark.anyio
 async def test_name_falls_back_to_the_serial_without_a_model(fake_adb):
-    [device] = await list_devices(fake_adb("1A2B3C4D               device transport_id:1"))
+    [device] = await list_devices(RUNNER, fake_adb("1A2B3C4D               device transport_id:1"))
     assert device.name == "1A2B3C4D"
 
 
@@ -167,7 +168,7 @@ async def test_devices_that_are_not_ready_are_not_asked(fake_adb, spawned):
         "R5CT1234               unauthorized transport_id:1",
         "5E6F                   offline product:x model:Moto_G device:y transport_id:2",
     )
-    assert await list_devices(binary) == [
+    assert await list_devices(RUNNER, binary) == [
         Device(name="Moto G", serial="5E6F", state=DeviceState.OFFLINE),
         Device(name="R5CT1234", serial="R5CT1234", state=DeviceState.UNAUTHORIZED),
     ]
@@ -177,14 +178,14 @@ async def test_devices_that_are_not_ready_are_not_asked(fake_adb, spawned):
 @pytest.mark.anyio
 async def test_failing_listing_raises(fake_adb):
     with pytest.raises(ToolExecutionError, match="adb devices command failed with exit status 1"):
-        await list_devices(fake_adb(devices={"output": "private", "exit_code": 1}))
+        await list_devices(RUNNER, fake_adb(devices={"output": "private", "exit_code": 1}))
 
 
 @pytest.mark.anyio
 async def test_hanging_listing_raises(fake_adb, monkeypatch):
-    monkeypatch.setattr(adb, "LIST_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(adapter, "LIST_TIMEOUT_SECONDS", 0.05)
     with pytest.raises(ToolExecutionError, match="timed out"):
-        await list_devices(fake_adb(devices={"sleep": True}))
+        await list_devices(RUNNER, fake_adb(devices={"sleep": True}))
 
 
 @pytest.mark.anyio
@@ -193,4 +194,4 @@ async def test_devices_are_listed_by_serial(fake_adb):
         "5E6F                   offline transport_id:2",
         "1A2B3C4D               unauthorized transport_id:1",
     )
-    assert [device.serial for device in await list_devices(binary)] == ["1A2B3C4D", "5E6F"]
+    assert [device.serial for device in await list_devices(RUNNER, binary)] == ["1A2B3C4D", "5E6F"]

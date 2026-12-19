@@ -2,18 +2,17 @@ import json
 import shutil
 from pathlib import Path
 
-from descpy_api.config import Settings
-from descpy_api.tools.errors import ToolUnavailableError
+from descpy_api.domain.errors import ToolUnavailableError
 
 
-def resolve_tool(name: str, settings: Settings) -> Path:
+def resolve_tool(name: str, manifest: Path | None) -> Path:
     """Return the absolute path of a tool binary.
 
-    A configured manifest is authoritative: there is no PATH fallback when it is set.
+    A manifest is authoritative: there is no PATH fallback when one is given.
     """
-    if settings.tools_manifest is None:
+    if manifest is None:
         return _resolve_from_path(name)
-    return _resolve_from_manifest(name, settings.tools_manifest)
+    return _resolve_from_manifest(name, manifest)
 
 
 def _resolve_from_path(name: str) -> Path:

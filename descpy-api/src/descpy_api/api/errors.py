@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from descpy_api.tools.errors import ToolError, ToolExecutionError, ToolUnavailableError
+from descpy_api.domain.errors import ToolError, ToolExecutionError, ToolUnavailableError
 
 
 class ToolErrorResponse(BaseModel):

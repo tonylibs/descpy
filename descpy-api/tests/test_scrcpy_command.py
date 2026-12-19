@@ -10,14 +10,14 @@ from types import SimpleNamespace
 import pytest
 from scrcpy_inventory import OPTIONS, SWITCH_FIELDS, expected_arg, field_name, sample_value
 
-from descpy_api.tools import scrcpy_command
-from descpy_api.tools.scrcpy import NO_WINDOW_FLAGS
-from descpy_api.tools.scrcpy_command import (
+from descpy_api.domain.scrcpy.options import SCRCPY_CLI_VERSION, ScrcpyOptions
+from descpy_api.infrastructure.core.process_runner import NO_WINDOW_FLAGS
+from descpy_api.infrastructure.scrcpy import command as command_module
+from descpy_api.infrastructure.scrcpy.command import (
     build_scrcpy_args,
     build_scrcpy_command,
     format_scrcpy_command,
 )
-from descpy_api.tools.scrcpy_options import SCRCPY_CLI_VERSION, ScrcpyOptions
 
 TEXT_VALUES = [
     "",
@@ -146,7 +146,7 @@ def test_windows_format_examples():
 
 @pytest.mark.parametrize("host,platform", [("win32", "windows"), ("linux", "posix")])
 def test_formatter_defaults_to_host(monkeypatch, host, platform):
-    monkeypatch.setattr(scrcpy_command, "sys", SimpleNamespace(platform=host))
+    monkeypatch.setattr(command_module, "sys", SimpleNamespace(platform=host))
     args = ["scrcpy", "--window-title=My phone"]
     assert format_scrcpy_command(args) == format_scrcpy_command(args, platform=platform)
 

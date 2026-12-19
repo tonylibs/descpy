@@ -3,39 +3,18 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 from fastapi.sse import EventSourceResponse
-from pydantic import BaseModel, ConfigDict
 
-from descpy_api.config import Settings, get_settings
-from descpy_api.routers.errors import ToolErrorResponse
-from descpy_api.routers.web_pages import WEB_PAGE_RESPONSES, reject_web_pages
-from descpy_api.shutdown import end_on_shutdown
-from descpy_api.tools.adb import Device, DeviceState, list_devices
-from descpy_api.tools.adb_tracker import DeviceFeed
-from descpy_api.tools.resolver import resolve_tool
+from descpy_api.api.deps import get_process_runner
+from descpy_api.api.errors import ToolErrorResponse
+from descpy_api.api.schemas.devices import DevicesResponse
+from descpy_api.api.shutdown import end_on_shutdown
+from descpy_api.api.web_pages import WEB_PAGE_RESPONSES, reject_web_pages
+from descpy_api.infrastructure.adb.adapter import list_devices
+from descpy_api.infrastructure.adb.tracker import DeviceFeed
+from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
 # Serials and device names are private, so web pages must not read them.
 router = APIRouter(tags=["devices"], dependencies=[Depends(reject_web_pages)])
-
-
-class DeviceResponse(BaseModel):
-    """An attached device. Only a `ready` one can be mirrored."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    name: str
-    serial: str
-    state: DeviceState
-
-
-class DevicesResponse(BaseModel):
-    """The attached devices, by serial."""
-
-    devices: list[DeviceResponse]
-
-    @classmethod
-    def of(cls, devices: list[Device]) -> "DevicesResponse":
-        return cls(devices=[DeviceResponse.model_validate(device) for device in devices])
-
 
 _ADB_ERROR_RESPONSES = {
     status.HTTP_502_BAD_GATEWAY: {
@@ -50,19 +29,21 @@ _ADB_ERROR_RESPONSES = {
 
 
 @router.get("/devices", responses={**WEB_PAGE_RESPONSES, **_ADB_ERROR_RESPONSES})
-async def get_devices(settings: Annotated[Settings, Depends(get_settings)]) -> DevicesResponse:
+async def get_devices(
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+) -> DevicesResponse:
     """List the attached Android devices, including those that can't be mirrored yet."""
-    return DevicesResponse.of(await list_devices(resolve_tool("adb", settings)))
+    return DevicesResponse.of(await list_devices(runner, runner.resolve("adb")))
 
 
 async def open_device_feed(
-    settings: Annotated[Settings, Depends(get_settings)],
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
 ) -> AsyncIterator[DeviceFeed]:
     """Start following devices before the stream starts, so that failures get a status.
 
     The feed, and with it adb, ends when the client leaves.
     """
-    feed = await DeviceFeed.open(resolve_tool("adb", settings))
+    feed = await DeviceFeed.open(runner, runner.resolve("adb"))
     try:
         yield feed
     finally:

@@ -3,11 +3,11 @@ import logging
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 
-from descpy_api.tools.errors import ToolError, ToolExecutionError
-from descpy_api.tools.process import run_tool
+from descpy_api.domain.devices.entities import Device, DeviceState
+from descpy_api.domain.errors import ToolError, ToolExecutionError
+from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
 logger = logging.getLogger(__name__)
 
@@ -17,13 +17,6 @@ LIST_TIMEOUT_SECONDS = 5.0
 NAME_TIMEOUT_SECONDS = 2.0
 
 _LIST_HEADER = "List of devices attached"
-
-
-class DeviceState(StrEnum):
-    READY = "ready"
-    UNAUTHORIZED = "unauthorized"
-    OFFLINE = "offline"
-
 
 _STATE_BY_ADB_STATE = {
     "device": DeviceState.READY,
@@ -56,35 +49,27 @@ class AttachedDevice:
     model: str | None
 
 
-@dataclass(frozen=True)
-class Device:
-    name: str
-    serial: str
-    state: DeviceState
-
-
-async def get_adb_version(path: Path, timeout: float = VERSION_TIMEOUT_SECONDS) -> str:
+async def get_adb_version(
+    runner: ProcessRunner, path: Path, timeout: float = VERSION_TIMEOUT_SECONDS
+) -> str:
     """Return adb's version; this neither starts adb's server nor needs a device."""
-    output = await asyncio.to_thread(
-        run_tool, path, ["version"], tool="adb", command="version", timeout=timeout
-    )
+    output = await runner.run(path, ["version"], tool="adb", command="version", timeout=timeout)
     match = re.match(r"Android Debug Bridge version (\S+)", output)
     if match is None:
         raise ToolExecutionError("adb version output could not be parsed")
     return match.group(1)
 
 
-async def list_devices(path: Path) -> list[Device]:
+async def list_devices(runner: ProcessRunner, path: Path) -> list[Device]:
     """List the attached devices by serial, starting adb's server if needed."""
-    output = await asyncio.to_thread(
-        run_tool,
+    output = await runner.run(
         path,
         ["devices", "-l"],
         tool="adb",
         command="devices",
         timeout=LIST_TIMEOUT_SECONDS,
     )
-    devices, _own_names = await name_devices(path, parse_devices(output))
+    devices, _own_names = await name_devices(runner, path, parse_devices(output))
     return devices
 
 
@@ -103,7 +88,10 @@ def parse_device_lines(lines: Iterable[str]) -> list[AttachedDevice]:
 
 
 async def name_devices(
-    path: Path, attached: Iterable[AttachedDevice], own_names: Mapping[str, str] | None = None
+    runner: ProcessRunner,
+    path: Path,
+    attached: Iterable[AttachedDevice],
+    own_names: Mapping[str, str] | None = None,
 ) -> tuple[list[Device], dict[str, str]]:
     """Name the devices and sort them by serial.
 
@@ -114,7 +102,9 @@ async def name_devices(
     by_serial = sorted(attached, key=lambda device: device.serial)
     found = await asyncio.gather(
         *(
-            _get_known_or_own_name(path, device.serial, known) if _is_ready(device) else _none()
+            _get_known_or_own_name(runner, path, device.serial, known)
+            if _is_ready(device)
+            else _none()
             for device in by_serial
         )
     )
@@ -147,8 +137,10 @@ async def _none() -> None:
     return None
 
 
-async def _get_known_or_own_name(path: Path, serial: str, known: Mapping[str, str]) -> str | None:
-    return known.get(serial) or await _get_own_name(path, serial)
+async def _get_known_or_own_name(
+    runner: ProcessRunner, path: Path, serial: str, known: Mapping[str, str]
+) -> str | None:
+    return known.get(serial) or await _get_own_name(runner, path, serial)
 
 
 def _fallback_name(device: AttachedDevice) -> str:
@@ -160,11 +152,10 @@ def _is_ready(device: AttachedDevice) -> bool:
     return device.state is DeviceState.READY
 
 
-async def _get_own_name(path: Path, serial: str) -> str | None:
+async def _get_own_name(runner: ProcessRunner, path: Path, serial: str) -> str | None:
     """Return the name set on the device, or None when it is unset or can't be read."""
     try:
-        output = await asyncio.to_thread(
-            run_tool,
+        output = await runner.run(
             path,
             ["-s", serial, "shell", "settings", "get", "global", "device_name"],
             tool="adb",

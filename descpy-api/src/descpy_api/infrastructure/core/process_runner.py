@@ -1,0 +1,189 @@
+"""Find, start and stop tool processes, and turn their failures into domain errors.
+
+Nothing here knows a specific tool: adapters pass arguments, timeouts and environment, and
+parse the output. Process calls block, so they run in worker threads (see ADR-0002).
+"""
+
+import asyncio
+import os
+import subprocess
+import sys
+import threading
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from pathlib import Path
+from typing import IO
+
+from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.infrastructure.core.resolver import resolve_tool
+
+NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+_READ_SIZE = 4096
+
+
+class OutputStream[T]:
+    """The decoded output of a running process. Close it to stop the process."""
+
+    def __init__(self, process: subprocess.Popen[bytes]) -> None:
+        self._process = process
+        self._queue: asyncio.Queue[T | ToolExecutionError | None] = asyncio.Queue()
+        self._ended = False
+
+    async def get(self) -> T | None:
+        """Return the next item, or None once the process has ended or was closed."""
+        if self._ended:
+            return None
+        item = await self._queue.get()
+        if isinstance(item, ToolExecutionError):
+            raise item
+        if item is None:
+            self._ended = True
+        return item
+
+    def has_more(self) -> bool:
+        """Whether `get` would return at once."""
+        return not self._ended and not self._queue.empty()
+
+    def close(self) -> None:
+        """Stop the process without waiting; the reading thread waits for it."""
+        self._process.kill()
+        self._queue.put_nowait(None)
+
+    def start_reading(self, decode: Callable[[bytes], Iterable[T]], *, name: str) -> None:
+        """Read in a daemon thread, which also waits for the process."""
+        threading.Thread(
+            target=self._read,
+            args=(decode, asyncio.get_running_loop()),
+            name=f"{name}-reader",
+            daemon=True,
+        ).start()
+
+    def _read(
+        self, decode: Callable[[bytes], Iterable[T]], loop: asyncio.AbstractEventLoop
+    ) -> None:
+        """Hand every item to the event loop, and None once the process has ended."""
+
+        def put(item: T | ToolExecutionError | None) -> None:
+            try:
+                loop.call_soon_threadsafe(self._queue.put_nowait, item)
+            except RuntimeError:
+                pass  # The event loop is closed, so nobody is waiting.
+
+        stdout: IO[bytes] | None = self._process.stdout
+        assert stdout is not None
+        try:
+            while chunk := stdout.read1(_READ_SIZE):  # type: ignore[attr-defined]
+                for item in decode(chunk):
+                    put(item)
+        except ToolExecutionError as exc:
+            put(exc)
+            self._process.kill()
+        finally:
+            stdout.close()
+            # Waiting keeps an ended process from staying a zombie on POSIX.
+            self._process.wait()
+            put(None)
+
+
+class ProcessRunner:
+    """Runs tools from the given manifest, or from `PATH` without one."""
+
+    def __init__(self, tools_manifest: Path | None = None) -> None:
+        self._tools_manifest = tools_manifest
+
+    def resolve(self, tool: str) -> Path:
+        """Return the absolute path of a tool binary; raises `ToolUnavailableError`."""
+        return resolve_tool(tool, self._tools_manifest)
+
+    async def run(
+        self, path: Path, args: Sequence[str], *, tool: str, command: str, timeout: float
+    ) -> str:
+        """Run a short command and return its stdout. `tool` and `command` name it in errors."""
+        return await asyncio.to_thread(
+            _run, path, args, tool=tool, command=command, timeout=timeout
+        )
+
+    async def launch(
+        self, path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]
+    ) -> None:
+        """Start a process and return without waiting for it to exit.
+
+        `env` is added to the inherited environment.
+        """
+        await asyncio.to_thread(_launch, path, args, tool=tool, env=env)
+
+    async def stream[T](
+        self,
+        path: Path,
+        args: Sequence[str],
+        *,
+        tool: str,
+        decode: Callable[[bytes], Iterable[T]],
+    ) -> OutputStream[T]:
+        """Start a long-running process and follow its output.
+
+        `decode` gets each chunk in the reading thread and returns the items it completes.
+        A `ToolExecutionError` from it is passed on to the reader and stops the process.
+        """
+        process = await asyncio.to_thread(_start_stream, path, args, tool=tool)
+        stream = OutputStream[T](process)
+        stream.start_reading(decode, name=tool)
+        return stream
+
+
+def _run(path: Path, args: Sequence[str], *, tool: str, command: str, timeout: float) -> str:
+    try:
+        result = subprocess.run(
+            [str(path.resolve()), *args],
+            check=False,
+            stdin=subprocess.DEVNULL,
+            # Keeps stderr apart from stdout, because adb prints server notices to it.
+            capture_output=True,
+            creationflags=NO_WINDOW_FLAGS,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        # subprocess.run kills and waits for the child before raising.
+        raise ToolExecutionError(f"{tool} {command} command timed out") from exc
+    except OSError as exc:
+        raise _could_not_start(tool) from exc
+    if result.returncode != 0:
+        raise ToolExecutionError(
+            f"{tool} {command} command failed with exit status {result.returncode}"
+        )
+    return result.stdout.decode("utf-8", errors="replace")
+
+
+def _launch(path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]) -> None:
+    try:
+        process = subprocess.Popen(
+            [str(path.resolve()), *args],
+            stdin=subprocess.DEVNULL,
+            # Nobody reads the output, and a full pipe would block the process.
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW_FLAGS,
+            env={**os.environ, **env},
+        )
+    except OSError as exc:
+        raise _could_not_start(tool) from exc
+    # On POSIX an exited child stays a zombie until it is waited for. A daemon thread
+    # does not keep the sidecar alive while the process runs.
+    threading.Thread(target=process.wait, name=f"{tool}-reaper", daemon=True).start()
+
+
+def _start_stream(path: Path, args: Sequence[str], *, tool: str) -> subprocess.Popen[bytes]:
+    try:
+        return subprocess.Popen(
+            [str(path.resolve()), *args],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            # adb prints server notices to stderr, and nobody reads them.
+            stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW_FLAGS,
+        )
+    except OSError as exc:
+        raise _could_not_start(tool) from exc
+
+
+def _could_not_start(tool: str) -> ToolUnavailableError:
+    return ToolUnavailableError(f"{tool} unavailable: binary could not be started")

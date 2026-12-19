@@ -4,10 +4,10 @@ import logging
 
 import pytest
 
+from descpy_api.api.routers import health
+from descpy_api.api.routers.health import PROBLEM_BY_ERROR
 from descpy_api.config import Settings
-from descpy_api.routers import health
-from descpy_api.routers.health import PROBLEM_BY_ERROR
-from descpy_api.tools.errors import ToolError
+from descpy_api.domain.errors import ToolError
 
 MISSING = {
     "healthy": False,
