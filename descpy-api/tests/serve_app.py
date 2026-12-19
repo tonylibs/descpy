@@ -1,6 +1,6 @@
 """Run the sidecar with uvicorn for tests that need a real server.
 
-Usage: serve_app.py <port> <folder>. The server stops as on Ctrl+C once a `stop` file
+Usage: serve_app.py <host> <port> <folder>. The server stops as on Ctrl+C once a `stop` file
 appears in the folder: a console event can't reach a test's child process on Windows.
 """
 
@@ -16,7 +16,7 @@ from descpy_api.main import app
 
 POLL_SECONDS = 0.02
 
-port, folder = int(sys.argv[1]), Path(sys.argv[2])
+host, port, folder = sys.argv[1], int(sys.argv[2]), Path(sys.argv[3])
 
 
 def stop_when_asked() -> None:
@@ -27,4 +27,4 @@ def stop_when_asked() -> None:
 
 
 threading.Thread(target=stop_when_asked, daemon=True).start()
-uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+uvicorn.run(app, host=host, port=port, log_level="warning")
