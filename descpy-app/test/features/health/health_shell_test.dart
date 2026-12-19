@@ -24,7 +24,7 @@ void main() {
 
     expect(find.text('Checking…'), findsOneWidget);
     expect(find.text(bannerTitle), findsNothing);
-    expect(find.text('Mirror'), findsNothing);
+    expect(isButtonEnabled(tester, 'Run'), isFalse);
 
     api.healthGate!.complete();
     await tester.pumpAndSettle();
@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Ready'), findsOneWidget);
     expect(find.text(bannerTitle), findsNothing);
     expect(find.text('Retry'), findsNothing);
-    expect(isButtonEnabled(tester, 'Mirror'), isTrue);
+    expect(isButtonEnabled(tester, 'Run'), isTrue);
   });
 
   testWidgets('explains a problem and keeps the page visible', (tester) async {
@@ -50,7 +50,7 @@ void main() {
     expect(find.text(missing.reason), findsOneWidget);
     expect(find.text(missing.hint), findsOneWidget);
     expect(isButtonEnabled(tester, 'Retry'), isTrue);
-    expect(find.text('Mirror'), findsNothing);
+    expect(isButtonEnabled(tester, 'Run'), isFalse);
   });
 
   testWidgets('announces the banner to screen readers', (tester) async {
@@ -82,7 +82,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('500'), findsNothing);
-    expect(find.text('Mirror'), findsNothing);
+    expect(isButtonEnabled(tester, 'Run'), isFalse);
   });
 
   testWidgets('shows a problem when the API client cannot be created', (
@@ -130,7 +130,7 @@ void main() {
 
     expect(find.text('Ready'), findsOneWidget);
     expect(find.text(bannerTitle), findsNothing);
-    expect(isButtonEnabled(tester, 'Mirror'), isTrue);
+    expect(isButtonEnabled(tester, 'Run'), isTrue);
   });
 
   testWidgets('keeps the service-down view until Retry succeeds', (

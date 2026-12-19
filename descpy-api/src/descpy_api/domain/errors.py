@@ -12,3 +12,11 @@ class ToolExecutionError(ToolError):
 
 class StorageError(Exception):
     """Stored data cannot be opened, upgraded, read or written."""
+
+
+class UnknownFeatureError(Exception):
+    """There is no such feature, or it has no such option."""
+
+
+class InvalidChoiceError(Exception):
+    """A feature doesn't offer the chosen option or value."""
