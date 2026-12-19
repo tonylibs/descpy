@@ -14,6 +14,8 @@ SOURCE = Path(descpy_api.__file__).parent
 LAYERS = ("domain", "application", "infrastructure", "api")
 # The documented Python imports that moved. They are for outside callers only.
 SHIMS = (f"{PACKAGE}.tools",)
+# Only infrastructure may know how data is stored (see ADR-0007).
+STORAGE_MODULES = ("alembic", "sqlalchemy", "sqlite3")
 # Standard library modules that start processes or open databases.
 OUTWARD_MODULES = (
     "asyncio.subprocess",
@@ -43,7 +45,7 @@ def is_allowed(layer: str, module: str) -> bool:
             own = (f"{PACKAGE}.infrastructure", f"{PACKAGE}.domain")
             return is_in(module, *own) or not is_in(module, PACKAGE)
         case _:
-            return True
+            return not is_in(module, *STORAGE_MODULES)
 
 
 def is_inner_stdlib(module: str) -> bool:
@@ -114,6 +116,12 @@ def test_imports_point_inward():
         ("infrastructure/a.py", "from descpy_api.config import x", "descpy_api.config.x"),
         ("api/a.py", "from descpy_api.tools import scrcpy_options", "descpy_api.tools"),
         ("main.py", "from descpy_api.tools.scrcpy_command import x", "descpy_api.tools"),
+        ("domain/a.py", "import sqlalchemy", "sqlalchemy"),
+        ("application/a.py", "from sqlalchemy.orm import Session", "sqlalchemy.orm"),
+        ("api/a.py", "from sqlalchemy.exc import DBAPIError", "sqlalchemy.exc"),
+        ("api/a.py", "import sqlite3", "sqlite3"),
+        ("config.py", "import sqlite3", "sqlite3"),
+        ("main.py", "from alembic import command", "alembic"),
     ],
 )
 def test_checker_reports_a_forbidden_import(tmp_path, file, code, imported):
@@ -131,6 +139,7 @@ def test_checker_reports_a_forbidden_import(tmp_path, file, code, imported):
         ("domain/b/a.py", "from ..errors import x\nfrom . import entities"),
         ("application/a.py", "import asyncio\nfrom descpy_api.domain.errors import x"),
         ("infrastructure/a.py", "import subprocess\nfrom descpy_api.domain.errors import x"),
+        ("infrastructure/a.py", "import sqlite3\nfrom sqlalchemy.orm import Session"),
         ("api/a.py", "import fastapi\nfrom descpy_api.infrastructure.core import x"),
         ("tools/a.py", "from descpy_api.domain.scrcpy.options import x"),
         ("main.py", "from descpy_api.api.errors import x"),

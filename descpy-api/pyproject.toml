@@ -9,8 +9,11 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi[standard]>=0.143.0",
+    "platformdirs>=4.16.0",
     "pydantic-settings>=2.15.0",
+    "sqlalchemy>=2.1.10,<2.2",
 ]
 
 [build-system]
@@ -23,6 +26,9 @@ dev = [
     "pytest-cov>=7.0",
     "ruff>=0.17.7",
 ]
+
+[tool.alembic]
+script_location = "%(here)s/src/descpy_api/infrastructure/migrations"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

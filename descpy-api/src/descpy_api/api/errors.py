@@ -1,8 +1,17 @@
+import logging
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from descpy_api.domain.errors import ToolError, ToolExecutionError, ToolUnavailableError
+from descpy_api.domain.errors import (
+    StorageError,
+    ToolError,
+    ToolExecutionError,
+    ToolUnavailableError,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class ToolErrorResponse(BaseModel):
@@ -22,7 +31,15 @@ async def _tool_error_handler(_request: Request, exc: Exception) -> JSONResponse
     return JSONResponse(status_code=status_code, content={"detail": str(exc)})
 
 
-def add_tool_error_handlers(app: FastAPI) -> None:
-    """Map tool errors to HTTP responses; `detail` never echoes raw tool output."""
+async def _storage_error_handler(_request: Request, exc: Exception) -> JSONResponse:
+    logger.error("%s", exc, exc_info=exc)
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content={"detail": "storage unavailable"}
+    )
+
+
+def add_error_handlers(app: FastAPI) -> None:
+    """Map domain errors to HTTP responses; `detail` never has tool output or SQL."""
     for error_type in _STATUS_BY_ERROR:
         app.add_exception_handler(error_type, _tool_error_handler)
+    app.add_exception_handler(StorageError, _storage_error_handler)

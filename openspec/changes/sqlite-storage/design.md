@@ -67,11 +67,11 @@ It moves to a worker thread, prepares the database if needed, opens a session in
 
 ### One domain error
 
-`StorageError` in `domain/errors.py`, mapped to `503` with the fixed `detail` "storage unavailable". It is not a `ToolError`. It covers every failure to prepare the database, and `OSError` or a database error while working. `IntegrityError`, `DataError` and `ProgrammingError` are passed on: they say something about the data or the code, and the repository has to turn an expected one into its own domain error. The cause is kept with `raise ... from` and logged.
+`StorageError` in `domain/errors.py`, mapped to `503` with the fixed `detail` "storage unavailable". It is not a `ToolError`. It covers every failure to prepare the database, and a database error while working, which is how SQLite also reports file errors. `IntegrityError`, `DataError` and `ProgrammingError` are passed on: they say something about the data or the code, and the repository has to turn an expected one into its own domain error. The cause is kept with `raise ... from` and logged.
 
 ### Health
 
-The health check runs the tool checks and `SqliteBase.check()` in parallel. `check()` always reads the version again and takes the write lock for a moment, so it also notices a file that was deleted, replaced or made read-only after the first use. A tool problem is reported before a storage problem.
+The health check runs the tool checks and `SqliteBase.check()` in parallel. `check()` always reads the version again and then writes it back unchanged. SQLite lets a transaction start on a read-only file, so only a real write shows that the file can be written. The check therefore also notices a file that was deleted, replaced or made read-only after the first use. A tool problem is reported before a storage problem.
 
 `healthy` becomes false, because the response has no other way to report a problem and this change doesn't touch the app. The app then blocks mirroring.
 
@@ -97,4 +97,4 @@ There is no existing data. Merge after the `api-architecture` change. To go back
 
 ## Open Questions
 
-None for the implementation. ADR-0007 needs approval before the tasks are written.
+None. The project owner accepted ADR-0007 on 2026-12-19.

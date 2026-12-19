@@ -21,6 +21,16 @@ def anyio_backend():
     return "asyncio"
 
 
+@pytest.fixture(autouse=True)
+def data_dir(tmp_path, monkeypatch):
+    """Keep every test, and every process it starts, away from the user's real data."""
+    folder = tmp_path / "app-data"
+    monkeypatch.setenv("DESCPY_DATA_DIR", str(folder))
+    get_settings.cache_clear()
+    yield folder
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def client():
     with TestClient(app, base_url="http://127.0.0.1:8000") as test_client:

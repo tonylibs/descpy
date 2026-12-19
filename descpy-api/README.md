@@ -45,10 +45,23 @@ message. There is no PATH fallback when a manifest is configured. A non-zero
 exit, a five-second timeout, or unrecognized version output returns `502`.
 The timed-out process is killed. The placeholder `GET /` route has been removed.
 
+## Data folder
+
+descpy keeps its data in `descpy.db` in the app data folder of the current user, such as
+`%LOCALAPPDATA%\descpy` on Windows and `~/.local/share/descpy` on Linux. Set
+`DESCPY_DATA_DIR` to use another folder. It must be on a local disk, not a network drive.
+
+The folder and the file are created when they are first needed, and a new version of descpy
+upgrades the file before it uses it. Opening `/docs` doesn't touch them, but a health check
+does. An older version can't open a file that a newer one upgraded: it leaves the file alone
+and reports a problem. When storage doesn't work, requests that need it return `503`.
+
+In Docker, the file is inside the container and is lost with it.
+
 ## Health check
 
 `GET /health` tells whether descpy is ready to mirror, which needs a working
-scrcpy and adb. No device is needed.
+scrcpy and adb, and storage that can be written. No device is needed.
 
 ```sh
 curl http://127.0.0.1:8000/health

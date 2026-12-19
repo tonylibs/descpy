@@ -39,7 +39,11 @@ def test_composing_the_app_does_no_work():
 
 
 def test_sqlite_base_touches_no_storage():
-    code = "from descpy_api.infrastructure.core.sqlite_base import SqliteBase; SqliteBase()"
+    code = (
+        "from pathlib import Path\n"
+        "from descpy_api.infrastructure.core.sqlite_base import SqliteBase\n"
+        "SqliteBase(Path('x'))"
+    )
     assert side_effects(code) == []
 
 

@@ -1,7 +1,7 @@
 # ADR-0007: Store app data in one SQLite file that upgrades itself on first use
 
 **Date**: 2026-12-19
-**Status**: proposed
+**Status**: accepted
 **Deciders**: TonyVu
 
 ## Context
