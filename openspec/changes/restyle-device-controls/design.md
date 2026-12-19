@@ -10,9 +10,9 @@ ADR-0004 says: Remix when it has the control and its layout fits, otherwise Nake
 
 `RemixIconButton` requires a semantic label. With the tooltip, Windows reads the button as "Refresh devices. Refresh devices", where the Material button had the tooltip only. So, as ADR-0004 allows when Remix doesn't fit, `AppIconButton` is a `NakedButton` inside a `RemixTooltip`, drawn by a Mix `StyleBuilder` with a Remix `IconButtonStyler`.
 
-### D2: The row is a `NakedButton` with a Mix `StyleBuilder`
+### D2: The row is a `NakedButton` with Mix boxes
 
-The `StyleBuilder` gets the button's `WidgetStatesController`, so `onHovered`, `onPressed`, `onDisabled` and `onFocusVisible` work. Selection picks one of two styles, because a selected variant would be overridden by the hover variant. An inner box tints the row under its content on hover and press, so buttons in the row aren't dimmed.
+A `WidgetStateProvider` gives Mix the button's states, so `onHovered`, `onPressed`, `onDisabled` and `onFocusVisible` work. It counts the row as focused only while the row itself has the focus: Naked UI also counts focus on a button in the row, which would show two outlines. The row always has a transparent outline, because a Mix `Box` that gains or loses its foreground decoration rebuilds its content, and that took the focus from the Mirror button back to the row. Selection picks one of two styles, because a selected variant would be overridden by the hover variant. An inner box tints the row under its content on hover and press, so buttons in the row aren't dimmed.
 
 A row that can't be selected is no `NakedButton`, so that screen readers don't get a disabled button where Material had none. It uses a controller that is always disabled.
 

@@ -254,5 +254,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(lookOf(tester, row), looksLike(normal));
     });
+
+    testWidgets('drops its focus outline when its button gets focus', (
+      tester,
+    ) async {
+      // The row's own boxes, without those of the button in it.
+      Set<Decoration> rowBoxes() => tester
+          .widgetList<DecoratedBox>(
+            find.descendant(of: row, matching: find.byType(DecoratedBox)),
+          )
+          .where(
+            (box) => find
+                .descendant(
+                  of: find.byType(AppButton),
+                  matching: find.byWidget(box),
+                )
+                .evaluate()
+                .isEmpty,
+          )
+          .map((box) => box.decoration)
+          .toSet();
+      await pumpRow(tester);
+      final normal = rowBoxes();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(rowBoxes(), isNot(equals(normal)));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(
+        find.ancestor(
+          of: find.byWidget(focused.widget),
+          matching: find.byType(AppButton),
+        ),
+        findsOneWidget,
+        reason: 'The button in the row keeps the focus',
+      );
+      expect(rowBoxes(), equals(normal));
+    });
   });
 }

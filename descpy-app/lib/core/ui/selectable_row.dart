@@ -45,6 +45,12 @@ class SelectableRow extends StatefulWidget {
           .color(fill)
           .borderRadius(.circular(_cornerRadius))
           .border(.all(.color(border).width(_borderWidth)))
+          // Always there, so that showing the outline doesn't rebuild the
+          // content, which would take the focus from a control in it.
+          // Not a token with alpha 0: Mix would keep that alpha for the focus color.
+          .foregroundDecoration(
+            focusOutline(const Color(0x00000000), _cornerRadius),
+          )
           .onDisabled(
             BoxStyler()
                 .color($card().withValues(alpha: 0))
@@ -52,7 +58,7 @@ class SelectableRow extends StatefulWidget {
           )
           .onFocusVisible(
             BoxStyler().foregroundDecoration(
-              focusOutline($text, _cornerRadius),
+              focusOutline($text(), _cornerRadius),
             ),
           );
 
@@ -68,26 +74,35 @@ class SelectableRow extends StatefulWidget {
 }
 
 class _SelectableRowState extends State<SelectableRow> {
-  final _disabled = WidgetStatesController({WidgetState.disabled});
+  final _focusNode = FocusNode(debugLabel: 'SelectableRow');
 
   @override
   void dispose() {
-    _disabled.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
-  Widget _row(WidgetStatesController controller, Widget content) {
-    return StyleBuilder<BoxSpec>(
-      style: widget.isSelected
-          ? SelectableRow._selectedStyle
-          : SelectableRow._style,
-      controller: controller,
-      builder: (context, spec) => Box(
-        styleSpec: StyleSpec(spec: spec),
-        child: Box(style: SelectableRow._stateLayerStyle, child: content),
+  Widget _row(Set<WidgetState> states, Widget content) {
+    // Mix reads the states from here, as it would from a controller.
+    return FocusVisibilityScope(
+      child: WidgetStateProvider(
+        states: states,
+        child: Box(
+          style: widget.isSelected
+              ? SelectableRow._selectedStyle
+              : SelectableRow._style,
+          child: Box(style: SelectableRow._stateLayerStyle, child: content),
+        ),
       ),
     );
   }
+
+  /// The button's states, but focused only while the row itself has focus.
+  /// Naked UI also counts focus on a button in the row.
+  Set<WidgetState> _buttonStates(WidgetStatesController controller) => {
+    ...controller.value.difference({WidgetState.focused}),
+    if (_focusNode.hasPrimaryFocus) WidgetState.focused,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +111,7 @@ class _SelectableRowState extends State<SelectableRow> {
       return Semantics(
         container: true,
         selected: widget.isSelected,
-        child: _row(_disabled, widget.child),
+        child: _row({WidgetState.disabled}, widget.child),
       );
     }
     // Inside the button, so that it joins the button's node.
@@ -106,9 +121,16 @@ class _SelectableRowState extends State<SelectableRow> {
       builder: (onLongPress) => NakedButton(
         onPressed: onSelect,
         onLongPress: onLongPress,
+        focusNode: _focusNode,
         child: content,
-        builder: (context, _, content) =>
-            _row(NakedButtonState.controllerOf(context), content!),
+        builder: (context, _, content) {
+          final controller = NakedButtonState.controllerOf(context);
+          return ListenableBuilder(
+            // The focus manager reports each move of the primary focus.
+            listenable: Listenable.merge([controller, FocusManager.instance]),
+            builder: (context, _) => _row(_buttonStates(controller), content!),
+          );
+        },
       ),
     );
   }

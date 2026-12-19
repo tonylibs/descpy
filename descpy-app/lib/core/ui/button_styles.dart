@@ -17,12 +17,12 @@ const _focusAlign = 3.0;
 ///
 /// Use it as the control's foreground decoration: painted over the control,
 /// so that focus doesn't change its size.
-BoxDecorationMix focusOutline(ColorToken color, double cornerRadius) =>
+BoxDecorationMix focusOutline(Color color, double cornerRadius) =>
     BoxDecorationMix(
       borderRadius: .circular(cornerRadius),
       border: BoxBorderMix.all(
         BorderSideMix(
-          color: color(),
+          color: color,
           width: _focusWidth,
           strokeAlign: _focusAlign,
         ),
@@ -58,7 +58,7 @@ final iconButtonStyle = IconButtonStyler()
     .onDisabled(IconButtonStyler().iconColor($text().withValues(alpha: 0.38)))
     .onFocusVisible(
       IconButtonStyler().foregroundDecoration(
-        focusOutline($text, _cornerRadius),
+        focusOutline($text(), _cornerRadius),
       ),
     );
 
@@ -88,5 +88,5 @@ ButtonStyler _baseStyle({
     .iconColor(foreground())
     .iconSize(_iconSize)
     .onFocusVisible(
-      ButtonStyler().foregroundDecoration(focusOutline(focus, _cornerRadius)),
+      ButtonStyler().foregroundDecoration(focusOutline(focus(), _cornerRadius)),
     );

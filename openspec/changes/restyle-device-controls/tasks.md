@@ -20,4 +20,4 @@ Work test-first: write each test, see it fail, then implement. All work is in `d
 
 - [x] 4.1 Update `AGENTS.md` and ADR-0004 for the new controls; verify that they match the code
 - [x] 4.2 Run every `descpy-app` CI command listed in `AGENTS.md`; verify that all pass
-- [ ] 4.3 Run the app on Windows against the sidecar in light and dark mode, with the mouse and with only the keyboard: hover, press, select and focus a row, hold a click on it for two seconds, and refresh; record the results for the PR test plan
+- [x] 4.3 Run the app on Windows against the sidecar in light and dark mode, with the mouse and with only the keyboard: hover, press, select and focus a row, hold a click on it for two seconds, and refresh; record the results for the PR test plan. Found and fixed: the row kept its focus outline while its Mirror button had focus, and losing the outline moved the focus back to the row (design D2)
