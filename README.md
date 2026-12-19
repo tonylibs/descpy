@@ -4,7 +4,7 @@ A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for m
 
 descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
 
-> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached devices, and opens a mirror window for one of them through the Python API (`descpy-api`). Session tracking is not built yet.
+> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, and opens a mirror window for one of them through the Python API (`descpy-api`). Session tracking is not built yet.
 
 ## How it works
 
@@ -71,6 +71,7 @@ Inside the container only the version check works: mirroring needs a display and
 |---|---|---|
 | `GET` | `/health` | Reports whether descpy is ready to mirror: `healthy`, plus a user-friendly `reason` and `hint` when it isn't. Always `200`; the technical cause is in the sidecar's log. |
 | `GET` | `/devices` | Lists the attached Android devices with `name`, `serial` and `state` (`ready`, `unauthorized` or `offline`). Responds `503` if adb can't be found or started, `502` if it fails or times out, and `403` to requests from web pages. |
+| `GET` | `/devices/events` | Sends the device list as a server-sent event at once and after every change, with a `: ping` comment every 15 s while nothing changes. Errors before the first event are as for `/devices`; a later failure ends the stream, and the client reconnects. |
 | `GET` | `/scrcpy/version` | Returns the scrcpy `version` and the absolute `path` of the binary that was run. Responds `503` if scrcpy can't be found or started, and `502` if it fails, times out (5 s) or prints unrecognized output. |
 | `POST` | `/poc/mirror` | Temporary. Starts scrcpy for the device with the given `serial` (optional) and responds `202` without waiting for it. Responds `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 

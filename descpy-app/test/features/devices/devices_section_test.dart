@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/features/devices/device_tile.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,8 @@ Matcher isRow({required bool selected}) =>
     isSemantics(isSelected: selected, isButton: true, hasTapAction: true);
 
 void main() {
+  group('live updates', liveUpdates);
+
   testWidgets('shows each state with its serial or hint', (tester) async {
     await pumpApp(
       tester,
@@ -301,5 +304,214 @@ void main() {
     await tester.tap(find.text('Mirror'));
     await tester.pumpAndSettle();
     expect(api.mirroredSerials, hasLength(1));
+  });
+}
+
+const reconnectingText = 'Reconnecting…';
+const usb = Device(name: 'Old phone', serial: '0AAA', state: DeviceState.ready);
+const unreachable = SidecarUnreachableException();
+
+/// Lets the app reconnect after a lost connection.
+Future<void> waitForReconnect(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
+
+void liveUpdates() {
+  testWidgets('shows a phone that was plugged in, without refresh', (
+    tester,
+  ) async {
+    final api = FakeSidecarApi(devices: const []);
+    await pumpApp(tester, api);
+
+    api.watch.push(const [pixel]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pixel 8'), findsOneWidget);
+    expect(find.text(emptyText), findsNothing);
+    expect(api.devicesCalls, 1);
+  });
+
+  testWidgets('removes an unplugged phone and its selection', (tester) async {
+    final api = FakeSidecarApi(devices: const [pixel, galaxy]);
+    await pumpApp(tester, api);
+    await tester.tap(find.text('Pixel 8'));
+    await tester.pumpAndSettle();
+
+    api.watch.push(const [galaxy]);
+    await tester.pumpAndSettle();
+    expect(find.text('Pixel 8'), findsNothing);
+    expect(find.byIcon(Icons.check), findsNothing);
+
+    api.watch.push(const [pixel, galaxy]);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check), findsNothing);
+  });
+
+  testWidgets('shows the empty state when the last phone leaves', (
+    tester,
+  ) async {
+    final api = FakeSidecarApi();
+    await pumpApp(tester, api);
+
+    api.watch.push(const []);
+    await tester.pumpAndSettle();
+
+    expect(find.text(emptyText), findsOneWidget);
+  });
+
+  testWidgets('makes a phone mirrorable once debugging is allowed', (
+    tester,
+  ) async {
+    const waiting = Device(
+      name: 'R5CT9999',
+      serial: 'R5CT9999',
+      state: DeviceState.unauthorized,
+    );
+    final api = FakeSidecarApi(devices: const [waiting]);
+    await pumpApp(tester, api);
+    expect(find.text('Mirror'), findsNothing);
+
+    api.watch.push(const [
+      Device(name: 'Galaxy A5', serial: 'R5CT9999', state: DeviceState.ready),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Galaxy A5'), findsOneWidget);
+    expect(find.text('Allow USB debugging on your phone'), findsNothing);
+    await tester.tap(find.text('Mirror'));
+    await tester.pumpAndSettle();
+    expect(api.mirroredSerials, ['R5CT9999']);
+  });
+
+  testWidgets('keeps the state of a row when another one arrives above', (
+    tester,
+  ) async {
+    final api = FakeSidecarApi(devices: const [pixel, galaxy]);
+    await pumpApp(tester, api);
+    await tester.tap(find.text('Galaxy S23'));
+    await tester.tap(find.text('Mirror').last);
+    await tester.pumpAndSettle();
+    // The refresh button comes first, then the Pixel row.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('Pixel 8')),
+      isSemantics(isFocused: true),
+    );
+
+    api.watch.push(const [usb, pixel, galaxy]);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getSemantics(find.text('Pixel 8')),
+      isSemantics(isFocused: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Old phone')),
+      isSemantics(isFocused: false),
+    );
+    expect(tester.getSemantics(find.text('Galaxy S23')), isRow(selected: true));
+    expect(
+      find.descendant(
+        of: find.widgetWithText(DeviceTile, 'Galaxy S23'),
+        matching: find.text('launched'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('keeps the list while reconnecting', (tester) async {
+    final api = FakeSidecarApi();
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, api);
+    expect(find.text(reconnectingText), findsNothing);
+
+    api.devicesError = unreachable;
+    api.watch.fail(unreachable);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pixel 8'), findsOneWidget);
+    expect(find.text(reconnectingText), findsOneWidget);
+    expect(
+      tester.getSemantics(find.text(reconnectingText)),
+      isSemantics(isLiveRegion: true),
+    );
+    expect(isRefreshEnabled(tester), isTrue);
+
+    await waitForReconnect(tester);
+    expect(find.text(reconnectingText), findsOneWidget);
+
+    api.devicesError = null;
+    await waitForReconnect(tester);
+    expect(find.text(reconnectingText), findsNothing);
+    expect(find.text('Pixel 8'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('shows that the service stopped when refresh fails while '
+      'reconnecting', (tester) async {
+    final api = FakeSidecarApi();
+    await pumpApp(tester, api);
+    api
+      ..devicesError = unreachable
+      ..healthError = unreachable;
+    api.watch.fail(unreachable);
+    await tester.pumpAndSettle();
+
+    await tapRefresh(tester);
+
+    expect(find.text("descpy service isn't running"), findsOneWidget);
+    expect(find.text('Devices'), findsNothing);
+  });
+
+  testWidgets('shows no hint once reconnecting fails with an error', (
+    tester,
+  ) async {
+    final api = FakeSidecarApi();
+    await pumpApp(tester, api);
+    api.watch.fail(unreachable);
+    await tester.pumpAndSettle();
+    expect(find.text(reconnectingText), findsOneWidget);
+
+    api.devicesError = const SidecarResponseException('adb devices failed');
+    await waitForReconnect(tester);
+
+    expect(find.text(failedText), findsOneWidget);
+    expect(find.text(reconnectingText), findsNothing);
+  });
+
+  testWidgets('loads the devices again by itself after a failure', (
+    tester,
+  ) async {
+    final api = FakeSidecarApi(
+      devicesError: const SidecarResponseException('adb devices failed'),
+    );
+    await pumpApp(tester, api);
+    expect(find.text(failedText), findsOneWidget);
+
+    api.devicesError = null;
+    await waitForReconnect(tester);
+
+    expect(find.text(failedText), findsNothing);
+    expect(find.text('Pixel 8'), findsOneWidget);
+  });
+
+  testWidgets('shows the hint in a narrow window with large text', (
+    tester,
+  ) async {
+    useNarrowWindowWithLargeText(tester);
+    final api = FakeSidecarApi();
+    await pumpApp(tester, api);
+
+    api.devicesError = unreachable;
+    api.watch.fail(unreachable);
+    await tester.pumpAndSettle();
+
+    // An overflow would already have failed the test.
+    await tester.ensureVisible(find.text(reconnectingText));
+    await tester.pumpAndSettle();
+    expect(find.text(reconnectingText), findsOneWidget);
   });
 }

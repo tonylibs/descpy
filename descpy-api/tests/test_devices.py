@@ -1,3 +1,7 @@
+import json
+import threading
+
+import fastapi.routing
 import pytest
 from web_pages import WEB_PAGE_HEADERS
 
@@ -20,8 +24,8 @@ def test_lists_devices_in_each_state(client, use_manifest, fake_adb):
     assert response.json() == {
         "devices": [
             {"name": "Work phone", "serial": "1A2B3C4D", "state": "ready"},
-            {"name": "R5CT1234", "serial": "R5CT1234", "state": "unauthorized"},
             {"name": "Moto G", "serial": "5E6F", "state": "offline"},
+            {"name": "R5CT1234", "serial": "R5CT1234", "state": "unauthorized"},
         ]
     }
 
@@ -81,3 +85,95 @@ def test_openapi_documents_devices(client):
     assert set(device["required"]) == {"name", "serial", "state"}
     states = schema["components"]["schemas"]["DeviceState"]["enum"]
     assert states == ["ready", "unauthorized", "offline"]
+
+
+# GET /devices/events
+
+
+def events(response):
+    """Return the data of each event in a finished event stream."""
+    return [
+        json.loads(line.removeprefix("data: "))
+        for line in response.text.splitlines()
+        if line.startswith("data: ")
+    ]
+
+
+def later(seconds, action):
+    timer = threading.Timer(seconds, action)
+    timer.start()
+    return timer
+
+
+def test_streams_each_new_device_list(client, use_manifest, fake_adb, fake_tracker):
+    tracker = fake_tracker()
+    tracker.send(READY_LINE)
+    use_manifest(adb=fake_adb(tracker=tracker, names={"1A2B3C4D": {"output": "Work phone"}}))
+
+    def unplug():
+        tracker.send()
+        tracker.end()
+
+    timer = later(0.6, unplug)
+    response = client.get("/devices/events")
+    timer.join()
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert events(response) == [
+        {"devices": [{"name": "Work phone", "serial": "1A2B3C4D", "state": "ready"}]},
+        {"devices": []},
+    ]
+
+
+def test_idle_stream_sends_comments(client, use_manifest, fake_adb, fake_tracker, monkeypatch):
+    monkeypatch.setattr(fastapi.routing, "_PING_INTERVAL", 0.05)
+    tracker = fake_tracker()
+    tracker.send()
+    use_manifest(adb=fake_adb(tracker=tracker))
+    timer = later(0.8, tracker.end)
+    response = client.get("/devices/events")
+    timer.join()
+    assert events(response) == [{"devices": []}]
+    assert ": ping" in response.text
+
+
+def test_stream_without_adb_returns_503(client, use_manifest, tmp_path):
+    use_manifest(adb=tmp_path / "missing.exe")
+    response = client.get("/devices/events")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "adb unavailable: manifest binary not found"}
+
+
+def test_stream_returns_502_when_adb_ends_at_once(client, use_manifest, fake_adb, fake_tracker):
+    tracker = fake_tracker()
+    tracker.end(1)
+    use_manifest(adb=fake_adb(tracker=tracker))
+    response = client.get("/devices/events")
+    assert response.status_code == 502
+    assert response.json() == {"detail": "adb track-devices command ended"}
+
+
+def test_stream_returns_502_without_unreadable_output(client, use_manifest, fake_adb, fake_tracker):
+    tracker = fake_tracker()
+    tracker.send_raw(b"private output")
+    use_manifest(adb=fake_adb(tracker=tracker))
+    response = client.get("/devices/events")
+    assert response.status_code == 502
+    assert "private output" not in response.text
+
+
+@pytest.mark.parametrize("headers", WEB_PAGE_HEADERS)
+def test_stream_rejects_web_pages(client, use_manifest, fake_adb, fake_tracker, spawned, headers):
+    tracker = fake_tracker()
+    tracker.send(READY_LINE)
+    use_manifest(adb=fake_adb(tracker=tracker))
+    response = client.get("/devices/events", headers=headers)
+    assert response.status_code == 403
+    assert "1A2B3C4D" not in response.text
+    assert spawned == []
+
+
+def test_openapi_documents_the_device_stream(client):
+    operation = client.get("/openapi.json").json()["paths"]["/devices/events"]["get"]
+    assert set(operation["responses"]) == {"200", "403", "502", "503"}
+    assert "text/event-stream" in operation["responses"]["200"]["content"]

@@ -42,12 +42,26 @@ class FakeSidecarApi implements SidecarApi {
     return health;
   }
 
+  /// Every device stream asked for, oldest first.
+  final watches = <FakeDeviceWatch>[];
+
+  /// The device stream asked for last.
+  FakeDeviceWatch get watch => watches.last;
+
+  /// Starts each stream with [devices], or fails it with [devicesError], once
+  /// [devicesGate] completes.
   @override
-  Future<List<Device>> fetchDevices() async {
+  Stream<List<Device>> watchDevices() {
     devicesCalls++;
-    await devicesGate?.future;
-    if (devicesError case final error?) throw error;
-    return devices;
+    final watch = FakeDeviceWatch._();
+    watches.add(watch);
+    watch._controller.onListen = () async {
+      await devicesGate?.future;
+      if (watch.isCancelled) return;
+      if (devicesError case final error?) return watch.fail(error);
+      watch.push(devices);
+    };
+    return watch._controller.stream;
   }
 
   @override
@@ -56,4 +70,28 @@ class FakeSidecarApi implements SidecarApi {
     await mirrorGate?.future;
     if (mirrorError case final error?) throw error;
   }
+}
+
+/// One device stream of [FakeSidecarApi], driven by the test.
+class FakeDeviceWatch {
+  FakeDeviceWatch._() {
+    _controller.onCancel = () => _isCancelled = true;
+  }
+
+  final _controller = StreamController<List<Device>>();
+  var _isCancelled = false;
+
+  /// Whether the app stopped listening, which closes the connection.
+  bool get isCancelled => _isCancelled;
+
+  void push(List<Device> devices) => _controller.add(devices);
+
+  /// Ends the stream with [error], as the API client does.
+  void fail(Exception error) {
+    _controller.addError(error);
+    unawaited(_controller.close());
+  }
+
+  /// Ends the stream as the sidecar does on shutdown.
+  void end() => unawaited(_controller.close());
 }

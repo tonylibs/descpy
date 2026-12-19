@@ -1,3 +1,4 @@
+import asyncio
 import shutil
 import subprocess
 import sys
@@ -6,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from descpy_api.config import Settings
+from descpy_api.tools.adb_tracker import DeviceFeed
 from descpy_api.tools.scrcpy import launch_scrcpy
 
 HANG_TEST_LAUNCHES = 5
@@ -40,6 +42,20 @@ def test_real_adb_on_path_lists_devices(client, use_settings):
         assert device["name"]
         assert device["serial"]
         assert device["state"] in {"ready", "unauthorized", "offline"}
+
+
+@pytest.mark.integration
+@pytest.mark.anyio
+@pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
+async def test_real_adb_on_path_reports_device_changes():
+    feed = await DeviceFeed.open(Path(shutil.which("adb")))
+    try:
+        devices = await asyncio.wait_for(feed.next(), 10)
+        assert devices is not None
+        assert [device.serial for device in devices] == sorted(d.serial for d in devices)
+        assert all(device.name for device in devices)
+    finally:
+        feed.close()
 
 
 @pytest.mark.integration

@@ -49,6 +49,12 @@ class DevicesSection extends ConsumerWidget {
               ),
             ],
           ),
+          // A failed load keeps the previous value, which may be reconnecting.
+          if (devices case AsyncValue(
+            hasError: false,
+            value: DeviceList(isReconnecting: true),
+          ))
+            const _ReconnectingHint(),
           const SizedBox(height: 8),
           devices == null ? _notReady(ref) : _body(ref, devices),
         ],
@@ -64,16 +70,15 @@ class DevicesSection extends ConsumerWidget {
         : const _Message('Devices appear here once descpy is ready.');
   }
 
-  Widget _body(WidgetRef ref, AsyncValue<List<Device>> devices) {
+  Widget _body(WidgetRef ref, AsyncValue<DeviceList> devices) {
     return switch (devices) {
       // Comes first: a failed load still carries the previous list.
       AsyncValue(hasError: true) => const _Message(
         "Couldn't load devices. Refresh to try again.",
       ),
-      AsyncValue(value: final devices?) when devices.isEmpty => const _Message(
-        'Plug in an Android phone with USB debugging on',
-      ),
-      AsyncValue(value: final devices?) => _list(ref, devices),
+      AsyncValue(value: DeviceList(:final devices)) when devices.isEmpty =>
+        const _Message('Plug in an Android phone with USB debugging on'),
+      AsyncValue(value: DeviceList(:final devices)) => _list(ref, devices),
       _ => const _Message('Looking for devices…'),
     };
   }
@@ -85,6 +90,8 @@ class DevicesSection extends ConsumerWidget {
       children: [
         for (final device in devices)
           DeviceTile(
+            // Keeps a row's state, such as a launch result, when others change.
+            key: ValueKey(device.serial),
             device: device,
             isSelected: device.serial == selected?.serial,
             onSelect: () =>
@@ -92,6 +99,23 @@ class DevicesSection extends ConsumerWidget {
             action: device.isReady ? actionBuilder(device) : null,
           ),
       ],
+    );
+  }
+}
+
+/// Shown while the list may be outdated because updates stopped.
+class _ReconnectingHint extends StatelessWidget {
+  const _ReconnectingHint();
+
+  static final _style = TextStyler()
+      .style($smallText.mix())
+      .color($textMuted());
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: StyledText('Reconnecting…', style: _style),
     );
   }
 }

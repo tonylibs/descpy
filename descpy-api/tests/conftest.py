@@ -1,7 +1,9 @@
 import json
+import os
 import shlex
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,6 +12,7 @@ from descpy_api.config import Settings, get_settings
 from descpy_api.main import app
 
 IS_WINDOWS = sys.platform == "win32"
+FAKE_TRACKER = Path(__file__).with_name("fake_tracker.py")
 ADB_VERSION_OUTPUT = "Android Debug Bridge version 1.0.41\nVersion 37.0.1-15733141"
 
 
@@ -53,8 +56,12 @@ def use_manifest(tmp_path, use_settings, fake_adb):
     return apply
 
 
-def _script_reply(output="", exit_code=0, sleep=False):
-    """Return the script lines that print `output` and exit."""
+def _script_reply(output="", exit_code=0, sleep=False, run=None):
+    """Return the script lines that print `output` and exit, or that run `run` instead."""
+    if run is not None:
+        if IS_WINDOWS:
+            return [subprocess.list2cmdline(run), "exit /b %errorlevel%"]
+        return [shlex.join(["exec", *run])]
     if IS_WINDOWS:
         wait = ["ping -n 3 127.0.0.1 >nul"] if sleep else []
         echo = [f"echo({line}" for line in output.splitlines()]
@@ -87,7 +94,8 @@ def fake_executable(tmp_path):
     """Build a real, device-free executable for subprocess and HTTP tests.
 
     `replies` maps space-joined arguments to the `output`, `exit_code` and `sleep` used
-    for exactly those arguments; every other call gets the default ones.
+    for exactly those arguments, or to a command to `run`; every other call gets the
+    default ones.
     """
     counter = 0
 
@@ -110,7 +118,7 @@ def fake_adb(fake_executable):
     `names` maps a serial to the reply to its name lookup; other lookups fail.
     """
 
-    def make(*lines, names=None, devices=None, version=None):
+    def make(*lines, names=None, devices=None, version=None, tracker=None):
         lookups = {
             f"-s {serial} shell settings get global device_name": reply
             for serial, reply in (names or {}).items()
@@ -123,10 +131,62 @@ def fake_adb(fake_executable):
                 "devices -l": devices
                 or {"output": "\n".join(["List of devices attached", *lines, ""])},
                 **lookups,
+                **({"track-devices -l": {"run": tracker.command}} if tracker else {}),
             },
         )
 
     return make
+
+
+class FakeTracker:
+    """Controls what a fake `adb track-devices -l` writes, through files in a folder."""
+
+    def __init__(self, folder: Path):
+        self.folder = folder
+        # A venv's python.exe on Windows starts the real one as its child, so the
+        # script's parent would be that launcher instead of the process descpy starts.
+        python = getattr(sys, "_base_executable", sys.executable)
+        self.command = [python, str(FAKE_TRACKER), str(folder)]
+        self._sent = 0
+
+    def send(self, *lines: str, newline: str = "\n") -> None:
+        """Write one device list as adb frames it; the length counts `\n` line ends."""
+        payload = "".join(f"{line}\n" for line in lines).encode()
+        message = f"{len(payload):04x}".encode() + payload.replace(b"\n", newline.encode())
+        self.send_raw(message)
+
+    def send_raw(self, data: bytes) -> None:
+        temporary = self.folder / "next.tmp"
+        temporary.write_bytes(data)
+        # The script must never see half a file.
+        os.replace(temporary, self.folder / f"{self._sent}.msg")
+        self._sent += 1
+
+    def end(self, exit_code: int = 0) -> None:
+        """Stop the script once it has written everything that was sent."""
+        (self.folder / "end").write_text(str(exit_code))
+
+    @property
+    def pid(self) -> int | None:
+        """The process descpy started for it, once it runs."""
+        path = self.folder / "pid"
+        return int(path.read_text()) if path.exists() else None
+
+
+@pytest.fixture
+def fake_tracker(tmp_path):
+    """Make fake device trackers, and stop all of them at teardown."""
+    trackers = []
+
+    def make():
+        folder = tmp_path / f"tracker-{len(trackers)}"
+        folder.mkdir()
+        trackers.append(FakeTracker(folder))
+        return trackers[-1]
+
+    yield make
+    for tracker in trackers:
+        tracker.end()
 
 
 @pytest.fixture
