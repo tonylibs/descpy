@@ -1,7 +1,18 @@
-schema: spec-driven
+schema: intent-driven
 githubCopilot:
   cloudAgent: false
 skillsScope: project
+
+rules:
+  proposal: []
+  specs: []
+  design:
+    - Review existing architectural decisions in docs/adr/, the repository's ADR directory.
+  adr:
+    - Use docs/adr/ instead of the schema's default top-level adr/ directory.
+    - Follow docs/adr/template.md and update the index in docs/adr/README.md for each new ADR.
+  tasks:
+    - Reference docs/adr/ for repository-level architectural decisions.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
