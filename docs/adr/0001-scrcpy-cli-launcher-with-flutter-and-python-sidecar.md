@@ -55,7 +55,7 @@ Flutter never spawns scrcpy or adb sessions. Both sides find the binaries throug
 - New upstream scrcpy features become available by exposing their flags.
 - A single session and device registry, visible to every API client.
 - The FastAPI OpenAPI schema generates the Dart client, which keeps the contract in sync.
-- Session state comes from scrcpy's documented exit codes (0 normal, 1 initial connection failed, 2 device disconnected), not from log parsing.
+- Session state comes from scrcpy's documented exit codes (0 normal, 1 initial connection failed, 2 device disconnected), not from log parsing. [ADR-0003](0003-scrcpy-exit-hang-on-windows.md) adds one exception: on Windows, scrcpy may never exit after a failed connection, so one log line serves as a backstop.
 
 ### Negative
 - Three things to ship: the Flutter app, a frozen Python sidecar, and the scrcpy/adb binaries.

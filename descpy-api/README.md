@@ -111,7 +111,7 @@ Each open stream runs its own `adb track-devices`, which ends when the client
 leaves. Errors before the first event get the same `503`, `502` and `403` as
 `GET /devices`. A later failure, such as adb's server being stopped, is logged
 and ends the stream: reconnect to start again. Stopping the sidecar ends open
-streams too ([ADR-0004](../docs/adr/0004-push-sidecar-events-over-server-sent-events.md)).
+streams too ([ADR-0005](../docs/adr/0005-push-sidecar-events-over-server-sent-events.md)).
 
 Both endpoints list devices by serial, so a device keeps its place when its name
 or state changes.

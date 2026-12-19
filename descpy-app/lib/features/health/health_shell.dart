@@ -1,11 +1,13 @@
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/health/health_banner.dart';
 import 'package:descpy_app/features/health/health_status.dart';
 import 'package:descpy_app/features/health/service_down_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mix/mix.dart';
 
 /// The app frame: shows readiness around [child], or instead of it when the
 /// service is down.
@@ -45,7 +47,7 @@ class HealthShell extends ConsumerWidget {
         slivers: [
           SliverPadding(
             padding: padding.copyWith(bottom: 0),
-            sliver: SliverToBoxAdapter(child: _header(context, status)),
+            sliver: SliverToBoxAdapter(child: _header(status)),
           ),
           SliverPadding(
             padding: padding.copyWith(top: 32),
@@ -61,13 +63,13 @@ class HealthShell extends ConsumerWidget {
     );
   }
 
-  Widget _header(BuildContext context, HealthStatusKind? status) {
+  Widget _header(HealthStatusKind? status) {
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 16,
       children: [
-        Text('descpy', style: Theme.of(context).textTheme.displaySmall),
+        StyledText('descpy', style: TextStyler().style($appNameText.mix())),
         if (status != null) HealthStatus(status),
       ],
     );

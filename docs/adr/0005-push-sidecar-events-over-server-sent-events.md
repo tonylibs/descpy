@@ -1,4 +1,4 @@
-# ADR-0004: Push sidecar events to clients with server-sent events
+# ADR-0005: Push sidecar events to clients with server-sent events
 
 **Date**: 2026-12-19
 **Status**: accepted

@@ -112,5 +112,5 @@ Each `DeviceTile` gets a `ValueKey` of its serial, so that rows keep their state
 - [When adb's server restarts, a Wi-Fi phone is missing for about a second, and the selection is cleared] → That is what adb reports. It is rare, and waiting longer would delay every real change.
 - [If the sidecar is killed, its adb tracker stays until the next device change, when writing fails] → ADR-0001 plans a Windows job object for the sidecar's children, which covers it.
 - [Wrapping signal handlers depends on uvicorn installing its own before the app starts] → A test stops a real server with a stream open, so an upgrade that changes this fails in CI.
-- [Open PR #9 also changes `AGENTS.md` and takes ADR number 0003] → This change uses 0004. Whichever merges second resolves a small conflict.
+- [Open PR #9 also changes `AGENTS.md` and takes ADR number 0003] → PR #10 then also took 0004, so this change uses 0005.
 - [USB plug and unplug were not measured, only Wi-Fi] → The task list includes a check with a real USB phone.

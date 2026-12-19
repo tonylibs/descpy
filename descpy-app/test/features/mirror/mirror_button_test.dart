@@ -6,6 +6,7 @@ import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/features/devices/device_tile.dart';
 import 'package:descpy_app/features/mirror/mirror_button.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,6 +132,38 @@ void main() {
     expect(find.text('launched'), findsNothing);
     expect(find.text('Mirror'), findsNothing);
   });
+
+  for (final (name, key) in [
+    ('Enter', LogicalKeyboardKey.enter),
+    ('Space', LogicalKeyboardKey.space),
+  ]) {
+    testWidgets('opens a mirror with Tab and $name', (tester) async {
+      final api = FakeSidecarApi();
+      await pumpApp(tester, api);
+
+      // Refresh and the device row come first.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+
+      expect(api.mirroredSerials, [pixel.serial]);
+    });
+
+    testWidgets('ignores Tab and $name while not ready', (tester) async {
+      final api = FakeSidecarApi()..healthGate = Completer();
+      await pumpApp(tester, api);
+
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      }
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+
+      expect(api.mirroredSerials, isEmpty);
+    });
+  }
 
   testWidgets('keeps the launch control usable in a narrow window', (
     tester,

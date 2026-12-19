@@ -5,7 +5,7 @@ Work test-first: write each test, see it fail, then implement. The API and the a
 ## 1. Preparation
 
 - [x] 1.1 Archive the finished change `list-devices` in its own commit, because this change modifies its spec; verify `openspec/specs/devices/spec.md` exists and `openspec validate auto-refresh-devices --strict` passes
-- [x] 1.2 Record the event stream decision as `docs/adr/0004-push-sidecar-events-over-server-sent-events.md` (design D1, D4) and add it to the index; verify the index links to it
+- [x] 1.2 Record the event stream decision as `docs/adr/0005-push-sidecar-events-over-server-sent-events.md` (design D1, D4) and add it to the index; verify the index links to it
 
 ## 2. Device tracking in the sidecar (`descpy-api/`)
 

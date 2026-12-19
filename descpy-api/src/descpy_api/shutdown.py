@@ -1,4 +1,4 @@
-"""End open streams when the sidecar is asked to stop (see ADR-0004).
+"""End open streams when the sidecar is asked to stop (see ADR-0005).
 
 uvicorn waits for open responses before it runs the app's shutdown code, so an endless
 stream would keep the sidecar running and stop `fastapi dev` from reloading. The lifespan

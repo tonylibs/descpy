@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
@@ -157,6 +158,26 @@ void main() {
     expect(find.text('Ready'), findsOneWidget);
     expect(api.healthCalls, 3);
   });
+
+  for (final brightness in Brightness.values) {
+    for (final (name, api) in [
+      ('healthy page', FakeSidecarApi()),
+      ('banner', FakeSidecarApi(health: missing)),
+      (
+        'service-down view',
+        FakeSidecarApi(healthError: const SidecarUnreachableException()),
+      ),
+    ]) {
+      testWidgets('keeps the $name readable in ${brightness.name} mode', (
+        tester,
+      ) async {
+        useSystemBrightness(tester, brightness);
+        await pumpApp(tester, api);
+
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      });
+    }
+  }
 
   for (final (name, api) in [
     ('banner', FakeSidecarApi(health: missing)),

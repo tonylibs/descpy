@@ -1,14 +1,16 @@
-import 'package:descpy_app/core/theme/status_colors.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:descpy_app/core/ui/tokens.dart';
+import 'package:flutter/widgets.dart';
+import 'package:mix/mix.dart';
 
 enum HealthStatusKind {
-  checking('Checking…'),
-  ready('Ready'),
-  issue('Issue');
+  checking('Checking…', $outline),
+  ready('Ready', $ready),
+  issue('Issue', $issue);
 
-  const HealthStatusKind(this.label);
+  const HealthStatusKind(this.label, this.color);
 
   final String label;
+  final ColorToken color;
 }
 
 /// The readiness shown next to the app name. The text alone carries the meaning.
@@ -21,25 +23,20 @@ class HealthStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = StatusColors.of(context);
-    final dotColor = switch (kind) {
-      HealthStatusKind.checking => Theme.of(context).colorScheme.outline,
-      HealthStatusKind.ready => colors.ready,
-      HealthStatusKind.issue => colors.issue,
-    };
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return RowBox(
+      style: FlexBoxStyler().mainAxisSize(.min).spacing($spaceSmall()),
       children: [
-        Container(
-          width: _dotSize,
-          height: _dotSize,
-          decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+        Box(
+          style: BoxStyler()
+              .size(_dotSize, _dotSize)
+              .decoration(
+                BoxDecorationMix(color: kind.color(), shape: .circle),
+              ),
         ),
-        const SizedBox(width: 8),
         Flexible(
-          child: Text(
+          child: StyledText(
             kind.label,
-            style: Theme.of(context).textTheme.labelLarge,
+            style: TextStyler().style($labelText.mix()),
           ),
         ),
       ],

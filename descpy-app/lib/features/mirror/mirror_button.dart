@@ -1,7 +1,12 @@
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/ui/app_button.dart';
+import 'package:descpy_app/core/ui/button_styles.dart';
+import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/mirror/mirror_providers.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:mix/mix.dart';
 
 /// Mirrors the device with this serial, and shows how the last launch went.
 class MirrorButton extends ConsumerWidget {
@@ -13,12 +18,11 @@ class MirrorButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final canMirror = ref.watch(canMirrorProvider);
     final launch = ref.watch(mirrorLaunchProvider(serial));
-    final colors = Theme.of(context).colorScheme;
     final (text, color) = switch (launch) {
-      null => (null, colors.onSurfaceVariant),
-      AsyncLoading() => ('launching…', colors.onSurfaceVariant),
-      AsyncError(:final error) => (errorMessage(error), colors.error),
-      AsyncData() => ('launched', colors.primary),
+      null => (null, $textMuted),
+      AsyncLoading() => ('launching…', $textMuted),
+      AsyncError(:final error) => (errorMessage(error), $danger),
+      AsyncData() => ('launched', $accent),
     };
 
     // Wraps so that the message moves below the button in a narrow window.
@@ -27,14 +31,19 @@ class MirrorButton extends ConsumerWidget {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        FilledButton.icon(
+        AppButton(
+          label: 'Mirror',
+          leadingIcon: Icons.screen_share_outlined,
+          style: primaryButtonStyle,
           onPressed: canMirror && launch is! AsyncLoading
               ? ref.read(mirrorLaunchProvider(serial).notifier).launch
               : null,
-          icon: const Icon(Icons.screen_share_outlined),
-          label: const Text('Mirror'),
         ),
-        if (text != null) Text(text, style: TextStyle(color: color)),
+        if (text != null)
+          StyledText(
+            text,
+            style: TextStyler().style($bodyText.mix()).color(color()),
+          ),
       ],
     );
   }

@@ -42,6 +42,7 @@ dart format lib test
 
 ```
 lib/core/              Config and the sidecar API client, shared by features
+lib/core/ui/           Design tokens, theme, shared controls and their styles
 lib/features/<name>/   One folder per feature: its screen, widgets and providers
 test/                  Mirrors lib/; test/support/ holds the fake API client
 ```

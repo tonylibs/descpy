@@ -1,4 +1,4 @@
-"""Follow device changes with `adb track-devices -l` (see ADR-0004)."""
+"""Follow device changes with `adb track-devices -l` (see ADR-0005)."""
 
 import asyncio
 import logging
