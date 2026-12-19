@@ -4,20 +4,24 @@ import 'dart:io';
 
 /// A local HTTP server on a raw socket, so that tests control every byte and see
 /// when the client closes its connection.
+///
+/// It listens on `::1`, because [FakeConnection.closed] must be reliable. On a
+/// Windows PC with AdGuard and NordVPN, up to 1 in 100 closes between two sockets
+/// on 127.0.0.1 never reached the other side, in Python as well as in Dart.
 class FakeEventServer {
   FakeEventServer._(this._server) {
     _server.listen((socket) => _connections.add(FakeConnection._(socket)));
   }
 
   static Future<FakeEventServer> start() async => FakeEventServer._(
-    await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
+    await ServerSocket.bind(InternetAddress.loopbackIPv6, 0),
   );
 
   final ServerSocket _server;
   final _connections = StreamController<FakeConnection>();
   late final _queue = StreamIterator(_connections.stream);
 
-  Uri get url => Uri.parse('http://127.0.0.1:${_server.port}');
+  Uri get url => Uri.parse('http://[::1]:${_server.port}');
 
   /// The next connection a client opens, once its request has arrived.
   Future<FakeConnection> next() async {
