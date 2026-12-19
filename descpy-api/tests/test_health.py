@@ -7,7 +7,7 @@ import pytest
 from descpy_api.api.routers import health
 from descpy_api.api.routers.health import PROBLEM_BY_ERROR
 from descpy_api.config import Settings
-from descpy_api.domain.errors import ToolError
+from descpy_api.domain.errors import StorageError, ToolError
 
 MISSING = {
     "healthy": False,
@@ -18,6 +18,13 @@ NOT_WORKING = {
     "healthy": False,
     "reason": "A required component isn't working.",
     "hint": "Try again. If that doesn't help, reinstall descpy.",
+}
+
+STORAGE_NOT_WORKING = {
+    "healthy": False,
+    "reason": "descpy can't open its saved data.",
+    "hint": "Make sure that your disk isn't full, then try again. "
+    "If that doesn't help, install the latest version of descpy.",
 }
 
 
@@ -112,7 +119,44 @@ def test_failing_adb_is_unhealthy_without_details(
 
 
 def test_every_tool_error_has_user_facing_text():
-    assert set(PROBLEM_BY_ERROR) == set(ToolError.__subclasses__())
+    assert set(PROBLEM_BY_ERROR) == {*ToolError.__subclasses__(), StorageError}
+
+
+def damage_database(data_dir):
+    data_dir.mkdir()
+    (data_dir / "descpy.db").write_bytes(b"not a database" * 500)
+
+
+def test_damaged_database_is_unhealthy_without_details(
+    client, use_manifest, fake_executable, data_dir, caplog
+):
+    damage_database(data_dir)
+    use_manifest(binary=fake_executable())
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == STORAGE_NOT_WORKING
+    for detail in ("sqlite", "database", "descpy.db", str(data_dir)):
+        assert detail not in response.text.lower()
+    [record] = warnings(caplog)
+    assert str(data_dir) in record.getMessage()
+    assert "file is not a database" in caplog.text
+
+
+def test_tool_problem_is_reported_before_a_storage_problem(client, use_manifest, data_dir, caplog):
+    damage_database(data_dir)
+    use_manifest(content="{")
+    assert client.get("/health").json() == MISSING
+    assert len(warnings(caplog)) == 2
+
+
+def test_storage_is_healthy_again_once_it_is_repaired(
+    client, use_manifest, fake_executable, data_dir
+):
+    damage_database(data_dir)
+    use_manifest(binary=fake_executable())
+    assert client.get("/health").json() == STORAGE_NOT_WORKING
+    (data_dir / "descpy.db").unlink()
+    assert client.get("/health").json()["healthy"] is True
 
 
 def test_unhealthy_check_logs_the_technical_cause(client, use_manifest, caplog):

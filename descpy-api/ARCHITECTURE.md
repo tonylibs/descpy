@@ -12,7 +12,8 @@ Imports point inward only, and `tests/test_architecture.py` checks this.
 
 `domain` and `application` may not import standard library modules that start processes or
 open databases, such as `subprocess` and `sqlite3`. Infrastructure doesn't read settings:
-`api/deps.py` passes it the values.
+`api/deps.py` passes it the values. Only infrastructure may import `sqlalchemy`, `alembic`
+or `sqlite3`.
 
 - `main.py` creates the app: the lifespan, the error handlers and the routers.
 - `api/deps.py` builds what handlers need with ordinary constructors. It does so for each
@@ -39,6 +40,33 @@ open databases, such as `subprocess` and `sqlite3`. Infrastructure doesn't read 
    `tests/application/test_get_scrcpy_version.py`. It needs no HTTP client, settings or
    process. Test the adapter with a fake executable.
 
+## Store data
+
+All app data is in one SQLite file
+([ADR-0007](../docs/adr/0007-store-app-data-in-one-sqlite-file.md)). `SqliteBase` in
+`infrastructure/core/` creates it, upgrades it and runs all work on it. To store something
+for a feature:
+
+1. **Port**: describe the repository in `domain/<feature>/ports.py`, with domain entities.
+2. **Tables**: add models based on `OrmBase` (`infrastructure/core/orm.py`) to
+   `infrastructure/repositories/<feature>/models.py`. Give the folder an `__init__.py`.
+3. **Migration**: run `uv run alembic revision --rev-id 0002 -m "add templates"` with the
+   next free number, and write its `upgrade()` by hand. The file goes to
+   `infrastructure/migrations/versions/`. Never change a migration that was released.
+   Change an existing table with `op.batch_alter_table`. There are no downgrades.
+4. **Repository**: implement the port next to the models. It gets a `SqliteBase` in its
+   constructor, and does its work in `await storage.run(work)`. `work` gets a session, runs
+   in one transaction in a worker thread, and returns domain entities, not ORM objects.
+   Keep it short: other work on the database waits for it.
+5. **Errors**: `run` raises `StorageError` when the database doesn't work, which the API
+   answers with `503`. It passes on an `IntegrityError`, for example for a duplicate name:
+   turn one that you expect into an error of the feature.
+6. **Tests**: use a real database in the `data_dir` fixture. Test a migration that changes
+   existing tables with rows in them, as in `tests/test_sqlite_base.py`.
+
+`test_shipped_migrations_match_the_models` fails when a table has no migration, or when two
+branches both added a migration after the same one.
+
 ## Exceptions
 
 These handlers are older than the layers and call infrastructure directly: health, device
@@ -51,5 +79,4 @@ sidecar itself doesn't use it.
 ## Reserved places
 
 Templates, sessions and events have empty packages in each layer and empty routers.
-`SqliteBase` in `infrastructure/core/` is the future base of the repositories in
-`infrastructure/repositories/`. It does nothing yet.
+`infrastructure/repositories/` is empty until the first feature stores something.

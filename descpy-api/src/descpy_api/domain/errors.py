@@ -8,3 +8,7 @@ class ToolUnavailableError(ToolError):
 
 class ToolExecutionError(ToolError):
     """A tool started but failed to return a usable result."""
+
+
+class StorageError(Exception):
+    """Stored data cannot be opened, upgraded, read or written."""

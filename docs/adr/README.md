@@ -8,3 +8,4 @@
 | [0004](0004-flutter-ui-mix-remix.md) | Style the Flutter app with Mix, and build controls on Remix | accepted | 2026-12-18 |
 | [0005](0005-push-sidecar-events-over-server-sent-events.md) | Push sidecar events to clients with server-sent events | accepted | 2026-12-19 |
 | [0006](0006-organize-sidecar-with-inward-layer-boundaries.md) | Organize the sidecar around inward domain and application boundaries | accepted | 2026-12-19 |
+| [0007](0007-store-app-data-in-one-sqlite-file.md) | Store app data in one SQLite file that upgrades itself on first use | accepted | 2026-12-19 |

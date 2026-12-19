@@ -1,5 +1,6 @@
 """Build what the handlers need, for each request, so that settings overrides apply."""
 
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends
@@ -21,6 +22,9 @@ def provide_get_scrcpy_version(
     return GetScrcpyVersion(ScrcpyAdapter(runner))
 
 
-def get_sqlite_base() -> SqliteBase:
-    """Reserved for the first repository; nothing uses it yet."""
-    return SqliteBase()
+# One object per folder, so that the database is checked and upgraded only once.
+_sqlite_base = lru_cache(SqliteBase)
+
+
+def get_sqlite_base(settings: Annotated[Settings, Depends(get_settings)]) -> SqliteBase:
+    return _sqlite_base(settings.data_dir)

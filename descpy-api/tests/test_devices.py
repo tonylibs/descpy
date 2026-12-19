@@ -6,6 +6,7 @@ import pytest
 from web_pages import WEB_PAGE_HEADERS
 
 from descpy_api.config import Settings
+from descpy_api.infrastructure.adb.tracker import DeviceFeed
 
 READY_LINE = "1A2B3C4D               device product:shiba model:Pixel_8 device:shiba"
 
@@ -105,18 +106,23 @@ def later(seconds, action):
     return timer
 
 
-def test_streams_each_new_device_list(client, use_manifest, fake_adb, fake_tracker):
+def test_streams_each_new_device_list(client, use_manifest, fake_adb, fake_tracker, monkeypatch):
     tracker = fake_tracker()
     tracker.send(READY_LINE)
     use_manifest(adb=fake_adb(tracker=tracker, names={"1A2B3C4D": {"output": "Work phone"}}))
 
-    def unplug():
-        tracker.send()
-        tracker.end()
+    wait_for_devices = DeviceFeed.next
 
-    timer = later(0.6, unplug)
+    async def unplug_after_first_list(feed):
+        # A list that comes too soon after another one replaces it, so wait for the first.
+        devices = await wait_for_devices(feed)
+        if devices:
+            tracker.send()
+            tracker.end()
+        return devices
+
+    monkeypatch.setattr(DeviceFeed, "next", unplug_after_first_list)
     response = client.get("/devices/events")
-    timer.join()
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     assert events(response) == [
