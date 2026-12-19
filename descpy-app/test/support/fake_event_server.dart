@@ -47,6 +47,8 @@ class FakeConnection {
       onDone: _markClosed,
       onError: (Object _) => _markClosed(),
     );
+    // A write fails when the client has left, which is how many tests end.
+    unawaited(_socket.done.then((_) {}, onError: (Object _) => _markClosed()));
   }
 
   final Socket _socket;
