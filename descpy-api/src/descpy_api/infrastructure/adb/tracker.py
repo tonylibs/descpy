@@ -3,30 +3,25 @@
 import asyncio
 import logging
 import re
-import subprocess
-import threading
 from pathlib import Path
-from typing import IO, Protocol
+from typing import Protocol
 
-from descpy_api.tools.adb import (
+from descpy_api.domain.devices.entities import Device
+from descpy_api.domain.errors import ToolError, ToolExecutionError
+from descpy_api.infrastructure.adb.adapter import (
     LIST_TIMEOUT_SECONDS,
     AttachedDevice,
-    Device,
     name_devices,
     parse_device_lines,
 )
-from descpy_api.tools.errors import ToolError, ToolExecutionError, ToolUnavailableError
-from descpy_api.tools.process import NO_WINDOW_FLAGS
+from descpy_api.infrastructure.core.process_runner import OutputStream, ProcessRunner
 
 logger = logging.getLogger(__name__)
 
 # A connecting phone is reported offline for about 45 ms before it is ready.
 SETTLE_SECONDS = 0.2
-_READ_SIZE = 4096
 _LENGTH = re.compile(rb"[0-9a-fA-F]{4}")
 _PARSE_ERROR = "adb track-devices output could not be parsed"
-
-type _Item = list[AttachedDevice] | ToolExecutionError | None
 
 
 class TrackDecoder:
@@ -68,96 +63,45 @@ class DeviceSource(Protocol):
 class DeviceTracker:
     """A running `adb track-devices -l`. Close it to stop adb."""
 
-    def __init__(self, process: subprocess.Popen[bytes]) -> None:
-        self._process = process
-        self._queue: asyncio.Queue[_Item] = asyncio.Queue()
-        self._ended = False
+    def __init__(self, stream: OutputStream[list[AttachedDevice]]) -> None:
+        self._stream = stream
 
     @classmethod
-    async def start(cls, path: Path) -> "DeviceTracker":
-        process = await asyncio.to_thread(_start_tracker, path)
-        tracker = cls(process)
-        assert process.stdout is not None
-        threading.Thread(
-            target=_read_lists,
-            args=(process, process.stdout, asyncio.get_running_loop(), tracker._queue),
-            name="adb-tracker",
-            daemon=True,
-        ).start()
-        return tracker
+    async def start(cls, runner: ProcessRunner, path: Path) -> "DeviceTracker":
+        return cls(
+            await runner.stream(
+                path, ["track-devices", "-l"], tool="adb", decode=TrackDecoder().feed
+            )
+        )
 
     async def get(self) -> list[AttachedDevice] | None:
         """Return the next device list, or None once adb has ended or was closed."""
-        if self._ended:
-            return None
-        item = await self._queue.get()
-        if isinstance(item, ToolExecutionError):
-            raise item
-        if item is None:
-            self._ended = True
-        return item
+        return await self._stream.get()
 
     def has_more(self) -> bool:
-        return not self._ended and not self._queue.empty()
+        return self._stream.has_more()
 
     def close(self) -> None:
-        """Stop adb without waiting; the reading thread waits for it."""
-        self._process.kill()
-        self._queue.put_nowait(None)
-
-
-def _start_tracker(path: Path) -> subprocess.Popen[bytes]:
-    try:
-        return subprocess.Popen(
-            [str(path.resolve()), "track-devices", "-l"],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            # adb prints server notices to stderr, and nobody reads them.
-            stderr=subprocess.DEVNULL,
-            creationflags=NO_WINDOW_FLAGS,
-        )
-    except OSError as exc:
-        raise ToolUnavailableError("adb unavailable: binary could not be started") from exc
-
-
-def _read_lists(
-    process: subprocess.Popen[bytes],
-    stdout: IO[bytes],
-    loop: asyncio.AbstractEventLoop,
-    queue: asyncio.Queue[_Item],
-) -> None:
-    """Hand every device list to the event loop, and None once adb has ended."""
-
-    def put(item: _Item) -> None:
-        try:
-            loop.call_soon_threadsafe(queue.put_nowait, item)
-        except RuntimeError:
-            pass  # The event loop is closed, so nobody is waiting.
-
-    decoder = TrackDecoder()
-    try:
-        while chunk := stdout.read1(_READ_SIZE):  # type: ignore[attr-defined]
-            for devices in decoder.feed(chunk):
-                put(devices)
-    except ToolExecutionError as exc:
-        put(exc)
-        process.kill()
-    finally:
-        stdout.close()
-        # Waiting keeps an ended adb from staying a zombie on POSIX.
-        process.wait()
-        put(None)
+        self._stream.close()
 
 
 class DeviceFeed:
     """Named device lists from a tracker, without short states or repeats."""
 
-    def __init__(self, source: DeviceSource, adb: Path, *, settle: float | None = None):
+    def __init__(
+        self,
+        source: DeviceSource,
+        runner: ProcessRunner,
+        adb: Path,
+        *,
+        settle: float | None = None,
+    ) -> None:
         self._source = source
+        self._runner = runner
         self._adb = adb
         self._settle = SETTLE_SECONDS if settle is None else settle
         # Items taken from the source but not handled yet.
-        self._held: list[_Item | ToolError] = []
+        self._held: list[list[AttachedDevice] | ToolError | None] = []
         self._own_names: dict[str, str] = {}
         self._last: list[Device] | None = None
         self._closed = asyncio.Event()
@@ -165,6 +109,7 @@ class DeviceFeed:
     @classmethod
     async def open(
         cls,
+        runner: ProcessRunner,
         adb: Path,
         *,
         timeout: float = LIST_TIMEOUT_SECONDS,
@@ -175,8 +120,8 @@ class DeviceFeed:
         Raises `ToolUnavailableError` when adb can't be started, and `ToolExecutionError`
         when it ends, prints unreadable output or sends nothing in time.
         """
-        tracker = await DeviceTracker.start(adb)
-        feed = cls(tracker, adb, settle=settle)
+        tracker = await DeviceTracker.start(runner, adb)
+        feed = cls(tracker, runner, adb, settle=settle)
         try:
             first = await asyncio.wait_for(tracker.get(), timeout)
         except TimeoutError:
@@ -197,7 +142,9 @@ class DeviceFeed:
         """
         try:
             while (attached := await self._next_settled()) is not None:
-                devices, self._own_names = await name_devices(self._adb, attached, self._own_names)
+                devices, self._own_names = await name_devices(
+                    self._runner, self._adb, attached, self._own_names
+                )
                 if devices != self._last:
                     self._last = devices
                     return devices

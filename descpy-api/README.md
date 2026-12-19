@@ -1,5 +1,7 @@
 # descpy-api
 
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the layers and where new code goes.
+
 Run these commands from `descpy-api/`:
 
 ```sh
@@ -194,7 +196,7 @@ input shape, and models can be serialized with `model_dump_json()`.
 argument quoting; `platform="posix"` uses POSIX shell quoting. Omitting
 `platform` selects the host. The string is a preview; Windows output is not
 cmd.exe or PowerShell escaping. Execute argument lists directly with
-`shell=False`, using the sidecar's existing subprocess helpers.
+`shell=False`, using the sidecar's `ProcessRunner`.
 
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when

@@ -1,19 +1,13 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel
 
-from descpy_api.config import Settings, get_settings
-from descpy_api.routers.errors import ToolErrorResponse
-from descpy_api.tools.resolver import resolve_tool
-from descpy_api.tools.scrcpy import get_scrcpy_version
+from descpy_api.api.deps import provide_get_scrcpy_version
+from descpy_api.api.errors import ToolErrorResponse
+from descpy_api.api.schemas.scrcpy import ScrcpyVersionResponse
+from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
 
 router = APIRouter(prefix="/scrcpy", tags=["scrcpy"])
-
-
-class ScrcpyVersionResponse(BaseModel):
-    version: str
-    path: str
 
 
 @router.get(
@@ -30,7 +24,7 @@ class ScrcpyVersionResponse(BaseModel):
     },
 )
 async def scrcpy_version(
-    settings: Annotated[Settings, Depends(get_settings)],
+    get_version: Annotated[GetScrcpyVersion, Depends(provide_get_scrcpy_version)],
 ) -> ScrcpyVersionResponse:
-    result = await get_scrcpy_version(resolve_tool("scrcpy", settings))
+    result = await get_version.execute()
     return ScrcpyVersionResponse(version=result.version, path=str(result.path))

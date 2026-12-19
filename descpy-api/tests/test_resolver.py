@@ -3,9 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from descpy_api.config import Settings
-from descpy_api.tools.errors import ToolUnavailableError
-from descpy_api.tools.resolver import resolve_tool
+from descpy_api.domain.errors import ToolUnavailableError
+from descpy_api.infrastructure.core.resolver import resolve_tool
 
 
 @pytest.fixture
@@ -21,7 +20,7 @@ def test_manifest_path_is_resolved(tmp_path, relative):
     manifest = tmp_path / "tools.json"
     entry_path = binary.name if relative else str(binary)
     manifest.write_text(json.dumps({"scrcpy": {"path": entry_path}, "extra": True}))
-    assert resolve_tool("scrcpy", Settings(tools_manifest=manifest)) == binary.resolve()
+    assert resolve_tool("scrcpy", manifest) == binary.resolve()
 
 
 @pytest.mark.usefixtures("forbid_path_lookup")
@@ -44,7 +43,7 @@ def test_invalid_manifest_raises_without_path_fallback(tmp_path, content):
     if content is not None:
         manifest.write_text(content)
     with pytest.raises(ToolUnavailableError, match="scrcpy unavailable.*manifest"):
-        resolve_tool("scrcpy", Settings(tools_manifest=manifest))
+        resolve_tool("scrcpy", manifest)
 
 
 @pytest.mark.usefixtures("forbid_path_lookup")
@@ -57,17 +56,17 @@ def test_unresolvable_manifest_binary_path_raises(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Path, "resolve", fail_resolve)
     with pytest.raises(ToolUnavailableError, match="invalid manifest binary path"):
-        resolve_tool("scrcpy", Settings(tools_manifest=manifest))
+        resolve_tool("scrcpy", manifest)
 
 
 def test_no_manifest_uses_binary_on_path(tmp_path, monkeypatch):
     binary = tmp_path / "scrcpy.exe"
     binary.touch()
     monkeypatch.setattr("shutil.which", lambda name: str(binary) if name == "scrcpy" else None)
-    assert resolve_tool("scrcpy", Settings(tools_manifest=None)) == binary.resolve()
+    assert resolve_tool("scrcpy", None) == binary.resolve()
 
 
 def test_no_manifest_and_not_on_path_raises(monkeypatch):
     monkeypatch.setattr("shutil.which", lambda _: None)
     with pytest.raises(ToolUnavailableError, match="not found on PATH"):
-        resolve_tool("scrcpy", Settings(tools_manifest=None))
+        resolve_tool("scrcpy", None)

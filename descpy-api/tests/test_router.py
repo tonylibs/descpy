@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_version_returns_version_and_resolved_path(client, use_manifest, fake_executable):
     binary = fake_executable()
     use_manifest(binary=binary)
@@ -26,6 +29,19 @@ def test_invalid_manifest_returns_503(client, use_manifest):
     response = client.get("/scrcpy/version")
     assert response.status_code == 503
     assert "manifest" in response.json()["detail"]
+
+
+def test_each_request_uses_the_current_settings(client, use_manifest, fake_executable):
+    for version in ("5.0", "5.1"):
+        use_manifest(binary=fake_executable(f"scrcpy {version}"))
+        assert client.get("/scrcpy/version").json()["version"] == version
+
+
+@pytest.mark.parametrize("path", ["/templates", "/sessions", "/events"])
+def test_reserved_features_have_no_endpoints(client, path):
+    response = client.get(path)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
 
 
 def test_root_route_is_removed(client):

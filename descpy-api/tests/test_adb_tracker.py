@@ -5,10 +5,13 @@ import sys
 
 import pytest
 
-from descpy_api.tools.adb import AttachedDevice, Device, DeviceState
-from descpy_api.tools.adb_tracker import DeviceFeed, DeviceTracker, TrackDecoder
-from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.domain.devices.entities import Device, DeviceState
+from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.infrastructure.adb.adapter import AttachedDevice
+from descpy_api.infrastructure.adb.tracker import DeviceFeed, DeviceTracker, TrackDecoder
+from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
+RUNNER = ProcessRunner()
 SERIAL = "adb-R5CT1234-O3kYuP._adb-tls-connect._tcp"
 # As adb 37.0.1 writes it on Windows: the length counts only "\n".
 RECORDED = (
@@ -74,7 +77,7 @@ def test_decoder_rejects_an_invalid_length(data):
 @pytest.mark.anyio
 async def test_tracker_reports_lists_until_adb_ends(fake_adb, fake_tracker):
     tracker = fake_tracker()
-    process = await DeviceTracker.start(fake_adb(tracker=tracker))
+    process = await DeviceTracker.start(RUNNER, fake_adb(tracker=tracker))
     try:
         tracker.send(READY_LINE, newline="\r\n")
         assert await process.get() == [attached("1A2B3C4D", model="Pixel_8")]
@@ -90,7 +93,7 @@ async def test_tracker_reports_lists_until_adb_ends(fake_adb, fake_tracker):
 @pytest.mark.anyio
 async def test_tracker_reports_unreadable_output(fake_adb, fake_tracker):
     tracker = fake_tracker()
-    process = await DeviceTracker.start(fake_adb(tracker=tracker))
+    process = await DeviceTracker.start(RUNNER, fake_adb(tracker=tracker))
     try:
         tracker.send_raw(b"private output")
         with pytest.raises(ToolExecutionError, match="could not be parsed") as caught:
@@ -103,7 +106,7 @@ async def test_tracker_reports_unreadable_output(fake_adb, fake_tracker):
 @pytest.mark.anyio
 async def test_tracker_hides_console_and_closes_stdin(fake_adb, fake_tracker, spawned):
     tracker = fake_tracker()
-    process = await DeviceTracker.start(fake_adb(tracker=tracker))
+    process = await DeviceTracker.start(RUNNER, fake_adb(tracker=tracker))
     process.close()
     [(args, kwargs, _process)] = spawned
     assert args[0][1:] == ["track-devices", "-l"]
@@ -116,7 +119,7 @@ async def test_tracker_hides_console_and_closes_stdin(fake_adb, fake_tracker, sp
 @pytest.mark.anyio
 async def test_closing_the_tracker_ends_adb_at_once(fake_adb, fake_tracker, spawned):
     tracker = fake_tracker()
-    process = await DeviceTracker.start(fake_adb(tracker=tracker))
+    process = await DeviceTracker.start(RUNNER, fake_adb(tracker=tracker))
     tracker.send(READY_LINE)
     await process.get()
     process.close()
@@ -128,7 +131,7 @@ async def test_closing_the_tracker_ends_adb_at_once(fake_adb, fake_tracker, spaw
 @pytest.mark.anyio
 async def test_missing_adb_is_unavailable(tmp_path):
     with pytest.raises(ToolUnavailableError, match="adb unavailable"):
-        await DeviceTracker.start(tmp_path / "missing.exe")
+        await DeviceTracker.start(RUNNER, tmp_path / "missing.exe")
 
 
 # The device feed
@@ -139,7 +142,7 @@ async def test_feed_starts_with_the_named_devices(fake_adb, fake_tracker):
     tracker = fake_tracker()
     tracker.send(OTHER_LINE, READY_LINE)
     binary = fake_adb(tracker=tracker, names={"1A2B3C4D": {"output": "Work phone"}})
-    feed = await DeviceFeed.open(binary, settle=0)
+    feed = await DeviceFeed.open(RUNNER, binary, settle=0)
     try:
         assert await feed.next() == [
             Device(name="Work phone", serial="1A2B3C4D", state=DeviceState.READY),
@@ -151,7 +154,7 @@ async def test_feed_starts_with_the_named_devices(fake_adb, fake_tracker):
 
 @pytest.mark.anyio
 async def test_feed_fails_without_a_first_list(fake_adb, fake_tracker, spawned):
-    feed = DeviceFeed.open(fake_adb(tracker=fake_tracker()), timeout=0.3)
+    feed = DeviceFeed.open(RUNNER, fake_adb(tracker=fake_tracker()), timeout=0.3)
     with pytest.raises(ToolExecutionError, match="adb track-devices command timed out"):
         await feed
     [(_args, _kwargs, child)] = spawned
@@ -163,7 +166,7 @@ async def test_feed_fails_when_adb_ends_at_once(fake_adb, fake_tracker):
     tracker = fake_tracker()
     tracker.end(1)
     with pytest.raises(ToolExecutionError, match="adb track-devices command ended"):
-        await DeviceFeed.open(fake_adb(tracker=tracker))
+        await DeviceFeed.open(RUNNER, fake_adb(tracker=tracker))
 
 
 @pytest.mark.anyio
@@ -171,20 +174,20 @@ async def test_feed_fails_on_unreadable_first_output(fake_adb, fake_tracker):
     tracker = fake_tracker()
     tracker.send_raw(b"private output")
     with pytest.raises(ToolExecutionError, match="could not be parsed"):
-        await DeviceFeed.open(fake_adb(tracker=tracker))
+        await DeviceFeed.open(RUNNER, fake_adb(tracker=tracker))
 
 
 @pytest.mark.anyio
 async def test_missing_adb_fails_the_feed(tmp_path):
     with pytest.raises(ToolUnavailableError):
-        await DeviceFeed.open(tmp_path / "missing.exe")
+        await DeviceFeed.open(RUNNER, tmp_path / "missing.exe")
 
 
 @pytest.mark.anyio
 async def test_feed_ends_and_logs_unreadable_later_output(fake_adb, fake_tracker, caplog):
     tracker = fake_tracker()
     tracker.send()
-    feed = await DeviceFeed.open(fake_adb(tracker=tracker), settle=0)
+    feed = await DeviceFeed.open(RUNNER, fake_adb(tracker=tracker), settle=0)
     try:
         assert await feed.next() == []
         tracker.send_raw(b"zzzz")
@@ -219,7 +222,7 @@ class Source:
 
 
 def feed_from(source, binary, settle=SETTLE):
-    return DeviceFeed(source, binary, settle=settle)
+    return DeviceFeed(source, RUNNER, binary, settle=settle)
 
 
 @pytest.mark.anyio

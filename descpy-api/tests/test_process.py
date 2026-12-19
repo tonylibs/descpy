@@ -1,17 +1,19 @@
+import asyncio
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-from descpy_api.tools.errors import ToolExecutionError, ToolUnavailableError
-from descpy_api.tools.process import run_tool
+from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
 PYTHON = Path(sys.executable)
 
 
 def run(path, args=(), timeout=10.0):
-    return run_tool(path, args, tool="adb", command="devices", timeout=timeout)
+    call = ProcessRunner().run(path, args, tool="adb", command="devices", timeout=timeout)
+    return asyncio.run(call)
 
 
 def test_returns_stdout_without_stderr():

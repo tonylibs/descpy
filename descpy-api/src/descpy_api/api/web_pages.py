@@ -2,7 +2,7 @@ from typing import Any
 
 from fastapi import HTTPException, Request, status
 
-from descpy_api.routers.errors import ToolErrorResponse
+from descpy_api.api.errors import ToolErrorResponse
 
 _LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost"})
 

@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from pydantic.fields import FieldInfo
 from scrcpy_inventory import INVENTORY, OPTIONS, SWITCH_FIELDS, VALUES, field_name, sample_value
 
-from descpy_api.tools.scrcpy_options import (
+from descpy_api.domain.scrcpy.options import (
     CLI_OPTIONS,
     SCRCPY_CLI_VERSION,
     ScrcpyOptions,
