@@ -51,17 +51,18 @@ bool isButtonEnabled(WidgetTester tester, String label) {
   return canPress;
 }
 
-/// Whether the refresh button of the Devices section can be pressed.
-bool isRefreshEnabled(WidgetTester tester) =>
-    tester
-        .widget<IconButton>(
-          find.ancestor(
-            of: find.byIcon(Icons.refresh),
-            matching: find.byType(IconButton),
-          ),
-        )
-        .onPressed !=
-    null;
+/// Whether the refresh button of the Devices section can be pressed, as a
+/// screen reader would find it.
+bool isRefreshEnabled(WidgetTester tester) {
+  final data = tester
+      .getSemantics(find.byIcon(Icons.refresh))
+      .getSemanticsData();
+  expect(data.tooltip, 'Refresh devices');
+  expect(data.flagsCollection.isButton, isTrue, reason: 'Refresh is a button');
+  final canPress = data.hasAction(SemanticsAction.tap);
+  expect(data.flagsCollection.isEnabled.toBoolOrNull(), canPress);
+  return canPress;
+}
 
 Future<void> tapRefresh(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Refresh devices'));

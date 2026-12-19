@@ -1,6 +1,7 @@
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/ui/app_icon_button.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/devices/device_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,12 +40,12 @@ class DevicesSection extends ConsumerWidget {
                   ),
                 ),
               ),
-              IconButton(
+              AppIconButton(
+                icon: Icons.refresh,
                 tooltip: 'Refresh devices',
                 onPressed: canRefresh
                     ? () => ref.invalidate(devicesProvider)
                     : null,
-                icon: const Icon(Icons.refresh),
               ),
             ],
           ),

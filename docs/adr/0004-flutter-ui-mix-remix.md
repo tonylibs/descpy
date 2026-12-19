@@ -53,6 +53,6 @@ The app uses `material_ui`, while Mix 2.5.0 still imports the deprecated `flutte
 - Contributors have to learn Mix's styling syntax.
 
 ### Risks
-- With Naked UI 2.0.0-rc.4, every button ignores a click held for half a second or longer. `AppButton` works around it. The fix is on their main branch, not in a release yet.
+- With Naked UI 2.0.0-rc.4, every button ignores a click held for half a second or longer. `ClickOfAnyLength` works around it for `AppButton`, `AppIconButton` and `SelectableRow`. The fix is on their main branch, not in a release yet.
 - Remix may change its API before 1.0. The exact pin and keeping styles in `lib/core/ui/` limit the work.
 - A later Flutter release may remove `flutter/material.dart`, which Mix needs. Check [btwld/mix#1021](https://github.com/btwld/mix/issues/1021) before upgrading Flutter.
