@@ -16,7 +16,8 @@ class RunDex:
         self._store = store
 
     async def execute(self, serial: str, settings: DexSettings) -> None:
-        await self._launcher.launch(settings.to_scrcpy_options(serial))
+        profiler = settings.to_profiler()
+        await self._launcher.launch(profiler.to_scrcpy_options(serial))
         try:
             await self._store.save(settings)
         except StorageError:

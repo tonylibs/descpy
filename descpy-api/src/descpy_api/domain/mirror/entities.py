@@ -1,10 +1,12 @@
-"""Built-in Mirror feature settings and scrcpy option mapping (see ADR-0009)."""
+"""Built-in Mirror feature settings and Profiler mapping (see ADR-0009, ADR-0010)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
 
 from descpy_api.domain.scrcpy.entities import WindowMode
-from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.domain.scrcpy.profiler import Profiler, VideoBuilder
 
 MAIN_DISPLAY_ID = 0
 # As scrcpy reads it: a non-negative signed 32-bit integer.
@@ -22,10 +24,10 @@ class PhoneScreen(StrEnum):
     OFF = "off"
 
 
-_QUALITY_OPTIONS: dict[MirrorQuality, dict[str, object]] = {
-    MirrorQuality.BEST: {"video_bit_rate": "16M"},
-    MirrorQuality.BALANCED: {"max_size": 1600, "video_bit_rate": "8M", "max_fps": 60},
-    MirrorQuality.LOW: {"max_size": 1024, "video_bit_rate": "2M", "max_fps": 30},
+_QUALITY_PRESETS: dict[MirrorQuality, Callable[[VideoBuilder], Any]] = {
+    MirrorQuality.BEST: lambda v: v.bit_rate("16M"),
+    MirrorQuality.BALANCED: lambda v: v.max_size(1600).bit_rate("8M").max_fps(60),
+    MirrorQuality.LOW: lambda v: v.max_size(1024).bit_rate("2M").max_fps(30),
 }
 
 
@@ -43,24 +45,20 @@ class MirrorSettings:
         if isinstance(self.display_id, bool) or not (0 <= self.display_id <= MAX_DISPLAY_ID):
             raise ValueError(f"display_id must be between 0 and {MAX_DISPLAY_ID}")
 
-    def to_scrcpy_options(self, serial: str) -> ScrcpyOptions:
-        """Build validated `ScrcpyOptions` for running Mirror on `serial`."""
-        kwargs: dict[str, object] = {
-            "serial": serial,
-            "display_id": self.display_id,
-            **_QUALITY_OPTIONS[self.quality],
-            # Without `stay_awake` the phone would soon go to sleep.
-            "stay_awake": True,
-        }
-        if not self.audio:
-            kwargs["no_audio"] = True
-        if self.phone_screen is PhoneScreen.OFF:
-            kwargs["turn_screen_off"] = True
-        if self.window_mode is WindowMode.ALWAYS_ON_TOP:
-            kwargs["always_on_top"] = True
-        elif self.window_mode is WindowMode.FULLSCREEN:
-            kwargs["fullscreen"] = True
-        return ScrcpyOptions.model_validate(kwargs)
+    def to_profiler(self) -> Profiler:
+        """Build a reusable `Profiler` for these Mirror settings."""
+        return (
+            Profiler.builder()
+            .display(lambda d: d.id(self.display_id))
+            .video(_QUALITY_PRESETS[self.quality])
+            .audio(lambda a: a.enabled(self.audio))
+            .device(
+                # Without `stay_awake` the phone would soon go to sleep.
+                lambda d: d.stay_awake().turn_screen_off(self.phone_screen is PhoneScreen.OFF)
+            )
+            .window(lambda w: w.mode(self.window_mode))
+            .build()
+        )
 
     @classmethod
     def from_stored(

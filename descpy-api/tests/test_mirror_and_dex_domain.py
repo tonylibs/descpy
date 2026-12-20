@@ -13,6 +13,15 @@ from descpy_api.domain.mirror.entities import (
     PhoneScreen,
 )
 from descpy_api.domain.scrcpy.entities import WindowMode
+from descpy_api.domain.scrcpy.profiler import (
+    AudioConfig,
+    DeviceConfig,
+    DisplayConfig,
+    Profiler,
+    VideoConfig,
+    VirtualDisplayConfig,
+    WindowConfig,
+)
 from descpy_api.infrastructure.scrcpy.command import build_scrcpy_args
 
 SERIAL = "emulator-5554"
@@ -41,7 +50,7 @@ def test_every_mirror_combination_produces_valid_scrcpy_options():
             phone_screen=phone_screen,
             window_mode=window_mode,
         )
-        options = settings.to_scrcpy_options(SERIAL)
+        options = settings.to_profiler().to_scrcpy_options(SERIAL)
         args = build_scrcpy_args(options)
 
         assert f"--serial={SERIAL}" in args
@@ -52,8 +61,26 @@ def test_every_mirror_combination_produces_valid_scrcpy_options():
         assert "--no-vd-system-decorations" not in args
 
 
+def test_mirror_to_profiler_returns_structured_profile():
+    profiler = MirrorSettings(
+        display_id=2,
+        quality=MirrorQuality.LOW,
+        audio=False,
+        phone_screen=PhoneScreen.OFF,
+        window_mode=WindowMode.FULLSCREEN,
+    ).to_profiler()
+
+    assert profiler == Profiler(
+        display=DisplayConfig(id=2),
+        video=VideoConfig(enabled=True, max_size=1024, bit_rate="2M", max_fps=30),
+        audio=AudioConfig(enabled=False),
+        device=DeviceConfig(stay_awake=True, turn_screen_off=True),
+        window=WindowConfig(mode=WindowMode.FULLSCREEN),
+    )
+
+
 def test_mirror_defaults():
-    options = MirrorSettings().to_scrcpy_options(SERIAL)
+    options = MirrorSettings().to_profiler().to_scrcpy_options(SERIAL)
     assert _flags(options) == [
         "--display-id=0",
         "--max-fps=60.0",
@@ -72,7 +99,7 @@ def test_mirror_defaults():
     ],
 )
 def test_mirror_quality_flags(quality, expected):
-    flags = _flags(MirrorSettings(quality=quality).to_scrcpy_options(SERIAL))
+    flags = _flags(MirrorSettings(quality=quality).to_profiler().to_scrcpy_options(SERIAL))
     for flag in expected:
         assert flag in flags
     if quality is MirrorQuality.BEST:
@@ -80,16 +107,24 @@ def test_mirror_quality_flags(quality, expected):
 
 
 def test_mirror_audio_off_sets_no_audio():
-    assert "--no-audio" not in _flags(MirrorSettings(audio=True).to_scrcpy_options(SERIAL))
-    assert "--no-audio" in _flags(MirrorSettings(audio=False).to_scrcpy_options(SERIAL))
+    assert "--no-audio" not in _flags(
+        MirrorSettings(audio=True).to_profiler().to_scrcpy_options(SERIAL)
+    )
+    assert "--no-audio" in _flags(
+        MirrorSettings(audio=False).to_profiler().to_scrcpy_options(SERIAL)
+    )
 
 
 def test_mirror_phone_screen_flags():
-    on_flags = _flags(MirrorSettings(phone_screen=PhoneScreen.ON).to_scrcpy_options(SERIAL))
+    on_flags = _flags(
+        MirrorSettings(phone_screen=PhoneScreen.ON).to_profiler().to_scrcpy_options(SERIAL)
+    )
     assert "--stay-awake" in on_flags
     assert "--turn-screen-off" not in on_flags
 
-    off_flags = _flags(MirrorSettings(phone_screen=PhoneScreen.OFF).to_scrcpy_options(SERIAL))
+    off_flags = _flags(
+        MirrorSettings(phone_screen=PhoneScreen.OFF).to_profiler().to_scrcpy_options(SERIAL)
+    )
     assert "--stay-awake" in off_flags
     assert "--turn-screen-off" in off_flags
 
@@ -103,7 +138,7 @@ def test_mirror_phone_screen_flags():
     ],
 )
 def test_mirror_window_mode_flags(mode, expected):
-    flags = _flags(MirrorSettings(window_mode=mode).to_scrcpy_options(SERIAL))
+    flags = _flags(MirrorSettings(window_mode=mode).to_profiler().to_scrcpy_options(SERIAL))
     assert ("--always-on-top" in flags) is (expected == "--always-on-top")
     assert ("--fullscreen" in flags) is (expected == "--fullscreen")
 
@@ -143,7 +178,7 @@ def test_every_dex_combination_produces_valid_scrcpy_options():
             audio=audio,
             window_mode=window_mode,
         )
-        options = settings.to_scrcpy_options(SERIAL)
+        options = settings.to_profiler().to_scrcpy_options(SERIAL)
         args = build_scrcpy_args(options)
 
         assert f"--serial={SERIAL}" in args
@@ -153,8 +188,30 @@ def test_every_dex_combination_produces_valid_scrcpy_options():
         assert "--no-vd-system-decorations" not in args
 
 
+def test_dex_to_profiler_returns_structured_profile():
+    profiler = DexSettings(
+        resolution=DexResolution.QHD,
+        on_close=DexOnClose.MOVE,
+        audio=False,
+        window_mode=WindowMode.ALWAYS_ON_TOP,
+    ).to_profiler()
+
+    assert profiler == Profiler(
+        virtual_display=VirtualDisplayConfig(
+            width=2560,
+            height=1440,
+            dpi=213,
+            destroy_content_on_close=False,
+            system_decorations=True,
+            ime_policy="fallback",
+        ),
+        audio=AudioConfig(enabled=False),
+        window=WindowConfig(mode=WindowMode.ALWAYS_ON_TOP),
+    )
+
+
 def test_dex_defaults():
-    options = DexSettings().to_scrcpy_options(SERIAL)
+    options = DexSettings().to_profiler().to_scrcpy_options(SERIAL)
     assert _flags(options) == [
         "--display-ime-policy=fallback",
         "--new-display=1920x1080/160",
@@ -171,21 +228,25 @@ def test_dex_defaults():
     ],
 )
 def test_dex_resolution_flags(resolution, expected):
-    assert expected in _flags(DexSettings(resolution=resolution).to_scrcpy_options(SERIAL))
+    assert expected in _flags(
+        DexSettings(resolution=resolution).to_profiler().to_scrcpy_options(SERIAL)
+    )
 
 
 def test_dex_on_close_flags():
     assert "--no-vd-destroy-content" in _flags(
-        DexSettings(on_close=DexOnClose.MOVE).to_scrcpy_options(SERIAL)
+        DexSettings(on_close=DexOnClose.MOVE).to_profiler().to_scrcpy_options(SERIAL)
     )
     assert "--no-vd-destroy-content" not in _flags(
-        DexSettings(on_close=DexOnClose.CLOSE).to_scrcpy_options(SERIAL)
+        DexSettings(on_close=DexOnClose.CLOSE).to_profiler().to_scrcpy_options(SERIAL)
     )
 
 
 def test_dex_audio_and_window_flags():
     flags = _flags(
-        DexSettings(audio=False, window_mode=WindowMode.ALWAYS_ON_TOP).to_scrcpy_options(SERIAL)
+        DexSettings(audio=False, window_mode=WindowMode.ALWAYS_ON_TOP)
+        .to_profiler()
+        .to_scrcpy_options(SERIAL)
     )
     assert "--no-audio" in flags
     assert "--always-on-top" in flags

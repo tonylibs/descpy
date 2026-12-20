@@ -1,10 +1,10 @@
-"""Built-in Dex feature settings and scrcpy option mapping (see ADR-0009)."""
+"""Built-in Dex feature settings and Profiler mapping (see ADR-0009, ADR-0010)."""
 
 from dataclasses import dataclass
 from enum import StrEnum
 
 from descpy_api.domain.scrcpy.entities import WindowMode
-from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.domain.scrcpy.profiler import Profiler
 
 
 class DexResolution(StrEnum):
@@ -18,11 +18,11 @@ class DexOnClose(StrEnum):
     CLOSE = "close"
 
 
-_NEW_DISPLAY: dict[DexResolution, str] = {
-    DexResolution.HD: "1280x720/160",
-    DexResolution.FHD: "1920x1080/160",
+_DEX_DISPLAY: dict[DexResolution, tuple[int, int, int]] = {
+    DexResolution.HD: (1280, 720, 160),
+    DexResolution.FHD: (1920, 1080, 160),
     # As much room as 1920x1080, but sharper.
-    DexResolution.QHD: "2560x1440/213",
+    DexResolution.QHD: (2560, 1440, 213),
 }
 
 
@@ -35,23 +35,23 @@ class DexSettings:
     audio: bool = True
     window_mode: WindowMode = WindowMode.NORMAL
 
-    def to_scrcpy_options(self, serial: str) -> ScrcpyOptions:
-        """Build validated `ScrcpyOptions` for running Dex on `serial`."""
-        kwargs: dict[str, object] = {
-            "serial": serial,
-            "new_display": _NEW_DISPLAY[self.resolution],
-            # The keyboard shows on the phone.
-            "display_ime_policy": "fallback",
-        }
-        if self.on_close is DexOnClose.MOVE:
-            kwargs["no_vd_destroy_content"] = True
-        if not self.audio:
-            kwargs["no_audio"] = True
-        if self.window_mode is WindowMode.ALWAYS_ON_TOP:
-            kwargs["always_on_top"] = True
-        elif self.window_mode is WindowMode.FULLSCREEN:
-            kwargs["fullscreen"] = True
-        return ScrcpyOptions.model_validate(kwargs)
+    def to_profiler(self) -> Profiler:
+        """Build a reusable `Profiler` for these Dex settings."""
+        width, height, dpi = _DEX_DISPLAY[self.resolution]
+        return (
+            Profiler.builder()
+            .virtual_display(
+                lambda d: (
+                    d.resolution(width, height, dpi=dpi)
+                    .destroy_content_on_close(self.on_close is DexOnClose.CLOSE)
+                    # The keyboard shows on the phone.
+                    .ime_policy("fallback")
+                )
+            )
+            .audio(lambda a: a.enabled(self.audio))
+            .window(lambda w: w.mode(self.window_mode))
+            .build()
+        )
 
     @classmethod
     def from_stored(

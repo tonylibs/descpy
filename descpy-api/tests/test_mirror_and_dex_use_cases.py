@@ -98,7 +98,7 @@ async def test_run_mirror_launches_before_saving():
     await RunMirror(launcher, store).execute(SERIAL, settings)
 
     assert store.events == ["launch", "save"]
-    assert launcher.launched == [settings.to_scrcpy_options(SERIAL)]
+    assert launcher.launched == [settings.to_profiler().to_scrcpy_options(SERIAL)]
     assert store.saved == settings
 
 
@@ -143,7 +143,7 @@ async def test_run_dex_launches_before_saving():
     await RunDex(launcher, store).execute(SERIAL, settings)
 
     assert store.events == ["launch", "save"]
-    assert launcher.launched == [settings.to_scrcpy_options(SERIAL)]
+    assert launcher.launched == [settings.to_profiler().to_scrcpy_options(SERIAL)]
     assert store.saved == settings
 
 
