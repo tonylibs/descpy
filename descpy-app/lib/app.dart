@@ -1,9 +1,40 @@
+import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
+import 'package:descpy_app/core/ui/selectable_row.dart';
+import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/devices/devices_section.dart';
+import 'package:descpy_app/features/dex/dex_options_section.dart';
+import 'package:descpy_app/features/dex/dex_run_section.dart';
 import 'package:descpy_app/features/health/health_shell.dart';
-import 'package:descpy_app/features/launcher/features_section.dart';
-import 'package:descpy_app/features/launcher/run_section.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:descpy_app/features/mirror/mirror_options_section.dart';
+import 'package:descpy_app/features/mirror/mirror_run_section.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart'
+    show Brightness, Icons, MaterialApp;
+import 'package:mix/mix.dart';
+
+/// The two built-in modes of descpy.
+enum AppMode {
+  mirror('Mirror', 'Show and control a screen of your phone.'),
+  dex('Dex', 'Use your phone as a desktop, on a new screen.');
+
+  const AppMode(this.title, this.description);
+
+  final String title;
+  final String description;
+}
+
+final appModeProvider = NotifierProvider<AppModeNotifier, AppMode>(
+  AppModeNotifier.new,
+);
+
+class AppModeNotifier extends Notifier<AppMode> {
+  @override
+  AppMode build() => AppMode.mirror;
+
+  void select(AppMode mode) => state = mode;
+}
 
 class DescpyApp extends StatelessWidget {
   const DescpyApp({super.key});
@@ -18,13 +49,126 @@ class DescpyApp extends StatelessWidget {
       // Above the Navigator, so that dialogs and menus get the tokens too.
       builder: (context, navigator) => AppTheme(child: navigator!),
       // Joined here, because features must not import each other.
-      home: const HealthShell(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 24,
-          children: [FeaturesSection(), DevicesSection(), RunSection()],
-        ),
+      home: const HealthShell(child: _HomeBody()),
+    );
+  }
+}
+
+class _HomeBody extends ConsumerWidget {
+  const _HomeBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(appModeProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 24,
+      children: [
+        _ModeSection(mode: mode),
+        const DevicesSection(),
+        switch (mode) {
+          AppMode.mirror => const MirrorRunSection(),
+          AppMode.dex => const DexRunSection(),
+        },
+      ],
+    );
+  }
+}
+
+class _ModeSection extends ConsumerWidget {
+  const _ModeSection({required this.mode});
+
+  static const _maxWidth = 720.0;
+
+  final AppMode mode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(canMirrorProvider)) return const SizedBox.shrink();
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _maxWidth),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _ModeCards(
+            selected: mode,
+            onSelect: ref.read(appModeProvider.notifier).select,
+          ),
+          const SizedBox(height: 16),
+          switch (mode) {
+            AppMode.mirror => const MirrorOptionsSection(),
+            AppMode.dex => const DexOptionsSection(),
+          },
+        ],
       ),
+    );
+  }
+}
+
+class _ModeCards extends StatelessWidget {
+  const _ModeCards({required this.selected, required this.onSelect});
+
+  static const _spacing = 8.0;
+  static const _minCardWidth = 260.0;
+
+  final AppMode selected;
+  final ValueChanged<AppMode> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final fitsTwo = width >= 2 * _minCardWidth * scale + _spacing;
+        return Wrap(
+          spacing: _spacing,
+          runSpacing: _spacing,
+          children: [
+            for (final mode in AppMode.values)
+              SizedBox(
+                key: ValueKey(mode),
+                width: fitsTwo ? (width - _spacing) / 2 : width,
+                child: SelectableRow(
+                  isSelected: mode == selected,
+                  onSelect: () => onSelect(mode),
+                  child: _content(mode),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _content(AppMode mode) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              StyledText(
+                mode.title,
+                style: TextStyler().style($titleText.mix()),
+              ),
+              StyledText(
+                mode.description,
+                style: TextStyler().style($smallText.mix()).color($textMuted()),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        // Always takes its room, so that choosing doesn't move the text.
+        Visibility.maintain(
+          visible: mode == selected,
+          child: StyledIcon(
+            icon: Icons.check,
+            style: IconStyler().color($accent()),
+          ),
+        ),
+      ],
     );
   }
 }

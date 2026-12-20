@@ -1,12 +1,18 @@
 ## Context
 
-The current package has `routers/`, `tools/`, `config.py`, `shutdown.py`, and `main.py`. The version router resolves a binary and calls a concrete async function. `tools/process.py` already provides a blocking short-command runner with sanitized errors. Other tool modules own scrcpy launches and the adb tracker; its daemon reader decodes frames and delivers updates to the event loop. Existing tests use real fake executables and a real uvicorn server for disconnect/shutdown behavior.
+This document retains the original ADR-0006 migration design and adds the 2026-12-21 Profiler extension below. Decisions 1–5 and migration steps 1–7 describe the original migration; they are historical implementation context, not instructions to undo later ADR-0007/ADR-0009 work. The current code has four layers, lazy SQLite storage, dedicated Mirror/Dex use cases and tables, and no temporary POC mirror route. Remaining direct-infrastructure compatibility paths are health, device listing, and device events.
+
+At the start of the original migration, the package had `routers/`, `tools/`, `config.py`, `shutdown.py`, and `main.py`. The version router resolved a binary and called a concrete async function. `tools/process.py` already provided a blocking short-command runner with sanitized errors. Other tool modules owned scrcpy launches and the adb tracker; its daemon reader decoded frames and delivered updates to the event loop. Existing tests use real fake executables and a real uvicorn server for disconnect/shutdown behavior.
 
 The proposal adds one architectural capability without changing `bundled-tools`, `app-health`, `devices`, or `scrcpy-settings` behavior. The implemented device stream belongs to the still-open `auto-refresh-devices` change; its tests, ADR, and delta are part of the regression baseline even though that delta has not reached the main spec.
 
 The owner selected migration option 1: move all current implementations, but add a use case and service port only for the version action. Domain/application boundaries are enforced immediately; the existing non-version HTTP actions retain their orchestration while they move.
 
 All five accepted ADRs were reviewed. ADR-0001 retains CLI integration and sidecar ownership; ADR-0002 retains worker-thread process execution; ADR-0003 retains the SDL environment workaround and future session constraints; ADR-0004 constrains unchanged Flutter code; ADR-0005 retains SSE behavior and shutdown handling. None has a superseding accepted record. A proposed ADR-0006 records the new package boundary; it does not supersede these decisions.
+
+For the extension, ADR-0001 through ADR-0010 were reviewed. ADR-0006 is now accepted, ADR-0007 owns lazy storage, and accepted ADR-0009 supersedes ADR-0008's generic feature catalogue. The owner explicitly accepted the supplied grouped-Profiler decision, ADR-0010, on 2026-12-21. It refines ADR-0009's direct internal settings-to-options mapping while retaining dedicated features, typed HTTP schemas, tables, and Flutter modules. The extended ADR review is complete; prior accepted ADRs are unchanged.
+
+Observed extension baseline: `domain/mirror/entities.py` constructs `_QUALITY_OPTIONS` dictionaries and `domain/dex/entities.py` constructs `_NEW_DISPLAY` strings, each with duplicate audio/window flag mapping in `to_scrcpy_options(serial)`. `RunMirror` and `RunDex` call those methods, launch through `ScrcpyLauncher`, and then save settings, swallowing only a post-launch `StorageError`. `tests/test_mirror_and_dex_domain.py` already checks every feature enum combination and literal flag expectations; use-case and API tests cover launch/save ordering and HTTP behavior. `tests/test_architecture.py` permits Pydantic in domain and forbids it in application. The extension follows the external implementation plan named in `proposal.md`; the decisions below make it self-contained.
 
 ## Goals / Non-Goals
 
@@ -17,6 +23,9 @@ All five accepted ADRs were reviewed. ADR-0001 retains CLI integration and sidec
 - Centralize existing process mechanics without changing launch or stream semantics.
 - Reserve templates, sessions, devices, events, and repository extension points without exposing new behavior.
 - Preserve the wire contract, documented Python helpers, settings overrides, CLI entry point, and Docker build.
+- Add one device-independent, serializable Profiler model for the explicit safe option subset, shared across dedicated features and future template use cases.
+- Separate immutable group data, functional construction/editing, and CLI compilation, with identical compilation for newly built and JSON-loaded profiles.
+- Preserve all current Mirror/Dex flags and launch/save semantics while removing their direct dependency on `ScrcpyOptions`.
 
 **Non-Goals:**
 
@@ -24,6 +33,8 @@ All five accepted ADRs were reviewed. ADR-0001 retains CLI integration and sidec
 - Application use cases or new service ports for existing health, device, event, and mirror actions.
 - Implementing the remaining security/session work described in earlier ADRs, changing the temporary mirror contract, or changing Flutter.
 - A DI framework, ORM, import-checking dependency, generic repository API, or alternate scrcpy integration.
+
+The preceding non-goals describe the original migration. For the extension, existing storage, dedicated endpoints/use cases, and dependencies remain; no new database migration, template entity/repository/API, session supervision, generic feature catalogue, raw-argument endpoint, Flutter change, or new library is introduced. JSON support prepares configuration data for future templates without implementing DESCPY-5 or committing a template schema version.
 
 ## Decisions
 
@@ -114,6 +125,71 @@ Update `AGENTS.md`'s API architecture paths and the Python README so future work
 
 **Alternatives:** deleting documented imports would break Python callers; preserving all old modules would create competing apparent architectures; changing API schemas would require coordinated Dart changes outside this scope.
 
+### 6. Add immutable grouped domain data with an explicit option subset
+
+Add `domain/scrcpy/profiler/`:
+
+```text
+profiler/
+  __init__.py       # public domain exports
+  _base.py          # _GroupBuilder, OptionsCompiler, BaseOptionsCompiler, OptionsDecorator
+  display.py       # physical and virtual display configs, builders, decorators
+  video.py         # VideoConfig, VideoBuilder, VideoOptionsDecorator
+  audio.py         # AudioConfig, AudioBuilder, AudioOptionsDecorator
+  window.py        # WindowConfig, WindowBuilder, WindowOptionsDecorator
+  device.py        # DeviceConfig, DeviceBuilder, DeviceOptionsDecorator
+  profiler.py      # Profiler, ProfilerBuilder, default compiler assembly
+```
+
+`Profiler` and all six configs use frozen, strict Pydantic models with extra fields forbidden. A group is optional: `None` means absent and adds no options. A present default virtual-display config means create a default display, so it must remain distinct from an absent group through builders and JSON. `Profiler` has no serial or executable path. Its only fields are the six groups enumerated in the `scrcpy-settings` delta. No arbitrary dictionary or low-level option object can be embedded as an escape hatch. File-output flags such as recording, push targets, and v4l2 sinks are excluded; the explicitly listed device policies remain permitted domain behavior.
+
+Reuse aliases from `domain/scrcpy/options.py` for display ids, sizes, bitrates, codecs, FPS, buffers, positions, and screen-off timeout. Add a positive signed-32-bit domain type for virtual-display dimensions and DPI. Validate paired virtual-display dimensions together, reject simultaneous physical/virtual groups on the parent, and reuse NUL rejection for titles. Do not impose new cross-option restrictions on the underlying full `ScrcpyOptions` model.
+
+Video/audio default to enabled, with optional tuning values absent. Audio duplicate/required default false. Virtual-display destroy-content/system-decorations default true, with optional dimensions, DPI, and IME policy absent. Window mode defaults to shared `WindowMode.NORMAL`; other geometry/title fields are absent and switches false. Device switches default false and timeout is absent. False switches do not emit flags. This preserves scrcpy defaults and avoids introducing extra options into existing feature launches.
+
+`to_json()` emits compact configuration JSON excluding `None`; `from_json(raw)` uses JSON validation and reconstructs enums under strict validation. Both disabled-group settings and present default groups survive round-trip. There is no database dependency or storage side effect. Versioning and per-field recovery for persisted user templates belong to DESCPY-5 once persistence is actually introduced.
+
+**Alternatives:** continuing with direct dictionaries duplicates mappings and lacks reusable data; storing `ScrcpyOptions` exposes a larger, file-writing option surface and device targeting. The grouped model keeps the template-ready subset explicit without reducing the existing full low-level interface.
+
+### 7. Use a parent builder with standalone functional sub-builders
+
+`Profiler.builder()` creates `ProfilerBuilder`; `to_builder()` initializes one from an immutable Profiler. Each parent group method accepts `Callable[[GroupBuilder], Any]`, calls it with the owned sub-builder, ignores its return value, and returns the parent. Named functions and inline lambdas are equally valid presets. No sub-builder stores a reference to its parent or exposes `.done()`.
+
+`_GroupBuilder` holds its latest validated optional config. Typed setters create a new validated config rather than using unvalidated model updates. Multi-field operations such as virtual-display `.resolution(width, height, dpi=...)`, window `.size(...)`, and `.position(...)` update atomically. An explicit virtual-display `.default()` activates an empty/default virtual-display group; untouched and reset groups remain absent. `build()` returns the current immutable snapshot. Later builder changes cannot mutate an already-built Profiler.
+
+Sub-builder `reset()` makes that group absent, and parent `clear(group)` delegates to it. Switching physical to virtual display requires clearing/resetting the physical group before parent `build()` validates exclusivity; neither group silently overwrites the other. `ProfilerBuilder.to_scrcpy_options(serial, compiler=...)` delegates through `build()` to the Profiler compiler. A `to_builder()` window override preserves other fields and groups.
+
+**Alternatives:** keyword parameters duplicated on the parent create a second maintenance surface; `.done()` adds back-references and boilerplate. Applying CLI setters inside builders would fail to cover configurations loaded from JSON.
+
+### 8. Translate through a deterministic decorator chain
+
+`OptionsCompiler` is a domain Protocol with `compile(profiler, options) -> ScrcpyOptions`. `OptionsDecorator` copies the accumulated mapping, applies its own group, and delegates. `BaseOptionsCompiler` ends the chain with `ScrcpyOptions.model_validate(options)`. `Profiler.to_scrcpy_options(serial, compiler=DEFAULT_OPTIONS_COMPILER)` seeds a fresh mapping containing only the supplied serial.
+
+`build_options_compiler()` assembles the default traversal order: display → virtual display → video → audio → window → device → base. Stateless decorators and a fresh per-call mapping keep the shared default compiler reusable across requests. Each group can also be tested alone by wrapping `BaseOptionsCompiler`. An injected custom compiler/decorator is a trusted Python extension point; HTTP clients cannot select it or submit options mappings. Avoid runtime import cycles using forward annotations, type-checking imports, and local imports at construction boundaries as needed; package exports must remain independently importable.
+
+| Group | Translation |
+|---|---|
+| Display | `id` → `display_id` |
+| Virtual display | no dimensions/DPI → `new_display=True`; dimensions → `WIDTHxHEIGHT`; DPI only → `/DPI`; both → `WIDTHxHEIGHT/DPI`; false destroy/decorations → negative switches; configured IME policy → `display_ime_policy` |
+| Video | disabled → only `no_video=True`; enabled → configured `max_size`, `video_bit_rate`, `max_fps`, `video_codec`, `video_buffer` |
+| Audio | disabled → only `no_audio=True`; enabled → configured source/codec/bitrate/buffers, true duplicate/required → `audio_dup`/`require_audio` |
+| Window | shared mode → zero or one of `always_on_top`/`fullscreen`; configured title/geometry → `window_*`; true borderless/screensaver policies → existing switches |
+| Device | true switches → corresponding existing device flags; configured timeout seconds → `screen_off_timeout` |
+
+Disabling video/audio suppresses their tuning options only during compilation; config values remain available for JSON and later re-enabling. Explicit zeroes must be preserved by checking presence, not truthiness. Default-enabled/false-switch values must not add flags. Compilation produces validated low-level data only; the existing infrastructure command builder retains responsibility for deterministic argument serialization and process quoting.
+
+**Alternatives:** putting translation on data configs mixes serializable data with CLI policy; placing it in builders bypasses JSON-loaded profiles. A decorator chain keeps one translation per group and supports trusted compiler injection without state on configs.
+
+### 9. Integrate existing features without changing their external contracts
+
+`MirrorSettings.to_profiler()` builds physical display, quality video, audio, device, and window groups. Replace `_QUALITY_OPTIONS` with callable presets: best sets `16M` only; balanced sets `1600`, `8M`, `60`; low sets `1024`, `2M`, `30`. Mirror always enables stay-awake, and phone-screen off additionally enables turn-screen-off. It does not create a virtual display.
+
+`DexSettings.to_profiler()` builds a virtual display with dimensions/DPI of HD `1280x720/160`, FHD `1920x1080/160`, or QHD `2560x1440/213`. IME policy remains `fallback`, system decorations remain enabled, and destroy-content is false for MOVE and true for CLOSE. It adds audio and window settings without new video/device flags.
+
+Remove direct feature imports of `ScrcpyOptions` and the two direct mapping methods. Run use cases call `settings.to_profiler().to_scrcpy_options(serial)` before the unchanged launcher call. Existing `from_stored`, launch-before-save ordering, no-save-on-launch-failure, and logging/success on post-launch storage failure remain intact. API schemas, providers, tables, migrations, Dart models, and widgets require no change. Existing documented low-level Python imports remain available; internal settings-method callers move to the new two-step method, as flagged in the proposal.
+
+**Alternatives:** keeping direct feature mapping alongside Profiler creates two flag-translation paths; exposing Profiler over HTTP expands the approved client contract. Use one internal mapping path and retain the dedicated typed endpoints.
+
 ## Risks / Trade-offs
 
 - [Moving tracker ownership can leak a child or deadlock shutdown] -> Extract mechanics incrementally and retain executable-backed tracker tests plus the real-server disconnect/shutdown tests.
@@ -123,6 +199,12 @@ Update `AGENTS.md`'s API architecture paths and the Python README so future work
 - [Internal Python imports move] -> Update tests and docs together and retain only the explicitly documented command/model shims.
 - [Active device-stream work overlaps the same files] -> Preserve the checked-out behavior and its delta; coordinate any concurrent changes before applying or merging.
 - [Structural checks miss dynamic imports] -> Check normal and relative import edges using the standard-library AST, forbid outward imports in package initializers, and avoid dynamic loading/service lookup in the new code. Verify the checker with deliberately invalid import fixtures.
+- [Profiler validation drifts from the low-level model] -> Reuse existing aliases, test invalid boundary values, and validate every compiled mapping with the unchanged low-level model.
+- [Strict JSON loading rejects enum strings or loses a present default group] -> Round-trip all groups, `WindowMode`, disabled audio/video tuning, and the empty virtual-display config; compare both data and literal CLI expectations.
+- [Copied flag mapping introduces silent default changes] -> Retain exhaustive feature-combination tests and existing literal expected flag lists; do not replace every assertion with another invocation of the new implementation.
+- [Shared default decorators leak per-launch state] -> Keep decorators stateless, copy accumulated mappings, and test repeated compilation for different serials and custom compiler injection.
+- [Additional classes introduce cyclic imports] -> Keep shared protocols/base code small and validate clean imports plus the existing architecture test.
+- [Future persisted JSON evolves] -> Keep persistence/version migrations outside this extension and require an explicit evolution policy in DESCPY-5 before saving user templates.
 
 ## Migration Plan
 
@@ -136,8 +218,19 @@ Update `AGENTS.md`'s API architecture paths and the Python README so future work
 
 The version endpoint must work without a phone, and the core tests must work without real tools. Docker verifies packaging/version lookup; a container mirror is not an acceptance check. No data migration is needed because the repository foundation creates no data. Rollback is a code revert restoring the previous package layout; it does not require storage rollback.
 
+### Profiler extension migration and verification
+
+1. Preserve completed tasks 1–7 and their remaining manual check. Record the current Python test baseline and a temporary normalized OpenAPI snapshot for the existing dedicated endpoints. Add focused failing tests for the new Profiler contracts before implementing them.
+2. Add shared builder/compiler primitives, configs, standalone builders, decorators, parent model/builder, compiler assembly, and public exports. Validate each group independently and through the default chain; show new checks fail without the corresponding implementation or with a deliberately broken invariant/mapping.
+3. Replace feature direct mapping with `to_profiler()`, switch the two run use cases, and update test call sites. Preserve exhaustive enum combinations and literal flag expectations, plus add assertions on the structured feature profiles. Keep launch/save failure tests and API regression coverage meaningful.
+4. Update `descpy-api/ARCHITECTURE.md` and affected `AGENTS.md` guidance to describe the new mapping path, option subset, builders, decorators, and JSON support. Retain current dedicated-feature/storage guidance and only the existing compatibility exceptions.
+5. Run from `descpy-api/`: `uv sync --frozen`, `uv run ruff check src tests`, `uv run ruff format --check src tests`, and `uv run pytest`, including architecture, composition, options/command, feature, API, process, and stream regressions. Compare the temporary OpenAPI snapshot. Run `openspec validate api-architecture --type change --strict`.
+6. On Windows, use the development-server path and the existing Flutter app to launch Mirror and Dex once with a real device and check their argument/behavior compatibility. Repeat the flows without a device and record the actual disabled/error behavior. List both in the PR test plan and record unavailable prerequisites rather than claiming a pass. Existing integration tests may run with the configured test serial; automated tests do not start real mirrors.
+
+The extension has no storage or wire migration. Rollback reverts the Profiler package and feature/use-case changes together, restoring the previous direct mappings without changing saved settings or Flutter. Historical Docker validation remains recorded in tasks 1–7; this extension does not change packaging or require repeating that completed check without a new packaging concern.
+
 ## Open Questions
 
-- ADR-0006 requires explicit acceptance after review before the schema's ADR manifest can be completed. The owner has already selected the scope; this checkpoint concerns the written durable record.
+- The ADR checkpoints are resolved: ADR-0006 was accepted on 2026-12-19 and ADR-0010 was explicitly accepted by the owner on 2026-12-21. ADR-0010 refines only ADR-0009's internal direct-mapping detail; dedicated features, HTTP/DB/Flutter contracts, and ADR-0009's supersession of ADR-0008 remain intact. ADR-0009 is not superseded.
 - ADR-0002 says stderr was merged for the original version spike, while today's process implementation and `test_returns_stdout_without_stderr` require separation. Preserve today's tested behavior in this structural change; correcting or superseding that historical wording is separate from the layer decision. No accepted ADR file is rewritten here.
 - Real-device, Docker, and cross-platform execution results remain implementation-time validation work; none is claimed by this planning change.

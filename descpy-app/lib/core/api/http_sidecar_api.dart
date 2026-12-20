@@ -2,9 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:descpy_app/core/api/device.dart';
-import 'package:descpy_app/core/api/feature.dart';
-import 'package:descpy_app/core/api/feature_parser.dart';
+import 'package:descpy_app/core/api/device_display.dart';
+import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
+import 'package:descpy_app/core/api/mirror_settings.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:http/http.dart' as http;
@@ -54,35 +55,49 @@ class HttpSidecarApi implements SidecarApi {
   Stream<List<Device>> watchDevices() => _DeviceStream(this).stream;
 
   @override
-  Future<List<Feature>> fetchFeatures() async {
-    final response = await _send(client.get(baseUrl.resolve('/features')));
-    return _parse(response, FeatureParser.parseFeatures);
+  Future<List<DeviceDisplay>> fetchDeviceDisplays(String serial) async {
+    final url = baseUrl.replace(pathSegments: ['devices', serial, 'displays']);
+    return _parse(await _send(client.get(url)), DeviceDisplay.parseList);
   }
 
   @override
-  Future<DeviceChoices> fetchChoices({
-    required String featureId,
-    required String optionId,
-    required String serial,
-  }) async {
-    final url = baseUrl.replace(
-      pathSegments: ['features', featureId, 'options', optionId, 'choices'],
-      queryParameters: {'serial': serial},
+  Future<MirrorSettings> fetchMirrorSettings() async {
+    final response = await _send(
+      client.get(baseUrl.resolve('/mirror/settings')),
     );
-    return _parse(await _send(client.get(url)), FeatureParser.parseChoices);
+    return _parse(response, MirrorSettings.fromJson);
   }
 
   @override
-  Future<void> runFeature({
-    required String featureId,
+  Future<void> runMirror({
     required String serial,
-    required Map<String, String> options,
+    required MirrorSettings settings,
   }) async {
     await _send(
       client.post(
-        baseUrl.replace(pathSegments: ['features', featureId, 'run']),
+        baseUrl.resolve('/mirror/run'),
         headers: {'content-type': 'application/json'},
-        body: jsonEncode({'serial': serial, 'options': options}),
+        body: jsonEncode(settings.toRunJson(serial)),
+      ),
+    );
+  }
+
+  @override
+  Future<DexSettings> fetchDexSettings() async {
+    final response = await _send(client.get(baseUrl.resolve('/dex/settings')));
+    return _parse(response, DexSettings.fromJson);
+  }
+
+  @override
+  Future<void> runDex({
+    required String serial,
+    required DexSettings settings,
+  }) async {
+    await _send(
+      client.post(
+        baseUrl.resolve('/dex/run'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode(settings.toRunJson(serial)),
       ),
     );
   }

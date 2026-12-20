@@ -133,53 +133,54 @@ or state changes.
 
 ## Run Mirror or Dex
 
-A feature is something descpy can run on a device. Mirror shows and controls a screen of
-the phone. Dex opens a new screen on the phone and shows it in a window, like a desktop.
+Mirror and Dex are dedicated built-in features with typed settings and endpoints
+([ADR-0009](../docs/adr/0009-model-mirror-and-dex-as-dedicated-features.md)). Mirror shows
+and controls a screen of the phone. Dex opens a new virtual display on the phone and shows
+it in a window, like a desktop.
 
-`GET /features` lists them with their options. `value` is the choice last used, or the
-default:
+Read the last-used settings (or defaults on first use; neither contacts a device):
 
 ```sh
-curl http://127.0.0.1:8000/features
-# {"features":[{"id":"mirror","name":"Mirror","description":"...","options":[
-#   {"id":"audio","name":"Audio","choices":[{"value":"on","name":"On"},{"value":"off","name":"Off"}],
-#    "default":"on","value":"on","depends_on_device":false}, ...]}, ...]}
+curl http://127.0.0.1:8000/mirror/settings
+# {"display_id":0,"quality":"balanced","audio":true,"phone_screen":"on","window_mode":"normal"}
+
+curl http://127.0.0.1:8000/dex/settings
+# {"resolution":"1920x1080","on_close":"move","audio":true,"window_mode":"normal"}
 ```
 
-`POST /features/{feature_id}/run` runs one on a device. Send the `serial` from
-`GET /devices`, and a value for each option that shouldn't have its default:
+Run Mirror or Dex on a device with the `serial` from `GET /devices`. Any omitted setting
+uses its default:
 
 ```sh
-curl -X POST http://127.0.0.1:8000/features/dex/run -H "Content-Type: application/json" \
-  -d '{"serial":"R5CT1234","options":{"resolution":"1280x720","audio":"off"}}'
+curl -X POST http://127.0.0.1:8000/mirror/run -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","quality":"low","audio":false}'
+
+curl -X POST http://127.0.0.1:8000/dex/run -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","resolution":"1280x720","audio":false}'
 ```
 
 The response is `202` without waiting for scrcpy, so it means that scrcpy was started, not
-that a window is open. The values are then remembered for the next time, with the default
-for each option that was left out.
+that a window is open. The resolved settings are then saved in SQLite and returned by the
+matching `/settings` endpoint from then on.
 
-An option with `"depends_on_device": true`, such as Mirror's `screen`, can have more choices
-than `GET /features` lists. Ask for those of one device, which takes a few seconds:
+To pick a display for Mirror, list the device's active displays (this contacts the device
+and takes a few seconds):
 
 ```sh
-curl "http://127.0.0.1:8000/features/mirror/options/screen/choices?serial=R5CT1234"
-# {"choices":[{"value":"0","name":"Main screen (1080x2340)"}],"value":"0"}
+curl http://127.0.0.1:8000/devices/R5CT1234/displays
+# {"displays":[{"id":0,"size":"1080x2340"},{"id":2,"size":"1280x720"}]}
 ```
 
 | Status | Cause |
 |---|---|
 | `403` | A web page of another origin, or a host other than `127.0.0.1` or `localhost` |
-| `404` | Unknown feature or option |
-| `422` | Unknown option or value, or no serial |
-| `502` | Listing the choices failed or took more than eight seconds |
+| `422` | Unknown field, invalid setting value, or invalid/missing serial |
+| `502` | Listing displays failed or took more than eight seconds |
 | `503` | scrcpy or adb can't be found or started, or the app data can't be read |
 
 scrcpy is started with the sidecar's adb, because two adb versions would keep
-stopping each other's server.
-
-Features are defined in code
-([ADR-0008](../docs/adr/0008-define-features-in-code-as-named-choices.md)). See
-[ARCHITECTURE.md](ARCHITECTURE.md#add-a-feature-or-an-option) for adding one.
+stopping each other's server. See [ARCHITECTURE.md](ARCHITECTURE.md#built-in-features-mirror-and-dex)
+for how Mirror and Dex are structured.
 
 ## Build scrcpy commands from Python
 
@@ -241,7 +242,8 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
-executed. Over HTTP, clients can only pick from the named choices of a feature.
+executed. Over HTTP, clients can only send the typed settings accepted by
+`/mirror/run` and `/dex/run`.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.

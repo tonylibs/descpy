@@ -55,9 +55,11 @@ def test_real_scrcpy_on_path_lists_the_screens_of_a_device(client, use_settings)
     if not serial:
         pytest.skip("DESCPY_TEST_SERIAL is not set")
     use_settings(Settings(tools_manifest=None))
-    response = client.get("/features/mirror/options/screen/choices", params={"serial": serial})
+    response = client.get(f"/devices/{serial}/displays")
     assert response.status_code == 200
-    assert response.json()["choices"][0]["name"].startswith("Main screen (")
+    displays = response.json()["displays"]
+    assert displays[0]["id"] == 0
+    assert displays[0]["size"]
 
 
 @pytest.mark.integration

@@ -1,105 +1,127 @@
 ## Context
 
-The app has a Mirror button on each device row that posts to `POST /poc/mirror`, which starts scrcpy with fixed options. The layers (ADR-0006) and the SQLite foundation (ADR-0007) are in place, but no feature uses storage yet. `ScrcpyOptions` already validates every scrcpy 5.0 option, and the app already tracks a selected device that nothing uses.
+The app previously had a Mirror button on each device row posting to `POST /poc/mirror`, which started scrcpy with fixed options. Layers (ADR-0006) and SQLite storage (ADR-0007) are in place, `ScrcpyOptions` validates scrcpy 5.0 flags, and the app tracks a selected device.
 
-The product decisions are on the DESCPY-6 page: features are defined in code, only the chosen options are stored, and a later template is a feature plus saved choices.
+An earlier implementation on this unmerged branch followed ADR-0008 and modeled Mirror and Dex through a generic runtime catalogue (`Feature`, `Option`, `Choice`, `ScreenOption`), generic `/features` endpoints with `dict[str, str]` options, an EAV `feature_choices` table, and a generic `lib/features/launcher/` UI that knew nothing about Mirror or Dex. While that minimized diffs when adding a new radio-button option, it obscured the API contract in OpenAPI, forced booleans and integers into untyped strings, coupled device display listing to a generic `depends_on_device` abstraction, and prevented Mirror and Dex from having dedicated domain models, storage schemas, or tailored Flutter UIs.
 
-In-force ADRs that constrain the design: ADR-0001 (the sidecar owns scrcpy, no raw flags), ADR-0002 and ADR-0003 (worker threads, the SDL variable, exit codes), ADR-0004 (Mix and Remix), ADR-0006 and ADR-0007. None needs to change.
+In-force ADRs reviewed:
+- ADR-0001 (sidecar owns scrcpy, no raw flags): honored.
+- ADR-0002 and ADR-0003 (worker threads, `SCRCPY_ENV`, exit codes): honored.
+- ADR-0004 (Flutter UI with Mix and Remix): honored.
+- ADR-0005 (SSE for live events): honored.
+- ADR-0006 (inward layer boundaries): honored—new `mirror/`, `dex/`, and `devices/` use cases follow port -> use case -> adapter -> router.
+- ADR-0007 (one SQLite file upgrading on first use): honored.
+- ADR-0008 (define features in code as options with named choices): **revisited**—this design replaces the generic feature catalogue with dedicated built-in Mirror and Dex models, endpoints, storage tables, and Flutter modules (see Open Questions / ADR-0009).
 
-Facts marked "tested" were measured on 2026-12-20 with scrcpy 5.0 on Windows and an Android 16 emulator.
-
-- `scrcpy --list-displays` takes 0.5 to 0.8 seconds, and 2.6 the first time. It exits with 1 for a serial that isn't attached (tested).
-- It prints one line per display, such as `    --display-id=0    (1080x2400)`, between log lines. From scrcpy's source, the size can also be `(size unknown)`.
-- Two listings at the same time, and a listing while a mirror runs, all succeed (tested). A timeout ends the call in time (tested).
-- A running Mirror or Dex adds its own display to the list while it runs (tested).
-- All three Dex resolutions open with the launcher on the new display (tested).
+Verified scrcpy 5.0 behavior on Windows with Android 16 emulator (2026-12-20):
+- `scrcpy --list-displays` takes 0.5–0.8s (2.6s first time) and exits with `1` for an unattached serial.
+- Output lines look like `    --display-id=0    (1080x2400)` or `(size unknown)` mixed with log lines.
+- Concurrent display listings and listing while a mirror runs both succeed; timeout cancels cleanly.
+- A running Mirror or Dex adds its own virtual display to the list while active.
+- All three Dex resolutions (`1280x720/160`, `1920x1080/160`, `2560x1440/213`) open with the launcher on the new display.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- Adding a feature or an option changes the catalogue and its tests, and nothing else in the sidecar or the app.
-- Clients can only send values that the catalogue knows.
+- Model Mirror and Dex as explicit, first-class built-in features with strongly typed domain entities, Pydantic request/response schemas, SQLite tables, and dedicated Flutter modules.
+- Give scripts and AI agents a self-documenting OpenAPI schema with exact field names, enums, integer bounds, booleans, and defaults—still rejecting raw scrcpy flags.
+- Keep Mirror and Dex UI decoupled from each other (`features/mirror/` and `features/dex/`) so each can evolve independently with feature-specific controls and layout.
 
 **Non-Goals:**
 
-- Sessions, stopping, live status, user templates, a limit of one session per device.
-- Remembering choices per device.
+- Sessions tracking, stopping, live status, user templates (DESCPY-5), or limiting one session per device.
+- Remembering Mirror or Dex settings per device.
+- A plugin or runtime-extensible feature catalogue.
 
 ## Decisions
 
-### An option is a list of named choices
+### Dedicated domain models for Mirror and Dex
 
-`domain/features/` holds frozen dataclasses: a `Feature` has `options` and fixed scrcpy settings, an `Option` has `choices` and a `default`, and a `Choice` has a `value`, a `name` and the `ScrcpyOptions` fields it sets. `catalogue.py` holds Mirror and Dex. Every value is a string, also on/off and display ids, so that the API, the table and the app treat all options alike.
+Replace `domain/features/` with explicit packages:
+- `domain/scrcpy/entities.py` (or a small shared module in `domain/scrcpy/`): holds `Display` and shared `WindowMode(StrEnum)` (`normal`, `always_on_top`, `fullscreen`), since both Mirror and Dex share the exact same window flag behavior.
+- `domain/mirror/entities.py`: `MirrorQuality(StrEnum)` (`best`, `balanced`, `low`), `PhoneScreen(StrEnum)` (`on`, `off`), and frozen dataclass `MirrorSettings(display_id: int = 0, quality: MirrorQuality = BALANCED, audio: bool = True, phone_screen: PhoneScreen = ON, window_mode: WindowMode = NORMAL)` with:
+  - `to_scrcpy_options(serial: str) -> ScrcpyOptions`: directly builds and validates `ScrcpyOptions` (display id, quality preset flags, `--no-audio`, `--stay-awake` / `--turn-screen-off`, window flag). Never sets `no_control`, `start_app`, or `no_vd_system_decorations`.
+  - `from_stored(...) -> MirrorSettings`: tolerates invalid/outdated individual values from SQLite by falling back per field to defaults.
+- `domain/dex/entities.py`: `DexResolution(StrEnum)` (`1280x720`, `1920x1080`, `2560x1440`), `DexOnClose(StrEnum)` (`move`, `close`), and frozen dataclass `DexSettings(resolution: DexResolution = FHD, on_close: DexOnClose = MOVE, audio: bool = True, window_mode: WindowMode = NORMAL)` with:
+  - `to_scrcpy_options(serial: str) -> ScrcpyOptions`: directly builds `ScrcpyOptions` (`new_display`, `display_ime_policy="fallback"`, `no_vd_destroy_content`, audio, window flag). Never sets `no_control`, `start_app`, or `no_vd_system_decorations`.
+  - `from_stored(...) -> DexSettings`: per-field fallback to defaults on invalid stored values.
 
-Building the scrcpy options merges the fixed settings, the settings of each choice and the serial into `ScrcpyOptions`, which validates them. Two sources that set the same field are a catalogue mistake, and raise an error. A test builds every combination of every feature.
+Exhaustive unit tests cover every enum combination for `MirrorSettings.to_scrcpy_options` and `DexSettings.to_scrcpy_options`.
 
-*Alternative*: a Pydantic model per feature with typed fields, as in the API's JSON schema. Rejected: labels, defaults and flags would be in different places, and the app would need code for each option.
+*Alternative*: Keep ADR-0008's generic `Feature`/`Option`/`Choice` catalogue. Rejected: forces all values into untyped strings, hides allowed values from OpenAPI, and constrains future Mirror/Dex features to flat radio groups.
 
-### Device choices come from their own endpoint
+### Dedicated typed HTTP endpoints and device display listing
 
-Mirror's screen option is a `DeviceOption`: its choices come from the device's displays, and its value is checked by format (a display id) only. `GET /features` contacts no device, so it shows this option with only the main screen. `GET /features/{id}/options/{id}/choices?serial=…` lists the real choices, and returns the saved value only if the device still has it.
+Expose five explicit endpoints, all protected by `reject_web_pages`:
+- `GET /mirror/settings` -> `MirrorSettingsResponse` (`200`), `503` on storage error. Contacts no device.
+- `POST /mirror/run` -> accepts `MirrorRunRequest` (`serial: DeviceSerial`, plus optional `display_id`, `quality`, `audio`, `phone_screen`, `window_mode` with defaults, `extra="forbid"`), returns `202` without waiting.
+- `GET /dex/settings` -> `DexSettingsResponse` (`200`), `503` on storage error. Contacts no device.
+- `POST /dex/run` -> accepts `DexRunRequest` (`serial: DeviceSerial`, plus optional `resolution`, `on_close`, `audio`, `window_mode` with defaults, `extra="forbid"`), returns `202` without waiting.
+- `GET /devices/{serial}/displays` -> `DeviceDisplaysResponse` (`{"displays": [{"id": 0, "size": "1080x2400"}, ...]}` sorted by ascending `id`), `502` on scrcpy failure/timeout/empty output, `503` if scrcpy or adb is missing. Implemented behind `application/devices/list_displays.py` using `DisplayLister` port (not calling infrastructure directly from the router).
 
-The app can thus show everything at once and fill in the screens later. It knows nothing about displays, only that an option `depends_on_device`.
+Remove `api/routers/features.py`, `api/schemas/features.py`, `UnknownFeatureError`, `InvalidChoiceError`, and `api/routers/poc.py`. FastAPI + Pydantic validate every request field and return `422` for unknown fields, invalid enum values, negative/overflow `display_id`, or bad `serial`.
 
-*Alternative*: `GET /devices/{serial}/displays`. Rejected: the client would have to name the choices and replace a missing saved display itself, and each new kind of device option would need app code.
+*Alternative*: Typed endpoints nested under `/features/mirror/*` and `/features/dex/*`. Rejected: `/features` is leftover generic vocabulary; top-level `/mirror/*`, `/dex/*`, and `/devices/{serial}/displays` match `/devices` and `/scrcpy/version` directly.
 
-The run does not check that the display still exists. That would delay each launch, and a display can also vanish right after the check. scrcpy then exits with 1, which sessions (DESCPY-8) will report.
+### Launch first, then save; omitted fields use defaults
 
-### Running launches first and then saves
+`RunMirror` and `RunDex` build `ScrcpyOptions`, call `ScrcpyLauncher.launch`, and then persist the resolved settings via `MirrorSettingsStore.save` / `DexSettingsStore.save`.
+- A failed launch saves nothing.
+- A failed save (`StorageError`) is logged and the endpoint still responds `202`, because scrcpy has already started.
+- Omitted request fields use the feature's defaults (not saved values), keeping script invocations deterministic.
+- `RunMirror` does not pre-check that `display_id` exists on the device, avoiding an extra 0.5–2.6s scrcpy round-trip on every launch.
 
-`RunFeature` checks the values, launches, and then saves the complete set of values. A failed launch saves nothing. A failed save is logged, and the answer is still `202`: scrcpy is already open, and an error would make the user start it twice.
+### Dedicated SQLite tables (`mirror_settings` and `dex_settings`)
 
-Left-out options use the feature's defaults and not the saved values, so that a script gets the same result every time. A run by a script also changes what the app pre-fills. This is accepted, since there is one user.
+Replace the unreleased `0002_feature_choices.py` migration with `0002_mirror_and_dex_settings.py` creating two single-row tables (`id = 1`):
+- `mirror_settings(id INTEGER PK, display_id INTEGER NOT NULL, quality TEXT NOT NULL, audio BOOLEAN NOT NULL, phone_screen TEXT NOT NULL, window_mode TEXT NOT NULL)`
+- `dex_settings(id INTEGER PK, resolution TEXT NOT NULL, on_close TEXT NOT NULL, audio BOOLEAN NOT NULL, window_mode TEXT NOT NULL)`
 
-### One row per saved option
+`MirrorSettingsRepository` (`infrastructure/repositories/mirror/`) and `DexSettingsRepository` (`infrastructure/repositories/dex/`) use `SqliteBase.run` to read row `id = 1` (returning defaults if absent, with per-field fallback via `from_stored`) and upsert row `id = 1` on save.
 
-Migration `0002` adds `feature_choices` with `feature_id`, `option_id` and `value`, and the first two as primary key. Saving replaces all rows of the feature in one transaction. Reading ignores rows that the catalogue no longer knows, so renaming or removing an option needs no migration.
+*Alternative*: Keep the EAV `feature_choices` table or store JSON blobs. Rejected: EAV mirrors the removed generic model, and dedicated typed columns keep ORM models, Alembic schema checks (`test_shipped_migrations_match_the_models`), and future column migrations explicit and straightforward.
 
-*Alternative*: one JSON value per feature. It works as well, but a table with plain columns needs no format of its own.
+### Scrcpy flag choices
 
-### Errors
+Retain the validated scrcpy 5.0 mappings:
+- **Quality**: Best = `16M` native; Balanced (default) = `1600px`, `8M`, `60fps`; Low = `1024px`, `2M`, `30fps`.
+- **Dex density**: `1280x720/160`, `1920x1080/160`, `2560x1440/213` (sharp with 1080p-equivalent workspace).
+- **Phone screen**: both `"on"` and `"off"` pass `--stay-awake` so turning the screen off does not let the phone sleep while charging.
+- **When the window closes**: `"move"` (default) passes `--no-vd-destroy-content` so apps move back to the phone.
+- **Display listing**: `ScrcpyAdapter.list_displays` uses `ProcessRunner.run` with `SCRCPY_ENV`, `ADB`, and an 8-second timeout (below the app's 10-second HTTP timeout).
 
-Two domain errors, mapped to HTTP in `api/errors.py` like the others: `UnknownFeatureError` (`404`, for a feature or option in the path) and `InvalidChoiceError` (`422`). Their texts name the option but never repeat the client's input. Tool errors stay `503` and `502`.
+### Flutter app: dedicated Mirror and Dex feature modules
 
-### Displays are listed through `ProcessRunner.run`
+Remove `lib/features/launcher/` and `lib/core/api/feature*.dart`. Structure the app cleanly along feature boundaries:
+- **`lib/core/api/`**: typed models (`MirrorSettings`, `MirrorQuality`, `PhoneScreen`, `DexSettings`, `DexResolution`, `DexOnClose`, `WindowMode`, `DeviceDisplay`) and five typed methods on `SidecarApi` (`fetchMirrorSettings`, `runMirror`, `fetchDexSettings`, `runDex`, `fetchDeviceDisplays`).
+- **`lib/core/devices/`**: keep `targetDeviceProvider` and add `deviceDisplaysProvider` (auto-disposed family by serial, invalidates `healthProvider` on `SidecarException`).
+- **`lib/core/ui/`**: keep `ChoiceGroup` (on `RemixRadioGroup`, tested for keyboard, semantics, contrast, and 2-second clicks) and add shared `LaunchBar` (Run button, target device or disabled reason, and live-region launch status) so Mirror and Dex share consistent action UX without cross-feature imports.
+- **`lib/features/mirror/`**:
+  - `mirror_providers.dart`: `mirrorSettingsProvider`, `mirrorDraftProvider` (keeps unsaved edits while the app runs), `mirrorEffectiveDisplayIdProvider` (resolves picked/saved display against `deviceDisplaysProvider`, falling back to `0`), and `mirrorLaunchProvider`.
+  - `mirror_options_section.dart`: explicit controls for Screen (with display loading/error state and Refresh button), Quality, Audio, Phone screen, and Window.
+  - `mirror_run_section.dart`: uses `LaunchBar` wired to `mirrorLaunchProvider` and `targetDeviceProvider`.
+- **`lib/features/dex/`**:
+  - `dex_providers.dart`: `dexSettingsProvider`, `dexDraftProvider`, and `dexLaunchProvider`.
+  - `dex_options_section.dart`: explicit controls for Resolution, When the window closes, Audio, and Window.
+  - `dex_run_section.dart`: uses `LaunchBar` wired to `dexLaunchProvider` and `targetDeviceProvider`.
+- **`lib/app.dart`**: owns the built-in `AppMode` (`mirror`, `dex`, defaulting to `mirror`) mode cards (`SelectableRow` for Mirror and Dex) and composes `[ModeCards, activeOptionsSection, DevicesSection, activeRunSection]`. Features never import each other.
 
-`ScrcpyAdapter` gets `list_displays` and `launch`. Like a launch, a listing needs the SDL variable and `ADB` in its environment, or it could hang or restart another adb's server. `ProcessRunner.run` therefore gets an optional `env`. The time limit is 8 seconds, below the app's 10. Lines that aren't displays are ignored, and output without any display is a `ToolExecutionError`.
-
-### Choice values that the task leaves open
-
-The owner can change these in the catalogue at any time:
-
-- **Quality**: Best is the native size at 16 Mbit/s, Balanced is 1600 pixels at 8 Mbit/s and 60 fps, and Low bandwidth is 1024 pixels at 2 Mbit/s (from DESCPY-17) and 30 fps. Balanced is the default.
-- **Density**: 160, 160 and 213 dpi. 2560x1440 then has as much room as 1920x1080, but is sharper.
-- **Phone screen**: both choices include `--stay-awake`. With only `--turn-screen-off`, the phone goes to sleep after its normal timeout. The flag only works while the phone is charging.
-- **When the window closes**: the default moves apps to the phone, so that nothing is lost.
-
-### The app: one section, one Run button
-
-`features/launcher/` replaces `features/mirror/`. The page shows the features and their options first, then the devices, then Run. The two sections don't import each other: `core/devices/` gets a `targetDeviceProvider`, which is the selected device or the only ready one. Both feature folders are joined in `app.dart`, as now.
-
-- `featuresProvider` loads the features once descpy is ready. A notifier holds the user's changes on top of the pre-filled values, per feature.
-- `choicesProvider` is a family by feature, option and serial. It is loaded while the feature is shown, and again with a small refresh button, because displays come and go.
-- The features are `SelectableRow`s. Options are a new `ChoiceGroup` in `core/ui/`, built on `RemixRadioGroup` in a `Wrap`. All choices are visible, long names wrap, and arrow keys work. Remix's radio doesn't use naked_ui's button, so it should not ignore long clicks; a test holds a click for two seconds.
-
-*Alternative*: drop-down menus. Rejected: there are only two to four choices, and `RemixSelect` opens through naked_ui's button, which ignores long clicks.
-
-*Alternative*: keep a Mirror button on each row. Rejected: it can't say which options it will use.
+*Alternative*: Keep a single `launcher/` widget that switches on an enum internally. Rejected: puts Mirror and Dex state and UI into one folder instead of giving each built-in feature its own module under `lib/features/`.
 
 ## Risks / Trade-offs
 
-- [While a Mirror or Dex window is open, its own display is offered as "Screen N"] → scrcpy gives no name or owner to filter by. Choosing it is harmless, and the saved value falls back once it is gone.
-- [With a single ready device, Run needs no selection, so unplugging one of two phones changes the target] → The device is named next to Run.
-- [Listing displays copies scrcpy's server to the phone and starts it] → It only happens while Mirror is shown, once per device or refresh.
-- [`202` doesn't mean that the window opened] → Unchanged from today, until DESCPY-8.
-- [Removing `/poc/mirror` breaks unknown scripts] → The README shows the replacement.
-- [`--stay-awake` changes a phone setting] → scrcpy restores it when it exits normally.
+- [Adding a future third mode (e.g., Camera or Audio-only) requires adding its own domain model, endpoints, migration, and Flutter feature module] -> Accepted; built-in modes are few, differ significantly in controls and behavior, and benefit from explicit typing and tailored UI.
+- [A running Mirror or Dex virtual display appears in `GET /devices/{serial}/displays` as `Screen N`] -> scrcpy does not tag display ownership; choosing it is harmless and falls back to `0` once closed.
+- [Replacing migration `0002` breaks any local developer DB created on this unmerged branch] -> Delete the local dev `descpy.db` once; migration `0002` has never been released on `main`.
+- [`202` means started, not mirrored] -> Unchanged until session tracking (DESCPY-8).
+- [Removing `POST /poc/mirror` breaks unknown scripts] -> Document `POST /mirror/run` in the README.
+- [Dart models and Python schemas are maintained by hand] -> Update both in the same PR and cover JSON serialization/deserialization in unit tests on both sides.
 
 ## Migration Plan
 
-Archive `adopt-mix-remix-styling`, `restyle-device-controls` and `auto-refresh-devices` before this change. The database is upgraded on first use. An older descpy refuses the upgraded file (ADR-0007), so going back means deleting it. Only saved choices would be lost.
+Archive `adopt-mix-remix-styling`, `restyle-device-controls`, and `auto-refresh-devices` before archiving this change. On `main`, migration `0001_baseline.py` is the only released migration; first use upgrades a `0001` database to `0002_mirror_and_dex_settings.py`. Any developer testing this branch who previously created a DB with `0002_feature_choices.py` should remove their local `descpy.db` so it recreates cleanly. Rollback to `0001` requires deleting `descpy.db` (only saved settings would be lost).
 
 ## Open Questions
 
-None. The project owner accepted ADR-0008 on 2026-12-20.
+- **ADR-0008 supersession**: In-force [ADR-0008](../../../docs/adr/0008-define-features-in-code-as-named-choices.md) committed to a generic feature/option/choice catalogue and generic `/features` API. This design intentionally reverses that decision in favor of dedicated built-in Mirror and Dex models, endpoints, tables, and Flutter modules. **ADR-0009** is drafted as `proposed` for explicit user confirmation before superseding ADR-0008.

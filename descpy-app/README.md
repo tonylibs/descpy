@@ -28,7 +28,7 @@ The header shows "Ready" when mirroring can work. Otherwise the app says what is
 
 The Devices section lists phones by name. A phone that can't be used yet has a hint and can't be selected. The list follows the sidecar's device events, so a phone appears, changes state or disappears within about a second. If the connection to the sidecar is lost, the list stays with a "Reconnecting…" hint while the app tries again every second. The refresh button starts over, as a fallback.
 
-Choose a feature and its options, then Run. The sidecar defines both and remembers the options last used. Run uses the selected phone, or the only ready one. Mirror can show other screens of the phone too, for example one that another app opened: refresh next to Screen looks for them again.
+Choose Mirror or Dex and its options, then Run. The sidecar remembers the last-used settings for each mode. Run uses the selected phone, or the only ready one. Mirror can show other screens of the phone too, for example one that another app opened: refresh next to Screen loads active displays from the device again.
 
 "Mirror was launched." next to Run means that scrcpy was started for that phone. If no window appears, for example because the phone was unplugged meanwhile, run `scrcpy` in a terminal to see why.
 

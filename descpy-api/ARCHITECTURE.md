@@ -40,21 +40,61 @@ or `sqlite3`.
    `tests/application/test_get_scrcpy_version.py`. It needs no HTTP client, settings or
    process. Test the adapter with a fake executable.
 
-## Add a feature or an option
+## Built-in features (Mirror and Dex)
 
-What the user can run, such as Mirror and Dex, is defined in `domain/features/catalogue.py`
-([ADR-0008](../docs/adr/0008-define-features-in-code-as-named-choices.md)). Adding to it is
-usually the whole change: the API, the remembered choices and the app follow from it.
+Mirror and Dex are dedicated, hard-coded built-in features with explicit models in each
+layer ([ADR-0009](../docs/adr/0009-model-mirror-and-dex-as-dedicated-features.md),
+superseding ADR-0008):
 
-- An `Option` has named choices, and each `Choice` sets fields of `ScrcpyOptions`. Clients
-  send only ids and values, never scrcpy arguments. Two options must not set the same field.
-- Behavior that the user can't change goes into the feature's `fixed`.
-- Ids and values are stored and used by scripts. Don't change them, and don't use an old one
-  for something else. A remembered value that no longer exists is ignored.
-- When the device decides what there is to choose from, add a subclass of `Option`, as
-  `ScreenOption` does for the screens. `ListChoices` asks the device.
-- `tests/test_features_catalogue.py` builds every combination of choices by itself. Add the
-  arguments that you expect for the new choices to it.
+- **Domain**: `domain/mirror/entities.py` (`MirrorSettings`, `MirrorQuality`,
+  `PhoneScreen`) and `domain/dex/entities.py` (`DexSettings`, `DexResolution`,
+  `DexOnClose`), sharing `WindowMode` in `domain/scrcpy/entities.py`. Each settings class
+  builds a grouped, device-independent `Profiler` (`to_profiler()`) rather than assembling
+  raw `ScrcpyOptions` dictionaries, and falls back per field when reading outdated stored
+  values (`from_stored`).
+- **Storage**: dedicated single-row tables `mirror_settings` and `dex_settings`
+  (`infrastructure/repositories/mirror/` and `infrastructure/repositories/dex/`, migration
+  `0002`).
+- **Use cases & API**: `application/mirror/`, `application/dex/`, and
+  `application/devices/list_displays.py`, exposed via `api/routers/mirror.py`,
+  `api/routers/dex.py`, and `GET /devices/{serial}/displays` with typed Pydantic schemas
+  (`extra="forbid"`). `RunMirror` and `RunDex` compile
+  `settings.to_profiler().to_scrcpy_options(serial)` before calling `ScrcpyLauncher`.
+- **Tests**: `tests/test_mirror_and_dex_domain.py` tests every enum combination and
+  structured `Profiler` output against `ScrcpyOptions`. Adding a new setting updates the
+  domain dataclass, Pydantic schemas, ORM model + Alembic migration, and the matching
+  Flutter module.
+
+## Grouped scrcpy Profiler
+
+`domain/scrcpy/profiler/` sits between feature settings (and future templates) and the flat
+112-flag `ScrcpyOptions` model ([ADR-0010](../docs/adr/0010-introduce-grouped-scrcpy-profiler-layer.md)):
+
+- **Six explicit groups**: `display`, `virtual_display`, `video`, `audio`, `window`, and
+  `device`. All configs and `Profiler` are frozen, strict Pydantic models (`extra="forbid"`)
+  with positive domain semantics, no device `serial`, and no side-effecting CLI flags
+  (such as `--record` or `--push-target`). Physical `display` and `virtual_display` are
+  mutually exclusive, and `virtual_display` dimensions are validated as positive paired
+  signed-32-bit integers.
+- **Construction & runtime edits**: `Profiler.builder()` returns a `ProfilerBuilder` owning
+  one standalone sub-builder per group (`DisplayBuilder`, `VirtualDisplayBuilder`,
+  `VideoBuilder`, `AudioBuilder`, `WindowBuilder`, `DeviceBuilder`). Group methods accept
+  functional inputs (`Callable[[SubBuilder], Any]`), supporting inline lambdas and reusable
+  presets (such as Mirror's `_QUALITY_PRESETS`). `profiler.to_builder()` copies existing
+  groups for independent runtime overrides without mutating built snapshots; `.clear(group)`
+  and sub-builder `.reset()` remove a single group.
+- **Decorator compilation**: each group module provides an `OptionsDecorator` implementing
+  `OptionsCompiler` that copies the accumulated options mapping, applies its group's scrcpy
+  flag setters, and delegates down the default chain (`DEFAULT_OPTIONS_COMPILER`, built by
+  `build_options_compiler()`) ending at `BaseOptionsCompiler`
+  (`ScrcpyOptions.model_validate`). Callers bind the target device serial only at
+  compilation (`profiler.to_scrcpy_options(serial)`), and may inject a custom
+  `OptionsCompiler` per call without mutating defaults.
+- **JSON round-trips**: `profiler.to_json()` emits compact JSON omitting absent (`None`)
+  fields and device serials; `Profiler.from_json(raw)` restores strict models and enums
+  and compiles through the exact same decorator chain, keeping `Profiler` ready for future
+  template storage without coupling it to SQLite. The full 112-option `ScrcpyOptions` model
+  and command helpers remain independently available.
 
 ## Store data
 

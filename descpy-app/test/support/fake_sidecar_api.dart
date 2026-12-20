@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:descpy_app/core/api/device.dart';
-import 'package:descpy_app/core/api/feature.dart';
+import 'package:descpy_app/core/api/device_display.dart';
+import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
+import 'package:descpy_app/core/api/mirror_settings.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 
 const pixel = Device(
@@ -11,57 +13,11 @@ const pixel = Device(
   state: DeviceState.ready,
 );
 
-const mirror = Feature(
-  id: 'mirror',
-  name: 'Mirror',
-  description: 'Show and control a screen of your phone.',
-  options: [
-    FeatureOption(
-      id: 'screen',
-      name: 'Screen',
-      choices: [mainScreen],
-      value: '0',
-      dependsOnDevice: true,
-    ),
-    FeatureOption(
-      id: 'quality',
-      name: 'Quality',
-      choices: [
-        Choice(value: 'best', name: 'Best'),
-        Choice(value: 'balanced', name: 'Balanced'),
-        Choice(value: 'low', name: 'Low bandwidth'),
-      ],
-      value: 'balanced',
-    ),
-  ],
-);
+const mainDisplay = DeviceDisplay(id: 0, size: '1080x2400');
+const secondDisplay = DeviceDisplay(id: 2, size: '1280x720');
 
-const dex = Feature(
-  id: 'dex',
-  name: 'Dex',
-  description: 'Use your phone as a desktop, on a new screen.',
-  options: [
-    FeatureOption(
-      id: 'on-close',
-      name: 'When the window closes',
-      choices: [
-        Choice(value: 'move', name: 'Move apps to the phone'),
-        Choice(value: 'close', name: 'Close apps'),
-      ],
-      value: 'close',
-    ),
-  ],
-);
-
-const mainScreen = Choice(value: '0', name: 'Main screen');
-const secondScreen = Choice(value: '2', name: 'Screen 2 (1280x720)');
-
-/// What a run was asked to do.
-typedef FakeRun = ({
-  String featureId,
-  String serial,
-  Map<String, String> options,
-});
+typedef FakeMirrorRun = ({String serial, MirrorSettings settings});
+typedef FakeDexRun = ({String serial, DexSettings settings});
 
 class FakeSidecarApi implements SidecarApi {
   FakeSidecarApi({
@@ -69,39 +25,53 @@ class FakeSidecarApi implements SidecarApi {
     this.healthError,
     this.devices = const [pixel],
     this.devicesError,
-    this.features = const [mirror, dex],
-    this.screens = const {},
-    this.runError,
+    this.mirrorSettings = const MirrorSettings(),
+    this.mirrorSettingsError,
+    this.dexSettings = const DexSettings(),
+    this.dexSettingsError,
+    this.displays = const {},
+    this.displaysError,
+    this.mirrorRunError,
+    this.dexRunError,
   });
 
   HealthReport health;
   Exception? healthError;
   List<Device> devices;
   Exception? devicesError;
-  List<Feature> features;
-  Exception? featuresError;
 
-  /// The screens of each device by serial; others have only the main screen.
-  Map<String, DeviceChoices> screens;
-  Exception? choicesError;
-  Exception? runError;
+  MirrorSettings mirrorSettings;
+  Exception? mirrorSettingsError;
+  DexSettings dexSettings;
+  Exception? dexSettingsError;
 
-  /// When set, the matching call does not finish until it completes.
+  /// Active displays per serial; others default to `[DeviceDisplay.main]`.
+  Map<String, List<DeviceDisplay>> displays;
+  Exception? displaysError;
+
+  Exception? mirrorRunError;
+  Exception? dexRunError;
+
+  /// When set, the matching call waits until it completes.
   Completer<void>? healthGate;
   Completer<void>? devicesGate;
-  Completer<void>? featuresGate;
+  Completer<void>? mirrorSettingsGate;
+  Completer<void>? dexSettingsGate;
 
-  /// Gates by serial.
-  Map<String, Completer<void>> choicesGates = {};
-  Completer<void>? runGate;
+  /// Display listing gates by serial.
+  Map<String, Completer<void>> displaysGates = {};
+  Completer<void>? mirrorRunGate;
+  Completer<void>? dexRunGate;
 
   int healthCalls = 0;
   int devicesCalls = 0;
-  int featuresCalls = 0;
+  int mirrorSettingsCalls = 0;
+  int dexSettingsCalls = 0;
 
-  /// The serial of each device that was asked for its choices.
-  final choicesCalls = <String>[];
-  final runs = <FakeRun>[];
+  /// Serials requested for display listing, in call order.
+  final displaysCalls = <String>[];
+  final mirrorRuns = <FakeMirrorRun>[];
+  final dexRuns = <FakeDexRun>[];
 
   @override
   Future<HealthReport> fetchHealth() async {
@@ -117,8 +87,6 @@ class FakeSidecarApi implements SidecarApi {
   /// The device stream asked for last.
   FakeDeviceWatch get watch => watches.last;
 
-  /// Starts each stream with [devices], or fails it with [devicesError], once
-  /// [devicesGate] completes.
   @override
   Stream<List<Device>> watchDevices() {
     devicesCalls++;
@@ -134,35 +102,47 @@ class FakeSidecarApi implements SidecarApi {
   }
 
   @override
-  Future<List<Feature>> fetchFeatures() async {
-    featuresCalls++;
-    await featuresGate?.future;
-    if (featuresError case final error?) throw error;
-    return features;
+  Future<List<DeviceDisplay>> fetchDeviceDisplays(String serial) async {
+    displaysCalls.add(serial);
+    await displaysGates[serial]?.future;
+    if (displaysError case final error?) throw error;
+    return displays[serial] ?? const [DeviceDisplay.main];
   }
 
   @override
-  Future<DeviceChoices> fetchChoices({
-    required String featureId,
-    required String optionId,
-    required String serial,
-  }) async {
-    choicesCalls.add(serial);
-    await choicesGates[serial]?.future;
-    if (choicesError case final error?) throw error;
-    return screens[serial] ??
-        const DeviceChoices(choices: [mainScreen], value: '0');
+  Future<MirrorSettings> fetchMirrorSettings() async {
+    mirrorSettingsCalls++;
+    await mirrorSettingsGate?.future;
+    if (mirrorSettingsError case final error?) throw error;
+    return mirrorSettings;
   }
 
   @override
-  Future<void> runFeature({
-    required String featureId,
+  Future<void> runMirror({
     required String serial,
-    required Map<String, String> options,
+    required MirrorSettings settings,
   }) async {
-    runs.add((featureId: featureId, serial: serial, options: options));
-    await runGate?.future;
-    if (runError case final error?) throw error;
+    mirrorRuns.add((serial: serial, settings: settings));
+    await mirrorRunGate?.future;
+    if (mirrorRunError case final error?) throw error;
+  }
+
+  @override
+  Future<DexSettings> fetchDexSettings() async {
+    dexSettingsCalls++;
+    await dexSettingsGate?.future;
+    if (dexSettingsError case final error?) throw error;
+    return dexSettings;
+  }
+
+  @override
+  Future<void> runDex({
+    required String serial,
+    required DexSettings settings,
+  }) async {
+    dexRuns.add((serial: serial, settings: settings));
+    await dexRunGate?.future;
+    if (dexRunError case final error?) throw error;
   }
 }
 

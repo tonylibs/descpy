@@ -1,6 +1,8 @@
 import 'package:descpy_app/core/api/device.dart';
-import 'package:descpy_app/core/api/feature.dart';
+import 'package:descpy_app/core/api/device_display.dart';
+import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
+import 'package:descpy_app/core/api/mirror_settings.dart';
 
 /// The descpy-api calls the app uses. Failures throw a `SidecarException`.
 abstract interface class SidecarApi {
@@ -14,22 +16,21 @@ abstract interface class SidecarApi {
   /// without an error when the sidecar ends it. Cancel it to close the connection.
   Stream<List<Device>> watchDevices();
 
-  /// What descpy can run, in the order to show it. Contacts no device.
-  Future<List<Feature>> fetchFeatures();
+  /// The active displays of one device, main screen first.
+  Future<List<DeviceDisplay>> fetchDeviceDisplays(String serial);
 
-  /// What an option that depends on the device offers on this one.
-  Future<DeviceChoices> fetchChoices({
-    required String featureId,
-    required String optionId,
+  /// The last-used Mirror settings, or defaults on first use. Contacts no device.
+  Future<MirrorSettings> fetchMirrorSettings();
+
+  /// Starts Mirror on [serial] and remembers [settings]. Completes once started.
+  Future<void> runMirror({
     required String serial,
+    required MirrorSettings settings,
   });
 
-  /// Completes once the feature was started, not once its window is open.
-  ///
-  /// [options] has values by option id. The sidecar remembers them.
-  Future<void> runFeature({
-    required String featureId,
-    required String serial,
-    required Map<String, String> options,
-  });
+  /// The last-used Dex settings, or defaults on first use. Contacts no device.
+  Future<DexSettings> fetchDexSettings();
+
+  /// Starts Dex on [serial] and remembers [settings]. Completes once started.
+  Future<void> runDex({required String serial, required DexSettings settings});
 }
