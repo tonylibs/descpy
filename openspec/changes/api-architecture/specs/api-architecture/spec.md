@@ -120,3 +120,69 @@ The sidecar SHALL continue to be importable as `descpy_api.main:app` and runnabl
 #### Scenario: Contributor adds an action
 - **WHEN** a contributor follows the architecture document to add an action
 - **THEN** they can identify its domain port, application use case, infrastructure adapter, API schema/router, composition wiring, and isolated test location
+
+### Requirement: Separate grouped configuration from construction and compilation
+
+`domain/scrcpy/profiler/` SHALL separate immutable data (`Profiler` and group configs), construction (standalone builders owned by `ProfilerBuilder`), and compilation (group `OptionsDecorator` classes). Configs and builders SHALL NOT translate CLI flag names. All components SHALL obey the domain dependency boundary and perform no tool discovery, process, filesystem, or storage work.
+
+#### Scenario: Configuration is inspected without infrastructure
+- **GIVEN** no device, tools, database, or HTTP app is available
+- **WHEN** a Python caller imports the profiler package, constructs a configuration, serializes it, and compiles it for a serial
+- **THEN** those operations succeed without external work or outward runtime dependencies
+
+#### Scenario: Deserialized configuration bypasses builders
+- **GIVEN** a valid Profiler was reconstructed from JSON without invoking a builder
+- **WHEN** it is compiled for a target serial
+- **THEN** each configured group is translated through the same decorator chain used for builder-created data
+
+### Requirement: Compile with a replaceable chain of group decorators
+
+`OptionsCompiler` SHALL compile a Profiler and accumulated mapping to `ScrcpyOptions`. Group decorators SHALL copy the mapping, apply their group's translations, and delegate. `BaseOptionsCompiler` SHALL finish with `ScrcpyOptions.model_validate`. The default chain SHALL include all six groups. Profiler and builder `to_scrcpy_options(serial, compiler=...)` SHALL allow an explicit compiler without altering the default or configuration data.
+
+#### Scenario: One group is compiled in isolation
+- **GIVEN** a group decorator wrapping `BaseOptionsCompiler` and a mapping containing a target serial
+- **WHEN** the decorator compiles a Profiler containing that group
+- **THEN** its output contains the group's translated options and the supplied serial, and the caller's input mapping remains unchanged
+
+#### Scenario: A caller supplies a custom compiler
+- **GIVEN** a custom decorator wrapping the default compiler
+- **WHEN** the caller compiles using that compiler
+- **THEN** the custom behavior is applied to that invocation and a subsequent default compilation retains its original behavior
+
+### Requirement: Build feature profiles before binding the launch device
+
+`MirrorSettings` and `DexSettings` SHALL expose `to_profiler()` using the parent builder and positive group semantics, without importing `ScrcpyOptions` or assembling CLI-key dictionaries. Their existing `RunMirror` and `RunDex` use cases SHALL compile the returned Profiler for the supplied serial before invoking the existing `ScrcpyLauncher` port. The existing `from_stored` per-field fallback behavior SHALL remain unchanged.
+
+#### Scenario: Mirror feature produces structured data
+- **WHEN** Mirror settings select display `2`, low quality, disabled audio, phone screen off, and fullscreen
+- **THEN** `to_profiler()` returns a physical-display config with id `2`, video limits `1024`/`2M`/`30`, disabled audio, stay-awake and turn-screen-off enabled, and fullscreen window mode, without a device serial
+
+#### Scenario: Dex feature produces structured data
+- **WHEN** Dex settings select QHD, move content on close, disabled audio, and always-on-top
+- **THEN** `to_profiler()` returns a virtual-display config with dimensions `2560x1440`, DPI `213`, destroy-content disabled, IME policy `fallback`, disabled audio, and always-on-top window mode
+
+#### Scenario: Feature launch preserves save ordering
+- **WHEN** either run use case successfully starts scrcpy through its launcher
+- **THEN** it saves that feature's settings afterward, does not save on launch failure, and logs a post-launch save failure without reporting the launch as failed
+
+### Requirement: Preserve dedicated feature contracts through the Profiler migration
+
+The Profiler extension SHALL preserve Mirror/Dex flags, HTTP contracts, validation/errors, web-page checks, dedicated tables, and Flutter behavior. Compilation SHALL feed the existing launcher and command builder with unchanged process environment, timeout/reaping, and stream behavior. It SHALL add no Profiler HTTP endpoint, template persistence, session supervision, or raw-argument input.
+
+#### Scenario: Existing Mirror and Dex callers launch
+- **GIVEN** a request accepted by the current dedicated Mirror or Dex API
+- **WHEN** the request runs through settings, Profiler, and the existing launcher
+- **THEN** scrcpy receives the same argument list and the caller receives the same response as before the Profiler extension
+
+#### Scenario: Low-level Python caller remains compatible
+- **WHEN** an existing caller imports the documented `ScrcpyOptions` and command helpers
+- **THEN** its full 112-option validation and deterministic command formatting remain unchanged, including options outside the Profiler subset
+
+### Requirement: Preserve later architecture work when extending the migration
+
+The original migration requirements SHALL apply to the ADR-0006 baseline. The Profiler extension SHALL retain subsequent lazy storage and dedicated-feature contracts from `sqlite-storage` (ADR-0007) and `mirror-and-dex-features` (ADR-0009). It SHALL NOT restore the POC route or inert storage marker, remove persistence, or widen the remaining health/device-list/device-events exceptions.
+
+#### Scenario: Profiler is added after dedicated features and storage
+- **GIVEN** dedicated Mirror/Dex use cases and lazy SQLite repositories are already implemented
+- **WHEN** the Profiler extension is applied
+- **THEN** those implementations retain their contracts and only the settings-to-options path changes

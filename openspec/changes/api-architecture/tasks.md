@@ -1,5 +1,7 @@
 All work is in `descpy-api/` unless a path says otherwise. Honor ADR-0001 (CLI-only scrcpy integration, sidecar ownership), ADR-0002 (blocking subprocess in worker threads, no asyncio subprocess), ADR-0003 (`SCRCPY_ENV` overlay), ADR-0005 (SSE lifecycle and shutdown) and ADR-0006 (layer rule and bounded migration scope) in `docs/adr/`.
 
+Sections 1–7 retain the original migration and its recorded progress. Sections 8–12 add the 2026-12-21 grouped Profiler extension based on ADR-0010 and `design.md` decisions 6–9. Implement against the current dedicated Mirror/Dex features (ADR-0009) and lazy SQLite storage (ADR-0007); do not restore the POC mirror route or inert storage marker referenced by historical tasks. The owner explicitly accepted ADR-0010 on 2026-12-21, completing the ADR review checkpoint. No extension task below has been implemented by this proposal update.
+
 ## 1. Baseline and failing checks
 
 - [x] 1.1 Run `uv run pytest` and record the pass/skip counts as the regression baseline.
@@ -58,3 +60,39 @@ All work is in `descpy-api/` unless a path says otherwise. Honor ADR-0001 (CLI-o
 - [x] 7.3 `docker compose up --build -d`, request `/scrcpy/version` and confirm `200`, version `5.0` and the absolute bundled path; then `docker compose down`.
 - [ ] 7.4 Start the sidecar with `uv run fastapi dev src/descpy_api/main.py` on Windows and run the Flutter app once with a device attached (health, device list, live updates, Mirror) and once without one; record both results for the PR test plan. Done on 2026-12-19: health, the device list and the event stream from the app, and Mirror through the API, with a phone attached; health and an empty list from the app without one. Not done: clicking Mirror in the app and unplugging the phone, because the phone was in use.
 - [x] 7.5 Run `openspec validate api-architecture --type change --strict` and fix any findings.
+
+## 8. Profiler baseline and failing contract checks
+
+- [ ] 8.1 Record the current `uv run pytest` baseline and capture a temporary normalized `app.openapi()` snapshot outside the repository for the current dedicated Mirror/Dex endpoints; preserve their schemas, operation IDs, errors, and validation constraints.
+- [ ] 8.2 Add focused tests in `tests/test_scrcpy_profiler.py` for six optional immutable groups, strict and extra-field validation, serial-free configuration, physical/virtual exclusivity, paired dimensions, positive dimensions/DPI, and NUL-free titles. Confirm they fail before the new package exists.
+- [ ] 8.3 Add tests for callable presets, atomic multi-field setters, default-versus-absent virtual displays, `to_builder()` snapshot independence, group `clear`/`reset`, and physical-to-virtual switching; demonstrate failure when the protected behavior is absent.
+- [ ] 8.4 Add tests for per-group decorator isolation with `BaseOptionsCompiler`, default-chain compilation, preserved input mappings, repeated calls with different serials, trusted custom compiler injection, and JSON round-trips including strict `WindowMode` reconstruction and disabled-group tuning values. Retain literal expected options/arguments as independent oracles.
+
+## 9. Grouped domain data, builders, and compilers
+
+- [ ] 9.1 Add `domain/scrcpy/profiler/_base.py` with a reusable positive signed-32-bit type, validated immutable-update `_GroupBuilder` snapshots, `reset()`/`build()`, `OptionsCompiler`, terminal `BaseOptionsCompiler`, and copy-before-delegate `OptionsDecorator`. Reuse existing low-level value constraints; introduce no outward dependency or process/storage side effect.
+- [ ] 9.2 Add `display.py` with physical and virtual display configs, standalone builders, and decorators. Cover explicit physical display `0`, default/size-only/DPI-only/size+DPI virtual formatting, atomic `.resolution(...)`, `.default()`, positive destroy-content/system-decorations policies, and IME policy. Verify literal argument forms and invalid dimensions.
+- [ ] 9.3 Add `video.py` with enabled/tuning config, typed fluent builder, and decorator for size, bitrate, FPS, codec, and buffer. Verify disabled video contributes only `no_video`, retains tuning data, and can be re-enabled through an independent builder.
+- [ ] 9.4 Add `audio.py` with enabled/source/codec/bitrate/buffer/output-buffer/duplicate/required config, typed builder, and decorator. Verify disabled audio contributes only `no_audio`, positive switches map once, and supported zero values survive.
+- [ ] 9.5 Add `window.py` using shared `WindowMode`, title validation, size/position operations, borderless, and disable-screensaver settings. Verify normal/always-on-top/fullscreen mappings, title preservation, and supported zero and bounded geometry values.
+- [ ] 9.6 Add `device.py` with stay-awake, turn-screen-off, power-off-on-close, show-touches, and screen-off-timeout settings, builder, and decorator. Verify each explicit mapping and the existing timeout bound.
+- [ ] 9.7 Add `profiler.py` with frozen strict `Profiler`, exclusivity validation, parent `ProfilerBuilder` with callable group inputs, `clear`, `build`, `to_builder`, compilation convenience methods, compact JSON serialization/validation, and deterministic stateless default-chain assembly. Export the model, builders, configs, compiler protocol/base/decorators, and compiler factory through `__init__.py`; verify clean imports and the existing architecture check.
+
+## 10. Dedicated feature integration
+
+- [ ] 10.1 Replace Mirror's direct mapping with `to_profiler()` and callable `_QUALITY_PRESETS` configuring `VideoBuilder`. Preserve physical display id, best/balanced/low limits, audio, always-on stay-awake, phone-screen behavior, and window mode. Remove its direct `ScrcpyOptions` import and raw CLI-key dictionary.
+- [ ] 10.2 Replace Dex's direct mapping with `to_profiler()` using numeric resolution/DPI presets, virtual-display policy, IME fallback, audio, and window groups. Preserve HD/FHD/QHD values, MOVE/CLOSE behavior, and enabled desktop decorations; remove its direct `ScrcpyOptions` import and flag dictionary.
+- [ ] 10.3 Update `RunMirror` and `RunDex` to compile `settings.to_profiler().to_scrcpy_options(serial)` before the existing launcher. Keep `from_stored`, port interfaces, launch-before-save ordering, no-save-on-launch-failure, and success/logging on post-launch storage failure unchanged.
+- [ ] 10.4 Update `tests/test_mirror_and_dex_domain.py` and `tests/test_mirror_and_dex_use_cases.py` to use the new path and assert structured profiles. Preserve exhaustive enum combinations and existing literal flag assertions, run existing API regression tests, and search for remaining calls to the removed settings methods. Do not change schemas, tables, migrations, or Dart models.
+
+## 11. Contributor documentation
+
+- [ ] 11.1 Update `descpy-api/ARCHITECTURE.md` to describe Profiler data/construction/compilation, the six-group subset, callable presets, runtime builder edits, JSON round-trips, and Mirror/Dex integration, referencing `docs/adr/0010-introduce-grouped-scrcpy-profiler-layer.md`. Retain the four layers, existing storage guidance, and remaining compatibility paths.
+- [ ] 11.2 Update `AGENTS.md` guidance that currently describes direct feature-to-`ScrcpyOptions` mapping, and any affected documented Python examples, to use `to_profiler().to_scrcpy_options(serial)`. Preserve the documented low-level options/command import shims and existing CI commands.
+
+## 12. Profiler regression and acceptance verification
+
+- [ ] 12.1 Run `uv sync --frozen`, `uv run ruff check src tests`, `uv run ruff format --check src tests`, and `uv run pytest`. Include new Profiler tests plus architecture/composition, full options/command, Mirror/Dex domain/use-case/API, storage, process, and stream regressions; record results and any existing integration prerequisites/skips.
+- [ ] 12.2 Compare the temporary OpenAPI snapshot from 8.1 with the final schema; require no HTTP changes. Verify the full 112-option low-level API and documented Python command imports still work independently of Profiler, and demonstrate that new checks fail if an invariant, decorator mapping, JSON path, or snapshot isolation is deliberately broken, then restore the code.
+- [ ] 12.3 Start `uv run fastapi dev src/descpy_api/main.py` on Windows and use the current Flutter app for Mirror and Dex once with a real device and once without one. Record actual launch/flag and disabled/error behavior for both flows in the PR test plan; record blocked prerequisites explicitly. Keep the original incomplete 7.4 check visible until its remaining app-click/unplug steps are actually exercised.
+- [ ] 12.4 Run `openspec validate api-architecture --type change --strict`, review the delta against ADR-0010, and confirm no template persistence/API, session supervision, new runtime dependency, or unrelated Flutter/process changes were introduced. Before apply, ensure the extended proposal is committed on `main` per the repository's OpenSpec git discipline.
