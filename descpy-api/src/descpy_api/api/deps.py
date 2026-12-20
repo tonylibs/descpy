@@ -5,15 +5,17 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from descpy_api.application.features.list_choices import ListChoices
-from descpy_api.application.features.list_features import ListFeatures
-from descpy_api.application.features.run_feature import RunFeature
+from descpy_api.application.devices.list_displays import ListDisplays
+from descpy_api.application.dex.get_settings import GetDexSettings
+from descpy_api.application.dex.run_dex import RunDex
+from descpy_api.application.mirror.get_settings import GetMirrorSettings
+from descpy_api.application.mirror.run_mirror import RunMirror
 from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
 from descpy_api.config import Settings, get_settings
-from descpy_api.domain.features.catalogue import FEATURES
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.core.sqlite_base import SqliteBase
-from descpy_api.infrastructure.repositories.features.repository import FeatureChoiceRepository
+from descpy_api.infrastructure.repositories.dex.repository import DexSettingsRepository
+from descpy_api.infrastructure.repositories.mirror.repository import MirrorSettingsRepository
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter
 
 
@@ -27,6 +29,12 @@ def provide_get_scrcpy_version(
     return GetScrcpyVersion(ScrcpyAdapter(runner))
 
 
+def provide_list_displays(
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+) -> ListDisplays:
+    return ListDisplays(ScrcpyAdapter(runner))
+
+
 # One object per folder, so that the database is checked and upgraded only once.
 _sqlite_base = lru_cache(SqliteBase)
 
@@ -35,21 +43,27 @@ def get_sqlite_base(settings: Annotated[Settings, Depends(get_settings)]) -> Sql
     return _sqlite_base(settings.data_dir)
 
 
-def provide_list_features(
+def provide_get_mirror_settings(
     storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
-) -> ListFeatures:
-    return ListFeatures(FEATURES, FeatureChoiceRepository(storage))
+) -> GetMirrorSettings:
+    return GetMirrorSettings(MirrorSettingsRepository(storage))
 
 
-def provide_list_choices(
-    storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
-) -> ListChoices:
-    return ListChoices(FEATURES, FeatureChoiceRepository(storage), ScrcpyAdapter(runner))
-
-
-def provide_run_feature(
+def provide_run_mirror(
     storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
     runner: Annotated[ProcessRunner, Depends(get_process_runner)],
-) -> RunFeature:
-    return RunFeature(FEATURES, ScrcpyAdapter(runner), FeatureChoiceRepository(storage))
+) -> RunMirror:
+    return RunMirror(ScrcpyAdapter(runner), MirrorSettingsRepository(storage))
+
+
+def provide_get_dex_settings(
+    storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
+) -> GetDexSettings:
+    return GetDexSettings(DexSettingsRepository(storage))
+
+
+def provide_run_dex(
+    storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+) -> RunDex:
+    return RunDex(ScrcpyAdapter(runner), DexSettingsRepository(storage))
