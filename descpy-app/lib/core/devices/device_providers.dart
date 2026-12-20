@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
@@ -169,3 +170,14 @@ final targetDeviceProvider = Provider.autoDispose<Device?>(
       ref.watch(selectedDeviceProvider) ??
       ref.watch(readyDevicesProvider).singleOrNull,
 );
+
+/// Active displays of one device. Invalidate to ask the device again.
+final deviceDisplaysProvider = FutureProvider.autoDispose
+    .family<List<DeviceDisplay>, String>((ref, serial) async {
+      try {
+        return await ref.watch(sidecarApiProvider).fetchDeviceDisplays(serial);
+      } on SidecarException {
+        if (ref.mounted) ref.invalidate(healthProvider);
+        rethrow;
+      }
+    });

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/http_sidecar_api.dart';
+import 'package:descpy_app/core/api/mirror_settings.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,7 +21,7 @@ Matcher throwsResponseError(String message) => throwsA(
 );
 
 Future<void> runOn(HttpSidecarApi api) =>
-    api.runFeature(featureId: 'mirror', serial: '1A', options: const {});
+    api.runMirror(serial: '1A', settings: const MirrorSettings());
 
 void main() {
   test('fetches a healthy report from GET /health', () async {
