@@ -5,10 +5,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from descpy_api.domain.errors import (
+    InvalidChoiceError,
     StorageError,
-    ToolError,
     ToolExecutionError,
     ToolUnavailableError,
+    UnknownFeatureError,
 )
 
 logger = logging.getLogger(__name__)
@@ -18,13 +19,15 @@ class ToolErrorResponse(BaseModel):
     detail: str
 
 
-_STATUS_BY_ERROR: dict[type[ToolError], int] = {
+_STATUS_BY_ERROR: dict[type[Exception], int] = {
     ToolUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
     ToolExecutionError: status.HTTP_502_BAD_GATEWAY,
+    UnknownFeatureError: status.HTTP_404_NOT_FOUND,
+    InvalidChoiceError: status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 
 
-async def _tool_error_handler(_request: Request, exc: Exception) -> JSONResponse:
+async def _domain_error_handler(_request: Request, exc: Exception) -> JSONResponse:
     status_code = next(
         code for error_type, code in _STATUS_BY_ERROR.items() if isinstance(exc, error_type)
     )
@@ -39,7 +42,7 @@ async def _storage_error_handler(_request: Request, exc: Exception) -> JSONRespo
 
 
 def add_error_handlers(app: FastAPI) -> None:
-    """Map domain errors to HTTP responses; `detail` never has tool output or SQL."""
+    """Map domain errors to HTTP responses; `detail` never has tool output, client input or SQL."""
     for error_type in _STATUS_BY_ERROR:
-        app.add_exception_handler(error_type, _tool_error_handler)
+        app.add_exception_handler(error_type, _domain_error_handler)
     app.add_exception_handler(StorageError, _storage_error_handler)

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/http_sidecar_api.dart';
@@ -19,6 +18,9 @@ HttpSidecarApi apiWith(MockClientHandler handler, {Duration? timeout}) {
 Matcher throwsResponseError(String message) => throwsA(
   isA<SidecarResponseException>().having((e) => e.message, 'message', message),
 );
+
+Future<void> runOn(HttpSidecarApi api) =>
+    api.runFeature(featureId: 'mirror', serial: '1A', options: const {});
 
 void main() {
   test('fetches a healthy report from GET /health', () async {
@@ -47,34 +49,19 @@ void main() {
     );
   });
 
-  test('mirrors a device by posting its serial to /poc/mirror', () async {
-    final api = apiWith((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/poc/mirror');
-      expect(request.headers['content-type'], startsWith('application/json'));
-      expect(jsonDecode(request.body), {'serial': '1A2B3C4D'});
-      return http.Response('', 202);
-    });
-
-    await api.openMirror('1A2B3C4D');
-  });
-
   test('reports the detail message of an error response', () async {
     final api = apiWith(
       (_) async => http.Response('{"detail":"scrcpy unavailable"}', 503),
     );
 
-    await expectLater(
-      api.openMirror('1A'),
-      throwsResponseError('scrcpy unavailable'),
-    );
+    await expectLater(runOn(api), throwsResponseError('scrcpy unavailable'));
   });
 
   test('reports the status when an error response has no detail', () async {
     final api = apiWith((_) async => http.Response('<html>', 500));
 
     await expectLater(
-      api.openMirror('1A'),
+      runOn(api),
       throwsResponseError('sidecar returned HTTP 500'),
     );
   });
@@ -127,9 +114,6 @@ void main() {
       timeout: const Duration(milliseconds: 10),
     );
 
-    await expectLater(
-      api.openMirror('1A'),
-      throwsA(isA<SidecarUnreachableException>()),
-    );
+    await expectLater(runOn(api), throwsA(isA<SidecarUnreachableException>()));
   });
 }

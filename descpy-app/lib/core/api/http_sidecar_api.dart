@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/api/feature.dart';
+import 'package:descpy_app/core/api/feature_parser.dart';
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
@@ -15,8 +17,8 @@ class HttpSidecarApi implements SidecarApi {
     this.silenceLimit = _defaultSilenceLimit,
   });
 
-  // Longer than the sidecar's own limits: five seconds for the health check, and
-  // seven for listing devices with their names.
+  // Longer than the sidecar's own limits: five seconds for the health check, seven
+  // for listing devices with their names, and eight for listing a device's screens.
   static const _defaultTimeout = Duration(seconds: 10);
 
   // Three times the sidecar's 15-second keepalive.
@@ -52,14 +54,45 @@ class HttpSidecarApi implements SidecarApi {
   Stream<List<Device>> watchDevices() => _DeviceStream(this).stream;
 
   @override
-  Future<void> openMirror(String serial) async {
+  Future<List<Feature>> fetchFeatures() async {
+    final response = await _send(client.get(baseUrl.resolve('/features')));
+    return _parse(response, FeatureParser.parseFeatures);
+  }
+
+  @override
+  Future<DeviceChoices> fetchChoices({
+    required String featureId,
+    required String optionId,
+    required String serial,
+  }) async {
+    final url = baseUrl.replace(
+      pathSegments: ['features', featureId, 'options', optionId, 'choices'],
+      queryParameters: {'serial': serial},
+    );
+    return _parse(await _send(client.get(url)), FeatureParser.parseChoices);
+  }
+
+  @override
+  Future<void> runFeature({
+    required String featureId,
+    required String serial,
+    required Map<String, String> options,
+  }) async {
     await _send(
       client.post(
-        baseUrl.resolve('/poc/mirror'),
+        baseUrl.replace(pathSegments: ['features', featureId, 'run']),
         headers: {'content-type': 'application/json'},
-        body: jsonEncode({'serial': serial}),
+        body: jsonEncode({'serial': serial, 'options': options}),
       ),
     );
+  }
+
+  T _parse<T>(http.Response response, T Function(Object? body) parse) {
+    try {
+      return parse(_decodeObject(response));
+    } on FormatException {
+      throw _unexpectedResponse;
+    }
   }
 
   List<Device> _parseDevices(Object? body) {

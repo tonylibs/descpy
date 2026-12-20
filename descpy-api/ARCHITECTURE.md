@@ -40,6 +40,22 @@ or `sqlite3`.
    `tests/application/test_get_scrcpy_version.py`. It needs no HTTP client, settings or
    process. Test the adapter with a fake executable.
 
+## Add a feature or an option
+
+What the user can run, such as Mirror and Dex, is defined in `domain/features/catalogue.py`
+([ADR-0008](../docs/adr/0008-define-features-in-code-as-named-choices.md)). Adding to it is
+usually the whole change: the API, the remembered choices and the app follow from it.
+
+- An `Option` has named choices, and each `Choice` sets fields of `ScrcpyOptions`. Clients
+  send only ids and values, never scrcpy arguments. Two options must not set the same field.
+- Behavior that the user can't change goes into the feature's `fixed`.
+- Ids and values are stored and used by scripts. Don't change them, and don't use an old one
+  for something else. A remembered value that no longer exists is ignored.
+- When the device decides what there is to choose from, add a subclass of `Option`, as
+  `ScreenOption` does for the screens. `ListChoices` asks the device.
+- `tests/test_features_catalogue.py` builds every combination of choices by itself. Add the
+  arguments that you expect for the new choices to it.
+
 ## Store data
 
 All app data is in one SQLite file
@@ -50,7 +66,7 @@ for a feature:
 1. **Port**: describe the repository in `domain/<feature>/ports.py`, with domain entities.
 2. **Tables**: add models based on `OrmBase` (`infrastructure/core/orm.py`) to
    `infrastructure/repositories/<feature>/models.py`. Give the folder an `__init__.py`.
-3. **Migration**: run `uv run alembic revision --rev-id 0002 -m "add templates"` with the
+3. **Migration**: run `uv run alembic revision --rev-id 0003 -m "add templates"` with the
    next free number, and write its `upgrade()` by hand. The file goes to
    `infrastructure/migrations/versions/`. Never change a migration that was released.
    Change an existing table with `op.batch_alter_table`. There are no downgrades.
@@ -70,8 +86,7 @@ branches both added a migration after the same one.
 ## Exceptions
 
 These handlers are older than the layers and call infrastructure directly: health, device
-list, device events and the temporary mirror (`api/routers/{health,devices,poc}.py`). Move
-each one behind a use case when its feature next changes. Don't add to this list.
+list and device events (`api/routers/{health,devices}.py`). Move each one behind a use case when its feature next changes. Don't add to this list.
 
 `tools/` only keeps the import paths that the README documents for Python callers. The
 sidecar itself doesn't use it.
@@ -79,4 +94,3 @@ sidecar itself doesn't use it.
 ## Reserved places
 
 Templates, sessions and events have empty packages in each layer and empty routers.
-`infrastructure/repositories/` is empty until the first feature stores something.

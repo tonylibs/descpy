@@ -101,7 +101,7 @@ and Wi-Fi appears twice, with two serials.
 The first request starts adb's background server if it isn't running, which
 takes about two seconds. If adb can't be found or started, the response is
 `503`; if it fails or takes more than five seconds, `502`. Requests from web
-pages get `403`, as for the mirror endpoint below.
+pages get `403`, as for running a feature below.
 
 ## Follow device changes
 
@@ -131,27 +131,55 @@ streams too ([ADR-0005](../docs/adr/0005-push-sidecar-events-over-server-sent-ev
 Both endpoints list devices by serial, so a device keeps its place when its name
 or state changes.
 
-## Open a mirror (temporary)
+## Run Mirror or Dex
 
-`POST /poc/mirror` starts scrcpy with fixed options and returns `202` without
-waiting for it. `202` means that scrcpy was started, not that a device is being
-mirrored. If scrcpy or adb can't be found or started, it returns `503`. Requests
-from web pages of another origin, or for a host other than `127.0.0.1` or
-`localhost`, get `403`. A sessions API will replace this endpoint.
+A feature is something descpy can run on a device. Mirror shows and controls a screen of
+the phone. Dex opens a new screen on the phone and shows it in a window, like a desktop.
 
-```sh
-curl -X POST http://127.0.0.1:8000/poc/mirror
-```
-
-To choose the device, send its serial from `GET /devices`. Without one, scrcpy
-picks the device, and opens nothing when several are attached.
+`GET /features` lists them with their options. `value` is the choice last used, or the
+default:
 
 ```sh
-curl -X POST http://127.0.0.1:8000/poc/mirror -H "Content-Type: application/json" -d '{"serial":"R5CT1234"}'
+curl http://127.0.0.1:8000/features
+# {"features":[{"id":"mirror","name":"Mirror","description":"...","options":[
+#   {"id":"audio","name":"Audio","choices":[{"value":"on","name":"On"},{"value":"off","name":"Off"}],
+#    "default":"on","value":"on","depends_on_device":false}, ...]}, ...]}
 ```
+
+`POST /features/{feature_id}/run` runs one on a device. Send the `serial` from
+`GET /devices`, and a value for each option that shouldn't have its default:
+
+```sh
+curl -X POST http://127.0.0.1:8000/features/dex/run -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","options":{"resolution":"1280x720","audio":"off"}}'
+```
+
+The response is `202` without waiting for scrcpy, so it means that scrcpy was started, not
+that a window is open. The values are then remembered for the next time, with the default
+for each option that was left out.
+
+An option with `"depends_on_device": true`, such as Mirror's `screen`, can have more choices
+than `GET /features` lists. Ask for those of one device, which takes a few seconds:
+
+```sh
+curl "http://127.0.0.1:8000/features/mirror/options/screen/choices?serial=R5CT1234"
+# {"choices":[{"value":"0","name":"Main screen (1080x2340)"}],"value":"0"}
+```
+
+| Status | Cause |
+|---|---|
+| `403` | A web page of another origin, or a host other than `127.0.0.1` or `localhost` |
+| `404` | Unknown feature or option |
+| `422` | Unknown option or value, or no serial |
+| `502` | Listing the choices failed or took more than eight seconds |
+| `503` | scrcpy or adb can't be found or started, or the app data can't be read |
 
 scrcpy is started with the sidecar's adb, because two adb versions would keep
 stopping each other's server.
+
+Features are defined in code
+([ADR-0008](../docs/adr/0008-define-features-in-code-as-named-choices.md)). See
+[ARCHITECTURE.md](ARCHITECTURE.md#add-a-feature-or-an-option) for adding one.
 
 ## Build scrcpy commands from Python
 
@@ -213,7 +241,7 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
-executed. The temporary mirror route accepts only a device serial.
+executed. Over HTTP, clients can only pick from the named choices of a feature.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.

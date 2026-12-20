@@ -9,3 +9,4 @@
 | [0005](0005-push-sidecar-events-over-server-sent-events.md) | Push sidecar events to clients with server-sent events | accepted | 2026-12-19 |
 | [0006](0006-organize-sidecar-with-inward-layer-boundaries.md) | Organize the sidecar around inward domain and application boundaries | accepted | 2026-12-19 |
 | [0007](0007-store-app-data-in-one-sqlite-file.md) | Store app data in one SQLite file that upgrades itself on first use | accepted | 2026-12-19 |
+| [0008](0008-define-features-in-code-as-named-choices.md) | Define features in code, as options with named choices | accepted | 2026-12-20 |
