@@ -60,20 +60,20 @@ Before building release artifacts or publishing a release, the release workflow 
 #### Scenario: All CI checks pass
 - **GIVEN** the target `main` commit passes all sidecar and Flutter checks
 - **WHEN** verification finishes
-- **THEN** the workflow proceeds to build and package the Windows release app
+- **THEN** the workflow proceeds to build and package the portable Windows release
 
 #### Scenario: A CI check fails
 - **GIVEN** any sidecar or Flutter check fails on the target `main` commit
 - **WHEN** verification finishes
 - **THEN** the workflow fails, and no git tag or GitHub Release is created
 
-### Requirement: Package a portable Windows release app with checksums
-The release workflow SHALL build `descpy-app` on `windows-latest` in release mode for the verified commit SHA, injecting the release version via `--build-name` and `--build-number` without modifying tracked version files. It SHALL package the release output and `LICENSE` into `descpy-windows-x64-v<version>.zip` and generate a matching `SHA256SUMS.txt`.
+### Requirement: Package a portable Windows release bundle with checksums
+The release workflow SHALL build `descpy-app` on `windows-latest` in release mode for the verified commit SHA, injecting the release version via `--build-name` and `--build-number` without modifying tracked version files. It SHALL assemble the Flutter release output, the frozen `sidecar/` bundle, `tools/`, `LICENSE`, and third-party notices into `descpy-windows-x64-v<version>.zip` with a matching `SHA256SUMS.txt`.
 
 #### Scenario: Portable Windows archive contents and checksum
-- **GIVEN** verification succeeded for resolved version `0.1.0`
+- **GIVEN** verification and frozen sidecar smoke checks succeeded for resolved version `0.1.0`
 - **WHEN** the Windows release build and packaging job completes
-- **THEN** `descpy-windows-x64-v0.1.0.zip` contains `descpy-windows-x64-v0.1.0/descpy_app.exe`, its runtime DLLs, `data/`, and `LICENSE`, and `SHA256SUMS.txt` contains the matching SHA-256 digest of that zip
+- **THEN** `descpy-windows-x64-v0.1.0.zip` contains `descpy-windows-x64-v0.1.0/descpy_app.exe`, Flutter runtime files (`data/` and DLLs), `sidecar/descpy-api.exe`, `tools/tools.json`, `tools/scrcpy/`, `LICENSE`, and `THIRD_PARTY_NOTICES/`, and `SHA256SUMS.txt` matches the zip's SHA-256 digest
 
 #### Scenario: Version metadata embedded without modifying tracked files
 - **GIVEN** the resolved version is `0.1.0`

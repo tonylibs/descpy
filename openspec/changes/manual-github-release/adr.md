@@ -5,9 +5,7 @@
 
 ## Review Summary
 
-ADR review completed for this change. The repository keeps its ADRs in `docs/adr/` (per `openspec/config.yaml`), following `docs/adr/template.md`. The highest existing ADR number is `0007`.
-
-No major durable architectural decisions were introduced and no repository-level ADRs were created: adding a manual GitHub Actions release workflow with tag-only SemVer and portable Windows `.zip` packaging is reversible CI/release automation and does not constrain application architecture. The deferred packaging architecture choice in ADR-0001 (freezing the Python sidecar with PyInstaller vs Nuitka and bundling scrcpy/adb) remains explicitly out of scope for this change and will warrant its own ADR when tackled.
+ADR review completed for this change. The repository keeps its ADRs in `docs/adr/` (per `openspec/config.yaml`), following `docs/adr/template.md`. The design resolves an open question from ADR-0001 by choosing PyInstaller in `--onedir` mode to freeze `descpy-api` for Windows releases. That decision was drafted as ADR-0008 and accepted by the project owner on 2026-12-21. It builds on the in-force ADRs below and supersedes none of them.
 
 ## In-Force ADRs Reviewed
 
@@ -21,4 +19,4 @@ No major durable architectural decisions were introduced and no repository-level
 
 ## New Durable ADRs Created
 
-- None - no major durable architectural decisions were introduced.
+- [ADR-0008](../../../docs/adr/0008-freeze-sidecar-with-pyinstaller-onedir.md): Freeze the Python sidecar with PyInstaller in onedir mode (accepted)
