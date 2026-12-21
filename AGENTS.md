@@ -19,6 +19,8 @@ uv run pytest -m integration                       # needs real scrcpy and adb o
 uv run pytest --cov=descpy_api --cov-report=term-missing
 uv run ruff check src tests
 uv run ruff format src tests
+uv sync --frozen --group packaging                 # installs pyinstaller for frozen Windows builds
+uv run --group packaging pyinstaller --noconfirm --clean packaging/descpy-api.spec
 docker compose up --build -d                       # image bundles static scrcpy 5.0 Linux
 ```
 
@@ -31,7 +33,7 @@ flutter analyze                                    # includes riverpod_lint
 dart format lib test
 ```
 
-CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`. The manual `.github/workflows/release.yml` calls that same CI workflow before building a portable Windows release. Keep the Flutter version (`3.50.3`) and `subosito/flutter-action` SHA in sync in both workflows. Run these checks before pushing, and keep this list and the workflows in sync:
+CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`. The manual `.github/workflows/release.yml` calls that same CI workflow before building a portable Windows release. Keep the Flutter version (`3.50.3`), `subosito/flutter-action` SHA, and `astral-sh/setup-uv` SHA in sync in both workflows. Run these checks before pushing, and keep this list and the workflows in sync:
 
 ```sh
 # Repository root (CI: Ubuntu; release scripts use only the Python standard library)
@@ -51,7 +53,7 @@ flutter test
 flutter build windows --debug
 ```
 
-The release workflow additionally runs `flutter build windows --release` with the resolved version and workflow run number, and packages the full release folder with `LICENSE` and a SHA-256 checksum. Run a release build locally when changing the release workflow; test the complete pipeline with `draft=true` after merging to `main`.
+The release workflow additionally runs `flutter build windows --release` with the resolved version and workflow run number, freezes `descpy-api` with PyInstaller `--onedir` (`uv sync --frozen --group packaging` + `uv run --group packaging pyinstaller --noconfirm --clean packaging/descpy-api.spec`), and runs `.github/scripts/package_windows_release.py` to download and SHA-256-verify the Windows `scrcpy` release pinned in `descpy-api/packaging/scrcpy-win64.json` (kept in sync with `SCRCPY_CLI_VERSION`), stage `sidecar/`, `tools/`, `LICENSE`, and `THIRD_PARTY_NOTICES/`, smoke-test the staged `sidecar/descpy-api.exe` against `tools/tools.json` and a temporary `DESCPY_DATA_DIR`, and package the zip and `SHA256SUMS.txt`. Run a release build and frozen smoke test locally when changing the release workflow or packaging; test the complete pipeline with `draft=true` after merging to `main`.
 
 In Docker only the version check works: mirroring needs a display and adb access to a device.
 
