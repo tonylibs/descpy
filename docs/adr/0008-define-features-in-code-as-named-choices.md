@@ -1,7 +1,7 @@
 # ADR-0008: Define features in code, as options with named choices
 
 **Date**: 2026-12-20
-**Status**: accepted
+**Status**: superseded by ADR-0009
 **Deciders**: TonyVu
 
 ## Context

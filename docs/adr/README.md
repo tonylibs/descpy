@@ -9,7 +9,7 @@
 | [0005](0005-push-sidecar-events-over-server-sent-events.md) | Push sidecar events to clients with server-sent events | accepted | 2026-12-19 |
 | [0006](0006-organize-sidecar-with-inward-layer-boundaries.md) | Organize the sidecar around inward domain and application boundaries | accepted | 2026-12-19 |
 | [0007](0007-store-app-data-in-one-sqlite-file.md) | Store app data in one SQLite file that upgrades itself on first use | accepted | 2026-12-19 |
-| [0008](0008-define-features-in-code-as-named-choices.md) | Define features in code, as options with named choices | accepted | 2026-12-20 |
+| [0008](0008-define-features-in-code-as-named-choices.md) | Define features in code, as options with named choices | superseded by ADR-0009 | 2026-12-20 |
 | [0009](0009-model-mirror-and-dex-as-dedicated-features.md) | Model Mirror and Dex as dedicated built-in features | accepted, supersedes ADR-0008 | 2026-12-20 |
 | [0010](0010-introduce-grouped-scrcpy-profiler-layer.md) | Introduce a grouped scrcpy Profiler layer between feature settings and ScrcpyOptions | accepted | 2026-12-21 |
 | [0011](0011-freeze-sidecar-with-pyinstaller-onedir.md) | Freeze the Python sidecar with PyInstaller in onedir mode | accepted | 2026-12-21 |
