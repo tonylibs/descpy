@@ -3,7 +3,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
 
 from descpy_api.domain.scrcpy.entities import WindowMode
 from descpy_api.domain.scrcpy.profiler import Profiler, VideoBuilder
@@ -25,10 +24,17 @@ class PhoneScreen(StrEnum):
     OFF = "off"
 
 
-_QUALITY_PRESETS: dict[MirrorQuality, Callable[[VideoBuilder], Any]] = {
-    MirrorQuality.BEST: lambda v: v.bit_rate("16M"),
-    MirrorQuality.BALANCED: lambda v: v.max_size(1600).bit_rate("8M").max_fps(60),
-    MirrorQuality.LOW: lambda v: v.max_size(1024).bit_rate("2M").max_fps(30),
+def _quality(
+    *, bit_rate: str, max_size: int | None = None, max_fps: float | None = None
+) -> Callable[[VideoBuilder], VideoBuilder]:
+    """Set every quality option, so that one preset fully replaces another."""
+    return lambda v: v.max_size(max_size).bit_rate(bit_rate).max_fps(max_fps)
+
+
+_QUALITY_PRESETS: dict[MirrorQuality, Callable[[VideoBuilder], VideoBuilder]] = {
+    MirrorQuality.BEST: _quality(bit_rate="16M"),
+    MirrorQuality.BALANCED: _quality(bit_rate="8M", max_size=1600, max_fps=60),
+    MirrorQuality.LOW: _quality(bit_rate="2M", max_size=1024, max_fps=30),
 }
 
 

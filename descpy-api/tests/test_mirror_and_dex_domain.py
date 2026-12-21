@@ -6,6 +6,7 @@ import pytest
 
 from descpy_api.domain.dex.entities import DexOnClose, DexResolution, DexSettings
 from descpy_api.domain.mirror.entities import (
+    _QUALITY_PRESETS,
     MAIN_DISPLAY_ID,
     MAX_DISPLAY_ID,
     MirrorQuality,
@@ -104,6 +105,22 @@ def test_mirror_quality_flags(quality, expected):
         assert flag in flags
     if quality is MirrorQuality.BEST:
         assert all(not f.startswith("--max-size") and not f.startswith("--max-fps") for f in flags)
+
+
+@pytest.mark.parametrize("before", MirrorQuality)
+@pytest.mark.parametrize("after", MirrorQuality)
+def test_quality_preset_replaces_an_earlier_one(before, after):
+    changed = (
+        MirrorSettings(quality=before)
+        .to_profiler()
+        .to_builder()
+        .video(lambda v: v.codec("h265"))
+        .video(_QUALITY_PRESETS[after])
+        .build()
+    )
+
+    expected = MirrorSettings(quality=after).to_profiler().video
+    assert changed.video == expected.model_copy(update={"codec": "h265"})
 
 
 def test_mirror_audio_off_sets_no_audio():
