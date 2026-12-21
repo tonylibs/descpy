@@ -8,7 +8,7 @@ descpy is a desktop GUI for scrcpy (Android screen mirroring). Per [ADR-0001](do
 
 ## Commands
 
-All Python work happens in `descpy-api/` and uses `uv` (Python 3.13):
+Sidecar Python work happens in `descpy-api/` and uses `uv` (Python 3.13):
 
 ```sh
 uv sync
@@ -31,9 +31,12 @@ flutter analyze                                    # includes riverpod_lint
 dart format lib test
 ```
 
-CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`. Run them before pushing, and keep this list and the workflow in sync:
+CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`. The manual `.github/workflows/release.yml` calls that same CI workflow before building a portable Windows release. Keep the Flutter version (`3.50.3`) and `subosito/flutter-action` SHA in sync in both workflows. Run these checks before pushing, and keep this list and the workflows in sync:
 
 ```sh
+# Repository root (CI: Ubuntu; release scripts use only the Python standard library)
+python -m unittest discover -s .github/scripts
+
 # descpy-api/ (CI: Ubuntu and Windows; Ubuntu also installs the Dockerfile's scrcpy, so integration tests run)
 uv sync --frozen
 uv run ruff check src tests
@@ -47,6 +50,8 @@ flutter analyze
 flutter test
 flutter build windows --debug
 ```
+
+The release workflow additionally runs `flutter build windows --release` with the resolved version and workflow run number, and packages the full release folder with `LICENSE` and a SHA-256 checksum. Run a release build locally when changing the release workflow; test the complete pipeline with `draft=true` after merging to `main`.
 
 In Docker only the version check works: mirroring needs a display and adb access to a device.
 

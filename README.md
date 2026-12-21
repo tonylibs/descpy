@@ -65,6 +65,49 @@ curl http://127.0.0.1:8000/scrcpy/version
 
 Inside the container only the version check works: mirroring needs a display and adb access to a device.
 
+## Windows releases
+
+Download `descpy-windows-x64-v<version>.zip` and `SHA256SUMS.txt` from the
+[GitHub Releases page](https://github.com/tonylibs/descpy/releases). Compare the
+zip's SHA-256 digest with the matching line in `SHA256SUMS.txt`:
+
+```powershell
+Get-FileHash .\descpy-windows-x64-v0.1.0.zip -Algorithm SHA256
+```
+
+Extract the entire zip, keep its DLLs and `data/` folder beside `descpy_app.exe`,
+and run `descpy_app.exe` inside the extracted folder. The portable package
+contains the Flutter app and `LICENSE`. Start `descpy-api` separately at
+`http://127.0.0.1:8000`, following the quick start above using the source at the
+same release tag. You still need uv, scrcpy and adb; these are not bundled yet.
+Connect an Android device with USB debugging enabled to mirror it. Without a
+running sidecar or ready device, the app shows its readiness status.
+
+### Cutting a release
+
+1. Merge the intended changes into `main`.
+2. Open **Actions → Release → Run workflow** and select `main`.
+3. Choose a `bump` (`patch` by default, or `minor` / `major`), or enter an explicit
+   `version` such as `0.2.0` or `0.2.0-rc.1` without a leading `v`. An explicit
+   version overrides the bump. Versions cannot contain build metadata or leading
+   numeric zeros. Invalid versions and existing tags fail before CI or building.
+4. Set `draft=true` for a review run, especially the first release. Set
+   `prerelease=true` if needed; a version with a prerelease suffix sets it
+   automatically. Run the workflow.
+5. Review the generated release notes, zip contents (`descpy_app.exe`, DLLs,
+   `data/`, `LICENSE`), and checksum. For a draft, publish it from GitHub Releases
+   after review, or delete it before dispatching the same version again.
+
+The workflow bumps the highest numeric stable `vX.Y.Z` tag, ignoring prerelease
+and other tags, and starts at `0.1.0` when no stable version exists. It reuses all
+CI checks before building the Windows release, then creates the `v<version>`
+GitHub Release with the zip, checksum and generated notes. The build and release
+target the commit captured at dispatch even if `main` advances. Release runs are
+serialized, and only the publish job has permission to write releases. Drafts
+and prereleases are not marked as latest; a normal published release is.
+Version metadata is supplied at build time; the workflow does not commit
+version changes to `main`.
+
 ## API
 
 | Method | Path | Description |
