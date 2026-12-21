@@ -1,4 +1,10 @@
-## ADDED Requirements
+# api-architecture Specification
+
+## Purpose
+
+Keeps the sidecar's code in layers whose dependencies point inward, so that contributors can add and test an action without FastAPI, real tools, a database or a phone, and can change how settings become scrcpy options in one place.
+
+## Requirements
 
 ### Requirement: Keep domain and application dependencies inward
 
