@@ -5,6 +5,7 @@ from enum import StrEnum
 
 from descpy_api.domain.scrcpy.entities import WindowMode
 from descpy_api.domain.scrcpy.profiler import Profiler
+from descpy_api.domain.stored_values import enum_or_default
 
 
 class DexResolution(StrEnum):
@@ -65,17 +66,8 @@ class DexSettings:
         """Build from stored values, falling back per field when a value is no longer valid."""
         defaults = cls()
         return cls(
-            resolution=_enum_or_default(DexResolution, resolution, defaults.resolution),
-            on_close=_enum_or_default(DexOnClose, on_close, defaults.on_close),
+            resolution=enum_or_default(DexResolution, resolution, defaults.resolution),
+            on_close=enum_or_default(DexOnClose, on_close, defaults.on_close),
             audio=audio if isinstance(audio, bool) else defaults.audio,
-            window_mode=_enum_or_default(WindowMode, window_mode, defaults.window_mode),
+            window_mode=enum_or_default(WindowMode, window_mode, defaults.window_mode),
         )
-
-
-def _enum_or_default[E: StrEnum](enum_type: type[E], value: object, default: E) -> E:
-    if isinstance(value, str):
-        try:
-            return enum_type(value)
-        except ValueError:
-            return default
-    return default

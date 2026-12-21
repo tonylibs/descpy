@@ -7,6 +7,7 @@ from typing import Any
 
 from descpy_api.domain.scrcpy.entities import WindowMode
 from descpy_api.domain.scrcpy.profiler import Profiler, VideoBuilder
+from descpy_api.domain.stored_values import enum_or_default
 
 MAIN_DISPLAY_ID = 0
 # As scrcpy reads it: a non-negative signed 32-bit integer.
@@ -80,17 +81,8 @@ class MirrorSettings:
                 and 0 <= display_id <= MAX_DISPLAY_ID
                 else defaults.display_id
             ),
-            quality=_enum_or_default(MirrorQuality, quality, defaults.quality),
+            quality=enum_or_default(MirrorQuality, quality, defaults.quality),
             audio=audio if isinstance(audio, bool) else defaults.audio,
-            phone_screen=_enum_or_default(PhoneScreen, phone_screen, defaults.phone_screen),
-            window_mode=_enum_or_default(WindowMode, window_mode, defaults.window_mode),
+            phone_screen=enum_or_default(PhoneScreen, phone_screen, defaults.phone_screen),
+            window_mode=enum_or_default(WindowMode, window_mode, defaults.window_mode),
         )
-
-
-def _enum_or_default[E: StrEnum](enum_type: type[E], value: object, default: E) -> E:
-    if isinstance(value, str):
-        try:
-            return enum_type(value)
-        except ValueError:
-            return default
-    return default
