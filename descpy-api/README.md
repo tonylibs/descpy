@@ -248,15 +248,41 @@ executed. Over HTTP, clients can only send the typed settings accepted by
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.
 On a scrcpy upgrade, update that inventory from the upstream option table,
-review field validators against both the CLI and server parsers, and run the
-integration help comparison with the matching binary. A test fails while the
-Dockerfile and `SCRCPY_CLI_VERSION` name different versions, and CI runs the
-comparison on Ubuntu with the release pinned in the Dockerfile.
+update both `Dockerfile` and `packaging/scrcpy-win64.json`, review field
+validators against both the CLI and server parsers, and run the integration
+help comparison with the matching binary. Tests fail while `Dockerfile` or
+`packaging/scrcpy-win64.json` diverges from `SCRCPY_CLI_VERSION`, and CI runs
+the comparison on Ubuntu with the release pinned in the Dockerfile.
 
 To add an option, declare a field named after it, in alphabetical order, as
 `Switch`, `Value[T]` or `OptionalValue[T]`. The flag comes from the field name;
 pass it to `CliOption` only when it differs, as for `show_help`. `CLI_OPTIONS`
 holds the resolved flag and mode of every field.
+
+## Packaging (Windows)
+
+Release builds freeze `descpy-api` into a standalone PyInstaller `--onedir`
+bundle (`dist/descpy-api/descpy-api.exe` + `_internal/`, including Alembic
+migrations) using the optional `packaging` dependency group
+([ADR-0008](../docs/adr/0008-freeze-sidecar-with-pyinstaller-onedir.md)):
+
+```sh
+uv sync --frozen --group packaging
+uv run --group packaging pyinstaller --noconfirm --clean packaging/descpy-api.spec
+```
+
+The frozen entrypoint (`src/descpy_api/entrypoint.py`) accepts `--host`
+(default `127.0.0.1`) and `--port` (default `8000`) and runs uvicorn with
+`reload=False`. When running frozen with `DESCPY_TOOLS_MANIFEST` unset, it
+automatically detects a sibling `../tools/tools.json` relative to
+`descpy-api.exe`; an explicit `DESCPY_TOOLS_MANIFEST` always takes precedence,
+and unfrozen dev runs keep `PATH` fallback behavior.
+
+`packaging/scrcpy-win64.json` pins the official Windows `scrcpy` archive URL
+and SHA-256 matching `SCRCPY_CLI_VERSION`. The release workflow verifies this
+checksum, stages `tools/` and `THIRD_PARTY_NOTICES/`, and smoke-tests the
+frozen executable via `.github/scripts/package_windows_release.py` before
+creating the release zip.
 
 ## Docker
 

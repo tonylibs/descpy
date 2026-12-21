@@ -1,3 +1,4 @@
+import json
 import re
 from pathlib import Path
 
@@ -28,6 +29,16 @@ def test_docker_image_bundles_the_cli_version():
     dockerfile = (Path(__file__).parents[1] / "Dockerfile").read_text(encoding="utf-8")
     pins = re.findall(r"/download/v([^/\s]+)/scrcpy-linux-x86_64-v(\S+)\.tar\.gz", dockerfile)
     assert pins == [(SCRCPY_CLI_VERSION, SCRCPY_CLI_VERSION)]
+
+
+def test_windows_scrcpy_pin_matches_cli_version():
+    pin_path = Path(__file__).parents[1] / "packaging" / "scrcpy-win64.json"
+    pin = json.loads(pin_path.read_text(encoding="utf-8"))
+    assert pin["version"] == SCRCPY_CLI_VERSION
+    expected_suffix = f"/download/v{SCRCPY_CLI_VERSION}/scrcpy-win64-v{SCRCPY_CLI_VERSION}.zip"
+    assert pin["url"].startswith("https://github.com/Genymobile/scrcpy/releases")
+    assert pin["url"].endswith(expected_suffix)
+    assert re.fullmatch(r"[0-9a-f]{64}", pin["sha256"])
 
 
 def test_cli_options_match_inventory():
