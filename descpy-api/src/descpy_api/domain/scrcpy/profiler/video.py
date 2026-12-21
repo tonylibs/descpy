@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict
 
@@ -13,10 +13,7 @@ from descpy_api.domain.scrcpy.options import (
     NonNegFloat32,
     VideoCodec,
 )
-from descpy_api.domain.scrcpy.profiler._base import OptionsDecorator, _GroupBuilder
-
-if TYPE_CHECKING:
-    from descpy_api.domain.scrcpy.profiler.profiler import Profiler
+from descpy_api.domain.scrcpy.profiler._base import GroupOptionsDecorator, _GroupBuilder
 
 
 class VideoConfig(BaseModel):
@@ -61,23 +58,20 @@ class VideoBuilder(_GroupBuilder[VideoConfig]):
         return self
 
 
-class VideoOptionsDecorator(OptionsDecorator):
-    """Applies `profiler.video` setters and forwards to its delegate."""
+class VideoOptionsDecorator(GroupOptionsDecorator[VideoConfig]):
+    group = "video"
 
-    def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
-        video = profiler.video
-        if video is None:
-            return
-        if not video.enabled:
+    def _apply_group(self, config: VideoConfig, options: dict[str, Any]) -> None:
+        if not config.enabled:
             options["no_video"] = True
             return
-        if video.max_size is not None:
-            options["max_size"] = video.max_size
-        if video.bit_rate is not None:
-            options["video_bit_rate"] = video.bit_rate
-        if video.max_fps is not None:
-            options["max_fps"] = video.max_fps
-        if video.codec is not None:
-            options["video_codec"] = video.codec
-        if video.buffer_ms is not None:
-            options["video_buffer"] = video.buffer_ms
+        if config.max_size is not None:
+            options["max_size"] = config.max_size
+        if config.bit_rate is not None:
+            options["video_bit_rate"] = config.bit_rate
+        if config.max_fps is not None:
+            options["max_fps"] = config.max_fps
+        if config.codec is not None:
+            options["video_codec"] = config.codec
+        if config.buffer_ms is not None:
+            options["video_buffer"] = config.buffer_ms

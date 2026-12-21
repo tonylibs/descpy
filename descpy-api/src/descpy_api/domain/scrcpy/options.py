@@ -236,6 +236,7 @@ def _size_alignment(value: int) -> int:
 
 U16 = Annotated[int, Field(ge=0, le=_U16_MAX)]
 NonNegI32 = Annotated[int, Field(ge=0, le=_I32_MAX)]
+PositiveI32 = Annotated[int, Field(ge=1, le=_I32_MAX)]
 BufferMs = Annotated[int, Field(ge=0, le=3_600_000)]
 AudioOutputBufferMs = Annotated[int, Field(ge=0, le=1000)]
 ScreenOffTimeoutS = Annotated[int, Field(ge=0, le=_I32_MAX // 1000)]

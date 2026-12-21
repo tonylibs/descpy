@@ -2,9 +2,10 @@
 
 from descpy_api.domain.scrcpy.profiler._base import (
     BaseOptionsCompiler,
+    GroupName,
+    GroupOptionsDecorator,
     OptionsCompiler,
     OptionsDecorator,
-    PositiveI32,
 )
 from descpy_api.domain.scrcpy.profiler.audio import (
     AudioBuilder,
@@ -26,7 +27,6 @@ from descpy_api.domain.scrcpy.profiler.display import (
 )
 from descpy_api.domain.scrcpy.profiler.profiler import (
     DEFAULT_OPTIONS_COMPILER,
-    GroupName,
     Profiler,
     ProfilerBuilder,
     build_options_compiler,
@@ -55,9 +55,9 @@ __all__ = [
     "DisplayConfig",
     "DisplayOptionsDecorator",
     "GroupName",
+    "GroupOptionsDecorator",
     "OptionsCompiler",
     "OptionsDecorator",
-    "PositiveI32",
     "Profiler",
     "ProfilerBuilder",
     "VideoBuilder",

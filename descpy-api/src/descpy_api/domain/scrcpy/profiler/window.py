@@ -2,16 +2,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from descpy_api.domain.scrcpy.entities import WindowMode
 from descpy_api.domain.scrcpy.options import U16, WindowPosition, reject_nul
-from descpy_api.domain.scrcpy.profiler._base import OptionsDecorator, _GroupBuilder
-
-if TYPE_CHECKING:
-    from descpy_api.domain.scrcpy.profiler.profiler import Profiler
+from descpy_api.domain.scrcpy.profiler._base import GroupOptionsDecorator, _GroupBuilder
 
 
 class WindowConfig(BaseModel):
@@ -65,28 +62,25 @@ class WindowBuilder(_GroupBuilder[WindowConfig]):
         return self
 
 
-class WindowOptionsDecorator(OptionsDecorator):
-    """Applies `profiler.window` setters and forwards to its delegate."""
+class WindowOptionsDecorator(GroupOptionsDecorator[WindowConfig]):
+    group = "window"
 
-    def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
-        window = profiler.window
-        if window is None:
-            return
-        if window.mode is WindowMode.ALWAYS_ON_TOP:
+    def _apply_group(self, config: WindowConfig, options: dict[str, Any]) -> None:
+        if config.mode is WindowMode.ALWAYS_ON_TOP:
             options["always_on_top"] = True
-        elif window.mode is WindowMode.FULLSCREEN:
+        elif config.mode is WindowMode.FULLSCREEN:
             options["fullscreen"] = True
-        if window.title is not None:
-            options["window_title"] = window.title
-        if window.width is not None:
-            options["window_width"] = window.width
-        if window.height is not None:
-            options["window_height"] = window.height
-        if window.x is not None:
-            options["window_x"] = window.x
-        if window.y is not None:
-            options["window_y"] = window.y
-        if window.borderless:
+        if config.title is not None:
+            options["window_title"] = config.title
+        if config.width is not None:
+            options["window_width"] = config.width
+        if config.height is not None:
+            options["window_height"] = config.height
+        if config.x is not None:
+            options["window_x"] = config.x
+        if config.y is not None:
+            options["window_y"] = config.y
+        if config.borderless:
             options["window_borderless"] = True
-        if window.disable_screensaver:
+        if config.disable_screensaver:
             options["disable_screensaver"] = True

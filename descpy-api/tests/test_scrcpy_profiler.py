@@ -440,7 +440,7 @@ def test_display_decorator_isolation_and_explicit_zero():
     profiler = Profiler(display=DisplayConfig(id=0), audio=AudioConfig(enabled=False))
     seed: dict[str, Any] = {"serial": SERIAL}
 
-    options = decorator.compile(profiler, seed)
+    options = ScrcpyOptions.model_validate(decorator.compile(profiler, seed))
 
     assert seed == {"serial": SERIAL}
     assert options == ScrcpyOptions(serial=SERIAL, display_id=0)
@@ -481,7 +481,7 @@ def test_virtual_display_decorator_isolation(config, expected_args):
     profiler = Profiler(virtual_display=config, device=DeviceConfig(stay_awake=True))
     seed: dict[str, Any] = {"serial": SERIAL}
 
-    options = decorator.compile(profiler, seed)
+    options = ScrcpyOptions.model_validate(decorator.compile(profiler, seed))
 
     assert seed == {"serial": SERIAL}
     assert build_scrcpy_args(options) == expected_args
@@ -502,7 +502,7 @@ def test_video_decorator_enabled_disabled_and_reenable():
         )
     )
     seed: dict[str, Any] = {"serial": SERIAL}
-    options = decorator.compile(zero_profiler, seed)
+    options = ScrcpyOptions.model_validate(decorator.compile(zero_profiler, seed))
     assert seed == {"serial": SERIAL}
     assert options == ScrcpyOptions(
         serial=SERIAL,
@@ -560,7 +560,7 @@ def test_audio_decorator_enabled_disabled_and_zero_values():
         )
     )
     seed: dict[str, Any] = {"serial": SERIAL}
-    options = decorator.compile(full, seed)
+    options = ScrcpyOptions.model_validate(decorator.compile(full, seed))
     assert seed == {"serial": SERIAL}
     assert options == ScrcpyOptions(
         serial=SERIAL,
@@ -613,7 +613,7 @@ def test_window_decorator_modes(mode, expected_mode_flag):
     profiler = Profiler(window=WindowConfig(mode=mode))
     seed: dict[str, Any] = {"serial": SERIAL}
 
-    options = decorator.compile(profiler, seed)
+    options = ScrcpyOptions.model_validate(decorator.compile(profiler, seed))
     assert seed == {"serial": SERIAL}
     args = build_scrcpy_args(options)
     expected = (
@@ -641,7 +641,7 @@ def test_window_decorator_title_geometry_and_switches():
     )
     seed: dict[str, Any] = {"serial": SERIAL}
 
-    options = decorator.compile(profiler, seed)
+    options = ScrcpyOptions.model_validate(decorator.compile(profiler, seed))
     assert seed == {"serial": SERIAL}
     assert build_scrcpy_args(options) == [
         "--disable-screensaver",
@@ -672,7 +672,7 @@ def test_device_decorator_policies_and_zero_timeout():
     )
     seed: dict[str, Any] = {"serial": SERIAL}
 
-    options = decorator.compile(profiler, seed)
+    options = ScrcpyOptions.model_validate(decorator.compile(profiler, seed))
     assert seed == {"serial": SERIAL}
     assert options == ScrcpyOptions(
         serial=SERIAL,
@@ -713,6 +713,31 @@ def test_default_compiler_and_custom_compiler_injection():
     assert default_opts.window_title == "Desk"
     assert profiler.window is not None
     assert profiler.window.title == "Desk"
+
+
+def test_wrapping_compiler_sees_and_overrides_what_the_groups_set():
+    seen: list[dict[str, Any]] = []
+
+    class MaxSizeLimit(OptionsDecorator):
+        def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
+            seen.append(dict(options))
+            options["max_size"] = min(options["max_size"], 800)
+
+    profiler = Profiler.builder().video(lambda v: v.max_size(1600).max_fps(60)).build()
+
+    options = profiler.to_scrcpy_options(SERIAL, compiler=MaxSizeLimit(build_options_compiler()))
+
+    assert seen == [{"serial": SERIAL, "max_size": 1600, "max_fps": 60}]
+    assert options == ScrcpyOptions(serial=SERIAL, max_size=800, max_fps=60)
+
+
+def test_what_a_wrapping_compiler_sets_is_validated():
+    class InvalidMaxSize(OptionsDecorator):
+        def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
+            options["max_size"] = -1
+
+    with pytest.raises(ValidationError, match="max_size"):
+        Profiler().to_scrcpy_options(SERIAL, compiler=InvalidMaxSize(build_options_compiler()))
 
 
 # ---------------------------------------------------------------------------

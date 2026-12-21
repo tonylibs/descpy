@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict
 
@@ -13,10 +13,7 @@ from descpy_api.domain.scrcpy.options import (
     BitRate,
     BufferMs,
 )
-from descpy_api.domain.scrcpy.profiler._base import OptionsDecorator, _GroupBuilder
-
-if TYPE_CHECKING:
-    from descpy_api.domain.scrcpy.profiler.profiler import Profiler
+from descpy_api.domain.scrcpy.profiler._base import GroupOptionsDecorator, _GroupBuilder
 
 
 class AudioConfig(BaseModel):
@@ -71,27 +68,24 @@ class AudioBuilder(_GroupBuilder[AudioConfig]):
         return self
 
 
-class AudioOptionsDecorator(OptionsDecorator):
-    """Applies `profiler.audio` setters and forwards to its delegate."""
+class AudioOptionsDecorator(GroupOptionsDecorator[AudioConfig]):
+    group = "audio"
 
-    def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
-        audio = profiler.audio
-        if audio is None:
-            return
-        if not audio.enabled:
+    def _apply_group(self, config: AudioConfig, options: dict[str, Any]) -> None:
+        if not config.enabled:
             options["no_audio"] = True
             return
-        if audio.source is not None:
-            options["audio_source"] = audio.source
-        if audio.codec is not None:
-            options["audio_codec"] = audio.codec
-        if audio.bit_rate is not None:
-            options["audio_bit_rate"] = audio.bit_rate
-        if audio.buffer_ms is not None:
-            options["audio_buffer"] = audio.buffer_ms
-        if audio.output_buffer_ms is not None:
-            options["audio_output_buffer"] = audio.output_buffer_ms
-        if audio.duplicate:
+        if config.source is not None:
+            options["audio_source"] = config.source
+        if config.codec is not None:
+            options["audio_codec"] = config.codec
+        if config.bit_rate is not None:
+            options["audio_bit_rate"] = config.bit_rate
+        if config.buffer_ms is not None:
+            options["audio_buffer"] = config.buffer_ms
+        if config.output_buffer_ms is not None:
+            options["audio_output_buffer"] = config.output_buffer_ms
+        if config.duplicate:
             options["audio_dup"] = True
-        if audio.required:
+        if config.required:
             options["require_audio"] = True

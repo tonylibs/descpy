@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from descpy_api.domain.scrcpy.options import DisplayImePolicy, NonNegI32
-from descpy_api.domain.scrcpy.profiler._base import OptionsDecorator, PositiveI32, _GroupBuilder
-
-if TYPE_CHECKING:
-    from descpy_api.domain.scrcpy.profiler.profiler import Profiler
+from descpy_api.domain.scrcpy.options import DisplayImePolicy, NonNegI32, PositiveI32
+from descpy_api.domain.scrcpy.profiler._base import GroupOptionsDecorator, _GroupBuilder
 
 
 class DisplayConfig(BaseModel):
@@ -30,14 +27,11 @@ class DisplayBuilder(_GroupBuilder[DisplayConfig]):
         return self
 
 
-class DisplayOptionsDecorator(OptionsDecorator):
-    """Applies `profiler.display` setters and forwards to its delegate."""
+class DisplayOptionsDecorator(GroupOptionsDecorator[DisplayConfig]):
+    group = "display"
 
-    def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
-        display = profiler.display
-        if display is None:
-            return
-        options["display_id"] = display.id
+    def _apply_group(self, config: DisplayConfig, options: dict[str, Any]) -> None:
+        options["display_id"] = config.id
 
 
 class VirtualDisplayConfig(BaseModel):
@@ -89,25 +83,22 @@ class VirtualDisplayBuilder(_GroupBuilder[VirtualDisplayConfig]):
         return self
 
 
-class VirtualDisplayOptionsDecorator(OptionsDecorator):
-    """Applies `profiler.virtual_display` setters and forwards to its delegate."""
+class VirtualDisplayOptionsDecorator(GroupOptionsDecorator[VirtualDisplayConfig]):
+    group = "virtual_display"
 
-    def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
-        vd = profiler.virtual_display
-        if vd is None:
-            return
-        if vd.width is not None and vd.height is not None and vd.dpi is not None:
-            options["new_display"] = f"{vd.width}x{vd.height}/{vd.dpi}"
-        elif vd.width is not None and vd.height is not None:
-            options["new_display"] = f"{vd.width}x{vd.height}"
-        elif vd.dpi is not None:
-            options["new_display"] = f"/{vd.dpi}"
+    def _apply_group(self, config: VirtualDisplayConfig, options: dict[str, Any]) -> None:
+        if config.width is not None and config.height is not None and config.dpi is not None:
+            options["new_display"] = f"{config.width}x{config.height}/{config.dpi}"
+        elif config.width is not None and config.height is not None:
+            options["new_display"] = f"{config.width}x{config.height}"
+        elif config.dpi is not None:
+            options["new_display"] = f"/{config.dpi}"
         else:
             options["new_display"] = True
 
-        if not vd.destroy_content_on_close:
+        if not config.destroy_content_on_close:
             options["no_vd_destroy_content"] = True
-        if not vd.system_decorations:
+        if not config.system_decorations:
             options["no_vd_system_decorations"] = True
-        if vd.ime_policy is not None:
-            options["display_ime_policy"] = vd.ime_policy
+        if config.ime_policy is not None:
+            options["display_ime_policy"] = config.ime_policy

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, Literal, Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
 from descpy_api.domain.scrcpy.profiler._base import (
     BaseOptionsCompiler,
+    GroupName,
     OptionsCompiler,
     _GroupBuilder,
 )
@@ -42,11 +43,12 @@ from descpy_api.domain.scrcpy.profiler.window import (
     WindowOptionsDecorator,
 )
 
-GroupName = Literal["display", "virtual_display", "video", "audio", "window", "device"]
-
 
 def build_options_compiler() -> OptionsCompiler:
-    """Assemble the default Decorator chain ending in `BaseOptionsCompiler`."""
+    """Wrap `BaseOptionsCompiler` in one decorator per group.
+
+    The groups set different options, so their order does not matter.
+    """
     compiler: OptionsCompiler = BaseOptionsCompiler()
     for decorator_cls in (
         DeviceOptionsDecorator,
@@ -95,7 +97,7 @@ class Profiler(BaseModel):
         compiler: OptionsCompiler = DEFAULT_OPTIONS_COMPILER,
     ) -> ScrcpyOptions:
         """Compile this profiler for `serial` into validated `ScrcpyOptions`."""
-        return compiler.compile(self, {"serial": serial})
+        return ScrcpyOptions.model_validate(compiler.compile(self, {"serial": serial}))
 
     def to_json(self) -> str:
         """Serialize to compact JSON for future template storage."""

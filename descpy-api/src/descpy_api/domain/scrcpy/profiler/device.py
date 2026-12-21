@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict
 
 from descpy_api.domain.scrcpy.options import ScreenOffTimeoutS
-from descpy_api.domain.scrcpy.profiler._base import OptionsDecorator, _GroupBuilder
-
-if TYPE_CHECKING:
-    from descpy_api.domain.scrcpy.profiler.profiler import Profiler
+from descpy_api.domain.scrcpy.profiler._base import GroupOptionsDecorator, _GroupBuilder
 
 
 class DeviceConfig(BaseModel):
@@ -50,20 +47,17 @@ class DeviceBuilder(_GroupBuilder[DeviceConfig]):
         return self
 
 
-class DeviceOptionsDecorator(OptionsDecorator):
-    """Applies `profiler.device` setters and forwards to its delegate."""
+class DeviceOptionsDecorator(GroupOptionsDecorator[DeviceConfig]):
+    group = "device"
 
-    def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
-        device = profiler.device
-        if device is None:
-            return
-        if device.stay_awake:
+    def _apply_group(self, config: DeviceConfig, options: dict[str, Any]) -> None:
+        if config.stay_awake:
             options["stay_awake"] = True
-        if device.turn_screen_off:
+        if config.turn_screen_off:
             options["turn_screen_off"] = True
-        if device.power_off_on_close:
+        if config.power_off_on_close:
             options["power_off_on_close"] = True
-        if device.show_touches:
+        if config.show_touches:
             options["show_touches"] = True
-        if device.screen_off_timeout_s is not None:
-            options["screen_off_timeout"] = device.screen_off_timeout_s
+        if config.screen_off_timeout_s is not None:
+            options["screen_off_timeout"] = config.screen_off_timeout_s

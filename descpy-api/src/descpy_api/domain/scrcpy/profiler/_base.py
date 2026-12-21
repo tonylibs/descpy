@@ -3,16 +3,14 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Annotated, Any, Protocol, Self
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Protocol, Self
 
-from pydantic import BaseModel, Field
-
-from descpy_api.domain.scrcpy.options import _I32_MAX, ScrcpyOptions
+from pydantic import BaseModel
 
 if TYPE_CHECKING:
     from descpy_api.domain.scrcpy.profiler.profiler import Profiler
 
-PositiveI32 = Annotated[int, Field(ge=1, le=_I32_MAX)]
+GroupName = Literal["display", "virtual_display", "video", "audio", "window", "device"]
 
 
 class _GroupBuilder[C: BaseModel]:
@@ -39,28 +37,49 @@ class _GroupBuilder[C: BaseModel]:
 
 
 class OptionsCompiler(Protocol):
-    """Compiles a Profiler and accumulated option mapping into validated ScrcpyOptions."""
+    """Translates a Profiler into scrcpy options, added to a copy of the given ones.
 
-    def compile(self, profiler: Profiler, options: dict[str, Any]) -> ScrcpyOptions: ...
+    `Profiler.to_scrcpy_options` validates the result.
+    """
+
+    def compile(self, profiler: Profiler, options: dict[str, Any]) -> dict[str, Any]: ...
 
 
 class BaseOptionsCompiler:
-    """Terminal link of the decorator chain: validates the accumulated option mapping."""
+    """Innermost link of the decorator chain: starts from a copy of the given options."""
 
-    def compile(self, profiler: Profiler, options: dict[str, Any]) -> ScrcpyOptions:
-        return ScrcpyOptions.model_validate(options)
+    def compile(self, profiler: Profiler, options: dict[str, Any]) -> dict[str, Any]:
+        return dict(options)
 
 
 class OptionsDecorator(ABC):
-    """Base decorator: copies options, applies one group's setters, and forwards to delegate."""
+    """Changes the options that the compiler it wraps has produced.
+
+    The outermost decorator runs last, so one that wraps the default compiler sees what
+    every group has set and has the final say.
+    """
 
     def __init__(self, delegate: OptionsCompiler) -> None:
         self._delegate = delegate
 
-    def compile(self, profiler: Profiler, options: dict[str, Any]) -> ScrcpyOptions:
-        updated = dict(options)
-        self._apply(profiler, updated)
-        return self._delegate.compile(profiler, updated)
+    def compile(self, profiler: Profiler, options: dict[str, Any]) -> dict[str, Any]:
+        compiled = self._delegate.compile(profiler, options)
+        self._apply(profiler, compiled)
+        return compiled
 
     @abstractmethod
     def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None: ...
+
+
+class GroupOptionsDecorator[C: BaseModel](OptionsDecorator):
+    """Adds the options of one Profiler group, if the group is present."""
+
+    group: ClassVar[GroupName]
+
+    def _apply(self, profiler: Profiler, options: dict[str, Any]) -> None:
+        config: C | None = getattr(profiler, self.group)
+        if config is not None:
+            self._apply_group(config, options)
+
+    @abstractmethod
+    def _apply_group(self, config: C, options: dict[str, Any]) -> None: ...
