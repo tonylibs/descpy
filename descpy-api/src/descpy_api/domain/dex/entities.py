@@ -43,7 +43,8 @@ class DexSettings:
             Profiler.builder()
             .virtual_display(
                 lambda d: (
-                    d.resolution(width, height, dpi=dpi)
+                    d.resolution(width, height)
+                    .dpi(dpi)
                     .destroy_content_on_close(self.on_close is DexOnClose.CLOSE)
                     # The keyboard shows on the phone.
                     .ime_policy("fallback")

@@ -197,7 +197,9 @@ def test_display_and_virtual_display_are_mutually_exclusive():
     with pytest.raises(ValidationError, match="display and virtual_display"):
         Profiler(display=DisplayConfig(id=0), virtual_display=VirtualDisplayConfig())
 
-    builder = Profiler.builder().display(lambda d: d.id(0)).virtual_display(lambda v: v.default())
+    builder = (
+        Profiler.builder().display(lambda d: d.id(0)).virtual_display(lambda v: v.default_size())
+    )
     with pytest.raises(ValidationError, match="display and virtual_display"):
         builder.build()
 
@@ -318,15 +320,24 @@ def test_named_preset_and_inline_lambda_compose_without_back_references():
         assert sub.build() is None
 
 
+@pytest.mark.parametrize(
+    "configure",
+    [lambda v: VideoConfig(max_size=5), lambda v: VideoBuilder().max_size(5), lambda v: None],
+)
+def test_group_function_must_return_the_builder_it_was_given(configure):
+    with pytest.raises(TypeError, match="video"):
+        Profiler.builder().video(configure)
+
+
 def test_atomic_multi_field_setters_and_error_isolation():
     vd = VirtualDisplayBuilder()
-    vd.resolution(1920, 1080, dpi=160)
+    vd.resolution(1920, 1080).dpi(160)
     assert vd.build() == VirtualDisplayConfig(width=1920, height=1080, dpi=160)
 
-    # Updating resolution without dpi preserves existing dpi; passing dpi=None clears it.
+    # Size and DPI are set separately.
     vd.resolution(1280, 720)
     assert vd.build() == VirtualDisplayConfig(width=1280, height=720, dpi=160)
-    vd.resolution(1280, 720, dpi=None)
+    vd.resolution(1280, 720).dpi(None)
     assert vd.build() == VirtualDisplayConfig(width=1280, height=720, dpi=None)
 
     # Invalid update leaves previous snapshot intact.
@@ -345,7 +356,7 @@ def test_atomic_multi_field_setters_and_error_isolation():
 
 def test_default_virtual_display_is_distinct_from_absent():
     absent = Profiler.builder().build()
-    present_default = Profiler.builder().virtual_display(lambda v: v.default()).build()
+    present_default = Profiler.builder().virtual_display(lambda v: v.default_size()).build()
 
     assert absent.virtual_display is None
     assert present_default.virtual_display == VirtualDisplayConfig()
@@ -354,6 +365,12 @@ def test_default_virtual_display_is_distinct_from_absent():
         "--new-display",
         f"--serial={SERIAL}",
     ]
+
+
+def test_default_size_keeps_the_other_virtual_display_settings():
+    builder = VirtualDisplayBuilder().resolution(1920, 1080).dpi(160).ime_policy("hide")
+
+    assert builder.default_size().build() == VirtualDisplayConfig(ime_policy="hide")
 
 
 def test_to_builder_and_post_build_edits_do_not_mutate_snapshots():
@@ -385,13 +402,13 @@ def test_clear_and_reset_allow_switching_from_physical_to_virtual_display():
 
     # Without clearing `display`, adding `virtual_display` fails at build().
     with pytest.raises(ValidationError, match="display and virtual_display"):
-        original.to_builder().virtual_display(lambda v: v.resolution(1920, 1080, dpi=160)).build()
+        original.to_builder().virtual_display(lambda v: v.resolution(1920, 1080).dpi(160)).build()
 
     # Using parent .clear("display") removes only `display`.
     switched_via_clear = (
         original.to_builder()
         .clear("display")
-        .virtual_display(lambda v: v.resolution(1920, 1080, dpi=160))
+        .virtual_display(lambda v: v.resolution(1920, 1080).dpi(160))
         .build()
     )
     assert switched_via_clear.display is None
@@ -405,7 +422,7 @@ def test_clear_and_reset_allow_switching_from_physical_to_virtual_display():
     switched_via_reset = (
         original.to_builder()
         .display(lambda d: d.reset())
-        .virtual_display(lambda v: v.default())
+        .virtual_display(lambda v: v.default_size())
         .build()
     )
     assert switched_via_reset.display is None
@@ -708,7 +725,8 @@ def test_full_configuration_json_round_trip_produces_identical_options_and_args(
         Profiler.builder()
         .virtual_display(
             lambda v: (
-                v.resolution(1920, 1080, dpi=160)
+                v.resolution(1920, 1080)
+                .dpi(160)
                 .destroy_content_on_close(False)
                 .system_decorations(False)
                 .ime_policy("fallback")
@@ -802,7 +820,7 @@ def test_full_configuration_json_round_trip_produces_identical_options_and_args(
 def test_present_default_virtual_display_and_disabled_groups_survive_json_round_trip():
     original = (
         Profiler.builder()
-        .virtual_display(lambda v: v.default())
+        .virtual_display(lambda v: v.default_size())
         .video(lambda v: v.max_size(1024).bit_rate("2M").enabled(False))
         .audio(lambda a: a.codec("aac").bit_rate("96K").duplicate(True).enabled(False))
         .build()

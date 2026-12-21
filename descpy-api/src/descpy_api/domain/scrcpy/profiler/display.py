@@ -13,13 +13,6 @@ if TYPE_CHECKING:
     from descpy_api.domain.scrcpy.profiler.profiler import Profiler
 
 
-class _UnsetType:
-    pass
-
-
-_UNSET = _UnsetType()
-
-
 class DisplayConfig(BaseModel):
     """Physical display targeting on the connected Android device."""
 
@@ -70,21 +63,13 @@ class VirtualDisplayBuilder(_GroupBuilder[VirtualDisplayConfig]):
     def __init__(self, initial: VirtualDisplayConfig | None = None) -> None:
         super().__init__(VirtualDisplayConfig, initial)
 
-    def default(self) -> Self:
+    def default_size(self) -> Self:
+        """Use the size and DPI that scrcpy picks. The other settings stay as they are."""
         self._update(width=None, height=None, dpi=None)
         return self
 
-    def resolution(
-        self,
-        width: int | None,
-        height: int | None,
-        *,
-        dpi: int | None | _UnsetType = _UNSET,
-    ) -> Self:
-        changes: dict[str, object] = {"width": width, "height": height}
-        if not isinstance(dpi, _UnsetType):
-            changes["dpi"] = dpi
-        self._update(**changes)
+    def resolution(self, width: int | None, height: int | None) -> Self:
+        self._update(width=width, height=height)
         return self
 
     def dpi(self, value: int | None) -> Self:

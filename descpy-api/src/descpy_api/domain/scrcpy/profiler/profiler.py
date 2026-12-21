@@ -108,47 +108,42 @@ class Profiler(BaseModel):
 
 
 class ProfilerBuilder:
-    """Parent builder owning one standalone sub-builder per scrcpy option group."""
+    """Parent builder owning one standalone sub-builder per scrcpy option group.
+
+    Each group method takes a function that changes the group's builder and returns it.
+    Calls add up: settings that a later function does not mention keep their values.
+    """
 
     def __init__(self, initial: Profiler | None = None) -> None:
-        self._display = DisplayBuilder(initial.display if initial else None)
-        self._virtual_display = VirtualDisplayBuilder(initial.virtual_display if initial else None)
-        self._video = VideoBuilder(initial.video if initial else None)
-        self._audio = AudioBuilder(initial.audio if initial else None)
-        self._window = WindowBuilder(initial.window if initial else None)
-        self._device = DeviceBuilder(initial.device if initial else None)
+        start = initial or Profiler()
         self._groups: dict[GroupName, _GroupBuilder[Any]] = {
-            "display": self._display,
-            "virtual_display": self._virtual_display,
-            "video": self._video,
-            "audio": self._audio,
-            "window": self._window,
-            "device": self._device,
+            "display": DisplayBuilder(start.display),
+            "virtual_display": VirtualDisplayBuilder(start.virtual_display),
+            "video": VideoBuilder(start.video),
+            "audio": AudioBuilder(start.audio),
+            "window": WindowBuilder(start.window),
+            "device": DeviceBuilder(start.device),
         }
 
-    def display(self, configure: Callable[[DisplayBuilder], Any]) -> Self:
-        configure(self._display)
-        return self
+    def display(self, configure: Callable[[DisplayBuilder], DisplayBuilder]) -> Self:
+        return self._configure("display", configure)
 
-    def virtual_display(self, configure: Callable[[VirtualDisplayBuilder], Any]) -> Self:
-        configure(self._virtual_display)
-        return self
+    def virtual_display(
+        self, configure: Callable[[VirtualDisplayBuilder], VirtualDisplayBuilder]
+    ) -> Self:
+        return self._configure("virtual_display", configure)
 
-    def video(self, configure: Callable[[VideoBuilder], Any]) -> Self:
-        configure(self._video)
-        return self
+    def video(self, configure: Callable[[VideoBuilder], VideoBuilder]) -> Self:
+        return self._configure("video", configure)
 
-    def audio(self, configure: Callable[[AudioBuilder], Any]) -> Self:
-        configure(self._audio)
-        return self
+    def audio(self, configure: Callable[[AudioBuilder], AudioBuilder]) -> Self:
+        return self._configure("audio", configure)
 
-    def window(self, configure: Callable[[WindowBuilder], Any]) -> Self:
-        configure(self._window)
-        return self
+    def window(self, configure: Callable[[WindowBuilder], WindowBuilder]) -> Self:
+        return self._configure("window", configure)
 
-    def device(self, configure: Callable[[DeviceBuilder], Any]) -> Self:
-        configure(self._device)
-        return self
+    def device(self, configure: Callable[[DeviceBuilder], DeviceBuilder]) -> Self:
+        return self._configure("device", configure)
 
     def clear(self, group: GroupName) -> Self:
         if group not in self._groups:
@@ -157,14 +152,7 @@ class ProfilerBuilder:
         return self
 
     def build(self) -> Profiler:
-        return Profiler(
-            display=self._display.build(),
-            virtual_display=self._virtual_display.build(),
-            video=self._video.build(),
-            audio=self._audio.build(),
-            window=self._window.build(),
-            device=self._device.build(),
-        )
+        return Profiler(**{name: builder.build() for name, builder in self._groups.items()})
 
     def to_scrcpy_options(
         self,
@@ -173,3 +161,10 @@ class ProfilerBuilder:
         compiler: OptionsCompiler = DEFAULT_OPTIONS_COMPILER,
     ) -> ScrcpyOptions:
         return self.build().to_scrcpy_options(serial, compiler=compiler)
+
+    def _configure(self, group: GroupName, configure: Callable[[Any], Any]) -> Self:
+        builder = self._groups[group]
+        # Anything else that it returns, such as a new config, would be lost without notice.
+        if configure(builder) is not builder:
+            raise TypeError(f"the {group} function must return the builder it was given")
+        return self

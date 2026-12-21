@@ -48,7 +48,7 @@ class VideoBuilder(_GroupBuilder[VideoConfig]):
         self._update(bit_rate=value)
         return self
 
-    def max_fps(self, value: float | int | None) -> Self:
+    def max_fps(self, value: float | None) -> Self:
         self._update(max_fps=value)
         return self
 
