@@ -18,6 +18,11 @@ SERVE_APP = Path(__file__).with_name("serve_app.py")
 READY_LINE = "1A2B3C4D       device product:shiba model:Pixel_8 device:shiba transport_id:1"
 STARTUP_SECONDS = 20
 STOP_SECONDS = 5
+# On one Windows PC, up to 1 in 100 closes between two sockets on 127.0.0.1 never reached
+# the other side, so the sidecar did not see the client leave. On ::1 none were lost.
+SERVER_HOST = "::1"
+# `reject_web_pages` accepts only the host names 127.0.0.1 and localhost.
+CLIENT_HEADERS = {"Host": "127.0.0.1"}
 
 
 # The lifespan
@@ -123,8 +128,8 @@ def wait_until(condition, seconds):
 
 
 def free_port():
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
+    with socket.socket(socket.AF_INET6) as probe:
+        probe.bind((SERVER_HOST, 0))
         return probe.getsockname()[1]
 
 
@@ -148,13 +153,13 @@ def server(tmp_path, fake_adb, fake_tracker):
     port = free_port()
     log = (tmp_path / "server.log").open("wb")
     process = subprocess.Popen(
-        [sys.executable, str(SERVE_APP), str(port), str(tmp_path)],
+        [sys.executable, str(SERVE_APP), SERVER_HOST, str(port), str(tmp_path)],
         env={**os.environ, "DESCPY_TOOLS_MANIFEST": str(manifest)},
         stdin=subprocess.DEVNULL,
         stdout=log,
         stderr=subprocess.STDOUT,
     )
-    url = f"http://127.0.0.1:{port}"
+    url = f"http://[{SERVER_HOST}]:{port}"
 
     def answers():
         try:
@@ -171,13 +176,18 @@ def server(tmp_path, fake_adb, fake_tracker):
         log.close()
 
 
+def open_events(server):
+    url = f"{server.url}/devices/events"
+    return httpx.stream("GET", url, headers=CLIENT_HEADERS, timeout=10)
+
+
 def first_event(lines):
     return json.loads(next(line for line in lines if line.startswith("data: "))[6:])
 
 
 def test_leaving_the_stream_ends_adb(server):
     server, tracker = server
-    with httpx.stream("GET", f"{server.url}/devices/events", timeout=10) as response:
+    with open_events(server) as response:
         # Dropping the line iterator would close the connection.
         lines = response.iter_lines()
         assert first_event(lines)["devices"][0]["serial"] == "1A2B3C4D"
@@ -188,7 +198,7 @@ def test_leaving_the_stream_ends_adb(server):
 
 def test_server_stops_with_a_stream_open(server):
     server, tracker = server
-    with httpx.stream("GET", f"{server.url}/devices/events", timeout=10) as response:
+    with open_events(server) as response:
         lines = response.iter_lines()
         first_event(lines)
         server.stop()
