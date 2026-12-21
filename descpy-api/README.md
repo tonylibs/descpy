@@ -264,7 +264,7 @@ holds the resolved flag and mode of every field.
 Release builds freeze `descpy-api` into a standalone PyInstaller `--onedir`
 bundle (`dist/descpy-api/descpy-api.exe` + `_internal/`, including Alembic
 migrations) using the optional `packaging` dependency group
-([ADR-0008](../docs/adr/0008-freeze-sidecar-with-pyinstaller-onedir.md)):
+([ADR-0011](../docs/adr/0011-freeze-sidecar-with-pyinstaller-onedir.md)):
 
 ```sh
 uv sync --frozen --group packaging

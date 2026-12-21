@@ -1,4 +1,4 @@
-Follow `docs/adr/0001`, `0002`, `0006`, `0007`, and `0008`. Keep Flutter-managed sidecar auto-launch and supervision out of scope for this change.
+Follow `docs/adr/0001`, `0002`, `0006`, `0007`, and `0011`. Keep Flutter-managed sidecar auto-launch and supervision out of scope for this change.
 
 ## 1. Version resolution script and tests
 
@@ -11,7 +11,7 @@ Follow `docs/adr/0001`, `0002`, `0006`, `0007`, and `0008`. Keep Flutter-managed
 - [x] 2.1 Add a `packaging` dependency group with `pyinstaller` to `descpy-api/pyproject.toml` and update `descpy-api/uv.lock`
 - [x] 2.2 Write unit tests for `descpy_api/entrypoint.py` covering CLI `--host`/`--port` parsing, automatic `../tools/tools.json` discovery when `sys.frozen` is true and `DESCPY_TOOLS_MANIFEST` is unset, explicit `DESCPY_TOOLS_MANIFEST` precedence, and preserving `PATH` fallback when not frozen
 - [x] 2.3 Implement `descpy-api/src/descpy_api/entrypoint.py` calling `uvicorn.run(app, ..., reload=False)` without violating `tests/test_architecture.py` (ADR-0006)
-- [x] 2.4 Create `descpy-api/packaging/descpy-api.spec` configuring a PyInstaller `--onedir` build (`descpy-api.exe` + `_internal/`, `console=True`) that bundles `src/descpy_api/infrastructure/migrations/` and required hidden imports (ADR-0007, ADR-0008)
+- [x] 2.4 Create `descpy-api/packaging/descpy-api.spec` configuring a PyInstaller `--onedir` build (`descpy-api.exe` + `_internal/`, `console=True`) that bundles `src/descpy_api/infrastructure/migrations/` and required hidden imports (ADR-0007, ADR-0011)
 - [x] 2.5 Create `descpy-api/packaging/scrcpy-win64.json` pinning the official Windows `scrcpy` release URL and verified upstream SHA-256 matching `SCRCPY_CLI_VERSION`, and add a unit test in `descpy-api/tests/` asserting its `version == SCRCPY_CLI_VERSION`
 - [x] 2.6 Add a Windows bundle assembly and frozen smoke-test script (e.g. `.github/scripts/package_windows_release.py` or `descpy-api/packaging/`) that downloads and SHA-256-verifies Windows `scrcpy`, stages `descpy_app.exe` + Flutter runtime + `sidecar/` + `tools/` (`tools.json` + `scrcpy/`) + `LICENSE` + `THIRD_PARTY_NOTICES/`, starts `sidecar/descpy-api.exe` with `DESCPY_TOOLS_MANIFEST` unset and an isolated `DESCPY_DATA_DIR`, asserts `GET /health` is `healthy: true` and `GET /scrcpy/version` returns the pinned version from the staged folder, stops the sidecar cleanly, zips `descpy-windows-x64-v<version>.zip`, and writes `SHA256SUMS.txt`
 

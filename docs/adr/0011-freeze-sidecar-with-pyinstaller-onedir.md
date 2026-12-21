@@ -1,4 +1,4 @@
-# ADR-0008: Freeze the Python sidecar with PyInstaller in onedir mode
+# ADR-0011: Freeze the Python sidecar with PyInstaller in onedir mode
 
 **Date**: 2026-12-21
 **Status**: accepted
