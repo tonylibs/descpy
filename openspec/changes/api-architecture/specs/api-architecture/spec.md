@@ -137,17 +137,30 @@ The sidecar SHALL continue to be importable as `descpy_api.main:app` and runnabl
 
 ### Requirement: Compile with a replaceable chain of group decorators
 
-`OptionsCompiler` SHALL compile a Profiler and accumulated mapping to `ScrcpyOptions`. Group decorators SHALL copy the mapping, apply their group's translations, and delegate. `BaseOptionsCompiler` SHALL finish with `ScrcpyOptions.model_validate`. The default chain SHALL include all six groups. Profiler and builder `to_scrcpy_options(serial, compiler=...)` SHALL allow an explicit compiler without altering the default or configuration data.
+`OptionsCompiler` SHALL compile a Profiler and a mapping of options to a new mapping. `BaseOptionsCompiler` SHALL copy the given mapping. Decorators SHALL compile with their delegate first and then apply their own translations, so that the outermost decorator runs last. The default chain SHALL include all six groups.
 
 #### Scenario: One group is compiled in isolation
 - **GIVEN** a group decorator wrapping `BaseOptionsCompiler` and a mapping containing a target serial
 - **WHEN** the decorator compiles a Profiler containing that group
 - **THEN** its output contains the group's translated options and the supplied serial, and the caller's input mapping remains unchanged
 
+### Requirement: Accept a custom compiler and validate its result
+
+Profiler and builder `to_scrcpy_options(serial, compiler=...)` SHALL allow an explicit compiler without altering the default or configuration data, and SHALL validate the final mapping with `ScrcpyOptions.model_validate`.
+
 #### Scenario: A caller supplies a custom compiler
 - **GIVEN** a custom decorator wrapping the default compiler
 - **WHEN** the caller compiles using that compiler
 - **THEN** the custom behavior is applied to that invocation and a subsequent default compilation retains its original behavior
+
+#### Scenario: A custom compiler limits a group's setting
+- **GIVEN** a Profiler with a maximum video size of 1600 and a custom decorator wrapping the default compiler that limits it to 800
+- **WHEN** the caller compiles using that decorator
+- **THEN** the decorator sees the options set by every group and the resulting maximum size is 800
+
+#### Scenario: A custom compiler sets an invalid value
+- **WHEN** a custom decorator sets a value that `ScrcpyOptions` rejects
+- **THEN** compilation fails validation
 
 ### Requirement: Build feature profiles before binding the launch device
 

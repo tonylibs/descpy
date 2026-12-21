@@ -79,17 +79,20 @@ superseding ADR-0008):
 - **Construction & runtime edits**: `Profiler.builder()` returns a `ProfilerBuilder` owning
   one standalone sub-builder per group (`DisplayBuilder`, `VirtualDisplayBuilder`,
   `VideoBuilder`, `AudioBuilder`, `WindowBuilder`, `DeviceBuilder`). Group methods accept
-  functional inputs (`Callable[[SubBuilder], Any]`), supporting inline lambdas and reusable
-  presets (such as Mirror's `_QUALITY_PRESETS`). `profiler.to_builder()` copies existing
+  a function that changes the sub-builder and returns it, so inline lambdas and reusable
+  presets (such as Mirror's `_QUALITY_PRESETS`) both work; returning anything else raises
+  `TypeError`. Calls add up, so a preset must set every option it is responsible for, or
+  values of an earlier preset stay. `profiler.to_builder()` copies existing
   groups for independent runtime overrides without mutating built snapshots; `.clear(group)`
   and sub-builder `.reset()` remove a single group.
-- **Decorator compilation**: each group module provides an `OptionsDecorator` implementing
-  `OptionsCompiler` that copies the accumulated options mapping, applies its group's scrcpy
-  flag setters, and delegates down the default chain (`DEFAULT_OPTIONS_COMPILER`, built by
-  `build_options_compiler()`) ending at `BaseOptionsCompiler`
-  (`ScrcpyOptions.model_validate`). Callers bind the target device serial only at
-  compilation (`profiler.to_scrcpy_options(serial)`), and may inject a custom
-  `OptionsCompiler` per call without mutating defaults.
+- **Decorator compilation**: each group module provides a `GroupOptionsDecorator` that adds
+  its group's scrcpy options to those of the compiler it wraps. The default chain
+  (`DEFAULT_OPTIONS_COMPILER`, built by `build_options_compiler()`) starts from
+  `BaseOptionsCompiler`, which copies the given options. The outermost decorator runs last:
+  to limit or change what the groups set, wrap `build_options_compiler()` in your own
+  `OptionsDecorator` and pass it as `compiler=`. Callers bind the target device serial only
+  at compilation (`profiler.to_scrcpy_options(serial)`), which validates the final result
+  as `ScrcpyOptions`.
 - **JSON round-trips**: `profiler.to_json()` emits compact JSON omitting absent (`None`)
   fields and device serials; `Profiler.from_json(raw)` restores strict models and enums
   and compiles through the exact same decorator chain, keeping `Profiler` ready for future

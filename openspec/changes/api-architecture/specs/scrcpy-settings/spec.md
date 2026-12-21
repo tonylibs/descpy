@@ -54,6 +54,15 @@ Direct construction, builder updates, and JSON loading SHALL reject unknown fiel
 - **WHEN** a caller configures video with a named quality-preset function and audio with a lambda, then builds
 - **THEN** both groups contain the requested values and the returned Profiler is immutable
 
+#### Scenario: A callable returns something else
+- **WHEN** a group callable returns anything but the builder it was given, such as a new config
+- **THEN** an error names the group, and nothing is ignored silently
+
+#### Scenario: One quality preset replaces another
+- **GIVEN** a Profiler built with the balanced quality preset
+- **WHEN** a caller applies the best quality preset through `to_builder()` and builds
+- **THEN** no size or frame rate limit of the balanced preset remains
+
 #### Scenario: Runtime window override
 - **GIVEN** a Profiler with video settings and a window title
 - **WHEN** a caller uses `to_builder()` to change its title and mode and builds a new Profiler
