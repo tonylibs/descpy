@@ -82,6 +82,12 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.target_sha }}
           persist-credentials: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Keep the action SHA in sync with ci.yml.
+          working-directory: descpy-api
+          enable-cache: true
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
@@ -97,32 +103,19 @@ jobs:
           BUILD_NAME: ${{ needs.prepare.outputs.build_name }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: flutter build windows --release --build-name "$env:BUILD_NAME" --build-number "$env:BUILD_NUMBER"
-      - name: Package portable Windows app
+      - name: Freeze Windows sidecar
+        working-directory: descpy-api
+        run: |
+          uv sync --frozen --group packaging
+          uv run --group packaging pyinstaller --noconfirm --clean packaging/descpy-api.spec
+      - name: Stage, smoke-test, and package portable Windows release
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $bundle = "descpy-windows-x64-v$env:RELEASE_VERSION"
-          $stage = Join-Path $env:RUNNER_TEMP $bundle
-          $assets = Join-Path $env:RUNNER_TEMP 'release-assets'
-          New-Item -ItemType Directory -Path $stage, $assets | Out-Null
-          Copy-Item -Path 'descpy-app/build/windows/x64/runner/Release/*' -Destination $stage -Recurse
-          Copy-Item -LiteralPath 'LICENSE' -Destination $stage
-          if (!(Test-Path -LiteralPath (Join-Path $stage 'descpy_app.exe') -PathType Leaf)) {
-            throw 'Release bundle is missing descpy_app.exe'
-          }
-          if (!(Test-Path -LiteralPath (Join-Path $stage 'data') -PathType Container)) {
-            throw 'Release bundle is missing data/'
-          }
-          if (!(Test-Path -LiteralPath (Join-Path $stage 'flutter_windows.dll') -PathType Leaf)) {
-            throw 'Release bundle is missing flutter_windows.dll'
-          }
-          $archive = Join-Path $assets "$bundle.zip"
-          Compress-Archive -LiteralPath $stage -DestinationPath $archive
-          $digest = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-          [System.IO.File]::WriteAllText(
-            (Join-Path $assets 'SHA256SUMS.txt'), "$digest  $bundle.zip`n",
-            [System.Text.UTF8Encoding]::new($false))
+          & descpy-api/.venv/Scripts/python.exe .github/scripts/package_windows_release.py `
+            --version "$env:RELEASE_VERSION" `
+            --output-dir (Join-Path $env:RUNNER_TEMP 'release-assets')
       - name: Upload release assets
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -165,7 +158,7 @@ jobs:
           else
             flags+=(--latest)
           fi
-          notes='Extract the entire portable Windows zip and run descpy_app.exe. Start descpy-api separately on http://127.0.0.1:8000 with scrcpy and adb available; the sidecar and these tools are not bundled. See the README at the release commit for setup instructions.'
+          notes='Extract the entire portable Windows zip (keeping its folders together). Start `sidecar\descpy-api.exe`, then run `descpy_app.exe` — no Python, uv, or separate scrcpy/adb installation is required. Verify the archive with `SHA256SUMS.txt`. See the README at the release commit for details.'
           gh release create "$TAG" --target "$TARGET_SHA" --title "$TAG" \
             --generate-notes --notes "$notes" "${flags[@]}" \
             "descpy-windows-x64-v$RELEASE_VERSION.zip" SHA256SUMS.txt
