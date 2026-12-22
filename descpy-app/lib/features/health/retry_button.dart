@@ -8,9 +8,12 @@ import 'package:mix/mix.dart';
 
 /// Runs the health check again; disabled while a check is running.
 class RetryButton extends ConsumerWidget {
-  const RetryButton({super.key, this.foreground = $accent});
+  const RetryButton({super.key, this.foreground = $accent, this.beforeCheck});
 
   final ColorToken foreground;
+
+  /// Called first when the button is pressed.
+  final VoidCallback? beforeCheck;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,7 +21,12 @@ class RetryButton extends ConsumerWidget {
     return AppButton(
       label: 'Retry',
       style: outlinedButtonStyle(foreground),
-      onPressed: isChecking ? null : () => ref.invalidate(healthProvider),
+      onPressed: isChecking
+          ? null
+          : () {
+              beforeCheck?.call();
+              ref.invalidate(healthProvider);
+            },
     );
   }
 }

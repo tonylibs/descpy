@@ -1,8 +1,13 @@
 import asyncio
+import os
+import socket
+import subprocess
 import sys
+import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import httpx
 import pytest
 import uvicorn
 
@@ -162,3 +167,36 @@ def test_main_configures_frozen_manifest_before_serving(monkeypatch, tmp_path):
         assert seen_manifest == manifest.resolve()
     finally:
         get_settings.cache_clear()
+
+
+def test_output_is_complete_when_the_sidecar_is_killed(tmp_path):
+    # The app logs the output through a pipe. Python buffers it, but logging flushes each line.
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONUNBUFFERED"}
+    process = subprocess.Popen(
+        [sys.executable, "-m", "descpy_api.entrypoint", "--port", str(port)],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        env={**env, "DESCPY_DATA_DIR": str(tmp_path)},
+    )
+    try:
+        _wait_until_answered(f"http://127.0.0.1:{port}/not-there")
+    finally:
+        process.kill()
+        output, _ = process.communicate(timeout=10)
+    assert b"GET /not-there" in output
+
+
+def _wait_until_answered(url: str, seconds: float = 20) -> None:
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            httpx.get(url)
+            return
+        except httpx.TransportError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.1)

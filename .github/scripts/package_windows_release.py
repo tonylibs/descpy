@@ -5,7 +5,9 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -14,7 +16,7 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 REQUIRED_FLUTTER_FILES = ("descpy_app.exe", "flutter_windows.dll")
@@ -341,6 +343,170 @@ def smoke_test_staged_bundle(
         finally:
             _stop_process(process)
 
+    _check_unchanged(stage_dir, before_snapshot)
+
+
+def _close_window(app: subprocess.Popen[bytes]) -> None:
+    """Close the app as a user does. Without /F, taskkill only asks its window to close."""
+    subprocess.run(
+        ["taskkill", "/PID", str(app.pid)],
+        check=True,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=15,
+    )
+
+
+def smoke_test_staged_app(
+    stage_dir: Path,
+    *,
+    startup_timeout: float = 60.0,
+    stop_timeout: float = 10.0,
+    app_command: Sequence[str] | None = None,
+    close_app: Callable[[subprocess.Popen[bytes]], None] = _close_window,
+) -> None:
+    """Start the staged app and check that its service starts and always ends with it."""
+    command = list(app_command) if app_command is not None else [str(stage_dir / "descpy_app.exe")]
+    before_snapshot = _snapshot_tree(stage_dir)
+    for end_app in (close_app, subprocess.Popen.kill):
+        _run_app_once(
+            command, end_app, startup_timeout=startup_timeout, stop_timeout=stop_timeout
+        )
+    _check_unchanged(stage_dir, before_snapshot)
+
+
+def _run_app_once(
+    command: Sequence[str],
+    end_app: Callable[[subprocess.Popen[bytes]], None],
+    *,
+    startup_timeout: float,
+    stop_timeout: float,
+) -> None:
+    with tempfile.TemporaryDirectory(
+        prefix="descpy-smoke-app-", ignore_cleanup_errors=True
+    ) as temp_data:
+        log_path = Path(temp_data) / "logs" / "sidecar.log"
+        # An adb server of its own: with the one of a developer, another adb version would
+        # restart that server and end running mirrors.
+        adb_port = _pick_free_port()
+        env = {
+            **os.environ,
+            "DESCPY_DATA_DIR": temp_data,
+            "ANDROID_ADB_SERVER_PORT": str(adb_port),
+            # Leave phones with wireless debugging alone.
+            "ADB_MDNS_AUTO_CONNECT": "0",
+        }
+        env.pop("DESCPY_TOOLS_MANIFEST", None)
+        app = subprocess.Popen(
+            command,
+            cwd=temp_data,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            port = _wait_for_app_service(app, log_path, startup_timeout)
+            health = _http_get_json_with_retries(port, "/health")
+            if health.get("healthy") is not True:
+                raise RuntimeError(f"The app's service is unhealthy: {health}")
+            # Starts the adb server, which has to end with the app too.
+            _http_get_json_with_retries(port, "/devices")
+
+            end_app(app)
+            app.wait(timeout=stop_timeout)
+            for name, used_port in (("service", port), ("adb server", adb_port)):
+                if not _wait_until_closed(used_port, stop_timeout):
+                    raise RuntimeError(f"The {name} is still running after the app ended")
+        except (RuntimeError, OSError, http.client.HTTPException, ValueError) as exc:
+            raise RuntimeError(f"App smoke test: {exc}\n{_read_app_log(log_path)}") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                f"App smoke test: the app did not end\n{_read_app_log(log_path)}"
+            ) from exc
+        finally:
+            _stop_process(app)
+            _stop_leftovers(log_path, adb_port, command)
+
+
+def _wait_for_app_service(
+    app: subprocess.Popen[bytes], log_path: Path, startup_timeout: float
+) -> int:
+    """Return the port from the app's log once its service is ready."""
+    deadline = time.monotonic() + startup_timeout
+    while time.monotonic() < deadline:
+        match = re.search(r"ready on port (\d+)\s", _read_app_log(log_path))
+        if match:
+            return int(match.group(1))
+        if app.poll() is not None:
+            raise RuntimeError(
+                f"the app exited early with code {app.returncode}. Is another descpy open?"
+            )
+        time.sleep(0.25)
+    raise RuntimeError("Timed out waiting for the app's service")
+
+
+def _read_app_log(log_path: Path) -> str:
+    try:
+        return log_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def _http_get_json_with_retries(port: int, path: str, timeout: float = 20.0):
+    # Windows sometimes resets a connection between two local programs for no reason. And
+    # adb fails while another adb, here the one of the app, is starting their server.
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            return _http_get_json("127.0.0.1", port, path, timeout=timeout)
+        except (OSError, http.client.HTTPException, RuntimeError):
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.25)
+
+
+def _is_listening(port: int, attempts: int = 3) -> bool:
+    # One refused connection is not enough, for the same reason.
+    for _ in range(attempts):
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                return True
+        except OSError:
+            continue
+    return False
+
+
+def _wait_until_closed(port: int, timeout: float) -> bool:
+    deadline = time.monotonic() + timeout
+    while _is_listening(port):
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.1)
+    return True
+
+
+def _stop_leftovers(log_path: Path, adb_port: int, command: Sequence[str]) -> None:
+    """End what outlived the app, which happens only when the smoke test fails."""
+    log = _read_app_log(log_path)
+    port = re.search(r"ready on port (\d+)\s", log)
+    pids = re.findall(r"started as process (\d+)\s", log)
+    # Only while its port answers: otherwise the ID may belong to another process by now.
+    if port and pids and _is_listening(int(port.group(1))):
+        os.kill(int(pids[-1]), signal.SIGTERM)
+        _wait_until_closed(int(port.group(1)), 5.0)
+    if _is_listening(adb_port):
+        adb = Path(command[0]).parent / "tools" / "scrcpy" / "adb.exe"
+        subprocess.run(
+            [str(adb), "-P", str(adb_port), "kill-server"],
+            check=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=15,
+        )
+
+
+def _check_unchanged(stage_dir: Path, before_snapshot: set[str]) -> None:
     after_snapshot = _snapshot_tree(stage_dir)
     if after_snapshot != before_snapshot:
         added = sorted(after_snapshot - before_snapshot)
@@ -451,6 +617,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 stage_parent=stage_parent,
             )
             smoke_test_staged_bundle(stage_dir, pin["version"])
+            smoke_test_staged_app(stage_dir)
             archive_path, checksums_path = create_release_archive(stage_dir, args.output_dir)
             print(f"Created {archive_path} and {checksums_path}")
             if args.stage_dir is not None and not args.keep_stage:

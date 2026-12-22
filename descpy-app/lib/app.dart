@@ -84,7 +84,7 @@ class _ModeSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(canMirrorProvider)) return const SizedBox.shrink();
+    if (!ref.watch(isHealthyProvider)) return const SizedBox.shrink();
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
       child: Column(

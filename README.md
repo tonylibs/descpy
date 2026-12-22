@@ -18,7 +18,7 @@ descpy launches the real `scrcpy` command-line tool rather than reimplementing i
 ```
 
 - **descpy-api** is the only component that starts scrcpy and adb. It keeps a single list of devices and sessions that every client sees.
-- **The Flutter app** provides the UI. It will also start and supervise the sidecar; for now you start the sidecar by hand. It never starts scrcpy or adb sessions itself.
+- **The Flutter app** provides the UI. A released app also starts and supervises the sidecar; during development you start it by hand. It never starts scrcpy or adb sessions itself.
 - Mirroring is shown in scrcpy's own native window, not inside the app.
 - Binaries are found through a bundled `tools.json` manifest, or on `PATH` during development.
 
@@ -76,12 +76,26 @@ Get-FileHash .\descpy-windows-x64-v0.1.0.zip -Algorithm SHA256
 ```
 
 Extract the entire zip, keeping its DLLs, `data/`, `sidecar/`, and `tools/`
-folders beside `descpy_app.exe`. Start `sidecar\descpy-api.exe` (it listens on
-`http://127.0.0.1:8000` and automatically uses the bundled `tools\tools.json`),
-then run `descpy_app.exe` inside the extracted folder. No Python, `uv`, or
-separate `scrcpy`/`adb` installation is required. Connect an Android device with
-USB debugging enabled to mirror it. Without a running sidecar or ready device,
-the app shows its readiness status.
+folders beside `descpy_app.exe`, and run `descpy_app.exe` inside the extracted
+folder. No Python, `uv`, or separate `scrcpy`/`adb` installation is required.
+Connect an Android device with USB debugging enabled to mirror it.
+
+The app starts its sidecar, `sidecar\descpy-api.exe`, by itself and starts it
+again if it stops. Closing the app also ends the sidecar and all mirror windows.
+Only one app runs at a time: opening it again shows the window that is already
+open.
+
+To look into a problem, open `%LOCALAPPDATA%\descpy\logs\sidecar.log`, or
+`sidecar.previous.log` for the time before the app was last opened. Before you
+share a log, note that it can contain the serial numbers of your devices.
+
+The app's sidecar uses a different port each time. For scripts, start a second one
+on a port of your choice (`8000` by default). It uses the bundled
+`tools\tools.json` too:
+
+```powershell
+.\sidecar\descpy-api.exe --port 8000
+```
 
 ### Cutting a release
 
