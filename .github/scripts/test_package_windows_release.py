@@ -20,11 +20,16 @@ from package_windows_release import (
 )
 
 
+VC_RUNTIME_FILES = ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+
+
 def _create_fake_flutter_dir(root: Path) -> Path:
     flutter_dir = root / "flutter_release"
     (flutter_dir / "data").mkdir(parents=True)
     (flutter_dir / "descpy_app.exe").write_bytes(b"flutter-exe")
     (flutter_dir / "flutter_windows.dll").write_bytes(b"flutter-dll")
+    for name in VC_RUNTIME_FILES:
+        (flutter_dir / name).write_bytes(b"vc-runtime-dll")
     (flutter_dir / "data" / "icudtl.dat").write_bytes(b"icu")
     return flutter_dir
 
@@ -271,6 +276,9 @@ class PackageWindowsReleaseTests(unittest.TestCase):
             for expected in (
                 "descpy-windows-x64-v0.1.0/descpy_app.exe",
                 "descpy-windows-x64-v0.1.0/flutter_windows.dll",
+                "descpy-windows-x64-v0.1.0/msvcp140.dll",
+                "descpy-windows-x64-v0.1.0/vcruntime140.dll",
+                "descpy-windows-x64-v0.1.0/vcruntime140_1.dll",
                 "descpy-windows-x64-v0.1.0/data/icudtl.dat",
                 "descpy-windows-x64-v0.1.0/sidecar/descpy-api.exe",
                 "descpy-windows-x64-v0.1.0/sidecar/_internal/python313.dll",
@@ -305,6 +313,29 @@ class PackageWindowsReleaseTests(unittest.TestCase):
                     stage_parent=root / "stage",
                 )
             self.assertFalse((root / "stage").exists())
+
+    def test_missing_vc_runtime_file_aborts_staging(self):
+        # The computers that build and smoke-test have these files in System32, so nothing
+        # else notices when the zip lacks one.
+        for name in VC_RUNTIME_FILES:
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                flutter_dir = _create_fake_flutter_dir(root)
+                (flutter_dir / name).unlink()
+                scrcpy_zip, pin = _create_fake_scrcpy_zip(root)
+                license_file = root / "LICENSE"
+                license_file.write_text("MIT\n", encoding="utf-8")
+
+                with self.assertRaisesRegex(ValueError, f"missing {name}"):
+                    stage_bundle(
+                        version="0.1.0",
+                        flutter_release_dir=flutter_dir,
+                        sidecar_dist_dir=_create_fake_sidecar_dir(root),
+                        scrcpy_archive=scrcpy_zip,
+                        scrcpy_pin=pin,
+                        license_file=license_file,
+                        stage_parent=root / "stage",
+                    )
 
     def test_smoke_test_fails_when_unhealthy(self):
         with tempfile.TemporaryDirectory() as tmp:
