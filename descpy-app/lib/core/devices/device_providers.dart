@@ -26,7 +26,7 @@ class DeviceList {
 /// The attached devices, kept up to date by the sidecar. Invalidate it to start
 /// over, as the refresh button does.
 ///
-/// Watch it only while `canMirrorProvider` is true. It is disposed otherwise,
+/// Watch it only while `isHealthyProvider` is true. It is disposed otherwise,
 /// which closes the connection and stops reconnecting.
 final devicesProvider = StreamProvider.autoDispose<DeviceList>((ref) {
   final follower = _DeviceFollower(

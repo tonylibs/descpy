@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:mix/mix.dart';
 
 enum HealthStatusKind {
+  starting('Starting…', $outline),
+  reconnecting('Reconnecting…', $outline),
   checking('Checking…', $outline),
   ready('Ready', $ready),
   issue('Issue', $issue);
