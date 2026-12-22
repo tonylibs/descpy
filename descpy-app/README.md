@@ -42,7 +42,7 @@ Choose Apps to see the apps of the selected phone, or of the only ready one. Cli
 
 A tile shows a spinner for at least three seconds, because the window needs that long to appear and the sidecar can't tell when it does.
 
-Each window plays the sound of the whole phone, not only of its app. With several windows open, you hear it more than once: close all but one.
+The PC plays the sound of the whole phone once, however many Mirror, Dex and app windows are open. It begins a moment after the first window opens. It ends when the last window that asked for it closes, and the phone then plays its own sound again. Audio in Mirror and Dex says whether that window asks for it, so with Audio off you still hear the phone while another window has it on. In the volume mixer of Windows, the sound belongs to an scrcpy without a window. A phone that is connected over USB and Wi-Fi at once counts as two, and can be heard twice.
 
 ## Check
 

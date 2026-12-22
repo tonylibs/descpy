@@ -15,6 +15,7 @@ from descpy_api.infrastructure.scrcpy.adapter import (
     launch_scrcpy,
     parse_version,
 )
+from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 ADB = Path("tools/adb.exe")
@@ -60,7 +61,7 @@ async def test_adapter_uses_the_binary_of_the_manifest(fake_executable, tmp_path
     path = fake_executable("scrcpy 5.0")
     manifest = tmp_path / "tools.json"
     manifest.write_text(json.dumps({"scrcpy": {"path": str(path)}}))
-    result = await ScrcpyAdapter(ProcessRunner(manifest), StartQueue()).get_version()
+    result = await ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound()).get_version()
     assert result == ScrcpyVersion(version="5.0", path=path.resolve())
 
 

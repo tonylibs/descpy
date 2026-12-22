@@ -20,13 +20,22 @@ or `sqlite3`.
   request, so that a test's settings override applies. There is no DI container.
 - `infrastructure/core/process_runner.py` starts every process. `ProcessRunner` finds
   binaries, runs short commands, launches detached processes, optionally watching them for
-  an early exit, and follows the output of long-running ones. Arguments, timeouts and
+  an early exit, launches processes that must not outlive the sidecar, and follows the output of long-running ones. Arguments, timeouts and
   parsing belong in the adapter of the tool.
 - `infrastructure/scrcpy/start_queue.py` lets scrcpy start on a device only when the start
   before it is over. They share a file on the device, and the second of two quick starts can
   fail without it, after the API has answered `202`. `ScrcpyAdapter` waits for its turn
   before each listing and launch, and `api/deps.py` holds the one queue of the process.
   Tests don't wait (`start_at_once` in `conftest.py`), except for those of the queue.
+- `infrastructure/scrcpy/phone_sound.py` plays the sound of each phone once
+  ([ADR-0013](../docs/adr/0013-play-phone-sound-with-one-hidden-scrcpy.md)). If the options
+  of a launch ask for the phone's sound, `ScrcpyAdapter` opens the window without it, and
+  `PhoneSound` starts one scrcpy without a window for all windows of that device. It counts
+  the windows, whose end `ProcessRunner` reports from another thread, and `api/deps.py` holds
+  the one object of the process. `api/lifespan.py` stops the sound with the sidecar. On
+  Windows, `infrastructure/core/ending_with_sidecar.py` also covers a crash. In tests, leave
+  the player out with `without_sound` from `tests/sound_processes.py`: it can start at any
+  time after a window.
 - Importing or composing the app starts no process and touches no storage
   (`tests/test_composition.py`).
 

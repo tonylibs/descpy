@@ -14,3 +14,4 @@
 | [0010](0010-introduce-grouped-scrcpy-profiler-layer.md) | Introduce a grouped scrcpy Profiler layer between feature settings and ScrcpyOptions | accepted | 2026-12-21 |
 | [0011](0011-freeze-sidecar-with-pyinstaller-onedir.md) | Freeze the Python sidecar with PyInstaller in onedir mode | accepted | 2026-12-21 |
 | [0012](0012-end-the-sidecar-with-the-app-through-a-job-object.md) | End the sidecar with the app through a Windows job object | accepted | 2026-12-22 |
+| [0013](0013-play-phone-sound-with-one-hidden-scrcpy.md) | Play a phone's sound with one hidden scrcpy | accepted | 2026-12-23 |
