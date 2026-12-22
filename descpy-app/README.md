@@ -42,6 +42,8 @@ Choose Apps to see the apps of the selected phone, or of the only ready one. Cli
 
 A tile shows a spinner for at least three seconds, because the window needs that long to appear and the sidecar can't tell when it does.
 
+Each window plays the sound of the whole phone, not only of its app. With several windows open, you hear it more than once: close all but one.
+
 ## Check
 
 ```sh
