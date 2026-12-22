@@ -5,6 +5,9 @@ import 'package:descpy_app/core/ui/app_theme.dart';
 import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/apps_section.dart';
+import 'package:descpy_app/features/camera/camera_options_section.dart';
+import 'package:descpy_app/features/camera/camera_providers.dart';
+import 'package:descpy_app/features/camera/camera_run_section.dart';
 import 'package:descpy_app/features/devices/devices_section.dart';
 import 'package:descpy_app/features/dex/dex_options_section.dart';
 import 'package:descpy_app/features/dex/dex_run_section.dart';
@@ -21,6 +24,7 @@ import 'package:mix/mix.dart';
 enum AppMode {
   mirror('Mirror', 'Show and control a screen of your phone.'),
   dex('Dex', 'Use your phone as a desktop, on a new screen.'),
+  camera('Camera', 'Show what the camera of your phone sees.'),
   apps('Apps', 'Open apps of your phone, each in its own window.');
 
   const AppMode(this.title, this.description);
@@ -77,6 +81,7 @@ class _HomeBody extends ConsumerWidget {
               switch (mode) {
                 AppMode.mirror => const MirrorRunSection(),
                 AppMode.dex => const DexRunSection(),
+                AppMode.camera => const CameraRunSection(),
                 // Comes below, as a sliver of its own.
                 AppMode.apps => const SizedBox.shrink(),
               },
@@ -98,7 +103,7 @@ class _ModeSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(canMirrorProvider)) return const SizedBox.shrink();
+    if (!ref.watch(isHealthyProvider)) return const SizedBox.shrink();
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
       child: Column(
@@ -106,6 +111,7 @@ class _ModeSection extends ConsumerWidget {
         children: [
           _ModeCards(
             selected: mode,
+            cameraUnavailableReason: ref.watch(cameraUnavailableReasonProvider),
             onSelect: ref.read(appModeProvider.notifier).select,
           ),
           ...switch (mode) {
@@ -114,6 +120,10 @@ class _ModeSection extends ConsumerWidget {
               MirrorOptionsSection(),
             ],
             AppMode.dex => const [SizedBox(height: 16), DexOptionsSection()],
+            AppMode.camera => const [
+              SizedBox(height: 16),
+              CameraOptionsSection(),
+            ],
             // Apps open with fixed settings.
             AppMode.apps => const <Widget>[],
           },
@@ -139,12 +149,19 @@ int cardColumns({
 }
 
 class _ModeCards extends StatelessWidget {
-  const _ModeCards({required this.selected, required this.onSelect});
+  const _ModeCards({
+    required this.selected,
+    required this.cameraUnavailableReason,
+    required this.onSelect,
+  });
 
   static const _spacing = 8.0;
   static const _minCardWidth = 220.0;
 
   final AppMode selected;
+
+  /// Null when Camera can be selected.
+  final String? cameraUnavailableReason;
   final ValueChanged<AppMode> onSelect;
 
   @override
@@ -169,7 +186,9 @@ class _ModeCards extends StatelessWidget {
                 width: (width - (columns - 1) * _spacing) / columns,
                 child: SelectableRow(
                   isSelected: mode == selected,
-                  onSelect: () => onSelect(mode),
+                  onSelect: _unavailableReason(mode) == null
+                      ? () => onSelect(mode)
+                      : null,
                   child: _content(mode),
                 ),
               ),
@@ -178,6 +197,9 @@ class _ModeCards extends StatelessWidget {
       },
     );
   }
+
+  String? _unavailableReason(AppMode mode) =>
+      mode == AppMode.camera ? cameraUnavailableReason : null;
 
   Widget _content(AppMode mode) {
     return Row(
@@ -191,7 +213,7 @@ class _ModeCards extends StatelessWidget {
                 style: TextStyler().style($titleText.mix()),
               ),
               StyledText(
-                mode.description,
+                _unavailableReason(mode) ?? mode.description,
                 style: TextStyler().style($smallText.mix()).color($textMuted()),
               ),
             ],

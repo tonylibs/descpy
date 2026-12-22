@@ -10,6 +10,10 @@ class ToolExecutionError(ToolError):
     """A tool started but failed to return a usable result."""
 
 
+class UnsupportedDeviceError(Exception):
+    """A device can't do what was asked, however often it is tried."""
+
+
 class StorageError(Exception):
     """Stored data cannot be opened, upgraded, read or written."""
 

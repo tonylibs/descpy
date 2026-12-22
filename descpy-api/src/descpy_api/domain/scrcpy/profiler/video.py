@@ -11,6 +11,7 @@ from descpy_api.domain.scrcpy.options import (
     BitRate,
     BufferMs,
     NonNegFloat32,
+    Orientation,
     VideoCodec,
 )
 from descpy_api.domain.scrcpy.profiler._base import GroupOptionsDecorator, _GroupBuilder
@@ -27,6 +28,7 @@ class VideoConfig(BaseModel):
     max_fps: NonNegFloat32 | None = None
     codec: VideoCodec | None = None
     buffer_ms: BufferMs | None = None
+    orientation: Orientation | None = None
 
 
 class VideoBuilder(_GroupBuilder[VideoConfig]):
@@ -57,6 +59,10 @@ class VideoBuilder(_GroupBuilder[VideoConfig]):
         self._update(buffer_ms=value)
         return self
 
+    def orientation(self, value: Orientation | None) -> Self:
+        self._update(orientation=value)
+        return self
+
 
 class VideoOptionsDecorator(GroupOptionsDecorator[VideoConfig]):
     group = "video"
@@ -75,3 +81,5 @@ class VideoOptionsDecorator(GroupOptionsDecorator[VideoConfig]):
             options["video_codec"] = config.codec
         if config.buffer_ms is not None:
             options["video_buffer"] = config.buffer_ms
+        if config.orientation is not None:
+            options["orientation"] = config.orientation

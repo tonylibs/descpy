@@ -106,7 +106,7 @@ The first try on the emulator showed that opening two apps quickly can lose the 
 
 `StartQueue` in `infrastructure/scrcpy/` therefore gives each start on a device its turn. If the last start was less than six seconds ago, the next one waits until one second after it, so that the file has been copied, and then until the file is gone. `ScrcpyAdapter` looks for the file with one `adb shell` command, which ends after about five seconds at the latest. A server that crashed may leave the file there. If adb fails, scrcpy starts anyway.
 
-`ScrcpyAdapter` waits before every listing and launch, so this covers Mirror and Dex too. `api/deps.py` keeps one queue for the process. Nothing waits for a whole listing, because a listing deletes the file before it starts to list. The wait doesn't count towards the limit of a listing. Starts on different devices don't wait for each other, and a missing tool is reported at once.
+`ScrcpyAdapter` waits before every listing and launch, so this covers Mirror, Dex and Camera too. Because Camera may have to wait for up to nine seconds before it is watched for ten, `runCamera` gives up after 30 seconds instead of 20. `api/deps.py` keeps one queue for the process. Nothing waits for a whole listing, because a listing deletes the file before it starts to list. The wait doesn't count towards the limit of a listing. Starts on different devices don't wait for each other, and a missing tool is reported at once.
 
 Alternatives considered:
 - *A fixed gap.* This was tried first, with 1.5 seconds. Just after the emulator started, a listing still failed, and one of three windows was missing after five quick requests. The file was there for up to 3.1 seconds, so a safe gap would slow down every second start.
@@ -139,7 +139,6 @@ Alternatives considered:
 - **Opening the same app twice** moves it to the new window, and the first window stays open without it. The phone did this with its calculator. → The project owner decides if it is a problem.
 - **Phones differ in their support for virtual displays**, and some apps refuse to run there. → The same holds for Dex. The user sees an empty window.
 - **Stopping the sidecar during a listing takes up to 30 seconds**, because uvicorn waits for the open request. → Accepted: it is rare and bounded.
-- **Merge conflicts** with Camera and PR [tonylibs/descpy#22](https://github.com/tonylibs/descpy/pull/22) in `app.dart`, `health_shell.dart`, `errors.py`, `deps.py` and the API client. → They are small. The rule for mode cards already covers four.
 
 ## Migration Plan
 

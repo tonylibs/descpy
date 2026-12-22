@@ -158,7 +158,7 @@ jobs:
           else
             flags+=(--latest)
           fi
-          notes='Extract the entire portable Windows zip (keeping its folders together). Start `sidecar\descpy-api.exe`, then run `descpy_app.exe` — no Python, uv, or separate scrcpy/adb installation is required. Verify the archive with `SHA256SUMS.txt`. See the README at the release commit for details.'
+          notes='Extract the entire portable Windows zip (keeping its folders together). Run `descpy_app.exe` — no Python, uv, or separate scrcpy/adb installation is required. Verify the archive with `SHA256SUMS.txt`. See the README at the release commit for details.'
           gh release create "$TAG" --target "$TARGET_SHA" --title "$TAG" \
             --generate-notes --notes "$notes" "${flags[@]}" \
             "descpy-windows-x64-v$RELEASE_VERSION.zip" SHA256SUMS.txt

@@ -25,6 +25,8 @@ VERSION_TIMEOUT_SECONDS = 5.0
 DISPLAYS_TIMEOUT_SECONDS = 8.0
 # It took up to 8 seconds on a device with only 22 apps. The app gives up after 35.
 APPS_TIMEOUT_SECONDS = 30.0
+# A camera that can't be opened ended scrcpy after up to 7 seconds. The app waits for 30.
+WATCH_SECONDS = 10.0
 # SDL's device detection can deadlock with scrcpy's exit on Windows, so that scrcpy never
 # exits after a failed connection (see ADR-0003). Other platforms ignore the variable.
 SCRCPY_ENV = {"SDL_WINDOWS_DETECT_DEVICE_HOTPLUG": "0"}
@@ -83,6 +85,20 @@ class ScrcpyAdapter:
             timeout=timeout,
             env=_environment(adb),
         )
+
+    async def launch_watched(self, options: ScrcpyOptions) -> None:
+        scrcpy, adb = self._resolve_tools()
+        await self._wait_for_turn(options.serial, adb)
+        exit_code = await self._runner.launch_watched(
+            scrcpy,
+            build_scrcpy_args(options),
+            tool="scrcpy",
+            env=_environment(adb),
+            seconds=WATCH_SECONDS,
+        )
+        # Codes 1 and 2 can't be told apart: the same failure ends with either.
+        if exit_code:
+            raise ToolExecutionError(f"scrcpy ended early with exit status {exit_code}")
 
     async def _list_sleeping_apps(self, serial: str) -> list[DeviceApp]:
         try:

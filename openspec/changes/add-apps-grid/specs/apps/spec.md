@@ -76,7 +76,7 @@ The API SHALL expose `POST /apps/run`, taking a JSON body with exactly a `serial
 - **THEN** the API responds `422` and nothing is started
 
 ### Requirement: Keep scrcpy starts on one device apart
-While scrcpy starts on a device, another scrcpy that starts there can fail. The sidecar SHALL start scrcpy on a device only when the last start there is over, or was more than about six seconds ago, whether it opens an app, runs Mirror or Dex, or lists apps or displays. Other requests SHALL wait for their turn in order, and the wait SHALL NOT count towards the time limit of a listing. Starts on different devices SHALL NOT wait for each other.
+While scrcpy starts on a device, another scrcpy that starts there can fail. The sidecar SHALL start scrcpy on a device only when the last start there is over, or was more than about six seconds ago, whether it opens an app, runs Mirror, Dex or Camera, or lists apps or displays. Other requests SHALL wait for their turn in order, and the wait SHALL NOT count towards the time limit of a listing. Starts on different devices SHALL NOT wait for each other.
 
 #### Scenario: Two apps opened quickly
 - **WHEN** a client opens two apps on one device within half a second

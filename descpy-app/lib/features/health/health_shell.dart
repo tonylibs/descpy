@@ -1,6 +1,8 @@
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
+import 'package:descpy_app/core/sidecar/sidecar_state.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/health/health_banner.dart';
 import 'package:descpy_app/features/health/health_status.dart';
@@ -31,16 +33,13 @@ class HealthShell extends ConsumerWidget {
     final isNarrow = MediaQuery.sizeOf(context).width < _narrowWidth;
     final padding = EdgeInsets.all(isNarrow ? 16 : 40);
 
-    // Errors come first: a failed check still carries the last good value.
-    final (status, problem) = switch (health) {
-      AsyncValue(error: SidecarUnreachableException()) => (null, null),
-      AsyncValue(hasError: true) => (HealthStatusKind.issue, _unusableAnswer),
-      AsyncValue(value: final Unhealthy report) => (
-        HealthStatusKind.issue,
-        report,
+    final (status, problem) = switch (ref.watch(sidecarProvider)) {
+      SidecarStarting() => (HealthStatusKind.starting, null),
+      SidecarRestarting() => (
+        HealthStatusKind.reconnecting,
+        _readiness(health).$2,
       ),
-      AsyncValue(value: Healthy()) => (HealthStatusKind.ready, null),
-      _ => (HealthStatusKind.checking, null),
+      SidecarRunning() || SidecarFailed() => _readiness(health),
     };
 
     return Scaffold(
@@ -62,6 +61,26 @@ class HealthShell extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// The status, or null if the service is down, and the problem to explain.
+  static (HealthStatusKind?, Unhealthy?) _readiness(
+    AsyncValue<HealthReport> health,
+  ) {
+    return switch (health) {
+      // The sidecar was started again, which makes the last error outdated. A
+      // check that the user asked for is an `AsyncError` until it has finished.
+      AsyncLoading(hasError: true) => (HealthStatusKind.checking, null),
+      // Errors come first: a failed check still carries the last good value.
+      AsyncValue(error: SidecarUnreachableException()) => (null, null),
+      AsyncValue(hasError: true) => (HealthStatusKind.issue, _unusableAnswer),
+      AsyncValue(value: final Unhealthy report) => (
+        HealthStatusKind.issue,
+        report,
+      ),
+      AsyncValue(value: Healthy()) => (HealthStatusKind.ready, null),
+      _ => (HealthStatusKind.checking, null),
+    };
   }
 
   Widget _header(HealthStatusKind? status) {

@@ -121,6 +121,38 @@ class ProcessRunner:
         """
         await asyncio.to_thread(_launch, path, args, tool=tool, env=env)
 
+    async def launch_watched(
+        self,
+        path: Path,
+        args: Sequence[str],
+        *,
+        tool: str,
+        env: Mapping[str, str],
+        seconds: float,
+    ) -> int | None:
+        """Start a process like `launch`, and return its exit code if it ends within `seconds`.
+
+        Returns None if it still runs then. It keeps running, also when this is cancelled.
+        """
+        loop = asyncio.get_running_loop()
+        exited: asyncio.Future[int] = loop.create_future()
+
+        def set_exit_code(exit_code: int) -> None:
+            if not exited.done():
+                exited.set_result(exit_code)
+
+        def report(exit_code: int) -> None:
+            try:
+                loop.call_soon_threadsafe(set_exit_code, exit_code)
+            except RuntimeError:
+                pass  # The event loop is closed, so nobody is waiting.
+
+        await asyncio.to_thread(_launch, path, args, tool=tool, env=env, on_exit=report)
+        try:
+            return await asyncio.wait_for(exited, seconds)
+        except TimeoutError:
+            return None
+
     async def stream[T](
         self,
         path: Path,
@@ -172,7 +204,15 @@ def _run(
     return result.stdout.decode("utf-8", errors="replace")
 
 
-def _launch(path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]) -> None:
+def _launch(
+    path: Path,
+    args: Sequence[str],
+    *,
+    tool: str,
+    env: Mapping[str, str],
+    on_exit: Callable[[int], None] | None = None,
+) -> None:
+    """`on_exit` gets the exit code in another thread."""
     try:
         process = subprocess.Popen(
             [str(path.resolve()), *args],
@@ -185,9 +225,15 @@ def _launch(path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str
         )
     except OSError as exc:
         raise _could_not_start(tool) from exc
+
+    def reap() -> None:
+        exit_code = process.wait()
+        if on_exit is not None:
+            on_exit(exit_code)
+
     # On POSIX an exited child stays a zombie until it is waited for. A daemon thread
     # does not keep the sidecar alive while the process runs.
-    threading.Thread(target=process.wait, name=f"{tool}-reaper", daemon=True).start()
+    threading.Thread(target=reap, name=f"{tool}-reaper", daemon=True).start()
 
 
 def _start_stream(path: Path, args: Sequence[str], *, tool: str) -> subprocess.Popen[bytes]:

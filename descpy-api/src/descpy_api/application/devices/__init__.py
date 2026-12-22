@@ -1,1 +1,1 @@
-"""Reserved for device use cases."""
+"""Device application use cases."""

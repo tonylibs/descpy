@@ -7,6 +7,10 @@ from fastapi import Depends
 
 from descpy_api.application.apps.list_apps import ListApps
 from descpy_api.application.apps.run_app import RunApp
+from descpy_api.application.camera.get_settings import GetCameraSettings
+from descpy_api.application.camera.run_camera import RunCamera
+from descpy_api.application.devices.follow_devices import FollowDevices
+from descpy_api.application.devices.list_devices import ListDevices
 from descpy_api.application.devices.list_displays import ListDisplays
 from descpy_api.application.dex.get_settings import GetDexSettings
 from descpy_api.application.dex.run_dex import RunDex
@@ -14,9 +18,11 @@ from descpy_api.application.mirror.get_settings import GetMirrorSettings
 from descpy_api.application.mirror.run_mirror import RunMirror
 from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
 from descpy_api.config import Settings, get_settings
+from descpy_api.infrastructure.adb.devices import AdbDevices
 from descpy_api.infrastructure.apps.known_apps import InMemoryKnownApps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.core.sqlite_base import SqliteBase
+from descpy_api.infrastructure.repositories.camera.repository import CameraSettingsRepository
 from descpy_api.infrastructure.repositories.dex.repository import DexSettingsRepository
 from descpy_api.infrastructure.repositories.mirror.repository import MirrorSettingsRepository
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter
@@ -47,6 +53,18 @@ def provide_get_scrcpy_version(
     scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> GetScrcpyVersion:
     return GetScrcpyVersion(scrcpy)
+
+
+def provide_list_devices(
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+) -> ListDevices:
+    return ListDevices(AdbDevices(runner))
+
+
+def provide_follow_devices(
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+) -> FollowDevices:
+    return FollowDevices(AdbDevices(runner))
 
 
 def provide_list_displays(
@@ -108,3 +126,17 @@ def provide_run_dex(
     scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> RunDex:
     return RunDex(scrcpy, DexSettingsRepository(storage))
+
+
+def provide_get_camera_settings(
+    storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
+) -> GetCameraSettings:
+    return GetCameraSettings(CameraSettingsRepository(storage))
+
+
+def provide_run_camera(
+    storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
+) -> RunCamera:
+    return RunCamera(AdbDevices(runner), scrcpy, CameraSettingsRepository(storage))

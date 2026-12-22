@@ -11,7 +11,8 @@ from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.infrastructure.adb.adapter import (
     LIST_TIMEOUT_SECONDS,
     AttachedDevice,
-    name_devices,
+    DeviceDetails,
+    describe_devices,
     parse_device_lines,
 )
 from descpy_api.infrastructure.core.process_runner import OutputStream, ProcessRunner
@@ -102,7 +103,7 @@ class DeviceFeed:
         self._settle = SETTLE_SECONDS if settle is None else settle
         # Items taken from the source but not handled yet.
         self._held: list[list[AttachedDevice] | ToolError | None] = []
-        self._own_names: dict[str, str] = {}
+        self._details: dict[str, DeviceDetails] = {}
         self._last: list[Device] | None = None
         self._closed = asyncio.Event()
 
@@ -142,8 +143,8 @@ class DeviceFeed:
         """
         try:
             while (attached := await self._next_settled()) is not None:
-                devices, self._own_names = await name_devices(
-                    self._runner, self._adb, attached, self._own_names
+                devices, self._details = await describe_devices(
+                    self._runner, self._adb, attached, self._details
                 )
                 if devices != self._last:
                     self._last = devices

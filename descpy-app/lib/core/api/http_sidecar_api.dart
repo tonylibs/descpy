@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/device_app.dart';
 import 'package:descpy_app/core/api/device_display.dart';
@@ -26,6 +27,10 @@ class HttpSidecarApi implements SidecarApi {
   // The sidecar gives a device 30 seconds to list its apps. Opening an app may list
   // them first.
   static const _appsTimeout = Duration(seconds: 35);
+
+  // The sidecar watches the camera for 10 seconds, after up to two for asking the
+  // phone for its Android version, and nine for the last start of scrcpy there.
+  static const _cameraTimeout = Duration(seconds: 30);
 
   // Three times the sidecar's 15-second keepalive.
   static const _defaultSilenceLimit = Duration(seconds: 45);
@@ -126,6 +131,29 @@ class HttpSidecarApi implements SidecarApi {
     );
   }
 
+  @override
+  Future<CameraSettings> fetchCameraSettings() async {
+    final response = await _send(
+      client.get(baseUrl.resolve('/camera/settings')),
+    );
+    return _parse(response, CameraSettings.fromJson);
+  }
+
+  @override
+  Future<void> runCamera({
+    required String serial,
+    required CameraSettings settings,
+  }) async {
+    await _send(
+      client.post(
+        baseUrl.resolve('/camera/run'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode(settings.toRunJson(serial)),
+      ),
+      timeout: _cameraTimeout,
+    );
+  }
+
   T _parse<T>(http.Response response, T Function(Object? body) parse) {
     try {
       return parse(_decodeObject(response));
@@ -148,14 +176,26 @@ class HttpSidecarApi implements SidecarApi {
   }
 
   Device _parseDevice(Object? item) {
-    if (item case {
-      'name': final String name,
-      'serial': final String serial,
-      'state': final String stateName,
-    }) {
+    if (item is! Map<String, Object?>) throw _unexpectedResponse;
+    // Null when missing too, because a map pattern can't have optional keys.
+    final version = (item['android_version'], item['api_level']);
+    if ((item, version) case (
+      {
+        'name': final String name,
+        'serial': final String serial,
+        'state': final String stateName,
+      },
+      (final String? androidVersion, final int? apiLevel),
+    )) {
       final state = DeviceState.values.asNameMap()[stateName];
       if (state != null) {
-        return Device(name: name, serial: serial, state: state);
+        return Device(
+          name: name,
+          serial: serial,
+          state: state,
+          androidVersion: androidVersion,
+          apiLevel: apiLevel,
+        );
       }
     }
     throw _unexpectedResponse;

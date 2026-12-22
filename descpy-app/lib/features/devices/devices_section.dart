@@ -17,8 +17,8 @@ class DevicesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Watched only while ready, as `devicesProvider` asks for.
-    final devices = ref.watch(canMirrorProvider)
+    // Watched only while healthy, as `devicesProvider` asks for.
+    final devices = ref.watch(isHealthyProvider)
         ? ref.watch(devicesProvider)
         : null;
     final canRefresh = devices != null && !devices.isLoading;

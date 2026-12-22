@@ -6,6 +6,8 @@ import 'package:descpy_app/core/api/device_app.dart';
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/devices/device_providers.dart';
+import 'package:descpy_app/core/sidecar/sidecar_state.dart';
 import 'package:descpy_app/core/ui/letter_tile.dart';
 import 'package:descpy_app/features/apps/app_grid.dart';
 import 'package:flutter/gestures.dart';
@@ -18,6 +20,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:remix/remix.dart' show RemixSpinner;
 
 import '../../support/fake_sidecar_api.dart';
+import '../../support/fake_sidecar_notifier.dart';
 import '../../support/pump_app.dart';
 
 const galaxy = Device(
@@ -64,12 +67,16 @@ Finder tileOf(String name) => find.ancestor(
 );
 
 /// Shows the apps in a window that has room for the whole page.
-Future<void> openApps(WidgetTester tester, FakeSidecarApi api) async {
+Future<void> openApps(
+  WidgetTester tester,
+  FakeSidecarApi api, {
+  FakeSidecarNotifier? sidecar,
+}) async {
   tester.view
     ..physicalSize = const Size(1000, 1600)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await pumpApp(tester, api);
+  await pumpApp(tester, api, sidecar: sidecar);
   await scrollAndTap(tester, find.text('Apps'));
 }
 
@@ -430,6 +437,29 @@ void main() {
       expect(isButtonEnabled(tester, 'Gmail'), isFalse);
       expect(isRefreshAppsEnabled(tester), isFalse);
     });
+
+    testWidgets('keeps the grid while the app restarts its sidecar', (
+      tester,
+    ) async {
+      final api = apiWith();
+      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      await openApps(tester, api, sidecar: sidecar);
+
+      api.devicesError = const SidecarUnreachableException();
+      api.watch.end();
+      sidecar.become(const SidecarRestarting());
+      await tester.pumpAndSettle();
+      expect(find.text('Apps · Pixel 8'), findsOneWidget);
+      expect(isButtonEnabled(tester, 'Gmail'), isFalse);
+      expect(api.appsCalls, hasLength(1));
+
+      api.devicesError = null;
+      sidecar.become(const SidecarRunning());
+      await tester.pump(deviceReconnectDelay);
+      await tester.pumpAndSettle();
+      expect(isButtonEnabled(tester, 'Gmail'), isTrue);
+      expect(api.appsCalls, hasLength(2));
+    });
   });
 
   group('in a narrow window with 2x text', () {
@@ -554,13 +584,13 @@ void main() {
       });
     }
 
-    testWidgets('are side by side when there is room', (tester) async {
+    testWidgets('are in two rows of two when there is room', (tester) async {
       await pumpApp(tester, apiWith());
       final tops = {
-        for (final text in ['Mirror', 'Dex', 'Apps'])
+        for (final text in ['Mirror', 'Dex', 'Camera', 'Apps'])
           tester.getTopLeft(find.text(text)).dy,
       };
-      expect(tops, hasLength(1));
+      expect(tops, hasLength(2));
     });
   });
 }

@@ -4,7 +4,7 @@ A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for m
 
 descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
 
-> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, runs Mirror or Dex (your phone as a desktop) on one of them, and opens its apps in windows of their own, all through the Python API (`descpy-api`). Session tracking is not built yet.
+> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, runs Mirror, Dex (your phone as a desktop) or Camera (your phone's camera in a window) on one of them, and opens its apps in windows of their own, all through the Python API (`descpy-api`). Session tracking is not built yet.
 
 ## How it works
 
@@ -18,7 +18,7 @@ descpy launches the real `scrcpy` command-line tool rather than reimplementing i
 ```
 
 - **descpy-api** is the only component that starts scrcpy and adb. It keeps a single list of devices and sessions that every client sees.
-- **The Flutter app** provides the UI. It will also start and supervise the sidecar; for now you start the sidecar by hand. It never starts scrcpy or adb sessions itself.
+- **The Flutter app** provides the UI. A released app also starts and supervises the sidecar; during development you start it by hand. It never starts scrcpy or adb sessions itself.
 - Mirroring is shown in scrcpy's own native window, not inside the app.
 - Binaries are found through a bundled `tools.json` manifest, or on `PATH` during development.
 
@@ -76,12 +76,26 @@ Get-FileHash .\descpy-windows-x64-v0.1.0.zip -Algorithm SHA256
 ```
 
 Extract the entire zip, keeping its DLLs, `data/`, `sidecar/`, and `tools/`
-folders beside `descpy_app.exe`. Start `sidecar\descpy-api.exe` (it listens on
-`http://127.0.0.1:8000` and automatically uses the bundled `tools\tools.json`),
-then run `descpy_app.exe` inside the extracted folder. No Python, `uv`, or
-separate `scrcpy`/`adb` installation is required. Connect an Android device with
-USB debugging enabled to mirror it. Without a running sidecar or ready device,
-the app shows its readiness status.
+folders beside `descpy_app.exe`, and run `descpy_app.exe` inside the extracted
+folder. No Python, `uv`, or separate `scrcpy`/`adb` installation is required.
+Connect an Android device with USB debugging enabled to mirror it.
+
+The app starts its sidecar, `sidecar\descpy-api.exe`, by itself and starts it
+again if it stops. Closing the app also ends the sidecar and all mirror windows.
+Only one app runs at a time: opening it again shows the window that is already
+open.
+
+To look into a problem, open `%LOCALAPPDATA%\descpy\logs\sidecar.log`, or
+`sidecar.previous.log` for the time before the app was last opened. Before you
+share a log, note that it can contain the serial numbers of your devices.
+
+The app's sidecar uses a different port each time. For scripts, start a second one
+on a port of your choice (`8000` by default). It uses the bundled
+`tools\tools.json` too:
+
+```powershell
+.\sidecar\descpy-api.exe --port 8000
+```
 
 ### Cutting a release
 
@@ -114,7 +128,7 @@ version changes to `main`.
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/health` | Reports whether descpy is ready to mirror: `healthy`, plus a user-friendly `reason` and `hint` when it isn't. Always `200`; the technical cause is in the sidecar's log. |
-| `GET` | `/devices` | Lists the attached Android devices with `name`, `serial` and `state` (`ready`, `unauthorized` or `offline`). Responds `503` if adb can't be found or started, `502` if it fails or times out, and `403` to requests from web pages. |
+| `GET` | `/devices` | Lists the attached Android devices with `name`, `serial`, `state` (`ready`, `unauthorized` or `offline`), and `android_version` and `api_level`, which are `null` when unknown. Responds `503` if adb can't be found or started, `502` if it fails or times out, and `403` to requests from web pages. |
 | `GET` | `/devices/events` | Sends the device list as a server-sent event at once and after every change, with a `: ping` comment every 15 s while nothing changes. Errors before the first event are as for `/devices`; a later failure ends the stream, and the client reconnects. |
 | `GET` | `/devices/{serial}/displays` | Lists the active displays of a device (`id` and optional `size`, main screen first). Responds `503` if scrcpy or adb can't be found or started, `502` if listing fails or times out, and `403` to requests from web pages. |
 | `GET` | `/devices/{serial}/apps` | Lists the apps of a device that can be opened, by name, with `name`, `package`, `kind` (`user` or `system`) and `asleep`. Takes a few seconds, 30 at most. Responds `503` if scrcpy or adb can't be found or started, `502` if listing fails or times out, and `403` to requests from web pages. |
@@ -123,6 +137,8 @@ version changes to `main`.
 | `POST` | `/mirror/run` | Runs Mirror on the device with the given `serial` and remembers the resolved settings. Responds `202` without waiting for scrcpy, `422` for invalid fields, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 | `GET` | `/dex/settings` | Returns the last-used typed Dex settings (`resolution`, `on_close`, `audio`, `window_mode`), or defaults on first use. Responds `503` if app data can't be read, and `403` to requests from web pages. |
 | `POST` | `/dex/run` | Runs Dex on the device with the given `serial` and remembers the resolved settings. Responds `202` without waiting for scrcpy, `422` for invalid fields, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
+| `GET` | `/camera/settings` | Returns the last-used typed Camera settings (`facing`, `quality`, `rotation`, `microphone`), or defaults on first use. Responds `503` if app data can't be read, and `403` to requests from web pages. |
+| `POST` | `/camera/run` | Opens a camera of the device with the given `serial` and remembers the resolved settings. Responds `202` once scrcpy has run for 10 s without failing, `409` if the device has an Android version older than 12, `422` for invalid fields, `502` if the device doesn't answer or the camera can't be opened, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 | `POST` | `/apps/run` | Opens the app with the given `package` on the device with the given `serial`, in a window of its own. Responds `202` without waiting for scrcpy, `404` if the device doesn't have the app, `422` for invalid fields, `502` if the device's apps had to be listed first and that failed, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 
 Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).

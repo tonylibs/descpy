@@ -120,17 +120,19 @@ def make_adapter(tmp_path, fake_adb):
 def tools(spawned) -> list[str]:
     """Return what was started: "wait" for the look at the device, or "scrcpy".
 
-    The question for sleeping apps is left out, as it needs no turn.
+    The questions for sleeping apps and for the Android version are left out, as they need
+    no turn.
     """
     return [
         "wait" if args[0][1:] == ["-s", SERIAL, "shell", WAIT_FOR_SERVER] else "scrcpy"
         for args, _kwargs, _process in spawned
-        if args[0][-1] != LIST_SLEEPING
+        if args[0][-1] != LIST_SLEEPING and "getprop" not in args[0]
     ]
 
 
 STARTS = {
     "launch": lambda adapter: adapter.launch(ScrcpyOptions(serial=SERIAL)),
+    "watched launch": lambda adapter: adapter.launch_watched(ScrcpyOptions(serial=SERIAL)),
     "displays": lambda adapter: adapter.list_displays(SERIAL),
     "apps": lambda adapter: adapter.list_apps(SERIAL),
 }
@@ -168,14 +170,16 @@ async def test_a_missing_tool_is_reported_without_waiting(
         ("POST", "/apps/run", {"serial": SERIAL, "package": "com.android.chrome"}),
         ("POST", "/mirror/run", {"serial": SERIAL}),
         ("POST", "/dex/run", {"serial": SERIAL}),
+        ("POST", "/camera/run", {"serial": SERIAL}),
         ("GET", f"/devices/{SERIAL}/displays", None),
         ("GET", f"/devices/{SERIAL}/apps", None),
     ],
 )
 def test_all_requests_share_one_queue(
-    allow_waiting, client, use_manifest, fake_executable, spawned, method, url, body
+    allow_waiting, client, use_manifest, fake_adb, fake_executable, spawned, method, url, body
 ):
-    use_manifest(binary=fake_executable(BOTH_LISTS))
+    adb = fake_adb(androids={SERIAL: {"output": "31\n12"}})
+    use_manifest(binary=fake_executable(BOTH_LISTS), adb=adb)
     client.get(f"/devices/{SERIAL}/apps")
     client.request(method, url, json=body)
     assert tools(spawned) == ["scrcpy", "wait", "scrcpy"]
