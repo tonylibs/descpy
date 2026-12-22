@@ -2,7 +2,7 @@
 
 The Flutter desktop UI for descpy. It talks to the [descpy-api](../descpy-api/README.md) sidecar over HTTP and never starts scrcpy or adb itself.
 
-This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, and runs Mirror or Dex on one of them. Only Windows has been tried so far.
+This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, runs Mirror or Dex on one of them, and opens its apps in windows of their own. Only Windows has been tried so far.
 
 ## Run
 
@@ -31,6 +31,10 @@ The Devices section lists phones by name. A phone that can't be used yet has a h
 Choose Mirror or Dex and its options, then Run. The sidecar remembers the last-used settings for each mode. Run uses the selected phone, or the only ready one. Mirror can show other screens of the phone too, for example one that another app opened: refresh next to Screen loads active displays from the device again.
 
 "Mirror was launched." next to Run means that scrcpy was started for that phone. If no window appears, for example because the phone was unplugged meanwhile, run `scrcpy` in a terminal to see why.
+
+Choose Apps to see the apps of the selected phone, or of the only ready one. Click an app to open it in a window of its own; several can be open at once. The list shows the apps that the user installed at first; choose System or All for the others, or search by name or package. Loading takes a few seconds on the first visit. Later visits show the last list at once and load a new one meanwhile. Use the refresh button after installing an app.
+
+A tile shows a spinner for at least three seconds, because the window needs that long to appear and the sidecar can't tell when it does.
 
 ## Check
 

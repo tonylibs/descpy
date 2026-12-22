@@ -25,6 +25,31 @@ class AppTheme extends StatelessWidget {
     $onIssueContainer: const Color(0xFFFFE3B0),
   };
 
+  // In the order of `$letterTileColors`: the tile, then its letter.
+  static const _lightLetterTiles = [
+    (Color(0xFFCDE9D8), Color(0xFF14532D)),
+    (Color(0xFFD3E3FC), Color(0xFF1E3A8A)),
+    (Color(0xFFE5DDFB), Color(0xFF4C1D95)),
+    (Color(0xFFFADAE6), Color(0xFF831843)),
+    (Color(0xFFFBE4BF), Color(0xFF78350F)),
+    (Color(0xFFC8EAED), Color(0xFF134E4A)),
+  ];
+  static const _darkLetterTiles = [
+    (Color(0xFF1F4A35), Color(0xFFBFEFD3)),
+    (Color(0xFF22407A), Color(0xFFD3E2FF)),
+    (Color(0xFF46307E), Color(0xFFE6DCFF)),
+    (Color(0xFF6B2447), Color(0xFFFFD7E6)),
+    (Color(0xFF63400F), Color(0xFFFFE3B5)),
+    (Color(0xFF17494D), Color(0xFFC4EEF1)),
+  ];
+
+  static Map<ColorToken, Color> _letterTiles(List<(Color, Color)> values) => {
+    for (final (index, token) in $letterTileColors.indexed) ...{
+      token.tile: values[index].$1,
+      token.letter: values[index].$2,
+    },
+  };
+
   static ThemeData materialTheme(Brightness brightness) => ThemeData(
     colorScheme: ColorScheme.fromSeed(
       seedColor: _seedColor,
@@ -53,8 +78,14 @@ class AppTheme extends StatelessWidget {
         $tooltip: colors.inverseSurface,
         $onTooltip: colors.onInverseSurface,
         ...switch (theme.brightness) {
-          Brightness.light => _lightStatusColors,
-          Brightness.dark => _darkStatusColors,
+          Brightness.light => {
+            ..._lightStatusColors,
+            ..._letterTiles(_lightLetterTiles),
+          },
+          Brightness.dark => {
+            ..._darkStatusColors,
+            ..._letterTiles(_darkLetterTiles),
+          },
         },
       },
       textStyles: {

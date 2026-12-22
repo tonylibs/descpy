@@ -9,10 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mix/mix.dart';
 
-/// The app frame: shows readiness around [child], or instead of it when the
+/// The app frame: shows readiness above [slivers], or instead of it when the
 /// service is down.
 class HealthShell extends ConsumerWidget {
-  const HealthShell({required this.child, super.key});
+  const HealthShell({required this.slivers, super.key});
 
   static const _narrowWidth = 480.0;
 
@@ -22,7 +22,8 @@ class HealthShell extends ConsumerWidget {
     hint: "Try again. If that doesn't help, restart descpy.",
   );
 
-  final Widget child;
+  /// The page. Slivers, so that a long list builds only what is visible.
+  final List<Widget> slivers;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,7 +57,7 @@ class HealthShell extends ConsumerWidget {
                     hasScrollBody: false,
                     child: ServiceDownView(),
                   )
-                : SliverToBoxAdapter(child: _page(problem)),
+                : _page(problem),
           ),
         ],
       ),
@@ -76,14 +77,14 @@ class HealthShell extends ConsumerWidget {
   }
 
   Widget _page(Unhealthy? problem) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (problem != null) ...[
-          HealthBanner(problem),
-          const SizedBox(height: 24),
-        ],
-        child,
+    return SliverMainAxisGroup(
+      slivers: [
+        if (problem != null)
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 24),
+            sliver: SliverToBoxAdapter(child: HealthBanner(problem)),
+          ),
+        ...slivers,
       ],
     );
   }

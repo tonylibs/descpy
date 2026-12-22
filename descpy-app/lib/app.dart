@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
 import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
+import 'package:descpy_app/features/apps/apps_section.dart';
 import 'package:descpy_app/features/devices/devices_section.dart';
 import 'package:descpy_app/features/dex/dex_options_section.dart';
 import 'package:descpy_app/features/dex/dex_run_section.dart';
@@ -14,10 +17,11 @@ import 'package:material_ui/material_ui.dart'
     show Brightness, Icons, MaterialApp;
 import 'package:mix/mix.dart';
 
-/// The two built-in modes of descpy.
+/// The built-in modes of descpy.
 enum AppMode {
   mirror('Mirror', 'Show and control a screen of your phone.'),
-  dex('Dex', 'Use your phone as a desktop, on a new screen.');
+  dex('Dex', 'Use your phone as a desktop, on a new screen.'),
+  apps('Apps', 'Open apps of your phone, each in its own window.');
 
   const AppMode(this.title, this.description);
 
@@ -49,27 +53,37 @@ class DescpyApp extends StatelessWidget {
       // Above the Navigator, so that dialogs and menus get the tokens too.
       builder: (context, navigator) => AppTheme(child: navigator!),
       // Joined here, because features must not import each other.
-      home: const HealthShell(child: _HomeBody()),
+      home: const HealthShell(slivers: [_HomeBody()]),
     );
   }
 }
 
+/// The page as a sliver, because the apps can be many.
 class _HomeBody extends ConsumerWidget {
   const _HomeBody();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(appModeProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 24,
-      children: [
-        _ModeSection(mode: mode),
-        const DevicesSection(),
-        switch (mode) {
-          AppMode.mirror => const MirrorRunSection(),
-          AppMode.dex => const DexRunSection(),
-        },
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 24,
+            children: [
+              _ModeSection(mode: mode),
+              const DevicesSection(),
+              switch (mode) {
+                AppMode.mirror => const MirrorRunSection(),
+                AppMode.dex => const DexRunSection(),
+                // Comes below, as a sliver of its own.
+                AppMode.apps => const SizedBox.shrink(),
+              },
+            ],
+          ),
+        ),
+        if (mode == AppMode.apps) const AppsSection(),
       ],
     );
   }
@@ -94,10 +108,14 @@ class _ModeSection extends ConsumerWidget {
             selected: mode,
             onSelect: ref.read(appModeProvider.notifier).select,
           ),
-          const SizedBox(height: 16),
-          switch (mode) {
-            AppMode.mirror => const MirrorOptionsSection(),
-            AppMode.dex => const DexOptionsSection(),
+          ...switch (mode) {
+            AppMode.mirror => const [
+              SizedBox(height: 16),
+              MirrorOptionsSection(),
+            ],
+            AppMode.dex => const [SizedBox(height: 16), DexOptionsSection()],
+            // Apps open with fixed settings.
+            AppMode.apps => const <Widget>[],
           },
         ],
       ),
@@ -105,11 +123,26 @@ class _ModeSection extends ConsumerWidget {
   }
 }
 
+/// As many equal columns as fit without leaving one card alone in the last row.
+@visibleForTesting
+int cardColumns({
+  required int count,
+  required double width,
+  required double minCardWidth,
+  required double spacing,
+}) {
+  final fitting = (width + spacing) ~/ (minCardWidth + spacing);
+  for (var columns = min(count, fitting); columns > 1; columns--) {
+    if (count % columns != 1) return columns;
+  }
+  return 1;
+}
+
 class _ModeCards extends StatelessWidget {
   const _ModeCards({required this.selected, required this.onSelect});
 
   static const _spacing = 8.0;
-  static const _minCardWidth = 260.0;
+  static const _minCardWidth = 220.0;
 
   final AppMode selected;
   final ValueChanged<AppMode> onSelect;
@@ -120,7 +153,12 @@ class _ModeCards extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final fitsTwo = width >= 2 * _minCardWidth * scale + _spacing;
+        final columns = cardColumns(
+          count: AppMode.values.length,
+          width: width,
+          minCardWidth: _minCardWidth * scale,
+          spacing: _spacing,
+        );
         return Wrap(
           spacing: _spacing,
           runSpacing: _spacing,
@@ -128,7 +166,7 @@ class _ModeCards extends StatelessWidget {
             for (final mode in AppMode.values)
               SizedBox(
                 key: ValueKey(mode),
-                width: fitsTwo ? (width - _spacing) / 2 : width,
+                width: (width - (columns - 1) * _spacing) / columns,
                 child: SelectableRow(
                   isSelected: mode == selected,
                   onSelect: () => onSelect(mode),

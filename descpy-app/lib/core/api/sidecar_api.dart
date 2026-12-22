@@ -1,4 +1,5 @@
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/api/device_app.dart';
 import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
@@ -18,6 +19,12 @@ abstract interface class SidecarApi {
 
   /// The active displays of one device, main screen first.
   Future<List<DeviceDisplay>> fetchDeviceDisplays(String serial);
+
+  /// The apps of one device that can be opened, by name. This can take long.
+  Future<List<DeviceApp>> fetchDeviceApps(String serial);
+
+  /// Opens an app of [serial] in a window of its own. Completes once started.
+  Future<void> runApp({required String serial, required String package});
 
   /// The last-used Mirror settings, or defaults on first use. Contacts no device.
   Future<MirrorSettings> fetchMirrorSettings();

@@ -2,6 +2,7 @@ import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/core/ui/app_icon_button.dart';
+import 'package:descpy_app/core/ui/message_box.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/devices/device_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,20 +65,20 @@ class DevicesSection extends ConsumerWidget {
     final health = ref.watch(healthProvider);
     final isFirstCheck = !health.hasValue && !health.hasError;
     return isFirstCheck
-        ? const _Message('Looking for devices…')
-        : const _Message('Devices appear here once descpy is ready.');
+        ? const MessageBox('Looking for devices…')
+        : const MessageBox('Devices appear here once descpy is ready.');
   }
 
   Widget _body(WidgetRef ref, AsyncValue<DeviceList> devices) {
     return switch (devices) {
       // Comes first: a failed load still carries the previous list.
-      AsyncValue(hasError: true) => const _Message(
+      AsyncValue(hasError: true) => const MessageBox(
         "Couldn't load devices. Refresh to try again.",
       ),
       AsyncValue(value: DeviceList(:final devices)) when devices.isEmpty =>
-        const _Message('Plug in an Android phone with USB debugging on'),
+        const MessageBox('Plug in an Android phone with USB debugging on'),
       AsyncValue(value: DeviceList(:final devices)) => _list(ref, devices),
-      _ => const _Message('Looking for devices…'),
+      _ => const MessageBox('Looking for devices…'),
     };
   }
 
@@ -113,34 +114,6 @@ class _ReconnectingHint extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: StyledText('Reconnecting…', style: _style),
-    );
-  }
-}
-
-/// A text in place of the list, announced to screen readers when it changes.
-class _Message extends StatelessWidget {
-  const _Message(this.text);
-
-  static final _boxStyle = BoxStyler()
-      .width(double.infinity)
-      .padding(.symmetric(horizontal: $spaceMedium(), vertical: 32))
-      .borderRadius(.circular(12))
-      .border(.all(.color($softOutline())));
-  static final _textStyle = TextStyler()
-      .style($bodyText.mix())
-      .color($textMuted())
-      .textAlign(.center);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Box(
-      style: _boxStyle,
-      child: Semantics(
-        liveRegion: true,
-        child: StyledText(text, style: _textStyle),
-      ),
     );
   }
 }
