@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller --onedir spec for the descpy-api Windows sidecar (ADR-0008)."""
+"""PyInstaller --onedir spec for the descpy-api Windows sidecar (ADR-0011)."""
 
 from pathlib import Path
 

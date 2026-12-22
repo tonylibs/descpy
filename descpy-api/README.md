@@ -101,7 +101,7 @@ and Wi-Fi appears twice, with two serials.
 The first request starts adb's background server if it isn't running, which
 takes about two seconds. If adb can't be found or started, the response is
 `503`; if it fails or takes more than five seconds, `502`. Requests from web
-pages get `403`, as for the mirror endpoint below.
+pages get `403`, as for running a feature below.
 
 ## Follow device changes
 
@@ -131,27 +131,56 @@ streams too ([ADR-0005](../docs/adr/0005-push-sidecar-events-over-server-sent-ev
 Both endpoints list devices by serial, so a device keeps its place when its name
 or state changes.
 
-## Open a mirror (temporary)
+## Run Mirror or Dex
 
-`POST /poc/mirror` starts scrcpy with fixed options and returns `202` without
-waiting for it. `202` means that scrcpy was started, not that a device is being
-mirrored. If scrcpy or adb can't be found or started, it returns `503`. Requests
-from web pages of another origin, or for a host other than `127.0.0.1` or
-`localhost`, get `403`. A sessions API will replace this endpoint.
+Mirror and Dex are dedicated built-in features with typed settings and endpoints
+([ADR-0009](../docs/adr/0009-model-mirror-and-dex-as-dedicated-features.md)). Mirror shows
+and controls a screen of the phone. Dex opens a new virtual display on the phone and shows
+it in a window, like a desktop.
 
-```sh
-curl -X POST http://127.0.0.1:8000/poc/mirror
-```
-
-To choose the device, send its serial from `GET /devices`. Without one, scrcpy
-picks the device, and opens nothing when several are attached.
+Read the last-used settings (or defaults on first use; neither contacts a device):
 
 ```sh
-curl -X POST http://127.0.0.1:8000/poc/mirror -H "Content-Type: application/json" -d '{"serial":"R5CT1234"}'
+curl http://127.0.0.1:8000/mirror/settings
+# {"display_id":0,"quality":"balanced","audio":true,"phone_screen":"on","window_mode":"normal"}
+
+curl http://127.0.0.1:8000/dex/settings
+# {"resolution":"1920x1080","on_close":"move","audio":true,"window_mode":"normal"}
 ```
+
+Run Mirror or Dex on a device with the `serial` from `GET /devices`. Any omitted setting
+uses its default:
+
+```sh
+curl -X POST http://127.0.0.1:8000/mirror/run -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","quality":"low","audio":false}'
+
+curl -X POST http://127.0.0.1:8000/dex/run -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","resolution":"1280x720","audio":false}'
+```
+
+The response is `202` without waiting for scrcpy, so it means that scrcpy was started, not
+that a window is open. The resolved settings are then saved in SQLite and returned by the
+matching `/settings` endpoint from then on.
+
+To pick a display for Mirror, list the device's active displays (this contacts the device
+and takes a few seconds):
+
+```sh
+curl http://127.0.0.1:8000/devices/R5CT1234/displays
+# {"displays":[{"id":0,"size":"1080x2340"},{"id":2,"size":"1280x720"}]}
+```
+
+| Status | Cause |
+|---|---|
+| `403` | A web page of another origin, or a host other than `127.0.0.1` or `localhost` |
+| `422` | Unknown field, invalid setting value, or invalid/missing serial |
+| `502` | Listing displays failed or took more than eight seconds |
+| `503` | scrcpy or adb can't be found or started, or the app data can't be read |
 
 scrcpy is started with the sidecar's adb, because two adb versions would keep
-stopping each other's server.
+stopping each other's server. See [ARCHITECTURE.md](ARCHITECTURE.md#built-in-features-mirror-and-dex)
+for how Mirror and Dex are structured.
 
 ## Build scrcpy commands from Python
 
@@ -213,7 +242,8 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
-executed. The temporary mirror route accepts only a device serial.
+executed. Over HTTP, clients can only send the typed settings accepted by
+`/mirror/run` and `/dex/run`.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.
@@ -234,7 +264,7 @@ holds the resolved flag and mode of every field.
 Release builds freeze `descpy-api` into a standalone PyInstaller `--onedir`
 bundle (`dist/descpy-api/descpy-api.exe` + `_internal/`, including Alembic
 migrations) using the optional `packaging` dependency group
-([ADR-0008](../docs/adr/0008-freeze-sidecar-with-pyinstaller-onedir.md)):
+([ADR-0011](../docs/adr/0011-freeze-sidecar-with-pyinstaller-onedir.md)):
 
 ```sh
 uv sync --frozen --group packaging

@@ -1,7 +1,9 @@
 import 'package:descpy_app/app.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
+import 'package:descpy_app/features/devices/devices_section.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,7 +57,12 @@ bool isButtonEnabled(WidgetTester tester, String label) {
 /// screen reader would find it.
 bool isRefreshEnabled(WidgetTester tester) {
   final data = tester
-      .getSemantics(find.byIcon(Icons.refresh))
+      .getSemantics(
+        find.descendant(
+          of: find.byType(DevicesSection),
+          matching: find.byIcon(Icons.refresh),
+        ),
+      )
       .getSemanticsData();
   expect(data.tooltip, 'Refresh devices');
   expect(data.flagsCollection.isButton, isTrue, reason: 'Refresh is a button');
@@ -64,7 +71,24 @@ bool isRefreshEnabled(WidgetTester tester) {
   return canPress;
 }
 
-Future<void> tapRefresh(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Refresh devices'));
+Future<void> tapRefresh(WidgetTester tester) =>
+    scrollAndTap(tester, find.byTooltip('Refresh devices'));
+
+/// Scrolls to [finder] as a user would, then clicks it.
+Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Presses Tab until the control with this text has the keyboard focus.
+Future<void> tabTo(WidgetTester tester, String text) async {
+  for (var i = 0; i < 30; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final data = tester.getSemantics(find.text(text)).getSemanticsData();
+    if (data.flagsCollection.isFocused.toBoolOrNull() ?? false) return;
+  }
+  fail('Tab never reached "$text"');
 }

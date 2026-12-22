@@ -10,37 +10,21 @@ class DeviceTile extends StatelessWidget {
     required this.device,
     required this.isSelected,
     required this.onSelect,
-    this.action,
     super.key,
   });
 
   static const _dotSize = 10.0;
-  static const _infoWidth = 420.0;
 
   final Device device;
   final bool isSelected;
   final VoidCallback onSelect;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     return SelectableRow(
       isSelected: isSelected,
       onSelect: device.isReady ? onSelect : null,
-      // Wraps so that the action moves below the name in a narrow window.
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 16,
-        runSpacing: 12,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _infoWidth),
-            child: _info(),
-          ),
-          ?action,
-        ],
-      ),
+      child: _info(),
     );
   }
 
@@ -78,7 +62,7 @@ class DeviceTile extends StatelessWidget {
     );
   }
 
-  /// Sighted users also get the state from the hint and the missing action.
+  /// Sighted users also get the state from the hint.
   Widget _stateDot() {
     final (label, color) = switch (device.state) {
       DeviceState.ready => ('Ready', $ready),

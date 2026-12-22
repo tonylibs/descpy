@@ -1,4 +1,5 @@
 import asyncio
+import os
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,22 @@ def test_real_adb_on_path_lists_devices(client, use_settings):
         assert device["name"]
         assert device["serial"]
         assert device["state"] in {"ready", "unauthorized", "offline"}
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(shutil.which("scrcpy") is None, reason="scrcpy is not on PATH")
+@pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
+def test_real_scrcpy_on_path_lists_the_screens_of_a_device(client, use_settings):
+    """Opens no window. `DESCPY_TEST_SERIAL` names the device that may be used."""
+    serial = os.environ.get("DESCPY_TEST_SERIAL")
+    if not serial:
+        pytest.skip("DESCPY_TEST_SERIAL is not set")
+    use_settings(Settings(tools_manifest=None))
+    response = client.get(f"/devices/{serial}/displays")
+    assert response.status_code == 200
+    displays = response.json()["displays"]
+    assert displays[0]["id"] == 0
+    assert displays[0]["size"]
 
 
 @pytest.mark.integration

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
@@ -144,15 +145,39 @@ class SelectedSerialNotifier extends Notifier<String?> {
   }
 }
 
-/// The chosen device while it is attached and ready, otherwise null.
-final selectedDeviceProvider = Provider.autoDispose<Device?>((ref) {
-  final serial = ref.watch(selectedSerialProvider);
+/// The attached devices that are ready; none while they can't be loaded.
+final readyDevicesProvider = Provider.autoDispose<List<Device>>((ref) {
   final devices = switch (ref.watch(devicesProvider)) {
     // Comes first: a failed load still carries the previous list.
     AsyncValue(hasError: true) => const <Device>[],
     AsyncValue(:final value) => value?.devices ?? const <Device>[],
   };
-  return devices
-      .where((device) => device.isReady && device.serial == serial)
+  return [...devices.where((device) => device.isReady)];
+});
+
+/// The chosen device while it is attached and ready, otherwise null.
+final selectedDeviceProvider = Provider.autoDispose<Device?>((ref) {
+  final serial = ref.watch(selectedSerialProvider);
+  return ref
+      .watch(readyDevicesProvider)
+      .where((device) => device.serial == serial)
       .firstOrNull;
 });
+
+/// The device to run something on: the chosen one, or the only ready one.
+final targetDeviceProvider = Provider.autoDispose<Device?>(
+  (ref) =>
+      ref.watch(selectedDeviceProvider) ??
+      ref.watch(readyDevicesProvider).singleOrNull,
+);
+
+/// Active displays of one device. Invalidate to ask the device again.
+final deviceDisplaysProvider = FutureProvider.autoDispose
+    .family<List<DeviceDisplay>, String>((ref, serial) async {
+      try {
+        return await ref.watch(sidecarApiProvider).fetchDeviceDisplays(serial);
+      } on SidecarException {
+        if (ref.mounted) ref.invalidate(healthProvider);
+        rethrow;
+      }
+    });
