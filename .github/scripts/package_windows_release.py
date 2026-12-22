@@ -19,7 +19,15 @@ import zipfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-REQUIRED_FLUTTER_FILES = ("descpy_app.exe", "flutter_windows.dll")
+REQUIRED_FLUTTER_FILES = (
+    "descpy_app.exe",
+    "flutter_windows.dll",
+    # Installed by descpy-app/windows/CMakeLists.txt. The smoke test can't notice that they
+    # are missing: the computers that build a release have them in System32.
+    "msvcp140.dll",
+    "vcruntime140.dll",
+    "vcruntime140_1.dll",
+)
 REQUIRED_FLUTTER_DIRS = ("data",)
 REQUIRED_SCRCPY_FILES = ("scrcpy.exe", "adb.exe", "scrcpy-server", "LICENSE.txt")
 
@@ -132,7 +140,9 @@ def stage_third_party_notices(scrcpy_dir: Path, notices_dir: Path, scrcpy_versio
         "2. Python runtime and Python packages (sidecar/_internal/)\n"
         "   - Bundled with PyInstaller to run descpy-api without a system Python install.\n\n"
         "3. Flutter Windows engine runtime (flutter_windows.dll, data/)\n"
-        "   - License: BSD 3-Clause (https://github.com/flutter/flutter)\n"
+        "   - License: BSD 3-Clause (https://github.com/flutter/flutter)\n\n"
+        "4. Microsoft Visual C++ runtime (msvcp140*.dll, vcruntime140*.dll, concrt140.dll)\n"
+        "   - Redistributed under the Microsoft Visual Studio license terms.\n"
     )
     (notices_dir / "NOTICE.txt").write_text(notice_text, encoding="utf-8", newline="\n")
 
