@@ -4,6 +4,7 @@ import json
 import os
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -134,13 +135,17 @@ def free_port():
 
 
 class Server:
-    def __init__(self, process, url, folder):
+    def __init__(self, process, url, port, folder):
         self.process = process
         self.url = url
+        self.port = port
         self.folder = folder
 
     def stop(self):
         (self.folder / "stop").touch()
+
+    def fail_socket_shutdown(self):
+        (self.folder / "fail_socket_shutdown").touch()
 
 
 @pytest.fixture
@@ -169,7 +174,7 @@ def server(tmp_path, fake_adb, fake_tracker):
 
     try:
         assert wait_until(answers, STARTUP_SECONDS), "the sidecar did not start"
-        yield Server(process, url, tmp_path), tracker
+        yield Server(process, url, port, tmp_path), tracker
     finally:
         process.kill()
         process.wait()
@@ -213,3 +218,38 @@ def test_server_stops_with_a_stream_open(server):
     server.process.wait(timeout=STOP_SECONDS * 3)
     assert time.monotonic() - start < STOP_SECONDS
     assert not is_running(tracker.pid)
+
+
+def connect(server):
+    """Return a connection that the server answered on, so that it knows about it."""
+    deadline = time.monotonic() + STARTUP_SECONDS
+    while time.monotonic() < deadline:
+        connection = socket.socket(socket.AF_INET6)
+        connection.settimeout(1)
+        try:
+            connection.connect((SERVER_HOST, server.port))
+            connection.sendall(b"GET /openapi.json HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
+            if connection.recv(4096).startswith(b"HTTP/1.1 200"):
+                return connection
+        except OSError:
+            pass
+        connection.close()
+    raise AssertionError("the sidecar did not answer")
+
+
+def reset(connection):
+    """Close a connection with a reset, as when a client crashes."""
+    linger_on, no_seconds = 1, 0
+    # Windows declares the two fields of `struct linger` as shorts, other systems as ints.
+    linger = struct.pack("hh" if sys.platform == "win32" else "ii", linger_on, no_seconds)
+    connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, linger)
+    connection.close()
+
+
+def test_server_stops_after_a_client_reset_its_connection(server):
+    server, _ = server
+    connection = connect(server)
+    server.fail_socket_shutdown()
+    reset(connection)
+    server.stop()
+    server.process.wait(timeout=STOP_SECONDS)

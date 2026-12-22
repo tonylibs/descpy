@@ -13,6 +13,10 @@ from descpy_api.main import app
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
+# After a client resets its connection, uvicorn's default loop on Windows can lose track of
+# the closed connection and never stop (python/cpython#160429). No Python 3.13 release fixes
+# this. `fastapi dev` with reload already uses the selector loop, which is not affected.
+EVENT_LOOP = "asyncio:SelectorEventLoop" if sys.platform == "win32" else "auto"
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -48,7 +52,7 @@ def configure_frozen_tools_manifest() -> Path | None:
 def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     configure_frozen_tools_manifest()
-    uvicorn.run(app, host=args.host, port=args.port, reload=False)
+    uvicorn.run(app, host=args.host, port=args.port, reload=False, loop=EVENT_LOOP)
 
 
 if __name__ == "__main__":

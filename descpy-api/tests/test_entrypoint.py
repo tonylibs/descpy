@@ -1,8 +1,10 @@
+import asyncio
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+import uvicorn
 
 from descpy_api import entrypoint
 
@@ -113,7 +115,20 @@ def test_main_runs_uvicorn_without_reload(monkeypatch):
 
     entrypoint.main(["--host", "127.0.0.1", "--port", "8123"])
 
-    run.assert_called_once_with(entrypoint.app, host="127.0.0.1", port=8123, reload=False)
+    run.assert_called_once_with(
+        entrypoint.app, host="127.0.0.1", port=8123, reload=False, loop=entrypoint.EVENT_LOOP
+    )
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows has the proactor loop")
+@pytest.mark.parametrize("options", [{"loop": entrypoint.EVENT_LOOP}, {"reload": True}])
+def test_no_proactor_loop_for_the_sidecar_or_fastapi_dev(options):
+    # `fastapi dev` can't choose a loop, so uvicorn's choice for `reload` has to be right.
+    loop = uvicorn.Config(entrypoint.app, **options).get_loop_factory()()
+    try:
+        assert isinstance(loop, asyncio.SelectorEventLoop)
+    finally:
+        loop.close()
 
 
 def test_main_configures_frozen_manifest_before_serving(monkeypatch, tmp_path):
@@ -135,7 +150,7 @@ def test_main_configures_frozen_manifest_before_serving(monkeypatch, tmp_path):
 
     seen_manifest = None
 
-    def fake_run(app_obj, *, host, port, reload):
+    def fake_run(app_obj, *, host, port, reload, loop):
         nonlocal seen_manifest
         seen_manifest = get_settings().tools_manifest
         assert app_obj is entrypoint.app
