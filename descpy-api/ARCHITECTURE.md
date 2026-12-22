@@ -21,6 +21,11 @@ or `sqlite3`.
 - `infrastructure/core/process_runner.py` starts every process. `ProcessRunner` finds
   binaries, runs short commands, launches detached processes and follows the output of
   long-running ones. Arguments, timeouts and parsing belong in the adapter of the tool.
+- `infrastructure/scrcpy/start_queue.py` lets scrcpy start on a device only when the start
+  before it is over. They share a file on the device, and the second of two quick starts can
+  fail without it, after the API has answered `202`. `ScrcpyAdapter` waits for its turn
+  before each listing and launch, and `api/deps.py` holds the one queue of the process.
+  Tests don't wait (`start_at_once` in `conftest.py`), except for those of the queue.
 - Importing or composing the app starts no process and touches no storage
   (`tests/test_composition.py`).
 
@@ -64,6 +69,25 @@ superseding ADR-0008):
   structured `Profiler` output against `ScrcpyOptions`. Adding a new setting updates the
   domain dataclass, Pydantic schemas, ORM model + Alembic migration, and the matching
   Flutter module.
+
+## Apps
+
+Any app of a device can be opened in a window of its own (`GET /devices/{serial}/apps` and
+`POST /apps/run` in `api/routers/apps.py`):
+
+- **Listing**: `ScrcpyAdapter.list_apps` runs `scrcpy --list-apps`, and `parse_apps` reads
+  its output app by app, not by columns: a long name moves the package to the next line. The
+  limit is 30 seconds, and the Flutter client waits 35.
+- **Known packages**: `RunApp` only starts an app that the device has. `ListApps` puts the
+  packages of each list into the `KnownApps` port, and `RunApp` lists again only for a
+  package that isn't there. `InMemoryKnownApps` keeps them per serial until the sidecar
+  stops. `api/deps.py` holds one for the process, and tests get a fresh one from
+  `conftest.py`.
+- **Default template**: `DEFAULT_TEMPLATE` in `domain/templates/entities.py` is a `Profiler`
+  defined in code. `app_options` adds the package with `StartAppDecorator` around
+  `build_options_compiler()`, so a `Profiler` names no app, as it names no serial.
+- **Package names** must match `PACKAGE_PATTERN`: `--start-app` gives a leading `+` or `?`
+  a meaning of its own.
 
 ## Grouped scrcpy Profiler
 
@@ -136,4 +160,5 @@ sidecar itself doesn't use it.
 
 ## Reserved places
 
-Templates, sessions and events have empty packages in each layer and empty routers.
+Sessions and events have empty packages in each layer and empty routers. So do templates,
+except for the built-in one in `domain/templates/entities.py`.

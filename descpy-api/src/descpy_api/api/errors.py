@@ -4,7 +4,12 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from descpy_api.domain.errors import StorageError, ToolExecutionError, ToolUnavailableError
+from descpy_api.domain.errors import (
+    AppNotFoundError,
+    StorageError,
+    ToolExecutionError,
+    ToolUnavailableError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +21,7 @@ class ToolErrorResponse(BaseModel):
 _STATUS_BY_ERROR: dict[type[Exception], int] = {
     ToolUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
     ToolExecutionError: status.HTTP_502_BAD_GATEWAY,
+    AppNotFoundError: status.HTTP_404_NOT_FOUND,
 }
 
 

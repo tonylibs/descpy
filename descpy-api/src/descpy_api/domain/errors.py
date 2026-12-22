@@ -12,3 +12,7 @@ class ToolExecutionError(ToolError):
 
 class StorageError(Exception):
     """Stored data cannot be opened, upgraded, read or written."""
+
+
+class AppNotFoundError(Exception):
+    """The device doesn't have the app that should be opened."""

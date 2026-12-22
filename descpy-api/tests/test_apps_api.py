@@ -1,0 +1,227 @@
+"""HTTP API tests for `GET /devices/{serial}/apps` and `POST /apps/run`."""
+
+import time
+from urllib.parse import quote
+
+import pytest
+from web_pages import WEB_PAGE_HEADERS
+
+SERIAL = "1A2B3C4D"
+OTHER_SERIAL = "5E6F7A8B"
+RUN_URL = "/apps/run"
+CHROME = "com.android.chrome"
+ZALO = "com.zing.zalo"
+APPS_OUTPUT = f"""\
+[server] INFO: Processing Android apps... (this may take some time)
+[server] INFO: List of apps:
+ - Zalo                           {ZALO}
+ * Chrome                         {CHROME}
+"""
+EMPTY_OUTPUT = "[server] INFO: List of apps:"
+
+
+def apps_url(serial: str = SERIAL) -> str:
+    return f"/devices/{quote(serial, safe='')}/apps"
+
+
+def list_args(serial: str = SERIAL) -> str:
+    return f"--list-apps --serial={serial}"
+
+
+@pytest.fixture
+def use_scrcpy(use_manifest, fake_executable):
+    """Use a scrcpy with the given app list per serial, which runs for a while otherwise."""
+
+    def apply(lists: dict[str, str] | None = None) -> None:
+        lists = {SERIAL: APPS_OUTPUT} if lists is None else lists
+        replies = {list_args(serial): {"output": output} for serial, output in lists.items()}
+        # An unexpected listing fails; opening an app doesn't look at the output.
+        use_manifest(binary=fake_executable("unexpected", replies=replies))
+
+    return apply
+
+
+def calls(spawned) -> list[list[str]]:
+    return [sorted(args[0][1:]) for args, _kwargs, _process in spawned]
+
+
+def opened(serial: str, package: str) -> list[str]:
+    return [
+        "--display-ime-policy=fallback",
+        "--new-display",
+        f"--serial={serial}",
+        f"--start-app={package}",
+    ]
+
+
+# GET /devices/{serial}/apps
+
+
+def test_lists_apps_by_name(client, use_scrcpy, spawned):
+    use_scrcpy()
+    response = client.get(apps_url())
+    assert response.status_code == 200
+    assert response.json() == {
+        "apps": [
+            {"name": "Chrome", "package": CHROME, "kind": "system"},
+            {"name": "Zalo", "package": ZALO, "kind": "user"},
+        ]
+    }
+    assert calls(spawned) == [["--list-apps", f"--serial={SERIAL}"]]
+
+
+def test_lists_no_apps(client, use_scrcpy):
+    use_scrcpy({SERIAL: EMPTY_OUTPUT})
+    response = client.get(apps_url())
+    assert response.status_code == 200
+    assert response.json() == {"apps": []}
+
+
+@pytest.mark.parametrize("serial", ["192.168.1.2:5555", "adb-X (2)._adb-tls-connect._tcp"])
+def test_passes_an_odd_serial_as_one_argument(client, use_scrcpy, spawned, serial):
+    use_scrcpy({})
+    client.get(apps_url(serial))
+    assert calls(spawned) == [["--list-apps", f"--serial={serial}"]]
+
+
+@pytest.mark.parametrize("exit_code", [0, 1], ids=["no-list", "failed"])
+def test_a_failed_listing_returns_502_without_tool_output(
+    client, use_manifest, fake_executable, exit_code
+):
+    use_manifest(binary=fake_executable("ERROR: private stack trace", exit_code=exit_code))
+    response = client.get(apps_url())
+    assert response.status_code == 502
+    assert response.json()["detail"]
+    assert "private" not in response.text
+
+
+# POST /apps/run
+
+
+def test_opens_a_listed_app_without_waiting(client, use_manifest, fake_executable, spawned):
+    replies = {list_args(): {"output": APPS_OUTPUT}}
+    use_manifest(binary=fake_executable(sleep=True, replies=replies))
+    client.get(apps_url())
+    spawned_before = len(spawned)
+    started = time.monotonic()
+
+    response = client.post(RUN_URL, json={"serial": SERIAL, "package": CHROME})
+
+    assert response.status_code == 202
+    assert response.content == b""
+    assert time.monotonic() - started < 1.5
+    assert calls(spawned)[spawned_before:] == [opened(SERIAL, CHROME)]
+
+
+def test_opens_two_apps_at_once(client, use_manifest, fake_executable, spawned):
+    replies = {list_args(): {"output": APPS_OUTPUT}}
+    use_manifest(binary=fake_executable(sleep=True, replies=replies))
+    for package in (CHROME, ZALO):
+        body = {"serial": SERIAL, "package": package}
+        assert client.post(RUN_URL, json=body).status_code == 202
+    # The apps are listed only for the first one, and both keep running.
+    assert calls(spawned)[1:] == [opened(SERIAL, CHROME), opened(SERIAL, ZALO)]
+    assert [process.poll() for _args, _kwargs, process in spawned[1:]] == [None, None]
+
+
+def test_opens_an_app_that_was_installed_after_the_last_list(client, use_scrcpy, spawned):
+    use_scrcpy({SERIAL: EMPTY_OUTPUT})
+    client.get(apps_url())
+    use_scrcpy()
+    assert client.post(RUN_URL, json={"serial": SERIAL, "package": ZALO}).status_code == 202
+    assert calls(spawned)[-1] == opened(SERIAL, ZALO)
+
+
+def test_refuses_an_app_that_the_device_does_not_have(client, use_scrcpy, spawned):
+    use_scrcpy({SERIAL: EMPTY_OUTPUT, OTHER_SERIAL: APPS_OUTPUT})
+    client.get(apps_url(OTHER_SERIAL))
+    response = client.post(RUN_URL, json={"serial": SERIAL, "package": CHROME})
+    assert response.status_code == 404
+    assert response.json() == {"detail": "the device has no such app"}
+    assert all("--list-apps" in call for call in calls(spawned))
+
+
+def test_opens_nothing_when_the_apps_cannot_be_listed(
+    client, use_manifest, fake_executable, spawned
+):
+    use_manifest(binary=fake_executable("private output", exit_code=1))
+    response = client.post(RUN_URL, json={"serial": SERIAL, "package": CHROME})
+    assert response.status_code == 502
+    assert "private" not in response.text
+    assert calls(spawned) == [["--list-apps", f"--serial={SERIAL}"]]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        pytest.param(None, id="no-body"),
+        pytest.param({"serial": SERIAL}, id="no-package"),
+        pytest.param({"package": CHROME}, id="no-serial"),
+        pytest.param({"serial": "", "package": CHROME}, id="empty-serial"),
+        pytest.param({"serial": "1A\x002B", "package": CHROME}, id="nul-serial"),
+        pytest.param({"serial": SERIAL, "package": ""}, id="empty-package"),
+        pytest.param({"serial": SERIAL, "package": 5}, id="number"),
+        pytest.param({"serial": SERIAL, "package": f"+{CHROME}"}, id="stop-first"),
+        pytest.param({"serial": SERIAL, "package": "?chrome"}, id="search-by-name"),
+        pytest.param({"serial": SERIAL, "package": "--record=x.mp4"}, id="flag"),
+        pytest.param({"serial": SERIAL, "package": f"{CHROME}\n"}, id="line-break"),
+        pytest.param({"serial": SERIAL, "package": f"{CHROME};reboot"}, id="shell"),
+        pytest.param({"serial": SERIAL, "package": "a" * 256}, id="too-long"),
+        pytest.param({"serial": SERIAL, "package": CHROME, "new_display": "1x1"}, id="extra"),
+    ],
+)
+def test_run_rejects_invalid_bodies(client, use_scrcpy, spawned, body):
+    use_scrcpy()
+    assert client.post(RUN_URL, json=body).status_code == 422
+    assert spawned == []
+
+
+# Both
+
+
+@pytest.mark.parametrize(
+    ("method", "url", "body"),
+    [("GET", apps_url(), None), ("POST", RUN_URL, {"serial": SERIAL, "package": CHROME})],
+    ids=["list", "run"],
+)
+class TestBoth:
+    @pytest.mark.parametrize("missing", ["scrcpy", "adb"])
+    def test_a_missing_tool_returns_503(
+        self, client, use_manifest, fake_executable, tmp_path, spawned, method, url, body, missing
+    ):
+        tools = {"binary": fake_executable()}
+        tools["binary" if missing == "scrcpy" else "adb"] = tmp_path / "missing.exe"
+        use_manifest(**tools)
+        response = client.request(method, url, json=body)
+        assert response.status_code == 503
+        assert f"{missing} unavailable" in response.json()["detail"]
+        assert spawned == []
+
+    @pytest.mark.parametrize("headers", WEB_PAGE_HEADERS)
+    def test_rejects_web_pages(self, client, use_scrcpy, spawned, method, url, body, headers):
+        use_scrcpy()
+        response = client.request(method, url, json=body, headers=headers)
+        assert response.status_code == 403
+        assert spawned == []
+
+
+def test_a_tool_that_disappeared_returns_503(client, use_scrcpy, use_manifest, tmp_path, spawned):
+    use_scrcpy()
+    client.get(apps_url())
+    use_manifest(binary=tmp_path / "missing.exe")
+    response = client.post(RUN_URL, json={"serial": SERIAL, "package": CHROME})
+    assert response.status_code == 503
+    assert len(spawned) == 1
+
+
+def test_openapi_documents_both_endpoints(client):
+    schema = client.get("/openapi.json").json()
+    listing = schema["paths"]["/devices/{serial}/apps"]["get"]["responses"]
+    run = schema["paths"][RUN_URL]["post"]["responses"]
+    assert {"200", "403", "422", "502", "503"} == set(listing)
+    assert {"202", "403", "404", "422", "502", "503"} == set(run)
+    models = schema["components"]["schemas"]
+    assert set(models["DeviceAppResponse"]["required"]) == {"name", "package", "kind"}
+    assert set(models["AppKind"]["enum"]) == {"user", "system"}
+    assert models["AppRunRequest"]["additionalProperties"] is False
+    assert set(models["AppRunRequest"]["properties"]) == {"serial", "package"}
