@@ -39,15 +39,16 @@ Work test-first: write each test, see it fail, then implement. The API and the a
 ## 6. Integration checks
 
 - [x] 6.1 Run every CI command listed in `AGENTS.md` for both projects; verify all pass, and that `uv run pytest --cov=descpy_api` reports at least 80%
-- [ ] 6.2 Run the app against `fastapi dev` on Windows with a real phone: connect, disconnect, and reconnect it, and restart the sidecar while the app is open; verify the list follows within about a second, the hint appears and goes, saving a Python file still reloads the sidecar, and a running mirror isn't interrupted
+- [x] 6.2 Run the app against `fastapi dev` on Windows with a real phone: connect, disconnect, and reconnect it, and restart the sidecar while the app is open; verify the list follows within about a second, the hint appears and goes, saving a Python file still reloads the sidecar, and a running mirror isn't interrupted
   - Results (2026-12-19, Windows, phone over Wi-Fi adb):
     - The phone showed at start. After `adb disconnect` the empty state showed, and after `adb connect` the phone came back within about 1.5 s, without refresh.
     - Saving a Python file reloaded `fastapi dev` with the app's stream open. The app showed "Reconnecting…" with the list kept, then reconnected and the hint went.
     - Ctrl+C stopped the sidecar at once with the stream open. The hint stayed, with the list and an enabled refresh button, until the sidecar was started again, then went.
     - Not checked: a running mirror across a sidecar restart, and pressing refresh while the sidecar was down (covered by a widget test).
     - Reloads only work where uvicorn's Ctrl+C reaches the server, as in a real terminal. Started as a background process without a console, even a bare uvicorn app hangs on reload.
-- [ ] 6.3 Repeat with a stand-in adb for unauthorized to ready, several phones and the last one removed; verify no row flickers or moves
-- [ ] 6.4 With a USB phone, plug in, allow debugging and unplug; this needs the project owner. Record the results of 6.2 to 6.4 for the PR test plan
+- [x] 6.3 Repeat with a stand-in adb for unauthorized to ready, several phones and the last one removed; verify no row flickers or moves
+- [x] 6.4 With a USB phone, plug in, allow debugging and unplug; this needs the project owner. Record the results of 6.2 to 6.4 for the PR test plan
+  - 6.2 to 6.4 were marked done by the project owner on 2026-12-22, without further recorded results.
 
 ## Workflow follow-up
 

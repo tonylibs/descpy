@@ -124,4 +124,4 @@ Archive `adopt-mix-remix-styling`, `restyle-device-controls`, and `auto-refresh-
 
 ## Open Questions
 
-- **ADR-0008 supersession**: In-force [ADR-0008](../../../docs/adr/0008-define-features-in-code-as-named-choices.md) committed to a generic feature/option/choice catalogue and generic `/features` API. This design intentionally reverses that decision in favor of dedicated built-in Mirror and Dex models, endpoints, tables, and Flutter modules. **ADR-0009** is drafted as `proposed` for explicit user confirmation before superseding ADR-0008.
+- **ADR-0008 supersession**: In-force [ADR-0008](../../../../docs/adr/0008-define-features-in-code-as-named-choices.md) committed to a generic feature/option/choice catalogue and generic `/features` API. This design intentionally reverses that decision in favor of dedicated built-in Mirror and Dex models, endpoints, tables, and Flutter modules. **ADR-0009** is drafted as `proposed` for explicit user confirmation before superseding ADR-0008.

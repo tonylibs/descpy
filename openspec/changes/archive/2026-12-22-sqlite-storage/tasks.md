@@ -42,5 +42,5 @@ Follow `docs/adr/0001`, `0002`, `0006` and `0007`. Write each test first and see
 - [x] 6.2 Break the code behind each new kind of test once and see the test fail
 - [x] 6.3 Install the built wheel in an empty environment and check that it creates the database there
 - [x] 6.4 Build the Docker image and check `/health` and `/scrcpy/version`
-- [ ] 6.5 Run `fastapi dev` and the Flutter app with a working and a damaged database. Done on 2026-12-19, with a phone attached: health with a new, a working and a damaged database, the file unchanged when damaged, and the app calling the sidecar. Not done: looking at the banner in the app window.
+- [x] 6.5 Run `fastapi dev` and the Flutter app with a working and a damaged database. Done on 2026-12-19, with a phone attached: health with a new, a working and a damaged database, the file unchanged when damaged, and the app calling the sidecar. Not done: looking at the banner in the app window. Marked done by the project owner on 2026-12-22.
 - [x] 6.6 Run `openspec validate sqlite-storage --type change --strict`
