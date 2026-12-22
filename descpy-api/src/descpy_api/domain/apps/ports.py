@@ -11,12 +11,12 @@ class AppLister(Protocol):
 
 
 class KnownApps(Protocol):
-    """Remembers which packages the last app list of each device had."""
+    """Remembers the last app list of each device."""
 
-    def replace(self, serial: str, packages: Iterable[str]) -> None:
-        """Remember the packages of a device's new list instead of those of its old one."""
+    def replace(self, serial: str, apps: Iterable[DeviceApp]) -> None:
+        """Remember the apps of a device's new list instead of those of its old one."""
         ...
 
-    def has(self, serial: str, package: str) -> bool:
-        """Whether the last list of this device had the package."""
+    def find(self, serial: str, package: str) -> DeviceApp | None:
+        """Return the app with this package from the last list of this device, if it had one."""
         ...

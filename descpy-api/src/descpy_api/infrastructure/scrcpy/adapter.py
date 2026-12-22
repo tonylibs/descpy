@@ -44,6 +44,10 @@ _APPS_HEADER = "List of apps:"
 _APP_KIND_BY_MARK = {" * ": AppKind.SYSTEM, " - ": AppKind.USER}
 _LOG_PREFIXES = ("[server] ", "INFO: ", "WARN: ", "ERROR: ")
 
+_BATCH_SUFFIXES = {".bat", ".cmd"}
+# What cmd.exe reads as more than text, inside or outside quotes.
+_CMD_SPECIAL = re.compile(r'["%!^&|<>()\r\n]')
+
 
 class ScrcpyAdapter:
     """Uses the scrcpy and the adb that the runner finds.
@@ -72,7 +76,7 @@ class ScrcpyAdapter:
     async def launch(self, options: ScrcpyOptions) -> None:
         scrcpy, adb = self._resolve_tools()
         await self._wait_for_turn(options.serial, adb)
-        await launch_scrcpy(self._runner, scrcpy, build_scrcpy_args(options), adb=adb)
+        await launch_scrcpy(self._runner, scrcpy, build_launch_args(scrcpy, options), adb=adb)
 
     async def _list(self, what: str, serial: str, *, timeout: float) -> str:
         scrcpy, adb = self._resolve_tools()
@@ -91,7 +95,7 @@ class ScrcpyAdapter:
         await self._wait_for_turn(options.serial, adb)
         exit_code = await self._runner.launch_watched(
             scrcpy,
-            build_scrcpy_args(options),
+            build_launch_args(scrcpy, options),
             tool="scrcpy",
             env=_environment(adb),
             seconds=WATCH_SECONDS,
@@ -144,6 +148,18 @@ async def launch_scrcpy(
 ) -> None:
     """Start scrcpy and return without waiting for it to exit."""
     await runner.launch(path, args, tool="scrcpy", env=_environment(adb))
+
+
+def build_launch_args(scrcpy: Path, options: ScrcpyOptions) -> list[str]:
+    """Return the arguments for this scrcpy, with a title that is safe for a batch file.
+
+    Windows runs a batch file with cmd.exe, which reads the arguments as commands again. An
+    app's name comes from the phone, so it could run a program on the computer.
+    """
+    if options.window_title is not None and scrcpy.suffix.lower() in _BATCH_SUFFIXES:
+        title = _CMD_SPECIAL.sub(" ", options.window_title)
+        options = options.model_copy(update={"window_title": title})
+    return build_scrcpy_args(options)
 
 
 def _environment(adb: Path) -> dict[str, str]:

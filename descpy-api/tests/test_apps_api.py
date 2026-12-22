@@ -50,12 +50,13 @@ def calls(spawned) -> list[list[str]]:
     return [sorted(args[0][1:]) for args, _kwargs, _process in scrcpy_processes(spawned)]
 
 
-def opened(serial: str, package: str) -> list[str]:
+def opened(serial: str, package: str, title: str) -> list[str]:
     return [
         "--display-ime-policy=fallback",
         "--new-display",
         f"--serial={serial}",
         f"--start-app={package}",
+        f"--window-title={title}",
     ]
 
 
@@ -88,7 +89,7 @@ def test_lists_and_opens_a_sleeping_app(client, use_manifest, fake_executable, s
 
     response = client.post(RUN_URL, json={"serial": SERIAL, "package": asleep})
     assert response.status_code == 202
-    assert calls(spawned)[1:] == [opened(SERIAL, asleep)]
+    assert calls(spawned)[1:] == [opened(SERIAL, asleep, asleep)]
 
 
 def test_lists_no_apps(client, use_scrcpy):
@@ -131,7 +132,7 @@ def test_opens_a_listed_app_without_waiting(client, use_manifest, fake_executabl
     assert response.status_code == 202
     assert response.content == b""
     assert time.monotonic() - started < 1.5
-    assert calls(spawned)[spawned_before:] == [opened(SERIAL, CHROME)]
+    assert calls(spawned)[spawned_before:] == [opened(SERIAL, CHROME, "Chrome")]
 
 
 def test_opens_two_apps_at_once(client, use_manifest, fake_executable, spawned):
@@ -141,7 +142,7 @@ def test_opens_two_apps_at_once(client, use_manifest, fake_executable, spawned):
         body = {"serial": SERIAL, "package": package}
         assert client.post(RUN_URL, json=body).status_code == 202
     # The apps are listed only for the first one, and both keep running.
-    assert calls(spawned)[1:] == [opened(SERIAL, CHROME), opened(SERIAL, ZALO)]
+    assert calls(spawned)[1:] == [opened(SERIAL, CHROME, "Chrome"), opened(SERIAL, ZALO, "Zalo")]
     assert [process.poll() for _args, _kwargs, process in scrcpy_processes(spawned)[1:]] == [
         None,
         None,
@@ -153,7 +154,13 @@ def test_opens_an_app_that_was_installed_after_the_last_list(client, use_scrcpy,
     client.get(apps_url())
     use_scrcpy()
     assert client.post(RUN_URL, json={"serial": SERIAL, "package": ZALO}).status_code == 202
-    assert calls(spawned)[-1] == opened(SERIAL, ZALO)
+    assert calls(spawned)[-1] == opened(SERIAL, ZALO, "Zalo")
+
+
+def test_an_app_name_cannot_add_a_flag(client, use_scrcpy, spawned):
+    use_scrcpy({SERIAL: f"{EMPTY_OUTPUT}\n - --record=x.mp4 --no-control   {ZALO}"})
+    assert client.post(RUN_URL, json={"serial": SERIAL, "package": ZALO}).status_code == 202
+    assert calls(spawned)[-1] == opened(SERIAL, ZALO, "--record=x.mp4 --no-control")
 
 
 def test_refuses_an_app_that_the_device_does_not_have(client, use_scrcpy, spawned):
@@ -192,6 +199,7 @@ def test_opens_nothing_when_the_apps_cannot_be_listed(
         pytest.param({"serial": SERIAL, "package": f"{CHROME};reboot"}, id="shell"),
         pytest.param({"serial": SERIAL, "package": "a" * 256}, id="too-long"),
         pytest.param({"serial": SERIAL, "package": CHROME, "new_display": "1x1"}, id="extra"),
+        pytest.param({"serial": SERIAL, "package": CHROME, "name": "Chrome"}, id="name"),
     ],
 )
 def test_run_rejects_invalid_bodies(client, use_scrcpy, spawned, body):

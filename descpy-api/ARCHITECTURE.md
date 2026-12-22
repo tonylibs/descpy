@@ -92,14 +92,20 @@ Any app of a device can be opened in a window of its own (`GET /devices/{serial}
   launcher entry, and `list_apps` adds them with `asleep=True` and their package as name.
   Where Android can't open a disabled app, it has no launcher entry. A failure is logged, and
   the other apps are listed.
-- **Known packages**: `RunApp` only starts an app that the device has. `ListApps` puts the
-  packages of each list into the `KnownApps` port, and `RunApp` lists again only for a
-  package that isn't there. `InMemoryKnownApps` keeps them per serial until the sidecar
-  stops. `api/deps.py` holds one for the process, and tests get a fresh one from
-  `conftest.py`.
+- **Known packages**: `RunApp` only starts an app that the device has. `ListApps` puts each
+  list into the `KnownApps` port, and `RunApp` lists again only for a package that isn't
+  there. `InMemoryKnownApps` keeps the apps per serial until the sidecar stops.
+  `api/deps.py` holds one for the process, and tests get a fresh one from `conftest.py`.
 - **Default template**: `DEFAULT_TEMPLATE` in `domain/templates/entities.py` is a `Profiler`
   defined in code. `app_options` adds the package with `StartAppDecorator` around
   `build_options_compiler()`, so a `Profiler` names no app, as it names no serial.
+- **Window title**: `app_options` sets the title to the app's name from `KnownApps`, never
+  from the request. A sleeping app has its package as name, so its window shows that. The name
+  comes from the phone and can hold anything: it stays inside the one `--window-title=`
+  argument, and `app_options` drops NUL and what is over 200 characters, so that no name can
+  keep its app from opening. If scrcpy is a batch file (a wrapper on `PATH`; releases have
+  `scrcpy.exe`), Windows runs it with cmd.exe, so `build_launch_args` in the adapter also
+  replaces the characters that cmd.exe would read as commands.
 - **Package names** must match `PACKAGE_PATTERN`: `--start-app` gives a leading `+` or `?`
   a meaning of its own.
 

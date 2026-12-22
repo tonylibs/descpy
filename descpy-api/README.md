@@ -245,17 +245,18 @@ curl -X POST http://127.0.0.1:8000/apps/run -H "Content-Type: application/json" 
 
 The response is `202` without waiting for scrcpy, so it means that scrcpy was started, not
 that the app is open. Each request opens another window, on a new virtual display with
-scrcpy's default size, with sound, and with the keyboard on the phone. The app ends when its
-window closes.
+scrcpy's default size, with sound, and with the keyboard on the phone. The window's title is
+the app's name from the last list, which for a sleeping app is its package. The app ends when
+its window closes.
 
 Two scrcpy processes that start on one device at the same time can make each other fail. The
 sidecar therefore starts one only when the start before it is over, which usually takes about
 a second, and a request waits for its turn. This also holds for Mirror, Dex, Camera and the
 lists of apps and displays.
 
-The sidecar only opens apps that the device has. It remembers the packages of the last list
-of each device until it stops. For a package that isn't among them, it lists the apps again
-before it answers, which takes as long as the request above.
+The sidecar only opens apps that the device has. It remembers the last list of each device
+until it stops. For a package that isn't in it, the sidecar lists the apps again before it
+answers, which takes as long as the request above.
 
 | Status | Cause |
 |---|---|

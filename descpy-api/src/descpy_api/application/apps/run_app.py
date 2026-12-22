@@ -15,9 +15,11 @@ class RunApp:
         self._launcher = launcher
 
     async def execute(self, serial: str, package: str) -> None:
-        if not self._known.has(serial, package):
+        app = self._known.find(serial, package)
+        if app is None:
             # Listing takes seconds, so do it only for an app that may be new.
             await self._list_apps.execute(serial)
-            if not self._known.has(serial, package):
-                raise AppNotFoundError("the device has no such app")
-        await self._launcher.launch(app_options(DEFAULT_TEMPLATE, serial, package))
+            app = self._known.find(serial, package)
+        if app is None:
+            raise AppNotFoundError("the device has no such app")
+        await self._launcher.launch(app_options(DEFAULT_TEMPLATE, serial, app))

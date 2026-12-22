@@ -8,9 +8,11 @@ import pytest
 
 from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
 from descpy_api.domain.scrcpy.entities import ScrcpyVersion
+from descpy_api.domain.scrcpy.options import ScrcpyOptions
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.adapter import (
     ScrcpyAdapter,
+    build_launch_args,
     get_scrcpy_version,
     launch_scrcpy,
     parse_version,
@@ -156,3 +158,44 @@ async def test_launch_reaps_process_after_it_exits(fake_executable, spawned):
 async def test_launch_unstartable_binary_raises_unavailable(tmp_path):
     with pytest.raises(ToolUnavailableError, match="could not be started"):
         await launch_scrcpy(RUNNER, tmp_path / "missing.exe", [], adb=ADB)
+
+
+# cmd.exe runs a batch file, and would take parts of a phone's text for commands.
+
+
+@pytest.mark.anyio
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows has batch files")
+@pytest.mark.parametrize("name", ['x" & echo.>{marker} & rem ', "x&echo.>{marker}"])
+async def test_a_title_runs_no_command_when_scrcpy_is_a_batch_file(tmp_path, name):
+    marker, done = tmp_path / "marker", tmp_path / "done"
+    scrcpy = tmp_path / "scrcpy.cmd"
+    scrcpy.write_text(f"@echo off\nset args=%*\necho.>{done}\n", encoding="utf-8")
+    manifest = tmp_path / "tools.json"
+    tool = {"path": str(scrcpy)}
+    manifest.write_text(json.dumps({"scrcpy": tool, "adb": tool}), encoding="utf-8")
+    adapter = ScrcpyAdapter(ProcessRunner(manifest), StartQueue())
+
+    await adapter.launch(ScrcpyOptions(window_title=name.format(marker=marker)))
+
+    deadline = time.monotonic() + 10
+    while not done.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert done.exists()
+    # The injected command would come after the batch file.
+    time.sleep(0.5)
+    assert not marker.exists()
+
+
+@pytest.mark.parametrize(
+    ("binary", "title"),
+    [
+        ("scrcpy.exe", 'Tom & "Jerry" 100% 🎵'),
+        ("scrcpy", 'Tom & "Jerry" 100% 🎵'),
+        ("scrcpy.CMD", "Tom    Jerry  100  🎵"),
+        ("scrcpy.bat", "Tom    Jerry  100  🎵"),
+    ],
+)
+def test_only_a_batch_file_gets_a_simpler_title(binary, title):
+    options = ScrcpyOptions(serial="1A2B", window_title='Tom & "Jerry" 100% 🎵')
+    args = build_launch_args(Path(binary), options)
+    assert args == ["--serial=1A2B", f"--window-title={title}"]
