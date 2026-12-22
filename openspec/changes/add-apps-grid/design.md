@@ -56,9 +56,9 @@ Alternative considered: *cutting at column 30.* It is wrong for names with emoji
 
 Displays have eight seconds. A listing came within 0.1 seconds of that with only 22 apps, and a real phone has many more. The sidecar's limit is therefore 30 seconds, and the API client gets its own limit of 35 for both new calls, because opening may list first.
 
-### 4. Remember each device's packages in memory
+### 4. Remember each device's apps in memory
 
-Listing before every click would add seconds to it. The use cases share a port, `KnownApps`, that remembers the packages of the last list per serial. `ListApps` updates it, and `RunApp` lists only when the package isn't in it. An in-memory adapter in `infrastructure/apps/` implements it. `api/deps.py` keeps one object for the process, as it does for `SqliteBase`.
+Listing before every click would add seconds to it. The use cases share a port, `KnownApps`, that remembers the last list per serial. `ListApps` updates it, and `RunApp` lists only when the package isn't in it. It keeps the names too, for the window title (decision 11). An in-memory adapter in `infrastructure/apps/` implements it. `api/deps.py` keeps one object for the process, as it does for `SqliteBase`.
 
 - An app that was uninstalled since the last list passes the check. scrcpy then opens a window without it. This is harmless, and Refresh corrects the list.
 - After a restart of the sidecar, the first click lists again and takes longer. The spinner covers this.
@@ -126,6 +126,17 @@ Alternatives considered:
 - *Only a hint to open such apps on the phone.* The user would have to pick up the phone for each one.
 - *Take the whole list from adb.* No app would have a name.
 - *Enable the apps with `pm enable`.* It isn't needed, and would change the phone without being asked.
+
+### 11. The window title is the app's name
+
+scrcpy's default title is the phone's model, so the windows of several apps look the same in the taskbar. `app_options` therefore sets the `title` of the Profiler's `window` group to the app's name. It isn't part of the Default template, because a template doesn't know the app.
+
+- **The name comes from `KnownApps`,** not from the request, which still has only a serial and a package.
+- **A sleeping app shows its package,** which is its name in the list. Listing again after it woke would add seconds to opening it. After a Refresh, the next window has the name.
+- **The name can hold anything,** because the maker of the app chose it. It is one argument, `--window-title=<name>`, started without a shell, so it can't add a flag. NUL would fail the validation and an extremely long name would exceed the longest command that Windows allows, so NUL is removed and the title is cut at 200 characters. Otherwise a name could keep an app from opening that could be opened before.
+- **A batch file is an exception.** Releases start `scrcpy.exe`, but on a developer's `PATH`, scrcpy can be a `.cmd` or `.bat` wrapper. Windows runs that with cmd.exe, where a name such as `x" & calc & rem` would start a program. `ScrcpyAdapter` therefore replaces the characters that are special to cmd.exe by spaces, only for a batch file.
+
+Alternative considered: *take the name from the client.* Another field would have to be checked, and scripts would have to send it.
 
 ## Risks / Trade-offs
 

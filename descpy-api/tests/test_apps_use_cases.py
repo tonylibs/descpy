@@ -5,6 +5,7 @@ import pytest
 from descpy_api.application.apps.list_apps import ListApps
 from descpy_api.application.apps.run_app import RunApp
 from descpy_api.domain.apps.entities import AppKind, DeviceApp
+from descpy_api.domain.apps.options import MAX_TITLE_LENGTH
 from descpy_api.domain.errors import AppNotFoundError, ToolExecutionError
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
 from descpy_api.domain.templates.entities import DEFAULT_TEMPLATE
@@ -155,16 +156,84 @@ async def test_opens_with_exactly_the_default_template():
     await setup.run_app.execute(PHONE, CHROME.package)
     [options] = setup.launcher.launched
     # So no --no-audio, --no-control, --no-vd-system-decorations, --no-vd-destroy-content
-    # and no window flag.
+    # and no window flag but the title.
     assert sorted(build_scrcpy_args(options)) == [
         "--display-ime-policy=fallback",
         "--new-display",
         f"--serial={PHONE}",
         f"--start-app={CHROME.package}",
+        "--window-title=Chrome",
     ]
 
 
 def test_the_default_template_names_no_app():
     options = DEFAULT_TEMPLATE.to_scrcpy_options(PHONE)
     assert options.start_app is None
+    assert options.window_title is None
     assert options.new_display is True
+
+
+# The window title
+
+
+async def title_args(app: DeviceApp) -> list[str]:
+    """Open the app, and return the arguments that don't come from its package or template."""
+    setup = Setup({PHONE: [app]})
+    await setup.run_app.execute(PHONE, app.package)
+    [options] = setup.launcher.launched
+    others = {
+        "--display-ime-policy=fallback",
+        "--new-display",
+        f"--serial={PHONE}",
+        f"--start-app={app.package}",
+    }
+    return [arg for arg in build_scrcpy_args(options) if arg not in others]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param("🎵 Nhạc của tôi 音楽", id="emoji-and-non-latin"),
+        pytest.param("""Bob's "best" app""", id="quotes"),
+        pytest.param("--record=x.mp4", id="flag"),
+        pytest.param("x --no-control --record=x.mp4", id="flags-after-a-space"),
+    ],
+)
+async def test_an_unusual_name_stays_one_title_argument(name):
+    app = DeviceApp(name, "com.example.odd", AppKind.USER)
+    assert await title_args(app) == [f"--window-title={name}"]
+
+
+@pytest.mark.anyio
+async def test_the_title_of_a_sleeping_app_is_its_package():
+    app = DeviceApp("com.example.music", "com.example.music", AppKind.USER, asleep=True)
+    assert await title_args(app) == ["--window-title=com.example.music"]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("name", "title"),
+    [
+        pytest.param("Mu\x00sic", "Music", id="nul"),
+        pytest.param("\x00", "com.example.odd", id="only-nul"),
+        pytest.param("a" * 40_000, "a" * MAX_TITLE_LENGTH, id="too-long-for-a-command"),
+    ],
+)
+async def test_a_name_that_no_argument_can_carry_still_opens_the_app(name, title):
+    app = DeviceApp(name, "com.example.odd", AppKind.USER)
+    assert await title_args(app) == [f"--window-title={title}"]
+
+
+@pytest.mark.anyio
+async def test_the_title_follows_the_last_list_of_the_same_device():
+    package = "com.example.music"
+    asleep = DeviceApp(package, package, AppKind.USER, asleep=True)
+    setup = Setup({PHONE: [asleep], TABLET: [DeviceApp("Musik", package, AppKind.USER)]})
+    await setup.list_apps.execute(PHONE)
+    await setup.list_apps.execute(TABLET)
+    await setup.run_app.execute(PHONE, package)
+    setup.lister.apps[PHONE] = [DeviceApp("Music", package, AppKind.USER)]
+    await setup.list_apps.execute(PHONE)
+    await setup.run_app.execute(PHONE, package)
+    assert [options.window_title for options in setup.launcher.launched] == [package, "Music"]

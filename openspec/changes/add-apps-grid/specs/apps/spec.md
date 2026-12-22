@@ -123,11 +123,47 @@ Before starting scrcpy, the sidecar SHALL check that the package is in the devic
 - **THEN** the API responds `404` and nothing is started
 
 ### Requirement: Use the built-in Default template
-Every app SHALL open with the Default template, which is defined in code and never stored. scrcpy SHALL start with `--new-display` without a size, `--display-ime-policy=fallback` and `--start-app=<package>`. It SHALL NOT get `--no-audio`, `--no-control`, `--no-vd-system-decorations`, `--no-vd-destroy-content` or a window flag.
+Every app SHALL open with the Default template, which is defined in code and never stored. scrcpy SHALL start with `--new-display` without a size, `--display-ime-policy=fallback` and `--start-app=<package>`. It SHALL NOT get `--no-audio`, `--no-control`, `--no-vd-system-decorations`, `--no-vd-destroy-content` or a window flag other than `--window-title`.
 
 #### Scenario: Exact arguments
 - **WHEN** `com.android.chrome` is opened on `1A2B3C4D`
-- **THEN** the arguments of scrcpy are exactly `--serial=1A2B3C4D`, `--new-display`, `--display-ime-policy=fallback` and `--start-app=com.android.chrome`, in any order
+- **THEN** the arguments of scrcpy are exactly `--serial=1A2B3C4D`, `--new-display`, `--display-ime-policy=fallback`, `--start-app=com.android.chrome` and `--window-title=Chrome`, in any order
+
+### Requirement: Title the window with the app's name
+The window of an app SHALL have the app's name as its title, taken from the sidecar's last list of that device and never from the request. A sleeping app SHALL have its package as the title.
+
+#### Scenario: Two apps in the taskbar
+- **GIVEN** the apps "Calculator" and "Chrome" are in the list of a device
+- **WHEN** a client opens both
+- **THEN** one window has the title "Calculator" and the other "Chrome"
+
+#### Scenario: Title of a sleeping app
+- **GIVEN** `com.example.music` is asleep and was listed
+- **WHEN** a client opens it
+- **THEN** the title of its window is `com.example.music`
+
+#### Scenario: Sleeping app that woke up
+- **GIVEN** a sleeping app was opened, and the apps were listed again after it woke
+- **WHEN** a client opens it again
+- **THEN** the title of the new window is the app's name
+
+### Requirement: Treat an app's name as untrusted
+An app's name SHALL reach scrcpy only as the value of one `--window-title` argument. NUL characters SHALL be removed, a title SHALL have at most 200 characters, and a name of which nothing is left SHALL be replaced by the package. If scrcpy is a Windows batch file, characters that the command interpreter would act on SHALL be replaced by spaces.
+
+#### Scenario: Name with unusual characters
+- **GIVEN** an app's name has emoji, quotes or non-Latin letters, or is `--record=x.mp4`
+- **WHEN** a client opens it with the bundled scrcpy
+- **THEN** scrcpy gets the unchanged name in one `--window-title=<name>` argument, and no other argument changes
+
+#### Scenario: Name that no argument can carry
+- **GIVEN** an app's name has a NUL character or 40,000 characters
+- **WHEN** a client opens it
+- **THEN** the API responds `202`, and the title is the name without NUL, cut at 200 characters
+
+#### Scenario: scrcpy is a batch file
+- **GIVEN** scrcpy is a `.cmd` file on Windows, and an app's name is `x" & calc & rem`
+- **WHEN** a client opens the app
+- **THEN** scrcpy starts, and no other program does
 
 ### Requirement: Keep the app endpoints from web pages
 `GET /devices/{serial}/apps` and `POST /apps/run` SHALL respond `403` to a request that comes from a web page of another origin or that uses a host name other than `127.0.0.1` or `localhost`.

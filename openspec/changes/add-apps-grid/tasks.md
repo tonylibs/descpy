@@ -9,9 +9,10 @@ Follow the in-force ADRs in `docs/adr/`, above all `0003` (exit codes, `SCRCPY_E
 
 ## 2. Sidecar: Default template and opening an app
 
-- [x] 2.1 Add `DEFAULT_TEMPLATE` in `domain/templates/entities.py`, and the decorator that adds the package around `build_options_compiler()`. Test for the exact four arguments of the spec, and that none of the forbidden flags appears
+- [x] 2.1 Add `DEFAULT_TEMPLATE` in `domain/templates/entities.py`, and the decorator that adds the package around `build_options_compiler()`. Test for the exact arguments of the spec, and that none of the forbidden flags appears
 - [x] 2.2 Add `AppNotFoundError` to `domain/errors.py`, and map it to `404` in `api/errors.py`
 - [x] 2.3 Add `RunApp` in `application/apps/`. Test on in-memory fakes: a known package starts without listing, an unknown one lists first, a package that is still missing raises `AppNotFoundError`, a package known only on another device is refused, and a failed listing starts nothing
+- [x] 2.4 Set the window title to the app's name as in decision 11 of `design.md`, and keep the names in `KnownApps`. Test the exact arguments, names with emoji, quotes and a leading `--`, a sleeping app, NUL, a name of 40,000 characters, that the title follows the last list of the same device, and that a name runs no command when scrcpy is a batch file
 
 ## 3. Sidecar: endpoints
 
