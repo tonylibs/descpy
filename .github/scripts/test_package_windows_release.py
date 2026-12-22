@@ -1,6 +1,9 @@
 """Run with: python -m unittest discover -s .github/scripts."""
 
 import json
+import os
+import signal
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -11,6 +14,7 @@ from pathlib import Path
 from package_windows_release import (
     create_release_archive,
     sha256_file,
+    smoke_test_staged_app,
     smoke_test_staged_bundle,
     stage_bundle,
 )
@@ -113,6 +117,109 @@ def _write_fake_sidecar_script(
         encoding="utf-8",
     )
     return script
+
+
+# Stands in for the app and, with a port as argument, for its service. The service notices
+# through its standard input when the app is gone, unless it is meant to stay.
+_FAKE_APP = """
+import http.server, json, os, pathlib, socket, subprocess, sys, threading
+
+MODE = {mode!r}
+
+def serve(port):
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            healthy = MODE != "unhealthy"
+            body = json.dumps({{"healthy": healthy}} if self.path == "/health" else []).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    def leave_with_app():
+        sys.stdin.read()
+        if MODE != "stays":
+            os._exit(0)
+
+    threading.Thread(target=leave_with_app, daemon=True).start()
+    server = http.server.HTTPServer(("127.0.0.1", port), Handler)
+    print("listening", flush=True)
+    server.serve_forever()
+
+def run_app():
+    logs = pathlib.Path(os.environ["DESCPY_DATA_DIR"]) / "logs"
+    logs.mkdir(parents=True)
+    log = logs / "sidecar.log"
+    if MODE == "exits":
+        sys.exit(0)
+    if MODE == "never starts":
+        log.write_text("the reason in the log\\n")
+        threading.Event().wait()
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    service = subprocess.Popen(
+        [sys._base_executable, __file__, str(port)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    )
+    service.stdout.readline()
+    pathlib.Path({pid_file!r}).write_text(str(service.pid))
+    log.write_text(f"started as process {{service.pid}}\\nready on port {{port}}\\n")
+    threading.Event().wait()
+
+serve(int(sys.argv[1])) if len(sys.argv) > 1 else run_app()
+"""
+
+
+class SmokeTestStagedAppTests(unittest.TestCase):
+    def _smoke_test(self, mode: str, *, startup_timeout: float = 20.0) -> None:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = Path(tmp)
+            stage_dir = root / "stage"
+            stage_dir.mkdir()
+            script = root / "fake_app.py"
+            self.pid_file = root / "service.pid"
+            script.write_text(
+                _FAKE_APP.format(mode=mode, pid_file=str(self.pid_file)), encoding="utf-8"
+            )
+            try:
+                smoke_test_staged_app(
+                    stage_dir,
+                    startup_timeout=startup_timeout,
+                    stop_timeout=3.0,
+                    app_command=[sys.executable, str(script)],
+                    # The stand-in has no window to close.
+                    close_app=subprocess.Popen.terminate,
+                )
+            finally:
+                if self.pid_file.exists():
+                    self.service_pid = int(self.pid_file.read_text())
+
+    def test_passes_when_the_service_ends_with_the_app(self):
+        self._smoke_test("ends")
+
+    def test_fails_and_cleans_up_when_the_service_stays(self):
+        with self.assertRaisesRegex(RuntimeError, "still running(.|\\n)*ready on port"):
+            self._smoke_test("stays")
+        with self.assertRaises(OSError):
+            # Reaches only a process that the cleanup missed.
+            os.kill(self.service_pid, signal.SIGTERM)
+
+    def test_fails_with_the_log_when_the_service_never_starts(self):
+        with self.assertRaisesRegex(RuntimeError, "Timed out(.|\\n)*the reason in the log"):
+            self._smoke_test("never starts", startup_timeout=3.0)
+
+    def test_fails_when_the_app_exits_early(self):
+        with self.assertRaisesRegex(RuntimeError, "exited early"):
+            self._smoke_test("exits")
+
+    def test_fails_when_the_service_is_unhealthy(self):
+        with self.assertRaisesRegex(RuntimeError, "unhealthy"):
+            self._smoke_test("unhealthy")
 
 
 class PackageWindowsReleaseTests(unittest.TestCase):
