@@ -33,6 +33,13 @@ const loadingText = 'Looking for devices…';
 const failedText = "Couldn't load devices. Refresh to try again.";
 const notReadyText = 'Devices appear here once descpy is ready.';
 const unhealthy = Unhealthy(reason: 'r', hint: 'h');
+const longName = "Somebody's extraordinarily long phone name";
+
+/// The mark on the selected device.
+final checkMark = find.descendant(
+  of: find.byType(DeviceTile),
+  matching: find.byIcon(Icons.check),
+);
 
 /// Matches a device row by its selection, as screen readers get it.
 Matcher isRow({required bool selected}) =>
@@ -55,7 +62,6 @@ void main() {
     expect(find.text('Moto G'), findsOneWidget);
     expect(find.text('Disconnected, reconnect the cable'), findsOneWidget);
     expect(find.text('5E6F'), findsNothing);
-    expect(find.text('Mirror'), findsOneWidget);
   });
 
   testWidgets('tells screen readers the state of each device', (tester) async {
@@ -121,8 +127,7 @@ void main() {
     api
       ..health = const Healthy()
       ..devicesGate = Completer();
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Retry'));
     expect(find.text(loadingText), findsOneWidget);
 
     api
@@ -149,8 +154,7 @@ void main() {
       ..health = const Healthy()
       ..devicesError = null
       ..devicesGate = Completer();
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Retry'));
 
     expect(find.text(loadingText), findsOneWidget);
     expect(find.text('Pixel 8'), findsNothing);
@@ -229,25 +233,21 @@ void main() {
     SemanticsNode row(String name) => tester.getSemantics(find.text(name));
     expect(row('Pixel 8'), isRow(selected: false));
 
-    await tester.tap(find.text('Pixel 8'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Pixel 8'));
     expect(row('Pixel 8'), isRow(selected: true));
     expect(row('Galaxy S23'), isRow(selected: false));
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(checkMark, findsOneWidget);
 
-    await tester.tap(find.text('Galaxy S23'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Galaxy S23'));
     expect(row('Pixel 8'), isRow(selected: false));
     expect(row('Galaxy S23'), isRow(selected: true));
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(checkMark, findsOneWidget);
   });
 
   testWidgets('selects a device with the keyboard', (tester) async {
     await pumpApp(tester, FakeSidecarApi());
 
-    // The refresh button comes first.
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tabTo(tester, 'Pixel 8');
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
@@ -262,10 +262,9 @@ void main() {
       tester,
       FakeSidecarApi(devices: const [pixel, unauthorized, offline]),
     );
-    await tester.tap(find.text('Pixel 8'));
-    await tester.tap(find.text('R5CT9999'));
-    await tester.tap(find.text('Moto G'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Pixel 8'));
+    await scrollAndTap(tester, find.text('R5CT9999'));
+    await scrollAndTap(tester, find.text('Moto G'));
 
     expect(
       tester.getSemantics(find.text('Pixel 8')),
@@ -284,7 +283,7 @@ void main() {
     final api = FakeSidecarApi(
       devices: const [
         Device(
-          name: "Somebody's extraordinarily long phone name",
+          name: longName,
           serial: 'adb-R5CT1234567-O3kYuP._adb-tls-connect._tcp',
           state: DeviceState.ready,
         ),
@@ -295,15 +294,10 @@ void main() {
     await pumpApp(tester, api);
 
     // An overflow would already have failed the test.
-    await tester.ensureVisible(find.byTooltip('Refresh devices'));
-    await tester.pumpAndSettle();
     await tapRefresh(tester);
     expect(api.devicesCalls, 2);
-    await tester.ensureVisible(find.text('Mirror'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Mirror'));
-    await tester.pumpAndSettle();
-    expect(api.mirroredSerials, hasLength(1));
+    await scrollAndTap(tester, find.text(longName));
+    expect(tester.getSemantics(find.text(longName)), isRow(selected: true));
   });
 }
 
@@ -335,17 +329,16 @@ void liveUpdates() {
   testWidgets('removes an unplugged phone and its selection', (tester) async {
     final api = FakeSidecarApi(devices: const [pixel, galaxy]);
     await pumpApp(tester, api);
-    await tester.tap(find.text('Pixel 8'));
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Pixel 8'));
 
     api.watch.push(const [galaxy]);
     await tester.pumpAndSettle();
     expect(find.text('Pixel 8'), findsNothing);
-    expect(find.byIcon(Icons.check), findsNothing);
+    expect(checkMark, findsNothing);
 
     api.watch.push(const [pixel, galaxy]);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.check), findsNothing);
+    expect(checkMark, findsNothing);
   });
 
   testWidgets('shows the empty state when the last phone leaves', (
@@ -360,7 +353,7 @@ void liveUpdates() {
     expect(find.text(emptyText), findsOneWidget);
   });
 
-  testWidgets('makes a phone mirrorable once debugging is allowed', (
+  testWidgets('makes a phone selectable once debugging is allowed', (
     tester,
   ) async {
     const waiting = Device(
@@ -370,7 +363,8 @@ void liveUpdates() {
     );
     final api = FakeSidecarApi(devices: const [waiting]);
     await pumpApp(tester, api);
-    expect(find.text('Mirror'), findsNothing);
+    await scrollAndTap(tester, find.text('R5CT9999'));
+    expect(checkMark, findsNothing);
 
     api.watch.push(const [
       Device(name: 'Galaxy A5', serial: 'R5CT9999', state: DeviceState.ready),
@@ -379,9 +373,8 @@ void liveUpdates() {
 
     expect(find.text('Galaxy A5'), findsOneWidget);
     expect(find.text('Allow USB debugging on your phone'), findsNothing);
-    await tester.tap(find.text('Mirror'));
-    await tester.pumpAndSettle();
-    expect(api.mirroredSerials, ['R5CT9999']);
+    await scrollAndTap(tester, find.text('Galaxy A5'));
+    expect(checkMark, findsOneWidget);
   });
 
   testWidgets('keeps the state of a row when another one arrives above', (
@@ -389,13 +382,8 @@ void liveUpdates() {
   ) async {
     final api = FakeSidecarApi(devices: const [pixel, galaxy]);
     await pumpApp(tester, api);
-    await tester.tap(find.text('Galaxy S23'));
-    await tester.tap(find.text('Mirror').last);
-    await tester.pumpAndSettle();
-    // The refresh button comes first, then the Pixel row.
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pumpAndSettle();
+    await scrollAndTap(tester, find.text('Galaxy S23'));
+    await tabTo(tester, 'Pixel 8');
     expect(
       tester.getSemantics(find.text('Pixel 8')),
       isSemantics(isFocused: true),
@@ -413,13 +401,6 @@ void liveUpdates() {
       isSemantics(isFocused: false),
     );
     expect(tester.getSemantics(find.text('Galaxy S23')), isRow(selected: true));
-    expect(
-      find.descendant(
-        of: find.widgetWithText(DeviceTile, 'Galaxy S23'),
-        matching: find.text('launched'),
-      ),
-      findsOneWidget,
-    );
   });
 
   testWidgets('keeps the list while reconnecting', (tester) async {

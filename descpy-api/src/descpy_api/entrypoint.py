@@ -1,4 +1,4 @@
-"""Entrypoint for running the descpy sidecar directly or from a frozen bundle (ADR-0008)."""
+"""Entrypoint for running the descpy sidecar directly or from a frozen bundle (ADR-0011)."""
 
 import argparse
 import os

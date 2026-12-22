@@ -11,7 +11,7 @@ The repository currently has no git tags, no release workflow, and mismatched st
 
 All seven ADRs in `docs/adr/` (`ADR-0001` through `ADR-0007`) are `accepted` and none have been superseded:
 
-- **ADR-0001** (scrcpy CLI launcher behind Python sidecar with Flutter desktop UI): specifies shipping three things (Flutter app, frozen Python sidecar, pinned scrcpy/adb + `tools.json` + notices), recommends PyInstaller `onedir` over `onefile` to reduce AV/SmartScreen friction, and leaves the packager choice (**PyInstaller vs Nuitka**) as an Open Question. This change resolves that Open Question via proposed **ADR-0008** (PyInstaller `--onedir`).
+- **ADR-0001** (scrcpy CLI launcher behind Python sidecar with Flutter desktop UI): specifies shipping three things (Flutter app, frozen Python sidecar, pinned scrcpy/adb + `tools.json` + notices), recommends PyInstaller `onedir` over `onefile` to reduce AV/SmartScreen friction, and leaves the packager choice (**PyInstaller vs Nuitka**) as an Open Question. This change resolves that Open Question via proposed **ADR-0011** (PyInstaller `--onedir`).
 - **ADR-0002** (subprocess worker thread) and **ADR-0003** (Windows scrcpy exit hang): require frozen-build verification of subprocess execution (`ProcessRunner`) on Windows.
 - **ADR-0006** (inward layer boundaries): `tests/test_architecture.py` enforces layer imports; the new server entrypoint sits at package root (`descpy_api/entrypoint.py`, outside `domain`/`application`/`infrastructure`) and never imports `alembic`/`sqlalchemy`/`sqlite3`.
 - **ADR-0007** (SQLite storage + Alembic migrations): requires bundling `infrastructure/migrations/` as files inside the frozen sidecar and verifying migration execution on first use.
@@ -64,7 +64,7 @@ None of the in-force ADRs need to be superseded.
 - Duplicate CI test steps inside `release.yml`. Rejected: causes drift whenever CI checks, Flutter version, or scrcpy pin change.
 - Trigger releases on local tag push. Rejected: maintainer wants a manual click on GitHub Actions against `main`.
 
-### 2. Freeze `descpy-api` with PyInstaller `--onedir` (proposed ADR-0008)
+### 2. Freeze `descpy-api` with PyInstaller `--onedir` (proposed ADR-0011)
 
 - **Packager**: PyInstaller in `--onedir` mode (`descpy-api/packaging/descpy-api.spec`), declared in a dedicated `[dependency-groups] packaging` group in `descpy-api/pyproject.toml` so normal dev/test (`uv sync`) and Docker builds do not install PyInstaller.
 - **Entrypoint (`descpy-api/src/descpy_api/entrypoint.py`)**:
@@ -148,4 +148,4 @@ Rollback: revert the merge commit; delete any draft release in GitHub UI.
 
 ## Open Questions
 
-- **ADR-0008 (proposed)**: Confirm [docs/adr/0008-freeze-sidecar-with-pyinstaller-onedir.md](../../../docs/adr/0008-freeze-sidecar-with-pyinstaller-onedir.md) before finalizing `adr.md` and `tasks.md`.
+- **ADR-0011 (proposed)**: Confirm [docs/adr/0011-freeze-sidecar-with-pyinstaller-onedir.md](../../../docs/adr/0011-freeze-sidecar-with-pyinstaller-onedir.md) before finalizing `adr.md` and `tasks.md`.

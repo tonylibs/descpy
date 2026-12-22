@@ -1,5 +1,8 @@
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/api/device_display.dart';
+import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
+import 'package:descpy_app/core/api/mirror_settings.dart';
 
 /// The descpy-api calls the app uses. Failures throw a `SidecarException`.
 abstract interface class SidecarApi {
@@ -13,6 +16,21 @@ abstract interface class SidecarApi {
   /// without an error when the sidecar ends it. Cancel it to close the connection.
   Stream<List<Device>> watchDevices();
 
-  /// Completes once scrcpy was started, not once the device is mirrored.
-  Future<void> openMirror(String serial);
+  /// The active displays of one device, main screen first.
+  Future<List<DeviceDisplay>> fetchDeviceDisplays(String serial);
+
+  /// The last-used Mirror settings, or defaults on first use. Contacts no device.
+  Future<MirrorSettings> fetchMirrorSettings();
+
+  /// Starts Mirror on [serial] and remembers [settings]. Completes once started.
+  Future<void> runMirror({
+    required String serial,
+    required MirrorSettings settings,
+  });
+
+  /// The last-used Dex settings, or defaults on first use. Contacts no device.
+  Future<DexSettings> fetchDexSettings();
+
+  /// Starts Dex on [serial] and remembers [settings]. Completes once started.
+  Future<void> runDex({required String serial, required DexSettings settings});
 }

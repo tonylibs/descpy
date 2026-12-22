@@ -2,7 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/api/device_display.dart';
+import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
+import 'package:descpy_app/core/api/mirror_settings.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:http/http.dart' as http;
@@ -15,8 +18,8 @@ class HttpSidecarApi implements SidecarApi {
     this.silenceLimit = _defaultSilenceLimit,
   });
 
-  // Longer than the sidecar's own limits: five seconds for the health check, and
-  // seven for listing devices with their names.
+  // Longer than the sidecar's own limits: five seconds for the health check, seven
+  // for listing devices with their names, and eight for listing a device's screens.
   static const _defaultTimeout = Duration(seconds: 10);
 
   // Three times the sidecar's 15-second keepalive.
@@ -52,14 +55,59 @@ class HttpSidecarApi implements SidecarApi {
   Stream<List<Device>> watchDevices() => _DeviceStream(this).stream;
 
   @override
-  Future<void> openMirror(String serial) async {
+  Future<List<DeviceDisplay>> fetchDeviceDisplays(String serial) async {
+    final url = baseUrl.replace(pathSegments: ['devices', serial, 'displays']);
+    return _parse(await _send(client.get(url)), DeviceDisplay.parseList);
+  }
+
+  @override
+  Future<MirrorSettings> fetchMirrorSettings() async {
+    final response = await _send(
+      client.get(baseUrl.resolve('/mirror/settings')),
+    );
+    return _parse(response, MirrorSettings.fromJson);
+  }
+
+  @override
+  Future<void> runMirror({
+    required String serial,
+    required MirrorSettings settings,
+  }) async {
     await _send(
       client.post(
-        baseUrl.resolve('/poc/mirror'),
+        baseUrl.resolve('/mirror/run'),
         headers: {'content-type': 'application/json'},
-        body: jsonEncode({'serial': serial}),
+        body: jsonEncode(settings.toRunJson(serial)),
       ),
     );
+  }
+
+  @override
+  Future<DexSettings> fetchDexSettings() async {
+    final response = await _send(client.get(baseUrl.resolve('/dex/settings')));
+    return _parse(response, DexSettings.fromJson);
+  }
+
+  @override
+  Future<void> runDex({
+    required String serial,
+    required DexSettings settings,
+  }) async {
+    await _send(
+      client.post(
+        baseUrl.resolve('/dex/run'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode(settings.toRunJson(serial)),
+      ),
+    );
+  }
+
+  T _parse<T>(http.Response response, T Function(Object? body) parse) {
+    try {
+      return parse(_decodeObject(response));
+    } on FormatException {
+      throw _unexpectedResponse;
+    }
   }
 
   List<Device> _parseDevices(Object? body) {

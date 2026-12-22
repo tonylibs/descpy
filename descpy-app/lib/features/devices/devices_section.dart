@@ -8,13 +8,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mix/mix.dart';
 
-/// The attached devices, with [actionBuilder]'s widget on each ready one.
+/// The attached devices, of which the user selects the one to use.
 class DevicesSection extends ConsumerWidget {
-  const DevicesSection({required this.actionBuilder, super.key});
+  const DevicesSection({super.key});
 
   static const _maxWidth = 720.0;
-
-  final Widget Function(Device device) actionBuilder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,13 +88,12 @@ class DevicesSection extends ConsumerWidget {
       children: [
         for (final device in devices)
           DeviceTile(
-            // Keeps a row's state, such as a launch result, when others change.
+            // Keeps a row's state, such as keyboard focus, when others change.
             key: ValueKey(device.serial),
             device: device,
             isSelected: device.serial == selected?.serial,
             onSelect: () =>
                 ref.read(selectedSerialProvider.notifier).select(device),
-            action: device.isReady ? actionBuilder(device) : null,
           ),
       ],
     );

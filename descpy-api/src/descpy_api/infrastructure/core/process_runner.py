@@ -95,11 +95,21 @@ class ProcessRunner:
         return resolve_tool(tool, self._tools_manifest)
 
     async def run(
-        self, path: Path, args: Sequence[str], *, tool: str, command: str, timeout: float
+        self,
+        path: Path,
+        args: Sequence[str],
+        *,
+        tool: str,
+        command: str,
+        timeout: float,
+        env: Mapping[str, str] | None = None,
     ) -> str:
-        """Run a short command and return its stdout. `tool` and `command` name it in errors."""
+        """Run a short command and return its stdout. `tool` and `command` name it in errors.
+
+        `env` is added to the inherited environment.
+        """
         return await asyncio.to_thread(
-            _run, path, args, tool=tool, command=command, timeout=timeout
+            _run, path, args, tool=tool, command=command, timeout=timeout, env=env or {}
         )
 
     async def launch(
@@ -130,7 +140,15 @@ class ProcessRunner:
         return stream
 
 
-def _run(path: Path, args: Sequence[str], *, tool: str, command: str, timeout: float) -> str:
+def _run(
+    path: Path,
+    args: Sequence[str],
+    *,
+    tool: str,
+    command: str,
+    timeout: float,
+    env: Mapping[str, str],
+) -> str:
     try:
         result = subprocess.run(
             [str(path.resolve()), *args],
@@ -140,6 +158,7 @@ def _run(path: Path, args: Sequence[str], *, tool: str, command: str, timeout: f
             capture_output=True,
             creationflags=NO_WINDOW_FLAGS,
             timeout=timeout,
+            env={**os.environ, **env},
         )
     except subprocess.TimeoutExpired as exc:
         # subprocess.run kills and waits for the child before raising.

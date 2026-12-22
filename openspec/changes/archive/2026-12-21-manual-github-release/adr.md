@@ -5,7 +5,7 @@
 
 ## Review Summary
 
-ADR review completed for this change. The repository keeps its ADRs in `docs/adr/` (per `openspec/config.yaml`), following `docs/adr/template.md`. The design resolves an open question from ADR-0001 by choosing PyInstaller in `--onedir` mode to freeze `descpy-api` for Windows releases. That decision was drafted as ADR-0008 and accepted by the project owner on 2026-12-21. It builds on the in-force ADRs below and supersedes none of them.
+ADR review completed for this change. The repository keeps its ADRs in `docs/adr/` (per `openspec/config.yaml`), following `docs/adr/template.md`. The design resolves an open question from ADR-0001 by choosing PyInstaller in `--onedir` mode to freeze `descpy-api` for Windows releases. That decision was drafted as ADR-0011 (numbered 0008 at first) and accepted by the project owner on 2026-12-21. It builds on the in-force ADRs below and supersedes none of them.
 
 ## In-Force ADRs Reviewed
 
@@ -19,4 +19,4 @@ ADR review completed for this change. The repository keeps its ADRs in `docs/adr
 
 ## New Durable ADRs Created
 
-- [ADR-0008](../../../docs/adr/0008-freeze-sidecar-with-pyinstaller-onedir.md): Freeze the Python sidecar with PyInstaller in onedir mode (accepted)
+- [ADR-0011](../../../docs/adr/0011-freeze-sidecar-with-pyinstaller-onedir.md): Freeze the Python sidecar with PyInstaller in onedir mode (accepted)

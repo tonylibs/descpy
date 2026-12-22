@@ -15,7 +15,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 
 from descpy_api.domain.errors import StorageError
-from descpy_api.infrastructure import repositories
+from descpy_api.infrastructure import migrations, repositories
 from descpy_api.infrastructure.core.orm import OrmBase
 from descpy_api.infrastructure.core.sqlite_base import SqliteBase
 
@@ -108,7 +108,8 @@ def test_creating_the_object_touches_nothing(data_dir):
 async def test_first_use_creates_the_folder_and_the_database(data_dir):
     result = await SqliteBase(data_dir).run(read)
     assert result == 7
-    assert query(data_dir, "SELECT version_num FROM alembic_version") == [("0001",)]
+    newest = max(path.name[:4] for path in Path(migrations.__file__).parent.glob("versions/0*.py"))
+    assert query(data_dir, "SELECT version_num FROM alembic_version") == [(newest,)]
 
 
 @pytest.mark.anyio

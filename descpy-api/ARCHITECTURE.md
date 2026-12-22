@@ -40,6 +40,65 @@ or `sqlite3`.
    `tests/application/test_get_scrcpy_version.py`. It needs no HTTP client, settings or
    process. Test the adapter with a fake executable.
 
+## Built-in features (Mirror and Dex)
+
+Mirror and Dex are dedicated, hard-coded built-in features with explicit models in each
+layer ([ADR-0009](../docs/adr/0009-model-mirror-and-dex-as-dedicated-features.md),
+superseding ADR-0008):
+
+- **Domain**: `domain/mirror/entities.py` (`MirrorSettings`, `MirrorQuality`,
+  `PhoneScreen`) and `domain/dex/entities.py` (`DexSettings`, `DexResolution`,
+  `DexOnClose`), sharing `WindowMode` in `domain/scrcpy/entities.py`. Each settings class
+  builds a grouped, device-independent `Profiler` (`to_profiler()`) rather than assembling
+  raw `ScrcpyOptions` dictionaries, and falls back per field when reading outdated stored
+  values (`from_stored`).
+- **Storage**: dedicated single-row tables `mirror_settings` and `dex_settings`
+  (`infrastructure/repositories/mirror/` and `infrastructure/repositories/dex/`, migration
+  `0002`).
+- **Use cases & API**: `application/mirror/`, `application/dex/`, and
+  `application/devices/list_displays.py`, exposed via `api/routers/mirror.py`,
+  `api/routers/dex.py`, and `GET /devices/{serial}/displays` with typed Pydantic schemas
+  (`extra="forbid"`). `RunMirror` and `RunDex` compile
+  `settings.to_profiler().to_scrcpy_options(serial)` before calling `ScrcpyLauncher`.
+- **Tests**: `tests/test_mirror_and_dex_domain.py` tests every enum combination and
+  structured `Profiler` output against `ScrcpyOptions`. Adding a new setting updates the
+  domain dataclass, Pydantic schemas, ORM model + Alembic migration, and the matching
+  Flutter module.
+
+## Grouped scrcpy Profiler
+
+`domain/scrcpy/profiler/` sits between feature settings (and future templates) and the flat
+112-flag `ScrcpyOptions` model ([ADR-0010](../docs/adr/0010-introduce-grouped-scrcpy-profiler-layer.md)):
+
+- **Six explicit groups**: `display`, `virtual_display`, `video`, `audio`, `window`, and
+  `device`. All configs and `Profiler` are frozen, strict Pydantic models (`extra="forbid"`)
+  with positive domain semantics, no device `serial`, and no side-effecting CLI flags
+  (such as `--record` or `--push-target`). Physical `display` and `virtual_display` are
+  mutually exclusive, and `virtual_display` dimensions are validated as positive paired
+  signed-32-bit integers.
+- **Construction & runtime edits**: `Profiler.builder()` returns a `ProfilerBuilder` owning
+  one standalone sub-builder per group (`DisplayBuilder`, `VirtualDisplayBuilder`,
+  `VideoBuilder`, `AudioBuilder`, `WindowBuilder`, `DeviceBuilder`). Group methods accept
+  a function that changes the sub-builder and returns it, so inline lambdas and reusable
+  presets (such as Mirror's `_QUALITY_PRESETS`) both work; returning anything else raises
+  `TypeError`. Calls add up, so a preset must set every option it is responsible for, or
+  values of an earlier preset stay. `profiler.to_builder()` copies existing
+  groups for independent runtime overrides without mutating built snapshots; `.clear(group)`
+  and sub-builder `.reset()` remove a single group.
+- **Decorator compilation**: each group module provides a `GroupOptionsDecorator` that adds
+  its group's scrcpy options to those of the compiler it wraps. The default chain
+  (`DEFAULT_OPTIONS_COMPILER`, built by `build_options_compiler()`) starts from
+  `BaseOptionsCompiler`, which copies the given options. The outermost decorator runs last:
+  to limit or change what the groups set, wrap `build_options_compiler()` in your own
+  `OptionsDecorator` and pass it as `compiler=`. Callers bind the target device serial only
+  at compilation (`profiler.to_scrcpy_options(serial)`), which validates the final result
+  as `ScrcpyOptions`.
+- **JSON round-trips**: `profiler.to_json()` emits compact JSON omitting absent (`None`)
+  fields and device serials; `Profiler.from_json(raw)` restores strict models and enums
+  and compiles through the exact same decorator chain, keeping `Profiler` ready for future
+  template storage without coupling it to SQLite. The full 112-option `ScrcpyOptions` model
+  and command helpers remain independently available.
+
 ## Store data
 
 All app data is in one SQLite file
@@ -50,7 +109,7 @@ for a feature:
 1. **Port**: describe the repository in `domain/<feature>/ports.py`, with domain entities.
 2. **Tables**: add models based on `OrmBase` (`infrastructure/core/orm.py`) to
    `infrastructure/repositories/<feature>/models.py`. Give the folder an `__init__.py`.
-3. **Migration**: run `uv run alembic revision --rev-id 0002 -m "add templates"` with the
+3. **Migration**: run `uv run alembic revision --rev-id 0003 -m "add templates"` with the
    next free number, and write its `upgrade()` by hand. The file goes to
    `infrastructure/migrations/versions/`. Never change a migration that was released.
    Change an existing table with `op.batch_alter_table`. There are no downgrades.
@@ -70,8 +129,7 @@ branches both added a migration after the same one.
 ## Exceptions
 
 These handlers are older than the layers and call infrastructure directly: health, device
-list, device events and the temporary mirror (`api/routers/{health,devices,poc}.py`). Move
-each one behind a use case when its feature next changes. Don't add to this list.
+list and device events (`api/routers/{health,devices}.py`). Move each one behind a use case when its feature next changes. Don't add to this list.
 
 `tools/` only keeps the import paths that the README documents for Python callers. The
 sidecar itself doesn't use it.
@@ -79,4 +137,3 @@ sidecar itself doesn't use it.
 ## Reserved places
 
 Templates, sessions and events have empty packages in each layer and empty routers.
-`infrastructure/repositories/` is empty until the first feature stores something.
