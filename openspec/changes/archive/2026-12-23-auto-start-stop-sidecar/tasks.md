@@ -47,8 +47,8 @@ Follow `docs/adr/0001`, `0004`, `0011` and `0012`. Write each test before the co
 
 - [x] 8.1 Run all CI checks listed in `AGENTS.md`, and check that coverage of the new Dart code is at least 80%
 - [x] 8.2 Build the release app and the frozen sidecar, and run `package_windows_release.py` locally, including both smoke tests
-- [ ] 8.3 From the unzipped release, with a device: Mirror and Dex work, killing `descpy-api.exe` shows "Reconnecting…" and recovers while the mirror stays open, and closing the app closes the mirror
+- [x] 8.3 From the unzipped release, with a device: Mirror and Dex work, killing `descpy-api.exe` shows "Reconnecting…" and recovers while the mirror stays open, and closing the app closes the mirror
 - [x] 8.4 From the unzipped release, without a device: the app becomes ready with no console window; a normal close, a Task Manager kill during the start, and a kill while running each leave no `descpy-api.exe`, `scrcpy.exe` or adb server that descpy started; an adb server that was already running stays
 - [x] 8.5 From the unzipped release: kill `descpy-api.exe` until the app gives up, then Retry; rename `sidecar\` and check the message, restore it, then Retry; open the app a second time while it is minimized
 - [x] 8.6 Run `openspec validate auto-start-stop-sidecar --type change --strict`
-- [ ] 8.7 Open a PR to `main` that says how a second launch behaves and lists the manual checks in its test plan. After the merge, run the release workflow with `draft=true`
+- [x] 8.7 Open a PR to `main` that says how a second launch behaves and lists the manual checks in its test plan. After the merge, run the release workflow with `draft=true`
