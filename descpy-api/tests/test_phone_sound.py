@@ -261,11 +261,20 @@ def started(spawned) -> list[list[str]]:
     return [args[0][1:] for args, _kwargs, _process in spawned]
 
 
+@pytest.fixture
+def long_running(spawned):
+    """End what a test left running, because `spawned` waits for all processes."""
+    yield spawned
+    for _args, _kwargs, process in spawned:
+        process.kill()
+
+
 @pytest.mark.anyio
 async def test_opens_silent_windows_and_plays_the_sound_once(
-    make_adapter, fake_executable, spawned
+    make_adapter, fake_executable, long_running
 ):
-    adapter = make_adapter(fake_executable(sleep=True))
+    spawned = long_running
+    adapter = make_adapter(fake_executable(run=WAIT_LONG))
     await adapter.launch(ScrcpyOptions(serial=SERIAL))
     await wait_until(lambda: len(spawned) == 2)
     await adapter.launch(ScrcpyOptions(serial=SERIAL, fullscreen=True))
@@ -292,10 +301,13 @@ async def test_ends_the_sound_when_the_window_closes(
 
 
 @pytest.mark.anyio
-async def test_the_sound_waits_for_its_turn(make_adapter, fake_executable, spawned, monkeypatch):
+async def test_the_sound_waits_for_its_turn(
+    make_adapter, fake_executable, long_running, monkeypatch
+):
+    spawned = long_running
     monkeypatch.setattr(start_queue, "LONGEST_START_SECONDS", 60)
     monkeypatch.setattr(start_queue, "COPY_SECONDS", 0)
-    adapter = make_adapter(fake_executable(sleep=True))
+    adapter = make_adapter(fake_executable(run=WAIT_LONG))
     await adapter.launch(ScrcpyOptions(serial=SERIAL))
     await wait_until(lambda: len(spawned) == 3)
     assert started(spawned) == [WINDOW, ["-s", SERIAL, "shell", WAIT_FOR_SERVER], SOUND]
@@ -335,14 +347,6 @@ BODIES = {
     "/dex/run": {"serial": SERIAL},
     "/apps/run": {"serial": SERIAL, "package": "com.android.chrome"},
 }
-
-
-@pytest.fixture
-def long_running(spawned):
-    """End what a test left running, because `spawned` waits for all processes."""
-    yield spawned
-    for _args, _kwargs, process in spawned:
-        process.kill()
 
 
 def test_mirror_dex_and_apps_share_the_sound(client, use_manifest, fake_executable, long_running):

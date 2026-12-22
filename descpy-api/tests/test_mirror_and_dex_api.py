@@ -215,7 +215,7 @@ def test_starts_even_if_settings_cannot_be_saved(
     response = client.post(url, json={"serial": SERIAL})
 
     assert response.status_code == 202
-    assert len(spawned) == 1
+    assert len(without_sound(spawned)) == 1
     assert log_text in caplog.text
 
 
@@ -284,11 +284,12 @@ def test_run_passes_sidecar_adb_and_fails_503_when_missing(
     spawned.clear()
     use_manifest(binary=fake_executable(), adb=tmp_path / "missing-adb")
     assert client.post(url, json={"serial": SERIAL}).status_code == 503
-    assert spawned == []
+    # The sound of the first window can still start.
+    assert without_sound(spawned) == []
 
     use_manifest(binary=tmp_path / "missing-scrcpy", adb=adb)
     assert client.post(url, json={"serial": SERIAL}).status_code == 503
-    assert spawned == []
+    assert without_sound(spawned) == []
 
 
 # Device displays (GET /devices/{serial}/displays)
