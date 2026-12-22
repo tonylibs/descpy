@@ -1,6 +1,6 @@
 import logging
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from itertools import takewhile
 from pathlib import Path
 
@@ -14,8 +14,14 @@ from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.domain.scrcpy.entities import Display, ScrcpyVersion
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
 from descpy_api.infrastructure.adb.sleeping_apps import list_sleeping_apps
-from descpy_api.infrastructure.core.process_runner import ProcessRunner
+from descpy_api.infrastructure.core.process_runner import OwnedProcess, ProcessRunner
 from descpy_api.infrastructure.scrcpy.command import build_scrcpy_args
+from descpy_api.infrastructure.scrcpy.phone_sound import (
+    PhoneSound,
+    silent_window,
+    sound_only,
+    wants_phone_sound,
+)
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 logger = logging.getLogger(__name__)
@@ -48,12 +54,13 @@ _LOG_PREFIXES = ("[server] ", "INFO: ", "WARN: ", "ERROR: ")
 class ScrcpyAdapter:
     """Uses the scrcpy and the adb that the runner finds.
 
-    All adapters of the sidecar have to share one `starts`.
+    All adapters of the sidecar have to share one `starts` and one `sound`.
     """
 
-    def __init__(self, runner: ProcessRunner, starts: StartQueue) -> None:
+    def __init__(self, runner: ProcessRunner, starts: StartQueue, sound: PhoneSound) -> None:
         self._runner = runner
         self._starts = starts
+        self._sound = sound
 
     async def get_version(self) -> ScrcpyVersion:
         return await get_scrcpy_version(self._runner, self._runner.resolve("scrcpy"))
@@ -72,7 +79,35 @@ class ScrcpyAdapter:
     async def launch(self, options: ScrcpyOptions) -> None:
         scrcpy, adb = self._resolve_tools()
         await self._wait_for_turn(options.serial, adb)
-        await launch_scrcpy(self._runner, scrcpy, build_scrcpy_args(options), adb=adb)
+        if not wants_phone_sound(options):
+            await launch_scrcpy(self._runner, scrcpy, build_scrcpy_args(options), adb=adb)
+            return
+        serial = options.serial
+        self._sound.window_opens(serial)
+        try:
+            await launch_scrcpy(
+                self._runner,
+                scrcpy,
+                build_scrcpy_args(silent_window(options)),
+                adb=adb,
+                on_exit=lambda _exit_code: self._sound.window_closed(serial),
+            )
+        except ToolError:
+            self._sound.window_closed(serial)
+            raise
+        # The app gives up on Mirror and Dex after 10 seconds, so nobody waits for the sound.
+        self._sound.play_soon(serial, lambda: self._start_sound(scrcpy, adb, options))
+
+    async def _start_sound(
+        self, scrcpy: Path, adb: Path, options: ScrcpyOptions
+    ) -> OwnedProcess | None:
+        await self._wait_for_turn(options.serial, adb)
+        # A window that failed has usually ended by now.
+        if not self._sound.is_wanted(options.serial):
+            return None
+        return await self._runner.launch_owned(
+            scrcpy, build_scrcpy_args(sound_only(options)), tool="scrcpy", env=_environment(adb)
+        )
 
     async def _list(self, what: str, serial: str, *, timeout: float) -> str:
         scrcpy, adb = self._resolve_tools()
@@ -87,6 +122,7 @@ class ScrcpyAdapter:
         )
 
     async def launch_watched(self, options: ScrcpyOptions) -> None:
+        """Start scrcpy as it is. Only Camera uses this, and it plays no sound of the phone."""
         scrcpy, adb = self._resolve_tools()
         await self._wait_for_turn(options.serial, adb)
         exit_code = await self._runner.launch_watched(
@@ -140,10 +176,18 @@ async def get_scrcpy_version(
 
 
 async def launch_scrcpy(
-    runner: ProcessRunner, path: Path, args: Sequence[str], *, adb: Path
+    runner: ProcessRunner,
+    path: Path,
+    args: Sequence[str],
+    *,
+    adb: Path,
+    on_exit: Callable[[int], None] | None = None,
 ) -> None:
-    """Start scrcpy and return without waiting for it to exit."""
-    await runner.launch(path, args, tool="scrcpy", env=_environment(adb))
+    """Start scrcpy and return without waiting for it to exit.
+
+    `on_exit` gets its exit code in another thread.
+    """
+    await runner.launch(path, args, tool="scrcpy", env=_environment(adb), on_exit=on_exit)
 
 
 def _environment(adb: Path) -> dict[str, str]:

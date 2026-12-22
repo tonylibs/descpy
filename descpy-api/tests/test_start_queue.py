@@ -11,6 +11,7 @@ from descpy_api.infrastructure.adb.sleeping_apps import LIST_SLEEPING
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy import start_queue
 from descpy_api.infrastructure.scrcpy.adapter import WAIT_FOR_SERVER, ScrcpyAdapter
+from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 SERIAL = "1A2B3C4D"
@@ -112,7 +113,7 @@ def make_adapter(tmp_path, fake_adb):
         manifest = tmp_path / "tools.json"
         tools = {"scrcpy": scrcpy, "adb": adb or fake_adb()}
         manifest.write_text(json.dumps({k: {"path": str(v)} for k, v in tools.items()}))
-        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue())
+        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound())
 
     return make
 
@@ -131,7 +132,7 @@ def tools(spawned) -> list[str]:
 
 
 STARTS = {
-    "launch": lambda adapter: adapter.launch(ScrcpyOptions(serial=SERIAL)),
+    "launch": lambda adapter: adapter.launch(ScrcpyOptions(serial=SERIAL, no_audio=True)),
     "watched launch": lambda adapter: adapter.launch_watched(ScrcpyOptions(serial=SERIAL)),
     "displays": lambda adapter: adapter.list_displays(SERIAL),
     "apps": lambda adapter: adapter.list_apps(SERIAL),
@@ -182,4 +183,5 @@ def test_all_requests_share_one_queue(
     use_manifest(binary=fake_executable(BOTH_LISTS), adb=adb)
     client.get(f"/devices/{SERIAL}/apps")
     client.request(method, url, json=body)
-    assert tools(spawned) == ["scrcpy", "wait", "scrcpy"]
+    # The sound of a window waits for its turn after that.
+    assert tools(spawned)[:3] == ["scrcpy", "wait", "scrcpy"]

@@ -9,6 +9,7 @@ from descpy_api.domain.errors import ToolExecutionError
 from descpy_api.infrastructure.adb.sleeping_apps import LIST_SLEEPING, parse_sleeping_apps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter
+from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 SERIAL = "1A2B3C4D"
@@ -67,7 +68,7 @@ def adapter(tmp_path, fake_executable):
         }
         manifest = tmp_path / "tools.json"
         manifest.write_text(json.dumps({k: {"path": str(v)} for k, v in paths.items()}))
-        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue())
+        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound())
 
     return make
 

@@ -5,6 +5,7 @@ import sqlite3
 import time
 
 import pytest
+from sound_processes import without_sound
 
 SERIAL = "1A2B3C4D"
 MIRROR_SETTINGS_URL = "/mirror/settings"
@@ -30,18 +31,20 @@ DEFAULT_MIRROR_FLAGS = [
     "--display-id=0",
     "--max-fps=60.0",
     "--max-size=1600",
+    "--no-audio",
     "--stay-awake",
     "--video-bit-rate=8M",
 ]
 DEFAULT_DEX_FLAGS = [
     "--display-ime-policy=fallback",
     "--new-display=1920x1080/160",
+    "--no-audio",
     "--no-vd-destroy-content",
 ]
 
 
 def _flags(spawned) -> list[str]:
-    [(args, _kwargs, _process)] = spawned
+    [(args, _kwargs, _process)] = without_sound(spawned)
     return sorted(arg for arg in args[0][1:] if not arg.startswith("--serial="))
 
 

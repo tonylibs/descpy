@@ -148,13 +148,33 @@ class Server:
         (self.folder / "fail_socket_shutdown").touch()
 
 
+# Writes the PID of the fake scrcpy: on Windows a script that runs this, elsewhere itself.
+WRITE_SCRCPY_PID = (
+    "import os, sys, time; from pathlib import Path; "
+    "pid = os.getppid() if sys.platform == 'win32' else os.getpid(); "
+    "Path(sys.argv[1]).write_text(f'{pid}.'); time.sleep(20)"
+)
+
+
+def fake_scrcpy_command(pid_file):
+    # The python.exe of a virtual environment is a launcher, which would add a process.
+    python = getattr(sys, "_base_executable", sys.executable)
+    return [python, "-c", WRITE_SCRCPY_PID, str(pid_file)]
+
+
 @pytest.fixture
-def server(tmp_path, fake_adb, fake_tracker):
+def server(tmp_path, fake_adb, fake_tracker, fake_executable):
     """Run the sidecar with a fake adb that follows devices, and stop it at teardown."""
     tracker = fake_tracker()
     tracker.send(READY_LINE)
     manifest = tmp_path / "tools.json"
-    manifest.write_text(json.dumps({"adb": {"path": str(fake_adb(tracker=tracker))}}))
+    sound_args = "--no-control --no-video --no-window --serial=1A2B3C4D"
+    scrcpy = fake_executable(
+        run=fake_scrcpy_command(tmp_path / "window"),
+        replies={sound_args: {"run": fake_scrcpy_command(tmp_path / "sound")}},
+    )
+    tools = {"adb": fake_adb(tracker=tracker), "scrcpy": scrcpy}
+    manifest.write_text(json.dumps({name: {"path": str(path)} for name, path in tools.items()}))
     port = free_port()
     log = (tmp_path / "server.log").open("wb")
     process = subprocess.Popen(
@@ -218,6 +238,26 @@ def test_server_stops_with_a_stream_open(server):
     server.process.wait(timeout=STOP_SECONDS * 3)
     assert time.monotonic() - start < STOP_SECONDS
     assert not is_running(tracker.pid)
+
+
+def test_stopping_ends_the_sound_and_leaves_the_window(server):
+    server, _ = server
+    url, body = f"{server.url}/mirror/run", {"serial": "1A2B3C4D"}
+    assert httpx.post(url, headers=CLIENT_HEADERS, json=body, timeout=10).status_code == 202
+    window, sound = (server.folder / name for name in ("window", "sound"))
+
+    def is_written(file):
+        return file.exists() and file.read_text().endswith(".")
+
+    assert wait_until(lambda: is_written(window) and is_written(sound), STARTUP_SECONDS)
+    window_pid, sound_pid = (int(file.read_text().rstrip(".")) for file in (window, sound))
+    try:
+        assert is_running(sound_pid)
+        server.stop()
+        assert wait_until(lambda: not is_running(sound_pid), STOP_SECONDS)
+        assert is_running(window_pid)
+    finally:
+        os.kill(window_pid, signal.SIGTERM)
 
 
 def connect(server):

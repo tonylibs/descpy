@@ -248,6 +248,13 @@ that the app is open. Each request opens another window, on a new virtual displa
 scrcpy's default size, with sound, and with the keyboard on the phone. The app ends when its
 window closes.
 
+The sound of a phone is always that of the whole phone, so the sidecar plays it once per
+device, with an additional scrcpy that has no window
+([ADR-0013](../docs/adr/0013-play-phone-sound-with-one-hidden-scrcpy.md)). It starts a second
+or more after the first Mirror, Dex or app window that wants sound, and ends with the last
+one, or with the sidecar. The windows themselves always get `--no-audio`. Camera's microphone
+is not affected.
+
 Two scrcpy processes that start on one device at the same time can make each other fail. The
 sidecar therefore starts one only when the start before it is over, which usually takes about
 a second, and a request waits for its turn. This also holds for Mirror, Dex, Camera and the
