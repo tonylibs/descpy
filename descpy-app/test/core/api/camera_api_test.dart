@@ -121,9 +121,9 @@ void main() {
       expect(results, ['fetch: SidecarUnreachableException', 'open']);
     });
 
-    testWidgets('gives up after 20 seconds', (tester) async {
+    testWidgets('gives up after 30 seconds', (tester) async {
       final api = apiFor((_) async {
-        await Future<void>.delayed(const Duration(seconds: 21));
+        await Future<void>.delayed(const Duration(seconds: 31));
         return http.Response('', 202);
       });
       Object? failure;
@@ -136,7 +136,7 @@ void main() {
       }
 
       unawaited(open());
-      await tester.pump(const Duration(seconds: 19));
+      await tester.pump(const Duration(seconds: 29));
       expect(failure, isNull);
       await tester.pump(const Duration(seconds: 1));
       expect(failure, isA<SidecarUnreachableException>());

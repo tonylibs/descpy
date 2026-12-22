@@ -204,10 +204,8 @@ void main() {
     expect(find.text(failedText), findsOneWidget);
     expect(find.text('Pixel 8'), findsNothing);
     expect(find.textContaining('adb'), findsNothing);
-    // The header is built only while it is near the visible part.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
-    await tester.pumpAndSettle();
-    expect(find.text('Ready'), findsOneWidget);
+    // The header may be scrolled away.
+    expect(find.text('Ready', skipOffstage: false), findsOneWidget);
     expect(api.healthCalls, 2);
 
     api.devicesError = null;

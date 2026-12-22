@@ -208,7 +208,7 @@ Unlike Mirror and Dex, the response takes a while. A camera that can't be opened
 scrcpy end only after some seconds, so the sidecar watches it for 10 seconds. `202` means
 that scrcpy didn't fail in that time, or that the user closed the window. It is no proof
 that the picture is visible, and a later failure isn't reported. Set a client timeout of
-about 20 seconds.
+about 30 seconds, because the camera may also have to wait for another start of scrcpy.
 
 | Status | Cause |
 |---|---|
@@ -217,6 +217,53 @@ about 20 seconds.
 
 The other statuses are as for Mirror and Dex. Each `detail` of a `409` or `502` can be shown
 to the user. The settings are saved only after a `202`.
+
+## Open an app
+
+List the apps that can be opened on a device, by name. `kind` is `user` for an app that
+the user installed, and `system` for one that came with the phone:
+
+```sh
+curl http://127.0.0.1:8000/devices/R5CT1234/apps
+# {"apps":[{"name":"Chrome","package":"com.android.chrome","kind":"system","asleep":false},
+#          {"name":"Zalo","package":"com.zing.zalo","kind":"user","asleep":false}]}
+```
+
+Samsung phones disable apps that weren't used for a while until they are opened again. Such
+an app comes last, with `asleep` set to `true` and its package as its `name`. Opening it wakes
+it, and the next list has its name.
+
+This contacts the device and takes a few seconds, or longer just after the phone started.
+It fails after 30 seconds, so give your client a longer limit than that.
+
+Open one of them in a window of its own:
+
+```sh
+curl -X POST http://127.0.0.1:8000/apps/run -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","package":"com.android.chrome"}'
+```
+
+The response is `202` without waiting for scrcpy, so it means that scrcpy was started, not
+that the app is open. Each request opens another window, on a new virtual display with
+scrcpy's default size, with sound, and with the keyboard on the phone. The app ends when its
+window closes.
+
+Two scrcpy processes that start on one device at the same time can make each other fail. The
+sidecar therefore starts one only when the start before it is over, which usually takes about
+a second, and a request waits for its turn. This also holds for Mirror, Dex, Camera and the
+lists of apps and displays.
+
+The sidecar only opens apps that the device has. It remembers the packages of the last list
+of each device until it stops. For a package that isn't among them, it lists the apps again
+before it answers, which takes as long as the request above.
+
+| Status | Cause |
+|---|---|
+| `403` | A web page of another origin, or a host other than `127.0.0.1` or `localhost` |
+| `404` | The device doesn't have the app |
+| `422` | Unknown field, or an invalid or missing serial or package |
+| `502` | Listing the apps failed or took more than 30 seconds |
+| `503` | scrcpy or adb can't be found or started |
 
 ## Build scrcpy commands from Python
 
@@ -279,12 +326,13 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
 executed. Over HTTP, clients can only send the typed settings accepted by
-`/mirror/run`, `/dex/run` and `/camera/run`.
+`/mirror/run`, `/dex/run` and `/camera/run`, and a serial and a package to `/apps/run`.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.
 On a scrcpy upgrade, update that inventory from the upstream option table,
-update both `Dockerfile` and `packaging/scrcpy-win64.json`, review field
+update both `Dockerfile` and `packaging/scrcpy-win64.json`, check that the path in
+`WAIT_FOR_SERVER` (`infrastructure/scrcpy/adapter.py`) is still right, review field
 validators against both the CLI and server parsers, and run the integration
 help comparison with the matching binary. Tests fail while `Dockerfile` or
 `packaging/scrcpy-win64.json` diverges from `SCRCPY_CLI_VERSION`, and CI runs

@@ -160,12 +160,13 @@ void main() {
       await crash(tester, api, sidecar);
       api.mirrorRunGate!.complete();
       await tester.pumpAndSettle();
-      expect(find.text('Reconnecting…'), findsNWidgets(2));
+      // The header may be scrolled away.
+      expect(find.text('Reconnecting…', skipOffstage: false), findsNWidgets(2));
       expect(api.healthCalls, 1);
 
       await recover(tester, api, sidecar);
       expect(api.healthCalls, 2);
-      expect(find.text('Ready'), findsOneWidget);
+      expect(find.text('Ready', skipOffstage: false), findsOneWidget);
     });
   });
 

@@ -2,7 +2,7 @@
 
 The Flutter desktop UI for descpy. It talks to the [descpy-api](../descpy-api/README.md) sidecar over HTTP and never starts scrcpy or adb itself.
 
-This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, and runs Mirror, Dex or Camera on one of them. Only Windows has been tried so far.
+This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, runs Mirror, Dex or Camera on one of them, and opens its apps in windows of their own. Only Windows has been tried so far.
 
 ## Run
 
@@ -37,6 +37,12 @@ Choose Mirror, Dex or Camera and its options, then Run, or Open camera. The side
 "Mirror was launched." next to Run means that scrcpy was started for that phone. If no window appears, for example because the phone was unplugged meanwhile, run `scrcpy` in a terminal to see why.
 
 Camera shows what a camera of the phone sees, and needs Android 12 or later. The app waits about 10 seconds before it says "Camera was opened.", because a camera that can't be opened fails only after some seconds. The window may already be open by then. Zoom and flashlight work with the shortcuts listed under the options. Windows doesn't list the phone as a webcam: for video calls, capture the window in OBS and start OBS's virtual camera.
+
+Choose Apps to see the apps of the selected phone, or of the only ready one. Click an app to open it in a window of its own; several can be open at once. The list shows the apps that the user installed at first; choose System or All for the others, or search by name or package. An app with a moon is asleep on the phone and shows its package: open it once, then refresh to see its name. Loading takes a few seconds on the first visit. Later visits show the last list at once and load a new one meanwhile. Use the refresh button after installing an app.
+
+A tile shows a spinner for at least three seconds, because the window needs that long to appear and the sidecar can't tell when it does.
+
+Each window plays the sound of the whole phone, not only of its app. With several windows open, you hear it more than once: close all but one.
 
 ## Check
 

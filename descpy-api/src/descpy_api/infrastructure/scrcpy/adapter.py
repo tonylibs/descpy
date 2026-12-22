@@ -1,65 +1,132 @@
+import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
+from itertools import takewhile
 from pathlib import Path
 
-from descpy_api.domain.errors import ToolExecutionError
+from descpy_api.domain.apps.entities import (
+    MAX_PACKAGE_LENGTH,
+    PACKAGE_PATTERN,
+    AppKind,
+    DeviceApp,
+)
+from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.domain.scrcpy.entities import Display, ScrcpyVersion
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.sleeping_apps import list_sleeping_apps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.command import build_scrcpy_args
+from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
+
+logger = logging.getLogger(__name__)
 
 VERSION_TIMEOUT_SECONDS = 5.0
 # It takes up to 3 seconds. The app gives up after 10.
 DISPLAYS_TIMEOUT_SECONDS = 8.0
-# A camera that can't be opened ended scrcpy after up to 7 seconds. The app waits for 20.
+# It took up to 8 seconds on a device with only 22 apps. The app gives up after 35.
+APPS_TIMEOUT_SECONDS = 30.0
+# A camera that can't be opened ended scrcpy after up to 7 seconds. The app waits for 30.
 WATCH_SECONDS = 10.0
 # SDL's device detection can deadlock with scrcpy's exit on Windows, so that scrcpy never
 # exits after a failed connection (see ADR-0003). Other platforms ignore the variable.
 SCRCPY_ENV = {"SDL_WINDOWS_DETECT_DEVICE_HOTPLUG": "0"}
+# Where scrcpy 5.0 copies its server to (SC_DEVICE_SERVER_PATH in its server.c). The loop ends
+# by itself after about 5 seconds, because a server that crashed leaves the file there.
+WAIT_FOR_SERVER = (
+    "i=0; while [ -e /data/local/tmp/scrcpy-server.jar ] && [ $i -lt 50 ]; "
+    "do sleep 0.1; i=$((i+1)); done"
+)
+WAIT_FOR_SERVER_TIMEOUT_SECONDS = 8.0
 _DISPLAY_LINE = re.compile(
     r"^\s*--display-id=(\d+)\s+\((?:(\d+x\d+)|size unknown)\)\s*$", re.MULTILINE | re.ASCII
 )
+_APPS_HEADER = "List of apps:"
+_APP_KIND_BY_MARK = {" * ": AppKind.SYSTEM, " - ": AppKind.USER}
+_LOG_PREFIXES = ("[server] ", "INFO: ", "WARN: ", "ERROR: ")
 
 
 class ScrcpyAdapter:
-    """Uses the scrcpy and the adb that the runner finds."""
+    """Uses the scrcpy and the adb that the runner finds.
 
-    def __init__(self, runner: ProcessRunner) -> None:
+    All adapters of the sidecar have to share one `starts`.
+    """
+
+    def __init__(self, runner: ProcessRunner, starts: StartQueue) -> None:
         self._runner = runner
+        self._starts = starts
 
     async def get_version(self) -> ScrcpyVersion:
         return await get_scrcpy_version(self._runner, self._runner.resolve("scrcpy"))
 
     async def list_displays(self, serial: str) -> list[Display]:
-        output = await self._runner.run(
-            self._runner.resolve("scrcpy"),
-            ["--list-displays", f"--serial={serial}"],
-            tool="scrcpy",
-            command="displays",
-            timeout=DISPLAYS_TIMEOUT_SECONDS,
-            env=_environment(self._runner.resolve("adb")),
-        )
+        output = await self._list("displays", serial, timeout=DISPLAYS_TIMEOUT_SECONDS)
         return parse_displays(output)
 
+    async def list_apps(self, serial: str) -> list[DeviceApp]:
+        output = await self._list("apps", serial, timeout=APPS_TIMEOUT_SECONDS)
+        apps = parse_apps(output)
+        packages = {app.package for app in apps}
+        sleeping = await self._list_sleeping_apps(serial)
+        return [*apps, *(app for app in sleeping if app.package not in packages)]
+
     async def launch(self, options: ScrcpyOptions) -> None:
-        await launch_scrcpy(
-            self._runner,
-            self._runner.resolve("scrcpy"),
-            build_scrcpy_args(options),
-            adb=self._runner.resolve("adb"),
+        scrcpy, adb = self._resolve_tools()
+        await self._wait_for_turn(options.serial, adb)
+        await launch_scrcpy(self._runner, scrcpy, build_scrcpy_args(options), adb=adb)
+
+    async def _list(self, what: str, serial: str, *, timeout: float) -> str:
+        scrcpy, adb = self._resolve_tools()
+        await self._wait_for_turn(serial, adb)
+        return await self._runner.run(
+            scrcpy,
+            [f"--list-{what}", f"--serial={serial}"],
+            tool="scrcpy",
+            command=what,
+            timeout=timeout,
+            env=_environment(adb),
         )
 
     async def launch_watched(self, options: ScrcpyOptions) -> None:
+        scrcpy, adb = self._resolve_tools()
+        await self._wait_for_turn(options.serial, adb)
         exit_code = await self._runner.launch_watched(
-            self._runner.resolve("scrcpy"),
+            scrcpy,
             build_scrcpy_args(options),
             tool="scrcpy",
-            env=_environment(self._runner.resolve("adb")),
+            env=_environment(adb),
             seconds=WATCH_SECONDS,
         )
         # Codes 1 and 2 can't be told apart: the same failure ends with either.
         if exit_code:
             raise ToolExecutionError(f"scrcpy ended early with exit status {exit_code}")
+
+    async def _list_sleeping_apps(self, serial: str) -> list[DeviceApp]:
+        try:
+            return await list_sleeping_apps(self._runner, self._runner.resolve("adb"), serial)
+        except ToolError as exc:
+            # The others are worth showing without them.
+            logger.warning("could not list the sleeping apps: %s", exc)
+            return []
+
+    async def _wait_for_turn(self, serial: str | None, adb: Path) -> None:
+        async def wait_for_server() -> None:
+            try:
+                await self._runner.run(
+                    adb,
+                    [*([] if serial is None else ["-s", serial]), "shell", WAIT_FOR_SERVER],
+                    tool="adb",
+                    command="shell",
+                    timeout=WAIT_FOR_SERVER_TIMEOUT_SECONDS,
+                )
+            except ToolError as exc:
+                # scrcpy then fails for the same reason, or starts all the same.
+                logger.warning("could not wait for the last start of scrcpy: %s", exc)
+
+        await self._starts.wait_for_turn(serial, wait_for_server)
+
+    def _resolve_tools(self) -> tuple[Path, Path]:
+        """Find both tools first, so that a missing one is reported without waiting."""
+        return self._runner.resolve("scrcpy"), self._runner.resolve("adb")
 
 
 async def get_scrcpy_version(
@@ -94,6 +161,42 @@ def parse_displays(output: str) -> list[Display]:
     if not displays:
         raise ToolExecutionError("scrcpy displays output could not be parsed")
     return displays
+
+
+def parse_apps(output: str) -> list[DeviceApp]:
+    """Return the apps that `--list-apps` printed, in its order.
+
+    An app is a mark, its name and its package. scrcpy puts the package of an app with a
+    long name on the next line, and a name can hold a line break itself, so an app reaches
+    to the next mark and its last word is the package.
+    """
+    lines = iter(output.splitlines())
+    if not any(line.rstrip().endswith(_APPS_HEADER) for line in lines):
+        raise ToolExecutionError("scrcpy apps output could not be parsed")
+    apps: dict[str, DeviceApp] = {}
+    skipped = 0
+    for kind, text in _app_entries(lines):
+        *name, package = text.split() or [""]
+        if len(package) > MAX_PACKAGE_LENGTH or not re.fullmatch(PACKAGE_PATTERN, package):
+            skipped += 1
+            continue
+        apps.setdefault(package, DeviceApp(" ".join(name) or package, package, kind))
+    if skipped:
+        logger.warning("skipped %d apps without a valid package", skipped)
+    return list(apps.values())
+
+
+def _app_entries(lines: Iterable[str]) -> list[tuple[AppKind, str]]:
+    """Return the kind and the text of each app, up to the first log line."""
+    entries: list[tuple[AppKind, str]] = []
+    for line in takewhile(lambda line: not line.startswith(_LOG_PREFIXES), lines):
+        kind = _APP_KIND_BY_MARK.get(line[:3])
+        if kind is not None:
+            entries.append((kind, line[3:]))
+        elif entries:
+            last_kind, text = entries[-1]
+            entries[-1] = (last_kind, f"{text} {line}")
+    return entries
 
 
 def parse_version(output: str) -> str:

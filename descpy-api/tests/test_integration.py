@@ -63,6 +63,23 @@ def test_real_scrcpy_on_path_lists_the_screens_of_a_device(client, use_settings)
 
 
 @pytest.mark.integration
+@pytest.mark.skipif(shutil.which("scrcpy") is None, reason="scrcpy is not on PATH")
+@pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
+def test_real_scrcpy_on_path_lists_the_apps_of_a_device(client, use_settings):
+    """Opens no window. `DESCPY_TEST_SERIAL` names the device that may be used."""
+    serial = os.environ.get("DESCPY_TEST_SERIAL")
+    if not serial:
+        pytest.skip("DESCPY_TEST_SERIAL is not set")
+    use_settings(Settings(tools_manifest=None))
+    response = client.get(f"/devices/{serial}/apps")
+    assert response.status_code == 200
+    apps = response.json()["apps"]
+    # Every phone has at least its settings app.
+    assert "com.android.settings" in {app["package"] for app in apps if app["kind"] == "system"}
+    assert all(app["name"] for app in apps)
+
+
+@pytest.mark.integration
 @pytest.mark.anyio
 @pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
 async def test_real_adb_on_path_reports_device_changes():
