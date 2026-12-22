@@ -26,6 +26,7 @@ from descpy_api.infrastructure.repositories.camera.repository import CameraSetti
 from descpy_api.infrastructure.repositories.dex.repository import DexSettingsRepository
 from descpy_api.infrastructure.repositories.mirror.repository import MirrorSettingsRepository
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter
+from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 
@@ -42,11 +43,20 @@ def get_start_queue() -> StartQueue:
     return _start_queue
 
 
+_phone_sound = PhoneSound()
+
+
+def get_phone_sound() -> PhoneSound:
+    """Return the same object for every request, so that each phone is heard once."""
+    return _phone_sound
+
+
 def get_scrcpy_adapter(
     runner: Annotated[ProcessRunner, Depends(get_process_runner)],
     starts: Annotated[StartQueue, Depends(get_start_queue)],
+    sound: Annotated[PhoneSound, Depends(get_phone_sound)],
 ) -> ScrcpyAdapter:
-    return ScrcpyAdapter(runner, starts)
+    return ScrcpyAdapter(runner, starts, sound)
 
 
 def provide_get_scrcpy_version(

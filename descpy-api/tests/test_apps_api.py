@@ -4,6 +4,7 @@ import time
 from urllib.parse import quote
 
 import pytest
+from sound_processes import without_sound
 from web_pages import WEB_PAGE_HEADERS
 
 SERIAL = "1A2B3C4D"
@@ -42,8 +43,8 @@ def use_scrcpy(use_manifest, fake_executable):
 
 
 def scrcpy_processes(spawned) -> list[tuple]:
-    """Leave out adb, which each listing asks for sleeping apps."""
-    return [call for call in spawned if "shell" not in call[0][0]]
+    """Leave out adb, which each listing asks for sleeping apps, and the sound."""
+    return [call for call in without_sound(spawned) if "shell" not in call[0][0]]
 
 
 def calls(spawned) -> list[list[str]]:
@@ -54,6 +55,7 @@ def opened(serial: str, package: str, title: str) -> list[str]:
     return [
         "--display-ime-policy=fallback",
         "--new-display",
+        "--no-audio",
         f"--serial={serial}",
         f"--start-app={package}",
         f"--window-title={title}",

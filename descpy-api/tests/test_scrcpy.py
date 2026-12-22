@@ -17,6 +17,7 @@ from descpy_api.infrastructure.scrcpy.adapter import (
     launch_scrcpy,
     parse_version,
 )
+from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 ADB = Path("tools/adb.exe")
@@ -62,7 +63,7 @@ async def test_adapter_uses_the_binary_of_the_manifest(fake_executable, tmp_path
     path = fake_executable("scrcpy 5.0")
     manifest = tmp_path / "tools.json"
     manifest.write_text(json.dumps({"scrcpy": {"path": str(path)}}))
-    result = await ScrcpyAdapter(ProcessRunner(manifest), StartQueue()).get_version()
+    result = await ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound()).get_version()
     assert result == ScrcpyVersion(version="5.0", path=path.resolve())
 
 
@@ -166,16 +167,20 @@ async def test_launch_unstartable_binary_raises_unavailable(tmp_path):
 @pytest.mark.anyio
 @pytest.mark.skipif(sys.platform != "win32", reason="only Windows has batch files")
 @pytest.mark.parametrize("name", ['x" & echo.>{marker} & rem ', "x&echo.>{marker}"])
-async def test_a_title_runs_no_command_when_scrcpy_is_a_batch_file(tmp_path, name):
+@pytest.mark.parametrize("no_audio", [False, True], ids=["with-sound", "without-sound"])
+async def test_a_title_runs_no_command_when_scrcpy_is_a_batch_file(tmp_path, name, no_audio):
     marker, done = tmp_path / "marker", tmp_path / "done"
     scrcpy = tmp_path / "scrcpy.cmd"
     scrcpy.write_text(f"@echo off\nset args=%*\necho.>{done}\n", encoding="utf-8")
     manifest = tmp_path / "tools.json"
     tool = {"path": str(scrcpy)}
     manifest.write_text(json.dumps({"scrcpy": tool, "adb": tool}), encoding="utf-8")
-    adapter = ScrcpyAdapter(ProcessRunner(manifest), StartQueue())
+    sound = PhoneSound()
+    adapter = ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), sound)
 
-    await adapter.launch(ScrcpyOptions(window_title=name.format(marker=marker)))
+    title = name.format(marker=marker)
+    await adapter.launch(ScrcpyOptions(window_title=title, no_audio=no_audio))
+    await sound.close()
 
     deadline = time.monotonic() + 10
     while not done.exists() and time.monotonic() < deadline:

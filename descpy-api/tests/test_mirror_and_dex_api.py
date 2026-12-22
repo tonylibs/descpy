@@ -5,6 +5,7 @@ import sqlite3
 import time
 
 import pytest
+from sound_processes import without_sound
 
 SERIAL = "1A2B3C4D"
 MIRROR_SETTINGS_URL = "/mirror/settings"
@@ -30,18 +31,20 @@ DEFAULT_MIRROR_FLAGS = [
     "--display-id=0",
     "--max-fps=60.0",
     "--max-size=1600",
+    "--no-audio",
     "--stay-awake",
     "--video-bit-rate=8M",
 ]
 DEFAULT_DEX_FLAGS = [
     "--display-ime-policy=fallback",
     "--new-display=1920x1080/160",
+    "--no-audio",
     "--no-vd-destroy-content",
 ]
 
 
 def _flags(spawned) -> list[str]:
-    [(args, _kwargs, _process)] = spawned
+    [(args, _kwargs, _process)] = without_sound(spawned)
     return sorted(arg for arg in args[0][1:] if not arg.startswith("--serial="))
 
 
@@ -212,7 +215,7 @@ def test_starts_even_if_settings_cannot_be_saved(
     response = client.post(url, json={"serial": SERIAL})
 
     assert response.status_code == 202
-    assert len(spawned) == 1
+    assert len(without_sound(spawned)) == 1
     assert log_text in caplog.text
 
 
@@ -281,11 +284,12 @@ def test_run_passes_sidecar_adb_and_fails_503_when_missing(
     spawned.clear()
     use_manifest(binary=fake_executable(), adb=tmp_path / "missing-adb")
     assert client.post(url, json={"serial": SERIAL}).status_code == 503
-    assert spawned == []
+    # The sound of the first window can still start.
+    assert without_sound(spawned) == []
 
     use_manifest(binary=tmp_path / "missing-scrcpy", adb=adb)
     assert client.post(url, json={"serial": SERIAL}).status_code == 503
-    assert spawned == []
+    assert without_sound(spawned) == []
 
 
 # Device displays (GET /devices/{serial}/displays)

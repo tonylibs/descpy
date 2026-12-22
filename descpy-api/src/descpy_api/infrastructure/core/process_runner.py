@@ -5,6 +5,7 @@ parse the output. Process calls block, so they run in worker threads (see ADR-00
 """
 
 import asyncio
+import logging
 import os
 import subprocess
 import sys
@@ -14,7 +15,10 @@ from pathlib import Path
 from typing import IO
 
 from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.infrastructure.core.ending_with_sidecar import end_with_sidecar
 from descpy_api.infrastructure.core.resolver import resolve_tool
+
+logger = logging.getLogger(__name__)
 
 NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 _READ_SIZE = 4096
@@ -84,6 +88,20 @@ class OutputStream[T]:
             put(None)
 
 
+class OwnedProcess:
+    """A process that the sidecar stops itself. Its methods return at once."""
+
+    def __init__(self, process: subprocess.Popen[bytes]) -> None:
+        self._process = process
+
+    def is_running(self) -> bool:
+        return self._process.poll() is None
+
+    def stop(self) -> None:
+        """End the process, unless it has ended already."""
+        self._process.kill()
+
+
 class ProcessRunner:
     """Runs tools from the given manifest, or from `PATH` without one."""
 
@@ -113,13 +131,30 @@ class ProcessRunner:
         )
 
     async def launch(
-        self, path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]
+        self,
+        path: Path,
+        args: Sequence[str],
+        *,
+        tool: str,
+        env: Mapping[str, str],
+        on_exit: Callable[[int], None] | None = None,
     ) -> None:
         """Start a process and return without waiting for it to exit.
 
-        `env` is added to the inherited environment.
+        `env` is added to the inherited environment. `on_exit` gets the exit code in another
+        thread. It isn't called if the process can't start.
         """
-        await asyncio.to_thread(_launch, path, args, tool=tool, env=env)
+        await asyncio.to_thread(_launch, path, args, tool=tool, env=env, on_exit=on_exit)
+
+    async def launch_owned(
+        self, path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]
+    ) -> OwnedProcess:
+        """Start a process like `launch`, but one that must not outlive the sidecar.
+
+        On Windows it ends with the sidecar in every case. Elsewhere, the caller has to stop
+        it before the sidecar ends.
+        """
+        return await asyncio.to_thread(_launch_owned, path, args, tool=tool, env=env)
 
     async def launch_watched(
         self,
@@ -211,7 +246,7 @@ def _launch(
     tool: str,
     env: Mapping[str, str],
     on_exit: Callable[[int], None] | None = None,
-) -> None:
+) -> subprocess.Popen[bytes]:
     """`on_exit` gets the exit code in another thread."""
     try:
         process = subprocess.Popen(
@@ -234,6 +269,20 @@ def _launch(
     # On POSIX an exited child stays a zombie until it is waited for. A daemon thread
     # does not keep the sidecar alive while the process runs.
     threading.Thread(target=reap, name=f"{tool}-reaper", daemon=True).start()
+    return process
+
+
+def _launch_owned(
+    path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]
+) -> OwnedProcess:
+    process = _launch(path, args, tool=tool, env=env)
+    try:
+        end_with_sidecar(process)
+    except OSError as exc:
+        # A process that has ended already can't be added, and doesn't need to be.
+        if process.poll() is None:
+            logger.warning("%s could outlive the sidecar: %s", tool, exc)
+    return OwnedProcess(process)
 
 
 def _start_stream(path: Path, args: Sequence[str], *, tool: str) -> subprocess.Popen[bytes]:

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from descpy_api.api.errors import add_error_handlers
+from descpy_api.api.lifespan import lifespan
 from descpy_api.api.routers import (
     apps,
     camera,
@@ -13,9 +14,8 @@ from descpy_api.api.routers import (
     sessions,
     templates,
 )
-from descpy_api.api.shutdown import end_streams_on_shutdown
 
-app = FastAPI(lifespan=end_streams_on_shutdown)
+app = FastAPI(lifespan=lifespan)
 add_error_handlers(app)
 for module in (
     health,

@@ -12,6 +12,7 @@ from descpy_api.api import deps
 from descpy_api.api.deps import get_known_apps
 from descpy_api.config import Settings, get_settings
 from descpy_api.infrastructure.scrcpy import start_queue
+from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.main import app
 
 IS_WINDOWS = sys.platform == "win32"
@@ -46,6 +47,15 @@ def start_at_once(monkeypatch):
     """Fake executables share no file, so they don't have to wait for each other."""
     monkeypatch.setattr(deps, "_start_queue", start_queue.StartQueue())
     monkeypatch.setattr(start_queue, "LONGEST_START_SECONDS", 0)
+
+
+@pytest.fixture(autouse=True)
+def phone_sound(monkeypatch):
+    """Give each test its own count of windows, and stop what still plays."""
+    sound = PhoneSound()
+    monkeypatch.setattr(deps, "_phone_sound", sound)
+    yield sound
+    sound.stop_all()
 
 
 @pytest.fixture
@@ -127,15 +137,15 @@ def fake_executable(tmp_path):
 
     `replies` maps space-joined arguments to the `output`, `exit_code` and `sleep` used
     for exactly those arguments, or to a command to `run`; every other call gets the
-    default ones.
+    default ones, or runs the default `run`.
     """
     counter = 0
 
-    def make(output="scrcpy 5.0", exit_code=0, sleep=False, replies=None):
+    def make(output="scrcpy 5.0", exit_code=0, sleep=False, replies=None, run=None):
         nonlocal counter
         counter += 1
         path = tmp_path / f"fake-{counter}{'.cmd' if IS_WINDOWS else ''}"
-        default = {"output": output, "exit_code": exit_code, "sleep": sleep}
+        default = {"output": output, "exit_code": exit_code, "sleep": sleep, "run": run}
         path.write_text("\n".join(_script(default, replies or {})) + "\n", encoding="utf-8")
         path.chmod(0o755)
         return path
