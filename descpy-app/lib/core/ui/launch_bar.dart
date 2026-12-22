@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:mix/mix.dart';
 
-/// Shared Run button, target/disabled explanation, and live-region launch status.
+/// Shared launch button, target/disabled explanation, and live-region launch status.
 class LaunchBar extends StatelessWidget {
   const LaunchBar({
     required this.featureName,
@@ -16,6 +16,10 @@ class LaunchBar extends StatelessWidget {
     required this.statusText,
     required this.launch,
     required this.onRun,
+    this.actionText = 'Run',
+    this.progressText = 'Launching…',
+    this.successText,
+    this.canRetry = false,
     super.key,
   });
 
@@ -29,10 +33,21 @@ class LaunchBar extends StatelessWidget {
   final AsyncValue<void>? launch;
   final VoidCallback onRun;
 
+  /// The label of the button.
+  final String actionText;
+  final String progressText;
+
+  /// Shown after a launch. Without it, says that the feature was launched.
+  final String? successText;
+
+  /// Whether to show a Retry button after a failed launch.
+  final bool canRetry;
+
   @override
   Widget build(BuildContext context) {
     final launch = this.launch;
     final statusText = this.statusText;
+    final onPressed = canRun && launch is! AsyncLoading ? onRun : null;
     // Wraps so that the texts move below the button in a narrow window.
     return Wrap(
       spacing: 16,
@@ -40,23 +55,29 @@ class LaunchBar extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         AppButton(
-          label: 'Run',
+          label: actionText,
           leadingIcon: Icons.play_arrow,
           style: primaryButtonStyle,
-          onPressed: canRun && launch is! AsyncLoading ? onRun : null,
+          onPressed: onPressed,
         ),
         if (statusText != null)
           StyledText(statusText, style: TextStyler().style($bodyText.mix())),
         if (launch != null) _result(launch),
+        if (canRetry && launch is AsyncError)
+          AppButton(
+            label: 'Retry',
+            style: outlinedButtonStyle($accent),
+            onPressed: onPressed,
+          ),
       ],
     );
   }
 
   Widget _result(AsyncValue<void> launch) {
     final (text, color) = switch (launch) {
-      AsyncLoading() => ('Launching…', $textMuted),
+      AsyncLoading() => (progressText, $textMuted),
       AsyncError(:final error) => (launchErrorMessage(error), $danger),
-      AsyncData() => ('$featureName was launched.', $accent),
+      AsyncData() => (successText ?? '$featureName was launched.', $accent),
     };
     return Semantics(
       liveRegion: true,

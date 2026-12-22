@@ -4,7 +4,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 from fastapi.sse import EventSourceResponse
 
-from descpy_api.api.deps import get_process_runner, provide_list_displays
+from descpy_api.api.deps import (
+    provide_follow_devices,
+    provide_list_devices,
+    provide_list_displays,
+)
 from descpy_api.api.errors import ToolErrorResponse
 from descpy_api.api.schemas.devices import (
     DeviceDisplaysResponse,
@@ -13,10 +17,10 @@ from descpy_api.api.schemas.devices import (
 )
 from descpy_api.api.shutdown import end_on_shutdown
 from descpy_api.api.web_pages import WEB_PAGE_RESPONSES, reject_web_pages
+from descpy_api.application.devices.follow_devices import FollowDevices
+from descpy_api.application.devices.list_devices import ListDevices
 from descpy_api.application.devices.list_displays import ListDisplays
-from descpy_api.infrastructure.adb.adapter import list_devices
-from descpy_api.infrastructure.adb.tracker import DeviceFeed
-from descpy_api.infrastructure.core.process_runner import ProcessRunner
+from descpy_api.domain.devices.ports import DeviceChanges
 
 # Serials and device names are private, so web pages must not read them.
 router = APIRouter(tags=["devices"], dependencies=[Depends(reject_web_pages)])
@@ -46,10 +50,10 @@ _DISPLAYS_ERROR_RESPONSES = {
 
 @router.get("/devices", responses={**WEB_PAGE_RESPONSES, **_ADB_ERROR_RESPONSES})
 async def get_devices(
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    list_devices: Annotated[ListDevices, Depends(provide_list_devices)],
 ) -> DevicesResponse:
     """List the attached Android devices, including those that can't be mirrored yet."""
-    return DevicesResponse.of(await list_devices(runner, runner.resolve("adb")))
+    return DevicesResponse.of(await list_devices.execute())
 
 
 @router.get(
@@ -65,13 +69,13 @@ async def get_device_displays(
 
 
 async def open_device_feed(
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
-) -> AsyncIterator[DeviceFeed]:
+    follow_devices: Annotated[FollowDevices, Depends(provide_follow_devices)],
+) -> AsyncIterator[DeviceChanges]:
     """Start following devices before the stream starts, so that failures get a status.
 
     The feed, and with it adb, ends when the client leaves.
     """
-    feed = await DeviceFeed.open(runner, runner.resolve("adb"))
+    feed = await follow_devices.execute()
     try:
         yield feed
     finally:
@@ -84,7 +88,7 @@ async def open_device_feed(
     responses={**WEB_PAGE_RESPONSES, **_ADB_ERROR_RESPONSES},
 )
 async def stream_devices(
-    feed: Annotated[DeviceFeed, Depends(open_device_feed)],
+    feed: Annotated[DeviceChanges, Depends(open_device_feed)],
 ) -> AsyncIterable[DevicesResponse]:
     """Send the attached devices now and again after every change, as server-sent events.
 

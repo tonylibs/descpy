@@ -11,6 +11,16 @@ from descpy_api.infrastructure.adb.tracker import DeviceFeed
 READY_LINE = "1A2B3C4D               device product:shiba model:Pixel_8 device:shiba"
 
 
+def device(name, serial, state, android_version=None, api_level=None):
+    return {
+        "name": name,
+        "serial": serial,
+        "state": state,
+        "android_version": android_version,
+        "api_level": api_level,
+    }
+
+
 def test_lists_devices_in_each_state(client, use_manifest, fake_adb):
     use_manifest(
         adb=fake_adb(
@@ -18,15 +28,16 @@ def test_lists_devices_in_each_state(client, use_manifest, fake_adb):
             "R5CT1234               unauthorized transport_id:2",
             "5E6F                   offline model:Moto_G transport_id:3",
             names={"1A2B3C4D": {"output": "Work phone"}},
+            androids={"1A2B3C4D": {"output": "34\n14"}},
         )
     )
     response = client.get("/devices")
     assert response.status_code == 200
     assert response.json() == {
         "devices": [
-            {"name": "Work phone", "serial": "1A2B3C4D", "state": "ready"},
-            {"name": "Moto G", "serial": "5E6F", "state": "offline"},
-            {"name": "R5CT1234", "serial": "R5CT1234", "state": "unauthorized"},
+            device("Work phone", "1A2B3C4D", "ready", "14", 34),
+            device("Moto G", "5E6F", "offline"),
+            device("R5CT1234", "R5CT1234", "unauthorized"),
         ]
     }
 
@@ -82,8 +93,8 @@ def test_openapi_documents_devices(client):
     schema = client.get("/openapi.json").json()
     responses = schema["paths"]["/devices"]["get"]["responses"]
     assert set(responses) == {"200", "403", "502", "503"}
-    device = schema["components"]["schemas"]["DeviceResponse"]
-    assert set(device["required"]) == {"name", "serial", "state"}
+    response = schema["components"]["schemas"]["DeviceResponse"]
+    assert set(response["required"]) == {"name", "serial", "state", "android_version", "api_level"}
     states = schema["components"]["schemas"]["DeviceState"]["enum"]
     assert states == ["ready", "unauthorized", "offline"]
 
@@ -109,7 +120,13 @@ def later(seconds, action):
 def test_streams_each_new_device_list(client, use_manifest, fake_adb, fake_tracker, monkeypatch):
     tracker = fake_tracker()
     tracker.send(READY_LINE)
-    use_manifest(adb=fake_adb(tracker=tracker, names={"1A2B3C4D": {"output": "Work phone"}}))
+    use_manifest(
+        adb=fake_adb(
+            tracker=tracker,
+            names={"1A2B3C4D": {"output": "Work phone"}},
+            androids={"1A2B3C4D": {"output": "30\n11"}},
+        )
+    )
 
     wait_for_devices = DeviceFeed.next
 
@@ -126,7 +143,7 @@ def test_streams_each_new_device_list(client, use_manifest, fake_adb, fake_track
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     assert events(response) == [
-        {"devices": [{"name": "Work phone", "serial": "1A2B3C4D", "state": "ready"}]},
+        {"devices": [device("Work phone", "1A2B3C4D", "ready", "11", 30)]},
         {"devices": []},
     ]
 

@@ -2,7 +2,7 @@
 
 The Flutter desktop UI for descpy. It talks to the [descpy-api](../descpy-api/README.md) sidecar over HTTP and never starts scrcpy or adb itself.
 
-This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, and runs Mirror or Dex on one of them. Only Windows has been tried so far.
+This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, and runs Mirror, Dex or Camera on one of them. Only Windows has been tried so far.
 
 ## Run
 
@@ -32,9 +32,11 @@ While its own sidecar starts, the app shows "Starting…". If that sidecar stops
 
 The Devices section lists phones by name. A phone that can't be used yet has a hint and can't be selected. The list follows the sidecar's device events, so a phone appears, changes state or disappears within about a second. If the connection to the sidecar is lost, the list stays with a "Reconnecting…" hint while the app tries again every second. The refresh button starts over, as a fallback.
 
-Choose Mirror or Dex and its options, then Run. The sidecar remembers the last-used settings for each mode. Run uses the selected phone, or the only ready one. Mirror can show other screens of the phone too, for example one that another app opened: refresh next to Screen loads active displays from the device again.
+Choose Mirror, Dex or Camera and its options, then Run, or Open camera. The sidecar remembers the last-used settings for each mode. Run uses the selected phone, or the only ready one. Mirror can show other screens of the phone too, for example one that another app opened: refresh next to Screen loads active displays from the device again.
 
 "Mirror was launched." next to Run means that scrcpy was started for that phone. If no window appears, for example because the phone was unplugged meanwhile, run `scrcpy` in a terminal to see why.
+
+Camera shows what a camera of the phone sees, and needs Android 12 or later. The app waits about 10 seconds before it says "Camera was opened.", because a camera that can't be opened fails only after some seconds. The window may already be open by then. Zoom and flashlight work with the shortcuts listed under the options. Windows doesn't list the phone as a webcam: for video calls, capture the window in OBS and start OBS's virtual camera.
 
 ## Check
 

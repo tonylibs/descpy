@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,9 @@ from descpy_api.domain.scrcpy.profiler import (
     AudioConfig,
     AudioOptionsDecorator,
     BaseOptionsCompiler,
+    CameraBuilder,
+    CameraConfig,
+    CameraOptionsDecorator,
     DeviceBuilder,
     DeviceConfig,
     DeviceOptionsDecorator,
@@ -54,11 +58,13 @@ def test_supported_profiler_and_group_fields_are_explicit():
     assert set(Profiler.model_fields) == {
         "display",
         "virtual_display",
+        "camera",
         "video",
         "audio",
         "window",
         "device",
     }
+    assert set(CameraConfig.model_fields) == {"facing", "aspect_ratio"}
     assert set(DisplayConfig.model_fields) == {"id"}
     assert set(VirtualDisplayConfig.model_fields) == {
         "width",
@@ -75,6 +81,7 @@ def test_supported_profiler_and_group_fields_are_explicit():
         "max_fps",
         "codec",
         "buffer_ms",
+        "orientation",
     }
     assert set(AudioConfig.model_fields) == {
         "enabled",
@@ -182,6 +189,8 @@ def test_profiler_rejects_fields_outside_safe_subset(payload):
     [
         (DisplayConfig, {"id": 0, "serial": SERIAL}),
         (VirtualDisplayConfig, {"record": "x.mp4"}),
+        (CameraConfig, {"id": "0"}),
+        (CameraConfig, {"size": "1920x1080"}),
         (VideoConfig, {"video_encoder": "c2.android"}),
         (AudioConfig, {"push_target": "/sdcard"}),
         (WindowConfig, {"v4l2_sink": "/dev/video0"}),
@@ -205,6 +214,22 @@ def test_display_and_virtual_display_are_mutually_exclusive():
 
     with pytest.raises(ValidationError, match="display and virtual_display"):
         Profiler.from_json('{"display": {"id": 0}, "virtual_display": {}}')
+
+
+CAPTURE_SOURCES = {
+    "display": DisplayConfig(id=0),
+    "virtual_display": VirtualDisplayConfig(),
+    "camera": CameraConfig(),
+}
+
+
+@pytest.mark.parametrize("names", [*combinations(CAPTURE_SOURCES, 2), tuple(CAPTURE_SOURCES)])
+def test_only_one_capture_source_is_allowed(names):
+    message = " and ".join(names)
+    with pytest.raises(ValidationError, match=message):
+        Profiler(**{name: CAPTURE_SOURCES[name] for name in names})
+    with pytest.raises(ValidationError, match=message):
+        Profiler.from_json(json.dumps({name: {} for name in names}))
 
 
 @pytest.mark.parametrize(
@@ -257,6 +282,11 @@ def test_virtual_display_accepts_positive_i32_boundaries():
         (VideoConfig, {"codec": "mpeg4"}),
         (VideoConfig, {"buffer_ms": -1}),
         (VideoConfig, {"buffer_ms": 3_600_001}),
+        (VideoConfig, {"orientation": 90}),
+        (VideoConfig, {"orientation": "45"}),
+        (CameraConfig, {"facing": "rear"}),
+        (CameraConfig, {"aspect_ratio": "16:0"}),
+        (CameraConfig, {"aspect_ratio": 1.6}),
         (AudioConfig, {"enabled": 1}),
         (AudioConfig, {"source": "line-in"}),
         (AudioConfig, {"codec": "mp3"}),
@@ -311,6 +341,7 @@ def test_named_preset_and_inline_lambda_compose_without_back_references():
     for sub in (
         DisplayBuilder(),
         VirtualDisplayBuilder(),
+        CameraBuilder(),
         VideoBuilder(),
         AudioBuilder(),
         WindowBuilder(),
@@ -485,6 +516,66 @@ def test_virtual_display_decorator_isolation(config, expected_args):
 
     assert seed == {"serial": SERIAL}
     assert build_scrcpy_args(options) == expected_args
+
+
+@pytest.mark.parametrize(
+    ("config", "expected_args"),
+    [
+        (CameraConfig(), [f"--serial={SERIAL}", "--video-source=camera"]),
+        (
+            CameraConfig(facing="external"),
+            ["--camera-facing=external", f"--serial={SERIAL}", "--video-source=camera"],
+        ),
+        (
+            CameraConfig(aspect_ratio="sensor"),
+            ["--camera-ar=sensor", f"--serial={SERIAL}", "--video-source=camera"],
+        ),
+    ],
+)
+def test_camera_decorator_isolation(config, expected_args):
+    decorator = CameraOptionsDecorator(BaseOptionsCompiler())
+    profiler = Profiler(camera=config, audio=AudioConfig(enabled=False))
+    seed: dict[str, Any] = {"serial": SERIAL}
+
+    options = ScrcpyOptions.model_validate(decorator.compile(profiler, seed))
+
+    assert seed == {"serial": SERIAL}
+    assert build_scrcpy_args(options) == expected_args
+
+
+def test_camera_compiles_in_the_default_chain_and_survives_json():
+    profiler = (
+        Profiler.builder()
+        .camera(lambda c: c.facing("front").aspect_ratio("16:9"))
+        .video(lambda v: v.max_size(1280).orientation("90"))
+        .build()
+    )
+
+    assert Profiler.from_json(profiler.to_json()) == profiler
+    assert build_scrcpy_args(profiler.to_scrcpy_options(SERIAL)) == [
+        "--camera-ar=16:9",
+        "--camera-facing=front",
+        "--max-size=1280",
+        "--orientation=90",
+        f"--serial={SERIAL}",
+        "--video-source=camera",
+    ]
+
+
+def test_orientation_applies_to_a_display_and_keeps_an_explicit_zero():
+    builder = Profiler.builder().display(lambda d: d.id(0)).video(lambda v: v.orientation("0"))
+
+    assert build_scrcpy_args(builder.to_scrcpy_options(SERIAL)) == [
+        "--display-id=0",
+        "--orientation=0",
+        f"--serial={SERIAL}",
+    ]
+    builder.video(lambda v: v.enabled(False))
+    assert build_scrcpy_args(builder.to_scrcpy_options(SERIAL)) == [
+        "--display-id=0",
+        "--no-video",
+        f"--serial={SERIAL}",
+    ]
 
 
 def test_video_decorator_enabled_disabled_and_reenable():

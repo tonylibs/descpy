@@ -4,7 +4,7 @@ A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for m
 
 descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
 
-> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, and runs Mirror or Dex (your phone as a desktop) on one of them through the Python API (`descpy-api`). Session tracking is not built yet.
+> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, and runs Mirror, Dex (your phone as a desktop) or Camera (your phone's camera in a window) on one of them through the Python API (`descpy-api`). Session tracking is not built yet.
 
 ## How it works
 
@@ -128,7 +128,7 @@ version changes to `main`.
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/health` | Reports whether descpy is ready to mirror: `healthy`, plus a user-friendly `reason` and `hint` when it isn't. Always `200`; the technical cause is in the sidecar's log. |
-| `GET` | `/devices` | Lists the attached Android devices with `name`, `serial` and `state` (`ready`, `unauthorized` or `offline`). Responds `503` if adb can't be found or started, `502` if it fails or times out, and `403` to requests from web pages. |
+| `GET` | `/devices` | Lists the attached Android devices with `name`, `serial`, `state` (`ready`, `unauthorized` or `offline`), and `android_version` and `api_level`, which are `null` when unknown. Responds `503` if adb can't be found or started, `502` if it fails or times out, and `403` to requests from web pages. |
 | `GET` | `/devices/events` | Sends the device list as a server-sent event at once and after every change, with a `: ping` comment every 15 s while nothing changes. Errors before the first event are as for `/devices`; a later failure ends the stream, and the client reconnects. |
 | `GET` | `/devices/{serial}/displays` | Lists the active displays of a device (`id` and optional `size`, main screen first). Responds `503` if scrcpy or adb can't be found or started, `502` if listing fails or times out, and `403` to requests from web pages. |
 | `GET` | `/scrcpy/version` | Returns the scrcpy `version` and the absolute `path` of the binary that was run. Responds `503` if scrcpy can't be found or started, and `502` if it fails, times out (5 s) or prints unrecognized output. |
@@ -136,6 +136,8 @@ version changes to `main`.
 | `POST` | `/mirror/run` | Runs Mirror on the device with the given `serial` and remembers the resolved settings. Responds `202` without waiting for scrcpy, `422` for invalid fields, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 | `GET` | `/dex/settings` | Returns the last-used typed Dex settings (`resolution`, `on_close`, `audio`, `window_mode`), or defaults on first use. Responds `503` if app data can't be read, and `403` to requests from web pages. |
 | `POST` | `/dex/run` | Runs Dex on the device with the given `serial` and remembers the resolved settings. Responds `202` without waiting for scrcpy, `422` for invalid fields, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
+| `GET` | `/camera/settings` | Returns the last-used typed Camera settings (`facing`, `quality`, `rotation`, `microphone`), or defaults on first use. Responds `503` if app data can't be read, and `403` to requests from web pages. |
+| `POST` | `/camera/run` | Opens a camera of the device with the given `serial` and remembers the resolved settings. Responds `202` once scrcpy has run for 10 s without failing, `409` if the device has an Android version older than 12, `422` for invalid fields, `502` if the device doesn't answer or the camera can't be opened, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 
 Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).
 

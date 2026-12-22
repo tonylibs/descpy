@@ -1,3 +1,4 @@
+import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/dex_settings.dart';
@@ -33,4 +34,16 @@ abstract interface class SidecarApi {
 
   /// Starts Dex on [serial] and remembers [settings]. Completes once started.
   Future<void> runDex({required String serial, required DexSettings settings});
+
+  /// The last-used Camera settings, or defaults on first use. Contacts no device.
+  Future<CameraSettings> fetchCameraSettings();
+
+  /// Opens a camera of [serial] and remembers [settings].
+  ///
+  /// Completes after about 10 seconds without a failure, or fails with a message
+  /// that tells the user what to try.
+  Future<void> runCamera({
+    required String serial,
+    required CameraSettings settings,
+  });
 }

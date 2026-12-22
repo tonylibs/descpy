@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/dex_settings.dart';
@@ -21,6 +22,10 @@ class HttpSidecarApi implements SidecarApi {
   // Longer than the sidecar's own limits: five seconds for the health check, seven
   // for listing devices with their names, and eight for listing a device's screens.
   static const _defaultTimeout = Duration(seconds: 10);
+
+  // The sidecar watches the camera for 10 seconds, after up to two for asking the
+  // phone for its Android version.
+  static const _cameraTimeout = Duration(seconds: 20);
 
   // Three times the sidecar's 15-second keepalive.
   static const _defaultSilenceLimit = Duration(seconds: 45);
@@ -102,6 +107,29 @@ class HttpSidecarApi implements SidecarApi {
     );
   }
 
+  @override
+  Future<CameraSettings> fetchCameraSettings() async {
+    final response = await _send(
+      client.get(baseUrl.resolve('/camera/settings')),
+    );
+    return _parse(response, CameraSettings.fromJson);
+  }
+
+  @override
+  Future<void> runCamera({
+    required String serial,
+    required CameraSettings settings,
+  }) async {
+    await _send(
+      client.post(
+        baseUrl.resolve('/camera/run'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode(settings.toRunJson(serial)),
+      ),
+      timeout: _cameraTimeout,
+    );
+  }
+
   T _parse<T>(http.Response response, T Function(Object? body) parse) {
     try {
       return parse(_decodeObject(response));
@@ -124,23 +152,38 @@ class HttpSidecarApi implements SidecarApi {
   }
 
   Device _parseDevice(Object? item) {
-    if (item case {
-      'name': final String name,
-      'serial': final String serial,
-      'state': final String stateName,
-    }) {
+    if (item is! Map<String, Object?>) throw _unexpectedResponse;
+    // Null when missing too, because a map pattern can't have optional keys.
+    final version = (item['android_version'], item['api_level']);
+    if ((item, version) case (
+      {
+        'name': final String name,
+        'serial': final String serial,
+        'state': final String stateName,
+      },
+      (final String? androidVersion, final int? apiLevel),
+    )) {
       final state = DeviceState.values.asNameMap()[stateName];
       if (state != null) {
-        return Device(name: name, serial: serial, state: state);
+        return Device(
+          name: name,
+          serial: serial,
+          state: state,
+          androidVersion: androidVersion,
+          apiLevel: apiLevel,
+        );
       }
     }
     throw _unexpectedResponse;
   }
 
-  Future<http.Response> _send(Future<http.Response> request) async {
+  Future<http.Response> _send(
+    Future<http.Response> request, {
+    Duration? timeout,
+  }) async {
     final http.Response response;
     try {
-      response = await request.timeout(timeout);
+      response = await request.timeout(timeout ?? this.timeout);
     } on http.ClientException {
       throw const SidecarUnreachableException();
     } on TimeoutException {

@@ -19,6 +19,11 @@ from descpy_api.domain.scrcpy.profiler.audio import (
     AudioConfig,
     AudioOptionsDecorator,
 )
+from descpy_api.domain.scrcpy.profiler.camera import (
+    CameraBuilder,
+    CameraConfig,
+    CameraOptionsDecorator,
+)
 from descpy_api.domain.scrcpy.profiler.device import (
     DeviceBuilder,
     DeviceConfig,
@@ -55,6 +60,7 @@ def build_options_compiler() -> OptionsCompiler:
         WindowOptionsDecorator,
         AudioOptionsDecorator,
         VideoOptionsDecorator,
+        CameraOptionsDecorator,
         VirtualDisplayOptionsDecorator,
         DisplayOptionsDecorator,
     ):
@@ -64,6 +70,9 @@ def build_options_compiler() -> OptionsCompiler:
 
 DEFAULT_OPTIONS_COMPILER: OptionsCompiler = build_options_compiler()
 
+# scrcpy shows one of them.
+_CAPTURE_SOURCES: tuple[GroupName, ...] = ("display", "virtual_display", "camera")
+
 
 class Profiler(BaseModel):
     """Device-independent, grouped scrcpy launch configuration."""
@@ -72,15 +81,17 @@ class Profiler(BaseModel):
 
     display: DisplayConfig | None = None
     virtual_display: VirtualDisplayConfig | None = None
+    camera: CameraConfig | None = None
     video: VideoConfig | None = None
     audio: AudioConfig | None = None
     window: WindowConfig | None = None
     device: DeviceConfig | None = None
 
     @model_validator(mode="after")
-    def _check_display_exclusivity(self) -> Self:
-        if self.display is not None and self.virtual_display is not None:
-            raise ValueError("display and virtual_display cannot both be set")
+    def _check_single_capture_source(self) -> Self:
+        sources = [name for name in _CAPTURE_SOURCES if getattr(self, name) is not None]
+        if len(sources) > 1:
+            raise ValueError(f"{' and '.join(sources)} cannot be set together")
         return self
 
     @classmethod
@@ -121,6 +132,7 @@ class ProfilerBuilder:
         self._groups: dict[GroupName, _GroupBuilder[Any]] = {
             "display": DisplayBuilder(start.display),
             "virtual_display": VirtualDisplayBuilder(start.virtual_display),
+            "camera": CameraBuilder(start.camera),
             "video": VideoBuilder(start.video),
             "audio": AudioBuilder(start.audio),
             "window": WindowBuilder(start.window),
@@ -134,6 +146,9 @@ class ProfilerBuilder:
         self, configure: Callable[[VirtualDisplayBuilder], VirtualDisplayBuilder]
     ) -> Self:
         return self._configure("virtual_display", configure)
+
+    def camera(self, configure: Callable[[CameraBuilder], CameraBuilder]) -> Self:
+        return self._configure("camera", configure)
 
     def video(self, configure: Callable[[VideoBuilder], VideoBuilder]) -> Self:
         return self._configure("video", configure)

@@ -12,6 +12,11 @@ from descpy_api.domain.scrcpy.profiler.audio import (
     AudioConfig,
     AudioOptionsDecorator,
 )
+from descpy_api.domain.scrcpy.profiler.camera import (
+    CameraBuilder,
+    CameraConfig,
+    CameraOptionsDecorator,
+)
 from descpy_api.domain.scrcpy.profiler.device import (
     DeviceBuilder,
     DeviceConfig,
@@ -47,6 +52,9 @@ __all__ = [
     "AudioConfig",
     "AudioOptionsDecorator",
     "BaseOptionsCompiler",
+    "CameraBuilder",
+    "CameraConfig",
+    "CameraOptionsDecorator",
     "DEFAULT_OPTIONS_COMPILER",
     "DeviceBuilder",
     "DeviceConfig",

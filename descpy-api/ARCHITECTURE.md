@@ -19,8 +19,8 @@ or `sqlite3`.
 - `api/deps.py` builds what handlers need with ordinary constructors. It does so for each
   request, so that a test's settings override applies. There is no DI container.
 - `infrastructure/core/process_runner.py` starts every process. `ProcessRunner` finds
-  binaries, runs short commands, launches detached processes and follows the output of
-  long-running ones. Arguments, timeouts and parsing belong in the adapter of the tool.
+  binaries, runs short commands, launches detached processes, optionally watching them for
+  an early exit, and follows the output of long-running ones. Arguments, timeouts and parsing belong in the adapter of the tool.
 - Importing or composing the app starts no process and touches no storage
   (`tests/test_composition.py`).
 
@@ -40,28 +40,36 @@ or `sqlite3`.
    `tests/application/test_get_scrcpy_version.py`. It needs no HTTP client, settings or
    process. Test the adapter with a fake executable.
 
-## Built-in features (Mirror and Dex)
+## Built-in features (Mirror, Dex and Camera)
 
-Mirror and Dex are dedicated, hard-coded built-in features with explicit models in each
+Mirror, Dex and Camera are dedicated, hard-coded built-in features with explicit models in each
 layer ([ADR-0009](../docs/adr/0009-model-mirror-and-dex-as-dedicated-features.md),
 superseding ADR-0008):
 
 - **Domain**: `domain/mirror/entities.py` (`MirrorSettings`, `MirrorQuality`,
   `PhoneScreen`) and `domain/dex/entities.py` (`DexSettings`, `DexResolution`,
-  `DexOnClose`), sharing `WindowMode` in `domain/scrcpy/entities.py`. Each settings class
+  `DexOnClose`), sharing `WindowMode` in `domain/scrcpy/entities.py`, and
+  `domain/camera/entities.py` (`CameraSettings`, `CameraFacing`, `CameraQuality`,
+  `CameraRotation`). Each settings class
   builds a grouped, device-independent `Profiler` (`to_profiler()`) rather than assembling
   raw `ScrcpyOptions` dictionaries, and falls back per field when reading outdated stored
   values (`from_stored`).
-- **Storage**: dedicated single-row tables `mirror_settings` and `dex_settings`
-  (`infrastructure/repositories/mirror/` and `infrastructure/repositories/dex/`, migration
-  `0002`).
-- **Use cases & API**: `application/mirror/`, `application/dex/`, and
+- **Storage**: dedicated single-row tables `mirror_settings`, `dex_settings` (migration
+  `0002`) and `camera_settings` (migration `0003`), each with a repository in
+  `infrastructure/repositories/<feature>/`.
+- **Use cases & API**: `application/mirror/`, `application/dex/`, `application/camera/`, and
   `application/devices/list_displays.py`, exposed via `api/routers/mirror.py`,
-  `api/routers/dex.py`, and `GET /devices/{serial}/displays` with typed Pydantic schemas
+  `api/routers/dex.py`, `api/routers/camera.py`, and `GET /devices/{serial}/displays` with typed Pydantic schemas
   (`extra="forbid"`). `RunMirror` and `RunDex` compile
   `settings.to_profiler().to_scrcpy_options(serial)` before calling `ScrcpyLauncher`.
-- **Tests**: `tests/test_mirror_and_dex_domain.py` tests every enum combination and
-  structured `Profiler` output against `ScrcpyOptions`. Adding a new setting updates the
+- **Camera's launch**: `RunCamera` first reads the Android version from the device, and
+  refuses one below API level 31 with `UnsupportedDeviceError` (`409`). It then uses
+  `ScrcpyLauncher.launch_watched`, which reports scrcpy ending with an error within 10
+  seconds. The daemon thread that waits for the process hands its exit code to the event
+  loop, so no worker thread is blocked, and scrcpy keeps running afterwards. The use case
+  replaces technical errors by sentences for the user, and logs the originals.
+- **Tests**: `tests/test_mirror_and_dex_domain.py` and `tests/test_camera_domain.py` test
+  every enum combination and structured `Profiler` output against `ScrcpyOptions`. Adding a new setting updates the
   domain dataclass, Pydantic schemas, ORM model + Alembic migration, and the matching
   Flutter module.
 
@@ -70,15 +78,15 @@ superseding ADR-0008):
 `domain/scrcpy/profiler/` sits between feature settings (and future templates) and the flat
 112-flag `ScrcpyOptions` model ([ADR-0010](../docs/adr/0010-introduce-grouped-scrcpy-profiler-layer.md)):
 
-- **Six explicit groups**: `display`, `virtual_display`, `video`, `audio`, `window`, and
-  `device`. All configs and `Profiler` are frozen, strict Pydantic models (`extra="forbid"`)
+- **Seven explicit groups**: `display`, `virtual_display`, `camera`, `video`, `audio`,
+  `window`, and `device`. All configs and `Profiler` are frozen, strict Pydantic models (`extra="forbid"`)
   with positive domain semantics, no device `serial`, and no side-effecting CLI flags
-  (such as `--record` or `--push-target`). Physical `display` and `virtual_display` are
-  mutually exclusive, and `virtual_display` dimensions are validated as positive paired
+  (such as `--record` or `--push-target`). At most one of `display`,
+  `virtual_display` and `camera` can be set, because scrcpy shows one of them, and `virtual_display` dimensions are validated as positive paired
   signed-32-bit integers.
 - **Construction & runtime edits**: `Profiler.builder()` returns a `ProfilerBuilder` owning
   one standalone sub-builder per group (`DisplayBuilder`, `VirtualDisplayBuilder`,
-  `VideoBuilder`, `AudioBuilder`, `WindowBuilder`, `DeviceBuilder`). Group methods accept
+  `CameraBuilder`, `VideoBuilder`, `AudioBuilder`, `WindowBuilder`, `DeviceBuilder`). Group methods accept
   a function that changes the sub-builder and returns it, so inline lambdas and reusable
   presets (such as Mirror's `_QUALITY_PRESETS`) both work; returning anything else raises
   `TypeError`. Calls add up, so a preset must set every option it is responsible for, or
@@ -109,7 +117,7 @@ for a feature:
 1. **Port**: describe the repository in `domain/<feature>/ports.py`, with domain entities.
 2. **Tables**: add models based on `OrmBase` (`infrastructure/core/orm.py`) to
    `infrastructure/repositories/<feature>/models.py`. Give the folder an `__init__.py`.
-3. **Migration**: run `uv run alembic revision --rev-id 0003 -m "add templates"` with the
+3. **Migration**: run `uv run alembic revision --rev-id 0004 -m "add templates"` with the
    next free number, and write its `upgrade()` by hand. The file goes to
    `infrastructure/migrations/versions/`. Never change a migration that was released.
    Change an existing table with `op.batch_alter_table`. There are no downgrades.
@@ -128,8 +136,8 @@ branches both added a migration after the same one.
 
 ## Exceptions
 
-These handlers are older than the layers and call infrastructure directly: health, device
-list and device events (`api/routers/{health,devices}.py`). Move each one behind a use case when its feature next changes. Don't add to this list.
+Health (`api/routers/health.py`) is older than the layers and calls infrastructure directly.
+Move it behind a use case when it next changes. Don't add to this list.
 
 `tools/` only keeps the import paths that the README documents for Python callers. The
 sidecar itself doesn't use it.
