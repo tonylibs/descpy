@@ -160,7 +160,7 @@ void main() {
       await crash(tester, api, sidecar);
       api.mirrorRunGate!.complete();
       await tester.pumpAndSettle();
-      // Clicking Run scrolled the status at the top out of view.
+      // The header may be scrolled away.
       expect(find.text('Reconnecting…', skipOffstage: false), findsNWidgets(2));
       expect(api.healthCalls, 1);
 

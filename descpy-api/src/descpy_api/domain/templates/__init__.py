@@ -1,1 +1,1 @@
-"""Reserved for template entities and ports."""
+"""Templates for opening apps."""

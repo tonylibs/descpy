@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/device.dart';
+import 'package:descpy_app/core/api/device_app.dart';
 import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
@@ -23,9 +24,13 @@ class HttpSidecarApi implements SidecarApi {
   // for listing devices with their names, and eight for listing a device's screens.
   static const _defaultTimeout = Duration(seconds: 10);
 
+  // The sidecar gives a device 30 seconds to list its apps. Opening an app may list
+  // them first.
+  static const _appsTimeout = Duration(seconds: 35);
+
   // The sidecar watches the camera for 10 seconds, after up to two for asking the
-  // phone for its Android version.
-  static const _cameraTimeout = Duration(seconds: 20);
+  // phone for its Android version, and nine for the last start of scrcpy there.
+  static const _cameraTimeout = Duration(seconds: 30);
 
   // Three times the sidecar's 15-second keepalive.
   static const _defaultSilenceLimit = Duration(seconds: 45);
@@ -63,6 +68,25 @@ class HttpSidecarApi implements SidecarApi {
   Future<List<DeviceDisplay>> fetchDeviceDisplays(String serial) async {
     final url = baseUrl.replace(pathSegments: ['devices', serial, 'displays']);
     return _parse(await _send(client.get(url)), DeviceDisplay.parseList);
+  }
+
+  @override
+  Future<List<DeviceApp>> fetchDeviceApps(String serial) async {
+    final url = baseUrl.replace(pathSegments: ['devices', serial, 'apps']);
+    final response = await _send(client.get(url), timeout: _appsTimeout);
+    return _parse(response, DeviceApp.parseList);
+  }
+
+  @override
+  Future<void> runApp({required String serial, required String package}) async {
+    await _send(
+      client.post(
+        baseUrl.resolve('/apps/run'),
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode({'serial': serial, 'package': package}),
+      ),
+      timeout: _appsTimeout,
+    );
   }
 
   @override

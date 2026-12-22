@@ -318,17 +318,17 @@ void main() {
     expect(api.cameraRuns, hasLength(1));
   });
 
-  testWidgets('mode cards are all in one row, or all stacked', (tester) async {
+  testWidgets('no mode card is alone in a row', (tester) async {
     addTearDown(tester.view.reset);
     tester.view.devicePixelRatio = 1;
     double top(AppMode mode) =>
         tester.getTopLeft(find.byKey(ValueKey(mode))).dy;
 
-    for (final (width, isRow) in [(1000.0, true), (600.0, false)]) {
+    for (final (width, rows) in [(1000.0, 2), (600.0, 2), (400.0, 4)]) {
       tester.view.physicalSize = Size(width, 900);
       await pumpApp(tester, FakeSidecarApi());
       final tops = {for (final mode in AppMode.values) top(mode)};
-      expect(tops, hasLength(isRow ? 1 : 3), reason: 'width $width');
+      expect(tops, hasLength(rows), reason: 'width $width');
     }
   });
 

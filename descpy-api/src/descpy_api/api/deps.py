@@ -5,6 +5,8 @@ from typing import Annotated
 
 from fastapi import Depends
 
+from descpy_api.application.apps.list_apps import ListApps
+from descpy_api.application.apps.run_app import RunApp
 from descpy_api.application.camera.get_settings import GetCameraSettings
 from descpy_api.application.camera.run_camera import RunCamera
 from descpy_api.application.devices.follow_devices import FollowDevices
@@ -17,22 +19,40 @@ from descpy_api.application.mirror.run_mirror import RunMirror
 from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
 from descpy_api.config import Settings, get_settings
 from descpy_api.infrastructure.adb.devices import AdbDevices
+from descpy_api.infrastructure.apps.known_apps import InMemoryKnownApps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.core.sqlite_base import SqliteBase
 from descpy_api.infrastructure.repositories.camera.repository import CameraSettingsRepository
 from descpy_api.infrastructure.repositories.dex.repository import DexSettingsRepository
 from descpy_api.infrastructure.repositories.mirror.repository import MirrorSettingsRepository
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter
+from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 
 def get_process_runner(settings: Annotated[Settings, Depends(get_settings)]) -> ProcessRunner:
     return ProcessRunner(settings.tools_manifest)
 
 
-def provide_get_scrcpy_version(
+# Not made on first use: providers run in threads, so two requests could each make one.
+_start_queue = StartQueue()
+
+
+def get_start_queue() -> StartQueue:
+    """Return the same object for every request, so that all starts wait for each other."""
+    return _start_queue
+
+
+def get_scrcpy_adapter(
     runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    starts: Annotated[StartQueue, Depends(get_start_queue)],
+) -> ScrcpyAdapter:
+    return ScrcpyAdapter(runner, starts)
+
+
+def provide_get_scrcpy_version(
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> GetScrcpyVersion:
-    return GetScrcpyVersion(ScrcpyAdapter(runner))
+    return GetScrcpyVersion(scrcpy)
 
 
 def provide_list_devices(
@@ -48,9 +68,30 @@ def provide_follow_devices(
 
 
 def provide_list_displays(
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> ListDisplays:
-    return ListDisplays(ScrcpyAdapter(runner))
+    return ListDisplays(scrcpy)
+
+
+@lru_cache
+def get_known_apps() -> InMemoryKnownApps:
+    """Return the same object for every request, so that a list is remembered."""
+    return InMemoryKnownApps()
+
+
+def provide_list_apps(
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
+    known: Annotated[InMemoryKnownApps, Depends(get_known_apps)],
+) -> ListApps:
+    return ListApps(scrcpy, known)
+
+
+def provide_run_app(
+    list_apps: Annotated[ListApps, Depends(provide_list_apps)],
+    known: Annotated[InMemoryKnownApps, Depends(get_known_apps)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
+) -> RunApp:
+    return RunApp(list_apps, known, scrcpy)
 
 
 # One object per folder, so that the database is checked and upgraded only once.
@@ -69,9 +110,9 @@ def provide_get_mirror_settings(
 
 def provide_run_mirror(
     storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> RunMirror:
-    return RunMirror(ScrcpyAdapter(runner), MirrorSettingsRepository(storage))
+    return RunMirror(scrcpy, MirrorSettingsRepository(storage))
 
 
 def provide_get_dex_settings(
@@ -82,9 +123,9 @@ def provide_get_dex_settings(
 
 def provide_run_dex(
     storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> RunDex:
-    return RunDex(ScrcpyAdapter(runner), DexSettingsRepository(storage))
+    return RunDex(scrcpy, DexSettingsRepository(storage))
 
 
 def provide_get_camera_settings(
@@ -96,5 +137,6 @@ def provide_get_camera_settings(
 def provide_run_camera(
     storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
     runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> RunCamera:
-    return RunCamera(AdbDevices(runner), ScrcpyAdapter(runner), CameraSettingsRepository(storage))
+    return RunCamera(AdbDevices(runner), scrcpy, CameraSettingsRepository(storage))

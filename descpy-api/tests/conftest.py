@@ -8,7 +8,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from descpy_api.api import deps
+from descpy_api.api.deps import get_known_apps
 from descpy_api.config import Settings, get_settings
+from descpy_api.infrastructure.scrcpy import start_queue
 from descpy_api.main import app
 
 IS_WINDOWS = sys.platform == "win32"
@@ -30,6 +33,19 @@ def data_dir(tmp_path, monkeypatch):
     get_settings.cache_clear()
     yield folder
     get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def forget_known_apps():
+    """Keep the apps that one test listed from the others."""
+    get_known_apps.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def start_at_once(monkeypatch):
+    """Fake executables share no file, so they don't have to wait for each other."""
+    monkeypatch.setattr(deps, "_start_queue", start_queue.StartQueue())
+    monkeypatch.setattr(start_queue, "LONGEST_START_SECONDS", 0)
 
 
 @pytest.fixture

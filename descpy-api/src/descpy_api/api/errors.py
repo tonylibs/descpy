@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from descpy_api.domain.errors import (
+    AppNotFoundError,
     StorageError,
     ToolExecutionError,
     ToolUnavailableError,
@@ -21,6 +22,7 @@ class ToolErrorResponse(BaseModel):
 _STATUS_BY_ERROR: dict[type[Exception], int] = {
     ToolUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
     ToolExecutionError: status.HTTP_502_BAD_GATEWAY,
+    AppNotFoundError: status.HTTP_404_NOT_FOUND,
     UnsupportedDeviceError: status.HTTP_409_CONFLICT,
 }
 
