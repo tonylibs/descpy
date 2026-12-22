@@ -32,7 +32,7 @@ Choose Mirror or Dex and its options, then Run. The sidecar remembers the last-u
 
 "Mirror was launched." next to Run means that scrcpy was started for that phone. If no window appears, for example because the phone was unplugged meanwhile, run `scrcpy` in a terminal to see why.
 
-Choose Apps to see the apps of the selected phone, or of the only ready one. Click an app to open it in a window of its own; several can be open at once. The list shows the apps that the user installed at first; choose System or All for the others, or search by name or package. Loading takes a few seconds on the first visit. Later visits show the last list at once and load a new one meanwhile. Use the refresh button after installing an app.
+Choose Apps to see the apps of the selected phone, or of the only ready one. Click an app to open it in a window of its own; several can be open at once. The list shows the apps that the user installed at first; choose System or All for the others, or search by name or package. An app with a moon is asleep on the phone and shows its package: open it once, then refresh to see its name. Loading takes a few seconds on the first visit. Later visits show the last list at once and load a new one meanwhile. Use the refresh button after installing an app.
 
 A tile shows a spinner for at least three seconds, because the window needs that long to appear and the sidecar can't tell when it does.
 

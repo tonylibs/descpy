@@ -13,6 +13,7 @@ from descpy_api.domain.apps.entities import (
 from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.domain.scrcpy.entities import Display, ScrcpyVersion
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.sleeping_apps import list_sleeping_apps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.command import build_scrcpy_args
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
@@ -61,7 +62,10 @@ class ScrcpyAdapter:
 
     async def list_apps(self, serial: str) -> list[DeviceApp]:
         output = await self._list("apps", serial, timeout=APPS_TIMEOUT_SECONDS)
-        return parse_apps(output)
+        apps = parse_apps(output)
+        packages = {app.package for app in apps}
+        sleeping = await self._list_sleeping_apps(serial)
+        return [*apps, *(app for app in sleeping if app.package not in packages)]
 
     async def launch(self, options: ScrcpyOptions) -> None:
         scrcpy, adb = self._resolve_tools()
@@ -79,6 +83,14 @@ class ScrcpyAdapter:
             timeout=timeout,
             env=_environment(adb),
         )
+
+    async def _list_sleeping_apps(self, serial: str) -> list[DeviceApp]:
+        try:
+            return await list_sleeping_apps(self._runner, self._runner.resolve("adb"), serial)
+        except ToolError as exc:
+            # The others are worth showing without them.
+            logger.warning("could not list the sleeping apps: %s", exc)
+            return []
 
     async def _wait_for_turn(self, serial: str | None, adb: Path) -> None:
         async def wait_for_server() -> None:

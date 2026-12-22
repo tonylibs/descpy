@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:remix/remix.dart' show RemixSpinner;
 
 import '../../support/fake_sidecar_api.dart';
@@ -36,6 +37,15 @@ DeviceApp system(String name, String package) =>
 final chrome = system('Chrome', 'com.android.chrome');
 final gmail = user('Gmail', 'com.google.android.gm');
 final zalo = user('Zalo', 'com.zing.zalo');
+const music = DeviceApp(
+  name: 'com.example.music',
+  package: 'com.example.music',
+  kind: AppKind.user,
+  isAsleep: true,
+);
+const sleepNote =
+    'Apps with a moon are asleep on the phone, and only their package is '
+    'known. Opening one wakes it. Refresh then shows its name.';
 
 FakeSidecarApi apiWith({
   List<DeviceApp>? apps,
@@ -143,6 +153,38 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('App 0', skipOffstage: false), findsNothing);
+    });
+  });
+
+  group('sleeping apps', () {
+    testWidgets('are marked, explained and can be opened', (tester) async {
+      final api = apiWith(apps: [gmail, music]);
+      await openApps(tester, api);
+      expect(find.text('User apps (2)'), findsOneWidget);
+      expect(find.text(sleepNote), findsOneWidget);
+      final moon = find.byIcon(Icons.bedtime);
+      expect(moon, findsOneWidget);
+      expect(
+        find.descendant(of: tileOf(music.name), matching: moon),
+        findsOneWidget,
+      );
+
+      await tester.tap(tileOf(music.name));
+      await tester.pumpAndSettle();
+      expect(api.appRuns.single.package, music.package);
+
+      api.apps[pixel.serial] = [gmail, user('Music', music.package)];
+      await tester.tap(find.byTooltip('Refresh apps'));
+      await tester.pumpAndSettle();
+      expect(find.text('Music'), findsOneWidget);
+      expect(moon, findsNothing);
+      expect(find.text(sleepNote), findsNothing);
+    });
+
+    testWidgets('are not explained when none is shown', (tester) async {
+      await openApps(tester, apiWith(apps: [chrome, music]));
+      await scrollAndTap(tester, find.text('System'));
+      expect(find.text(sleepNote), findsNothing);
     });
   });
 
@@ -416,10 +458,16 @@ void main() {
 
     testWidgets('everything can be used', (tester) async {
       final api = apiWith(
-        apps: [user(longName, 'a.long'), user('Zalo', 'com.zing.zalo'), chrome],
+        apps: [
+          user(longName, 'a.long'),
+          user('Zalo', 'com.zing.zalo'),
+          chrome,
+          music,
+        ],
       );
       await openNarrow(tester, api);
 
+      await scrollTo(tester, find.text(sleepNote));
       await scrollTo(tester, find.text(longName));
       await tester.tap(find.text(longName));
       await tester.pumpAndSettle();

@@ -21,6 +21,9 @@ class AppsSection extends ConsumerStatefulWidget {
   const AppsSection({super.key});
 
   static const _maxWidth = 720.0;
+  static const _sleepNote =
+      'Apps with a moon are asleep on the phone, and only their package is '
+      'known. Opening one wakes it. Refresh then shows its name.';
 
   @override
   ConsumerState<AppsSection> createState() => _AppsSectionState();
@@ -56,6 +59,8 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
                   if (blockedReason != null) _Status(blockedReason),
                   _controls(filter),
                   _statusLine(filter, apps, isLoading: shown.isLoading),
+                  if (apps?.any((app) => app.isAsleep) ?? false)
+                    StyledText(AppsSection._sleepNote, style: _Status._style),
                   _failures(device, hasListFailed: shown.hasFailed),
                   const SizedBox(height: 8),
                 ],

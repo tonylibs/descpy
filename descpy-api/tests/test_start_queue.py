@@ -7,6 +7,7 @@ import pytest
 
 from descpy_api.domain.errors import ToolUnavailableError
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.sleeping_apps import LIST_SLEEPING
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy import start_queue
 from descpy_api.infrastructure.scrcpy.adapter import WAIT_FOR_SERVER, ScrcpyAdapter
@@ -117,10 +118,14 @@ def make_adapter(tmp_path, fake_adb):
 
 
 def tools(spawned) -> list[str]:
-    """Return what was started: "wait" for the look at the device, or "scrcpy"."""
+    """Return what was started: "wait" for the look at the device, or "scrcpy".
+
+    The question for sleeping apps is left out, as it needs no turn.
+    """
     return [
         "wait" if args[0][1:] == ["-s", SERIAL, "shell", WAIT_FOR_SERVER] else "scrcpy"
         for args, _kwargs, _process in spawned
+        if args[0][-1] != LIST_SLEEPING
     ]
 
 

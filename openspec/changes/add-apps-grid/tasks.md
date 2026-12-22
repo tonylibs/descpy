@@ -20,6 +20,7 @@ Follow the in-force ADRs in `docs/adr/`, above all `0003` (exit codes, `SCRCPY_E
 - [x] 3.3 Add an `integration` test that lists the apps of the device named in `DESCPY_TEST_SERIAL`, and is skipped without it
 - [x] 3.4 Confirm that `test_architecture.py` and the existing Mirror, Dex and Profiler tests pass with their assertions unchanged
 - [x] 3.5 Add `StartQueue` as in decision 9 of `design.md`, and let every listing and launch of `ScrcpyAdapter` wait for its turn. Test the order, the time for the copy, two devices, that a failing adb doesn't stop scrcpy, that a missing tool is reported at once, and over HTTP that apps, displays, Mirror and Dex share one queue
+- [x] 3.6 Add sleeping apps to the list as in decision 10 of `design.md`. Test the parser, the exact adb command, an app that wakes between the two lists, that a failing or slow adb leaves the other apps, the order, and opening one through the API
 
 ## 4. App: API client
 
@@ -40,6 +41,7 @@ Follow the in-force ADRs in `docs/adr/`, above all `0003` (exit codes, `SCRCPY_E
 - [x] 6.4 Add the states: placeholder tiles, no target device, "No apps match", a filter without apps, "Couldn't load the apps." and "Couldn't open <name>." with Retry, and the disabled grid with its reason. Announce loading, opening, failures and the number of matches
 - [x] 6.5 Add `AppMode.apps` and its card to `lib/app.dart`, and lay out the cards as in decision 8 of `design.md`. Test the rule for three and four cards at several widths
 - [x] 6.6 Add `test/features/apps/apps_test.dart` for all app scenarios of the `apps` spec, including keyboard activation, unplugging and plugging in again, selecting another device, Retry for the right app on the right device, 500 apps with only the visible tiles built, and each state in a narrow window with 2x text
+- [x] 6.7 Show a moon on the tiles of sleeping apps, and the note that explains it. Test the tile in each state, its name for screen readers, opening one, the name after Refresh, no note without sleeping apps, and the narrow window
 
 ## 7. Documentation
 

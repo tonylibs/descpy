@@ -15,6 +15,7 @@ void main() {
     'name': 'Chrome',
     'package': 'com.android.chrome',
     'kind': 'system',
+    'asleep': false,
   };
 
   HttpSidecarApi apiFor(Future<http.Response> Function(http.Request) handler) =>
@@ -35,6 +36,7 @@ void main() {
                   'name': 'Điện thoại 📞',
                   'package': 'com.example.phone',
                   'kind': 'user',
+                  'asleep': true,
                 },
               ],
             }),
@@ -58,6 +60,7 @@ void main() {
           name: 'Điện thoại 📞',
           package: 'com.example.phone',
           kind: AppKind.user,
+          isAsleep: true,
         ),
       ]);
     });
@@ -93,7 +96,15 @@ void main() {
         'no kind',
         jsonEncode({
           'apps': [
-            {'name': 'Chrome', 'package': 'com.android.chrome'},
+            {...chrome, 'kind': null},
+          ],
+        }),
+      ),
+      (
+        'no asleep',
+        jsonEncode({
+          'apps': [
+            {...chrome, 'asleep': null},
           ],
         }),
       ),

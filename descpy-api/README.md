@@ -189,9 +189,13 @@ the user installed, and `system` for one that came with the phone:
 
 ```sh
 curl http://127.0.0.1:8000/devices/R5CT1234/apps
-# {"apps":[{"name":"Chrome","package":"com.android.chrome","kind":"system"},
-#          {"name":"Zalo","package":"com.zing.zalo","kind":"user"}]}
+# {"apps":[{"name":"Chrome","package":"com.android.chrome","kind":"system","asleep":false},
+#          {"name":"Zalo","package":"com.zing.zalo","kind":"user","asleep":false}]}
 ```
+
+Samsung phones disable apps that weren't used for a while until they are opened again. Such
+an app comes last, with `asleep` set to `true` and its package as its `name`. Opening it wakes
+it, and the next list has its name.
 
 This contacts the device and takes a few seconds, or longer just after the phone started.
 It fails after 30 seconds, so give your client a longer limit than that.

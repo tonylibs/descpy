@@ -144,7 +144,7 @@ async def test_asks_for_the_apps_of_the_device(adapter, fake_executable, fake_ad
     adb = fake_adb()
     scrcpy = fake_executable(listing(line("-", "A", "a.a")))
     assert await adapter(scrcpy, adb).list_apps(SERIAL) == [user("A", "a.a")]
-    [(args, kwargs, _process)] = spawned
+    args, kwargs, _process = spawned[0]
     assert args[0] == [str(scrcpy.resolve()), "--list-apps", f"--serial={SERIAL}"]
     # Without these, scrcpy could hang on Windows or stop the server of another adb.
     assert kwargs["env"]["SDL_WINDOWS_DETECT_DEVICE_HOTPLUG"] == "0"

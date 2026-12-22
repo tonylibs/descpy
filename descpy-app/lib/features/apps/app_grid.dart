@@ -35,6 +35,7 @@ class AppGrid extends ConsumerWidget {
             name: app.name,
             colorKey: app.package,
             isBusy: launches.isOpening(app),
+            isAsleep: app.isAsleep,
             onPressed: onOpen == null ? null : () => onOpen(app),
           );
         },

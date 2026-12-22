@@ -19,3 +19,5 @@ class DeviceApp:
     name: str
     package: str
     kind: AppKind
+    # The phone disabled it until it is opened again, and it has its package as its name.
+    asleep: bool = False

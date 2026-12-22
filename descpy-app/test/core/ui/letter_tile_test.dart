@@ -21,6 +21,7 @@ void main() {
     String name = 'Chrome',
     bool isEnabled = true,
     bool isBusy = false,
+    bool isAsleep = false,
     double width = 112,
   }) async {
     presses = 0;
@@ -36,6 +37,7 @@ void main() {
                 name: name,
                 colorKey: 'com.android.chrome',
                 isBusy: isBusy,
+                isAsleep: isAsleep,
                 onPressed: isEnabled ? () => presses++ : null,
               ),
             ),
@@ -186,6 +188,28 @@ void main() {
     expect(find.text('C'), findsNothing);
     expect(find.byType(RemixSpinner), findsOneWidget);
     expect(find.text('Chrome'), findsOneWidget);
+  });
+
+  testWidgets('shows a moon instead of the letter while asleep', (
+    tester,
+  ) async {
+    await pumpTile(tester);
+    expect(find.byIcon(Icons.bedtime), findsNothing);
+
+    await pumpTile(tester, isAsleep: true);
+    expect(find.byIcon(Icons.bedtime), findsOneWidget);
+    expect(find.text('C'), findsNothing);
+    expect(semanticsOf(tester, 'Chrome').label, 'Chrome, asleep');
+    final awake = tester.widget<Icon>(find.byIcon(Icons.bedtime)).color;
+
+    await pumpTile(tester, isAsleep: true, isEnabled: false);
+    await tester.pumpAndSettle();
+    final disabled = tester.widget<Icon>(find.byIcon(Icons.bedtime)).color;
+    expect(disabled, isNot(awake));
+
+    await pumpTile(tester, isAsleep: true, isBusy: true);
+    expect(find.byIcon(Icons.bedtime), findsNothing);
+    expect(find.byType(RemixSpinner), findsOneWidget);
   });
 
   for (final (name, first) in [

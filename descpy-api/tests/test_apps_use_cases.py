@@ -67,6 +67,13 @@ async def test_sorts_by_name_without_case_then_by_package():
     assert [app.package for app in result] == ["z.alarm", "a.clock", "b.clock", "a.zoo"]
 
 
+@pytest.mark.anyio
+async def test_sorts_sleeping_apps_last():
+    asleep = DeviceApp("a.music", "a.music", AppKind.USER, asleep=True)
+    result = await Setup({PHONE: [asleep, ZALO, CHROME]}).list_apps.execute(PHONE)
+    assert result == [CHROME, ZALO, asleep]
+
+
 # RunApp
 
 

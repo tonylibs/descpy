@@ -41,8 +41,13 @@ def use_scrcpy(use_manifest, fake_executable):
     return apply
 
 
+def scrcpy_processes(spawned) -> list[tuple]:
+    """Leave out adb, which each listing asks for sleeping apps."""
+    return [call for call in spawned if "shell" not in call[0][0]]
+
+
 def calls(spawned) -> list[list[str]]:
-    return [sorted(args[0][1:]) for args, _kwargs, _process in spawned]
+    return [sorted(args[0][1:]) for args, _kwargs, _process in scrcpy_processes(spawned)]
 
 
 def opened(serial: str, package: str) -> list[str]:
@@ -63,11 +68,27 @@ def test_lists_apps_by_name(client, use_scrcpy, spawned):
     assert response.status_code == 200
     assert response.json() == {
         "apps": [
-            {"name": "Chrome", "package": CHROME, "kind": "system"},
-            {"name": "Zalo", "package": ZALO, "kind": "user"},
+            {"name": "Chrome", "package": CHROME, "kind": "system", "asleep": False},
+            {"name": "Zalo", "package": ZALO, "kind": "user", "asleep": False},
         ]
     }
     assert calls(spawned) == [["--list-apps", f"--serial={SERIAL}"]]
+
+
+def test_lists_and_opens_a_sleeping_app(client, use_manifest, fake_executable, spawned):
+    asleep = "com.example.music"
+    lists = [f"    {asleep}/.Main", "===", f"package:{asleep}", "===", f"package:{asleep}"]
+    use_manifest(
+        binary=fake_executable(replies={list_args(): {"output": APPS_OUTPUT}}),
+        adb=fake_executable("\n".join(lists)),
+    )
+    apps = client.get(apps_url()).json()["apps"]
+    assert [app["package"] for app in apps] == [CHROME, ZALO, asleep]
+    assert apps[-1] == {"name": asleep, "package": asleep, "kind": "user", "asleep": True}
+
+    response = client.post(RUN_URL, json={"serial": SERIAL, "package": asleep})
+    assert response.status_code == 202
+    assert calls(spawned)[1:] == [opened(SERIAL, asleep)]
 
 
 def test_lists_no_apps(client, use_scrcpy):
@@ -102,7 +123,7 @@ def test_opens_a_listed_app_without_waiting(client, use_manifest, fake_executabl
     replies = {list_args(): {"output": APPS_OUTPUT}}
     use_manifest(binary=fake_executable(sleep=True, replies=replies))
     client.get(apps_url())
-    spawned_before = len(spawned)
+    spawned_before = len(calls(spawned))
     started = time.monotonic()
 
     response = client.post(RUN_URL, json={"serial": SERIAL, "package": CHROME})
@@ -121,7 +142,10 @@ def test_opens_two_apps_at_once(client, use_manifest, fake_executable, spawned):
         assert client.post(RUN_URL, json=body).status_code == 202
     # The apps are listed only for the first one, and both keep running.
     assert calls(spawned)[1:] == [opened(SERIAL, CHROME), opened(SERIAL, ZALO)]
-    assert [process.poll() for _args, _kwargs, process in spawned[1:]] == [None, None]
+    assert [process.poll() for _args, _kwargs, process in scrcpy_processes(spawned)[1:]] == [
+        None,
+        None,
+    ]
 
 
 def test_opens_an_app_that_was_installed_after_the_last_list(client, use_scrcpy, spawned):
@@ -211,7 +235,7 @@ def test_a_tool_that_disappeared_returns_503(client, use_scrcpy, use_manifest, t
     use_manifest(binary=tmp_path / "missing.exe")
     response = client.post(RUN_URL, json={"serial": SERIAL, "package": CHROME})
     assert response.status_code == 503
-    assert len(spawned) == 1
+    assert len(calls(spawned)) == 1
 
 
 def test_openapi_documents_both_endpoints(client):
@@ -221,7 +245,7 @@ def test_openapi_documents_both_endpoints(client):
     assert {"200", "403", "422", "502", "503"} == set(listing)
     assert {"202", "403", "404", "422", "502", "503"} == set(run)
     models = schema["components"]["schemas"]
-    assert set(models["DeviceAppResponse"]["required"]) == {"name", "package", "kind"}
+    assert set(models["DeviceAppResponse"]["required"]) == {"name", "package", "kind", "asleep"}
     assert set(models["AppKind"]["enum"]) == {"user", "system"}
     assert models["AppRunRequest"]["additionalProperties"] is False
     assert set(models["AppRunRequest"]["properties"]) == {"serial", "package"}

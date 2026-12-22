@@ -9,7 +9,7 @@ This change implements [DESCPY-21](https://app.notion.com/p/43e2f73e4fd9815e8266
 - Add **Apps** as a mode next to Mirror and Dex. For the chosen device it shows the apps in a grid of colored letter tiles, with a count, search by name or package, a User / System / All filter (User by default) and Refresh.
 - Open an app in its own window with one click. Several apps can be open at once.
 - Add the built-in **Default** template, defined in code and never stored: a new virtual display with the phone's size and density, audio on, full control, the keyboard on the phone and system decorations on.
-- Add `GET /devices/{serial}/apps`, which lists the apps that can be opened, with name, package and kind (user or system).
+- Add `GET /devices/{serial}/apps`, which lists the apps that can be opened, with name, package and kind (user or system). Apps that the phone has put to sleep are included and marked. They have their package as name until they are opened.
 - Add `POST /apps/run`, which takes only a serial and a package, and opens only packages that are in the device's app list.
 - Show the last list at once on later visits while a new one loads, and explain every other state: first load, no match, failure with Retry, and a device or service that isn't ready.
 

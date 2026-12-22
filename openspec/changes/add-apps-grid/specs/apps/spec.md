@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: List the apps of a device
-The API SHALL expose `GET /devices/{serial}/apps`. On success it SHALL respond `200` with an `apps` array that has one entry per app that can be opened on the device, each with a non-empty `name`, the `package` and a `kind`, which is `"user"` or `"system"`. Each package SHALL appear once. Apps SHALL be sorted by name without regard to case, then by package. The request SHALL NOT open a window.
+The API SHALL expose `GET /devices/{serial}/apps`. On success it SHALL respond `200` with an `apps` array that has one entry per app that can be opened on the device, each with a non-empty `name`, the `package`, a `kind`, which is `"user"` or `"system"`, and `asleep`, which is `true` or `false`. Each package SHALL appear once. Apps SHALL be sorted by name without regard to case, then by package, with sleeping apps last. The request SHALL NOT open a window.
 
 #### Scenario: User and system apps
 - **GIVEN** a device has the user app "Zalo" (`com.zing.zalo`) and the system app "Chrome" (`com.android.chrome`)
 - **WHEN** a client calls `GET /devices/1A2B3C4D/apps`
-- **THEN** the API responds `200` with `{"apps": [{"name": "Chrome", "package": "com.android.chrome", "kind": "system"}, {"name": "Zalo", "package": "com.zing.zalo", "kind": "user"}]}`
+- **THEN** the API responds `200` with `{"apps": [{"name": "Chrome", "package": "com.android.chrome", "kind": "system", "asleep": false}, {"name": "Zalo", "package": "com.zing.zalo", "kind": "user", "asleep": false}]}`
 
 #### Scenario: Long name
 - **GIVEN** an app's name has 30 characters or more, so that scrcpy prints its package on the next line
@@ -21,6 +21,28 @@ The API SHALL expose `GET /devices/{serial}/apps`. On success it SHALL respond `
 #### Scenario: No apps
 - **WHEN** scrcpy reports an empty app list
 - **THEN** the API responds `200` with `{"apps": []}`
+
+### Requirement: List sleeping apps
+Some phones disable apps that weren't used for a while until they are opened again, and still show them in their launcher. The app list SHALL include such apps with `asleep` set to `true`. Their `name` SHALL be their package, because the phone doesn't tell their name. A disabled app without a launcher entry can't be opened, and SHALL NOT be listed. A sleeping app SHALL be opened like any other. If the sleeping apps can't be found out, the list SHALL have the other apps.
+
+#### Scenario: Sleeping app
+- **GIVEN** the phone has put the user app `com.example.music` to sleep, and its launcher still shows it
+- **WHEN** a client lists the apps
+- **THEN** the last entry is `{"name": "com.example.music", "package": "com.example.music", "kind": "user", "asleep": true}`
+
+#### Scenario: Open a sleeping app
+- **GIVEN** `com.example.music` is asleep and was listed
+- **WHEN** a client opens it
+- **THEN** the API responds `202`, and scrcpy starts with `com.example.music`
+
+#### Scenario: App disabled by the user
+- **GIVEN** the user disabled an app, so that the launcher doesn't show it any more
+- **WHEN** a client lists the apps
+- **THEN** that app isn't in the list
+
+#### Scenario: Sleeping apps unknown
+- **WHEN** scrcpy lists the apps, and the question for sleeping apps fails or takes more than four seconds
+- **THEN** the API responds `200` with the apps that scrcpy listed
 
 ### Requirement: Report a failed app listing
 `GET /devices/{serial}/apps` SHALL respond `503` if scrcpy or adb can't be found or started. It SHALL respond `502` if listing fails, takes more than 30 seconds or prints no app list. The `detail` message SHALL NOT contain raw tool output.
@@ -119,7 +141,7 @@ Every app SHALL open with the Default template, which is defined in code and nev
 - **THEN** the API responds `403`, and no app is returned
 
 ### Requirement: Show the apps of the chosen device
-The app SHALL offer Apps as a mode next to the other modes. When Apps is selected and descpy is ready, it SHALL list the apps of the target device (the selected ready device, or the only ready one) under a title that names the device. Each app SHALL be a tile with the first character of its name on a color, and the name below it. An app SHALL keep its color. Without a target device, the app SHALL say that a ready device is needed, or that one has to be selected.
+The app SHALL offer Apps as a mode next to the other modes. When Apps is selected and descpy is ready, it SHALL list the apps of the target device (the selected ready device, or the only ready one) under a title that names the device. Each app SHALL be a tile with the first character of its name, or a moon while it is asleep, on a color, and the name below it. An app SHALL keep its color. Without a target device, the app SHALL say that a ready device is needed, or that one has to be selected.
 
 #### Scenario: Choose Apps
 - **GIVEN** one ready device named "Pixel 8" is attached
@@ -133,6 +155,18 @@ The app SHALL offer Apps as a mode next to the other modes. When Apps is selecte
 #### Scenario: Select another device
 - **WHEN** the user selects another ready device
 - **THEN** the title and the tiles change to that device, and no app of the first device can be opened on it
+
+### Requirement: Mark sleeping apps
+The tile of a sleeping app SHALL show a moon instead of a letter, and screen readers SHALL call the app asleep. While such a tile is among the shown apps, the app SHALL explain the moon, that opening an app wakes it, and that Refresh then shows its name.
+
+#### Scenario: Open a sleeping app
+- **GIVEN** the tile of `com.example.music` shows a moon
+- **WHEN** the user opens it, and activates Refresh once it is open
+- **THEN** the tile shows the app's name and its first letter
+
+#### Scenario: No sleeping app shown
+- **WHEN** none of the shown apps is asleep
+- **THEN** there is no explanation
 
 ### Requirement: Filter and search apps
 The app SHALL show user apps at first, and system apps or all apps on request. A search field SHALL limit the tiles as the user types to apps whose name or package contains the text, without regard to case or surrounding spaces. A label SHALL name the filter and give the number of apps shown. The filter SHALL be kept while the app runs.

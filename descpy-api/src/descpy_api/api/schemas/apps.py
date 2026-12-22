@@ -21,10 +21,11 @@ class DeviceAppResponse(BaseModel):
     name: str
     package: str
     kind: AppKind
+    asleep: bool
 
 
 class DeviceAppsResponse(BaseModel):
-    """The apps of a device, by name."""
+    """The apps of a device, by name, and after them those that are asleep."""
 
     apps: list[DeviceAppResponse]
 

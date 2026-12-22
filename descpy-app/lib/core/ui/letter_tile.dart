@@ -2,6 +2,7 @@ import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/click_of_any_length.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:naked_ui/naked_ui.dart';
 import 'package:remix/remix.dart';
 
@@ -15,6 +16,7 @@ class LetterTile extends StatelessWidget {
     required this.colorKey,
     required this.onPressed,
     this.isBusy = false,
+    this.isAsleep = false,
     super.key,
   });
 
@@ -70,6 +72,9 @@ class LetterTile extends StatelessWidget {
   /// stays enabled, so that it keeps the keyboard focus.
   final bool isBusy;
 
+  /// Shows a moon instead of the letter.
+  final bool isAsleep;
+
   @override
   Widget build(BuildContext context) {
     final onPressed = this.onPressed;
@@ -79,7 +84,7 @@ class LetterTile extends StatelessWidget {
       builder: (onLongPress) => NakedButton(
         onPressed: action,
         onLongPress: onLongPress,
-        semanticLabel: name,
+        semanticLabel: isAsleep ? '$name, asleep' : name,
         semanticHint: isBusy ? 'Opening' : null,
         builder: (context, _, _) => StyleBuilder<BoxSpec>(
           style: _tileStyle,
@@ -110,22 +115,35 @@ class LetterTile extends StatelessWidget {
           .color(tile())
           .borderRadius(.circular(16))
           .onDisabled(BoxStyler().color($text().withValues(alpha: 0.08))),
-      child: isBusy
-          ? RemixSpinner(
-              style: SpinnerStyler().size(24).indicatorColor(letter()),
-            )
-          // The badge doesn't grow with the text size, but the name does.
-          : MediaQuery.withNoTextScaling(
-              child: StyledText(
-                _firstCharacter,
-                style: TextStyler()
-                    .style($headingText.mix())
-                    .color(letter())
-                    .onDisabled(
-                      TextStyler().color($text().withValues(alpha: 0.38)),
-                    ),
-              ),
-            ),
+      child: _symbol(letter()),
+    );
+  }
+
+  Widget _symbol(Color color) {
+    final disabledColor = $text().withValues(alpha: 0.38);
+    if (isBusy) {
+      return RemixSpinner(
+        style: SpinnerStyler().size(24).indicatorColor(color),
+      );
+    }
+    if (isAsleep) {
+      return StyledIcon(
+        icon: Icons.bedtime,
+        style: IconStyler()
+            .size(28)
+            .color(color)
+            .onDisabled(IconStyler().color(disabledColor)),
+      );
+    }
+    // The badge doesn't grow with the text size, but the name does.
+    return MediaQuery.withNoTextScaling(
+      child: StyledText(
+        _firstCharacter,
+        style: TextStyler()
+            .style($headingText.mix())
+            .color(color)
+            .onDisabled(TextStyler().color(disabledColor)),
+      ),
     );
   }
 

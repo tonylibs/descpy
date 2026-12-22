@@ -2,7 +2,7 @@
 
 Mirror and Dex are dedicated features (ADR-0009). Their settings build a grouped `Profiler`, which compiles to `ScrcpyOptions` for a serial (ADR-0010), and `ScrcpyLauncher` starts scrcpy without waiting for it. `GET /devices/{serial}/displays` shows how to run and parse a scrcpy listing. `ScrcpyOptions` already has `start_app`, but the Profiler doesn't.
 
-These facts come from the scrcpy v5.0 source and from tests on 2026-12-22 on an Android 16 emulator with 22 apps, all of them system apps. No real phone was tested.
+These facts come from the scrcpy v5.0 source and from tests on 2026-12-22 on an Android 16 emulator with 22 apps, all of them system apps. Rows marked "Phone" come from a Samsung phone with Android 17 over Wi-Fi on 2026-12-23, with 172 listed apps.
 
 | Fact | Source |
 |---|---|
@@ -16,6 +16,12 @@ These facts come from the scrcpy v5.0 source and from tests on 2026-12-22 on an 
 | Every scrcpy that connects, also to list something, copies its server to `/data/local/tmp/scrcpy-server.jar` and deletes that file once the server runs. Another scrcpy that starts in between fails with exit code 1. A listing deletes it before it starts to list. | `server.c`, `Server.java`, `CleanUp.java` |
 | Of 10 pairs started 0 to 0.8 seconds apart, 3 lost the second window. None of 8 pairs did with `--no-cleanup`, which keeps the file. | Test |
 | The file appears within 0.3 seconds of a start. It is gone after 0.4 to 1.4 seconds, and after up to 3.1 seconds when the emulator has just started. | Test |
+| Listing took 1.0 to 3.2 seconds (4 runs, not just after a restart). A window appeared 1.1 to 1.6 seconds after the request. | Phone |
+| The file appeared within 0.5 seconds and was gone after 0.7 to 1.2 seconds. Ten apps opened 0.4 seconds apart gave ten windows, each with its app. The last request was answered after 7.2 seconds. | Phone |
+| scrcpy leaves out apps that Android has disabled, also those that are only "disabled until used". That state applied to 65 apps with a launcher entry, 64 of them installed by the user. The phone's own `auto_disabler` had set it, and the phone still showed the apps. | `Device.java`, phone |
+| `--start-app` opened one of the 65 by its package. That woke it, and scrcpy then listed it with its name. | Phone |
+| On stock Android 15, an app in the same state has no launcher entry for adb, and `--start-app` can't open it ("Cannot create launch intent"). | Emulator |
+| `cmd package query-activities` returns the launcher entries. It gives the name of an app only as a resource number. Together with two `pm list packages`, it took 0.2 to 0.3 seconds. | Phone |
 | By default, an app ends when its virtual display closes. | `virtual-display.md` |
 
 ## Goals / Non-Goals
@@ -108,14 +114,29 @@ Alternatives considered:
 - *`--no-cleanup`.* scrcpy would also stop restoring the phone's settings, such as staying awake.
 - *Waiting only in the app.* Scripts use the API too.
 
+### 10. Ask adb for the apps that are asleep
+
+On the project owner's phone, more than a quarter of the apps were missing, because scrcpy lists only enabled apps. After scrcpy's list, `ScrcpyAdapter` therefore asks adb for the launcher entries and the disabled packages, in one command. A package in both is asleep. `infrastructure/adb/sleeping_apps.py` has the command and its parser.
+
+Asking for launcher entries also gives the right answer where a disabled app can't be opened: stock Android leaves it out. If adb fails or takes more than four seconds, the other apps are listed without them, and a warning is logged.
+
+The list marks them with `asleep`, and puts them last, because dozens of packages that start with `com.` would otherwise stand between the names.
+
+Alternatives considered:
+- *Only a hint to open such apps on the phone.* The user would have to pick up the phone for each one.
+- *Take the whole list from adb.* No app would have a name.
+- *Enable the apps with `pm enable`.* It isn't needed, and would change the phone without being asked.
+
 ## Risks / Trade-offs
 
 - **The path of the file is internal to scrcpy.** If a later version changes it, the wait ends at once and quick starts can fail again. → scrcpy is pinned, and the path is one constant next to its source. Check it on an upgrade.
 - **A copy that takes longer than a second**, for example over a slow Wi-Fi connection, isn't noticed, and neither is a scrcpy that was started outside descpy. → The test by hand on a real phone opens apps quickly one after another.
 - **Many quick starts add up.** Each waits for the one before it, usually about a second. The app gives up on Mirror and Dex after 10 seconds, although they may still start. → Rare: it takes several starts at once on a slow phone.
 - **scrcpy may open the window without starting the app** when the phone is slow to create the display. The sidecar can't see it: scrcpy keeps running, and ADR-0003 rules out reading its log. → The window shows the launcher, and clicking the tile again usually works. The test by hand counts how often it happens on a real phone. If it is common, take it up with the sessions API.
+- **Sleeping apps have no name** until they were opened once, and search finds them only by package. → The moon and the note explain it. A program of our own on the phone could read the names, but ADR-0001 rules that out.
+- **Opening a sleeping app wakes it on the phone**, as tapping it there does. The phone may put it back to sleep later. → Accepted: it is what the user asks for.
 - **Sound with several apps open.** scrcpy captures the sound of the whole phone, so two windows may both play it. The emulator ran without sound, so this wasn't tested. → The task asks for audio on. The test by hand checks it, and the project owner decides if it is a problem.
-- **Opening the same app twice** may move it to the new window and leave the first one empty, because most apps run once. This wasn't tested. → It is part of the test by hand.
+- **Opening the same app twice** moves it to the new window, and the first window stays open without it. The phone did this with its calculator. → The project owner decides if it is a problem.
 - **Phones differ in their support for virtual displays**, and some apps refuse to run there. → The same holds for Dex. The user sees an empty window.
 - **Stopping the sidecar during a listing takes up to 30 seconds**, because uvicorn waits for the open request. → Accepted: it is rare and bounded.
 - **Merge conflicts** with Camera and PR [tonylibs/descpy#22](https://github.com/tonylibs/descpy/pull/22) in `app.dart`, `health_shell.dart`, `errors.py`, `deps.py` and the API client. → They are small. The rule for mode cards already covers four.

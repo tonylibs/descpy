@@ -78,6 +78,11 @@ Any app of a device can be opened in a window of its own (`GET /devices/{serial}
 - **Listing**: `ScrcpyAdapter.list_apps` runs `scrcpy --list-apps`, and `parse_apps` reads
   its output app by app, not by columns: a long name moves the package to the next line. The
   limit is 30 seconds, and the Flutter client waits 35.
+- **Sleeping apps**: scrcpy leaves out disabled apps, but Samsung phones disable unused ones
+  and still show them. `infrastructure/adb/sleeping_apps.py` finds disabled packages with a
+  launcher entry, and `list_apps` adds them with `asleep=True` and their package as name.
+  Where Android can't open a disabled app, it has no launcher entry. A failure is logged, and
+  the other apps are listed.
 - **Known packages**: `RunApp` only starts an app that the device has. `ListApps` puts the
   packages of each list into the `KnownApps` port, and `RunApp` lists again only for a
   package that isn't there. `InMemoryKnownApps` keeps them per serial until the sidecar
