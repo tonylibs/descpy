@@ -85,7 +85,7 @@ missing from `PATH`, is logged as a warning in the sidecar's terminal. Use
 
 ```sh
 curl http://127.0.0.1:8000/devices
-# {"devices":[{"name":"Galaxy S23","serial":"R5CT1234","state":"ready"}]}
+# {"devices":[{"name":"Galaxy S23","serial":"R5CT1234","state":"ready","android_version":"14","api_level":34}]}
 ```
 
 | `state` | Meaning |
@@ -97,6 +97,9 @@ curl http://127.0.0.1:8000/devices
 `name` is the name set on the device, or its model or serial when that can't be
 read, for example because the device isn't ready. A phone attached over both USB
 and Wi-Fi appears twice, with two serials.
+
+`android_version` is for people, and `api_level` is the number to compare. Both are
+`null` when the device isn't ready or didn't tell them within two seconds.
 
 The first request starts adb's background server if it isn't running, which
 takes about two seconds. If adb can't be found or started, the response is
@@ -113,7 +116,7 @@ at once, and again whenever a device is plugged in, removed or changes state:
 curl -N http://127.0.0.1:8000/devices/events
 # data: {"devices":[]}
 #
-# data: {"devices":[{"name":"Galaxy S23","serial":"R5CT1234","state":"ready"}]}
+# data: {"devices":[{"name":"Galaxy S23","serial":"R5CT1234","state":"ready","android_version":"14","api_level":34}]}
 ```
 
 Each event holds the whole list, so a client only keeps the latest one. States
@@ -179,8 +182,41 @@ curl http://127.0.0.1:8000/devices/R5CT1234/displays
 | `503` | scrcpy or adb can't be found or started, or the app data can't be read |
 
 scrcpy is started with the sidecar's adb, because two adb versions would keep
-stopping each other's server. See [ARCHITECTURE.md](ARCHITECTURE.md#built-in-features-mirror-and-dex)
-for how Mirror and Dex are structured.
+stopping each other's server. See [ARCHITECTURE.md](ARCHITECTURE.md#built-in-features-mirror-dex-and-camera)
+for how the built-in features are structured.
+
+## Open the camera
+
+Camera shows a camera of the phone in a window. It needs Android 12 or later.
+
+```sh
+curl http://127.0.0.1:8000/camera/settings
+# {"facing":"back","quality":"1080p","rotation":0,"microphone":false}
+
+curl -X POST http://127.0.0.1:8000/camera/run -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","facing":"front","quality":"720p"}'
+```
+
+| Setting | Values |
+|---|---|
+| `facing` | `back`, `front` |
+| `quality` | `720p`, `1080p`, `1440p`: the largest 16:9 picture to use. The phone may only have a smaller one. |
+| `rotation` | `0`, `90`, `180`, `270`: degrees clockwise |
+| `microphone` | `true` plays the sound of the phone's microphone |
+
+Unlike Mirror and Dex, the response takes a while. A camera that can't be opened makes
+scrcpy end only after some seconds, so the sidecar watches it for 10 seconds. `202` means
+that scrcpy didn't fail in that time, or that the user closed the window. It is no proof
+that the picture is visible, and a later failure isn't reported. Set a client timeout of
+about 20 seconds.
+
+| Status | Cause |
+|---|---|
+| `409` | The phone has an Android version older than 12, so trying again doesn't help |
+| `502` | The phone didn't answer, or the camera couldn't be opened, for example because another app uses it |
+
+The other statuses are as for Mirror and Dex. Each `detail` of a `409` or `502` can be shown
+to the user. The settings are saved only after a `202`.
 
 ## Build scrcpy commands from Python
 
@@ -243,7 +279,7 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
 executed. Over HTTP, clients can only send the typed settings accepted by
-`/mirror/run` and `/dex/run`.
+`/mirror/run`, `/dex/run` and `/camera/run`.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.

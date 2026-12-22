@@ -5,7 +5,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from descpy_api.domain.devices.entities import Device, DeviceState
+from descpy_api.domain.devices.entities import AndroidVersion, Device, DeviceState
 from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
@@ -15,6 +15,7 @@ VERSION_TIMEOUT_SECONDS = 5.0
 # Includes starting adb's background server, which takes about two seconds.
 LIST_TIMEOUT_SECONDS = 5.0
 NAME_TIMEOUT_SECONDS = 2.0
+ANDROID_VERSION_TIMEOUT_SECONDS = 2.0
 
 _LIST_HEADER = "List of devices attached"
 
@@ -38,6 +39,9 @@ _DEVICE_LINE = re.compile(
     rf"^(?P<serial>\S.*?)\s+(?P<state>{'|'.join(_STATE_BY_ADB_STATE)})(?:\s+(?P<details>.*))?$"
 )
 _MODEL = re.compile(r"(?:^|\s)model:(\S+)")
+# The device's shell runs both, so that asking once is enough.
+_ANDROID_VERSION_COMMAND = "getprop ro.build.version.sdk ; getprop ro.build.version.release".split()
+_ANDROID_VERSION = re.compile(r"([0-9]{1,4})\r?\n(\S[^\r\n]*)")
 
 
 @dataclass(frozen=True)
@@ -47,6 +51,14 @@ class AttachedDevice:
     serial: str
     state: DeviceState
     model: str | None
+
+
+@dataclass(frozen=True)
+class DeviceDetails:
+    """What a ready device told about itself; None for what it didn't."""
+
+    own_name: str | None = None
+    android: AndroidVersion | None = None
 
 
 async def get_adb_version(
@@ -69,7 +81,7 @@ async def list_devices(runner: ProcessRunner, path: Path) -> list[Device]:
         command="devices",
         timeout=LIST_TIMEOUT_SECONDS,
     )
-    devices, _own_names = await name_devices(runner, path, parse_devices(output))
+    devices, _details = await describe_devices(runner, path, parse_devices(output))
     return devices
 
 
@@ -87,37 +99,44 @@ def parse_device_lines(lines: Iterable[str]) -> list[AttachedDevice]:
     return [device for device in devices if device is not None]
 
 
-async def name_devices(
+async def read_android_version(runner: ProcessRunner, path: Path, serial: str) -> AndroidVersion:
+    """Return the Android version of a ready device; raises `ToolError` when it can't."""
+    output = await runner.run(
+        path,
+        ["-s", serial, "shell", *_ANDROID_VERSION_COMMAND],
+        tool="adb",
+        command="Android version",
+        timeout=ANDROID_VERSION_TIMEOUT_SECONDS,
+    )
+    match = _ANDROID_VERSION.fullmatch(output.strip())
+    if match is None:
+        raise ToolExecutionError("adb Android version output could not be parsed")
+    return AndroidVersion(release=match[2].strip(), api_level=int(match[1]))
+
+
+async def describe_devices(
     runner: ProcessRunner,
     path: Path,
     attached: Iterable[AttachedDevice],
-    own_names: Mapping[str, str] | None = None,
-) -> tuple[list[Device], dict[str, str]]:
-    """Name the devices and sort them by serial.
+    known: Mapping[str, DeviceDetails] | None = None,
+) -> tuple[list[Device], dict[str, DeviceDetails]]:
+    """Add names and Android versions to the devices, and sort them by serial.
 
-    `own_names` holds names already read from ready devices, by serial; they are not read
-    again. The result holds the names read this time and before, for ready devices only.
+    `known` holds details already read from ready devices, by serial; they are not read
+    again. The result holds those read this time and before, for ready devices only.
     """
-    known = own_names or {}
+    known = known or {}
     by_serial = sorted(attached, key=lambda device: device.serial)
+    ready = [device.serial for device in by_serial if device.state is DeviceState.READY]
     found = await asyncio.gather(
         *(
-            _get_known_or_own_name(runner, path, device.serial, known)
-            if _is_ready(device)
-            else _none()
-            for device in by_serial
+            _complete_details(runner, path, serial, known.get(serial, DeviceDetails()))
+            for serial in ready
         )
     )
-    devices = [
-        Device(name=own_name or _fallback_name(device), serial=device.serial, state=device.state)
-        for device, own_name in zip(by_serial, found, strict=True)
-    ]
-    names = {
-        device.serial: own_name
-        for device, own_name in zip(by_serial, found, strict=True)
-        if own_name is not None
-    }
-    return devices, names
+    details = dict(zip(ready, found, strict=True))
+    devices = [_describe(device, details.get(device.serial)) for device in by_serial]
+    return devices, details
 
 
 def _parse_device(line: str) -> AttachedDevice | None:
@@ -133,23 +152,33 @@ def _parse_device(line: str) -> AttachedDevice | None:
     )
 
 
-async def _none() -> None:
-    return None
+def _describe(device: AttachedDevice, details: DeviceDetails | None) -> Device:
+    details = details or DeviceDetails()
+    return Device(
+        name=details.own_name or _fallback_name(device),
+        serial=device.serial,
+        state=device.state,
+        android=details.android,
+    )
 
 
-async def _get_known_or_own_name(
-    runner: ProcessRunner, path: Path, serial: str, known: Mapping[str, str]
-) -> str | None:
-    return known.get(serial) or await _get_own_name(runner, path, serial)
+async def _complete_details(
+    runner: ProcessRunner, path: Path, serial: str, known: DeviceDetails
+) -> DeviceDetails:
+    """Read what isn't known yet, side by side, so that neither delays the other."""
+
+    async def own_name() -> str | None:
+        return known.own_name or await _get_own_name(runner, path, serial)
+
+    async def android() -> AndroidVersion | None:
+        return known.android or await _get_android_version(runner, path, serial)
+
+    return DeviceDetails(*await asyncio.gather(own_name(), android()))
 
 
 def _fallback_name(device: AttachedDevice) -> str:
     # adb replaces spaces and other special characters in the model with underscores.
     return (device.model or "").replace("_", " ").strip() or device.serial
-
-
-def _is_ready(device: AttachedDevice) -> bool:
-    return device.state is DeviceState.READY
 
 
 async def _get_own_name(runner: ProcessRunner, path: Path, serial: str) -> str | None:
@@ -168,3 +197,13 @@ async def _get_own_name(runner: ProcessRunner, path: Path, serial: str) -> str |
     name = output.strip()
     # `settings get` prints "null" for a setting that isn't set.
     return None if name in ("", "null") else name
+
+
+async def _get_android_version(
+    runner: ProcessRunner, path: Path, serial: str
+) -> AndroidVersion | None:
+    try:
+        return await read_android_version(runner, path, serial)
+    except ToolError as exc:
+        logger.info("the Android version of a device is unknown: %s", exc)
+        return None

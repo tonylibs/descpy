@@ -108,6 +108,23 @@ void main() {
     await watch.cancel();
   });
 
+  for (final (fields, version, level) in [
+    (',"android_version":"11","api_level":30', '11', 30),
+    (',"android_version":null,"api_level":null', null, null),
+    ('', null, null),
+  ]) {
+    test('reads the Android version from "$fields"', () async {
+      final (watch, connection) = await open();
+      connection
+        ..startEvents()
+        ..send(event(pixel.replaceFirst('}', '$fields}')));
+      final device = (await watch.next()).single;
+      expect(device.androidVersion, version);
+      expect(device.apiLevel, level);
+      await watch.cancel();
+    });
+  }
+
   test('reads events split across chunks and \\r\\n line ends', () async {
     final (watch, connection) = await open();
     final text = event(pixel).replaceAll('\n', '\r\n');
@@ -169,6 +186,8 @@ void main() {
     '{"devices":[{"name":"Pixel 8","serial":"1A"}]}',
     '{"devices":[{"name":"x","serial":"y","state":"flying"}]}',
     '{"devices":[{"name":1,"serial":"y","state":"ready"}]}',
+    '{"devices":[{"name":"x","serial":"y","state":"ready","android_version":11}]}',
+    '{"devices":[{"name":"x","serial":"y","state":"ready","api_level":"30"}]}',
   ]) {
     test('ends with an error on an unexpected event: $data', () async {
       final (watch, connection) = await open();

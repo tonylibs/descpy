@@ -1,0 +1,1 @@
+"""Camera application use cases."""

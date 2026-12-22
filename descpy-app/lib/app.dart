@@ -2,6 +2,9 @@ import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
 import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
+import 'package:descpy_app/features/camera/camera_options_section.dart';
+import 'package:descpy_app/features/camera/camera_providers.dart';
+import 'package:descpy_app/features/camera/camera_run_section.dart';
 import 'package:descpy_app/features/devices/devices_section.dart';
 import 'package:descpy_app/features/dex/dex_options_section.dart';
 import 'package:descpy_app/features/dex/dex_run_section.dart';
@@ -14,10 +17,11 @@ import 'package:material_ui/material_ui.dart'
     show Brightness, Icons, MaterialApp;
 import 'package:mix/mix.dart';
 
-/// The two built-in modes of descpy.
+/// The built-in modes of descpy.
 enum AppMode {
   mirror('Mirror', 'Show and control a screen of your phone.'),
-  dex('Dex', 'Use your phone as a desktop, on a new screen.');
+  dex('Dex', 'Use your phone as a desktop, on a new screen.'),
+  camera('Camera', 'Show what the camera of your phone sees.');
 
   const AppMode(this.title, this.description);
 
@@ -69,6 +73,7 @@ class _HomeBody extends ConsumerWidget {
         switch (mode) {
           AppMode.mirror => const MirrorRunSection(),
           AppMode.dex => const DexRunSection(),
+          AppMode.camera => const CameraRunSection(),
         },
       ],
     );
@@ -92,12 +97,14 @@ class _ModeSection extends ConsumerWidget {
         children: [
           _ModeCards(
             selected: mode,
+            cameraUnavailableReason: ref.watch(cameraUnavailableReasonProvider),
             onSelect: ref.read(appModeProvider.notifier).select,
           ),
           const SizedBox(height: 16),
           switch (mode) {
             AppMode.mirror => const MirrorOptionsSection(),
             AppMode.dex => const DexOptionsSection(),
+            AppMode.camera => const CameraOptionsSection(),
           },
         ],
       ),
@@ -106,12 +113,19 @@ class _ModeSection extends ConsumerWidget {
 }
 
 class _ModeCards extends StatelessWidget {
-  const _ModeCards({required this.selected, required this.onSelect});
+  const _ModeCards({
+    required this.selected,
+    required this.cameraUnavailableReason,
+    required this.onSelect,
+  });
 
   static const _spacing = 8.0;
-  static const _minCardWidth = 260.0;
+  static const _minCardWidth = 220.0;
 
   final AppMode selected;
+
+  /// Null when Camera can be selected.
+  final String? cameraUnavailableReason;
   final ValueChanged<AppMode> onSelect;
 
   @override
@@ -120,7 +134,10 @@ class _ModeCards extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final fitsTwo = width >= 2 * _minCardWidth * scale + _spacing;
+        // All or none, so that no card is alone in a second row.
+        final count = AppMode.values.length;
+        final cardWidth = (width - (count - 1) * _spacing) / count;
+        final fitsAll = cardWidth >= _minCardWidth * scale;
         return Wrap(
           spacing: _spacing,
           runSpacing: _spacing,
@@ -128,10 +145,12 @@ class _ModeCards extends StatelessWidget {
             for (final mode in AppMode.values)
               SizedBox(
                 key: ValueKey(mode),
-                width: fitsTwo ? (width - _spacing) / 2 : width,
+                width: fitsAll ? cardWidth : width,
                 child: SelectableRow(
                   isSelected: mode == selected,
-                  onSelect: () => onSelect(mode),
+                  onSelect: _unavailableReason(mode) == null
+                      ? () => onSelect(mode)
+                      : null,
                   child: _content(mode),
                 ),
               ),
@@ -140,6 +159,9 @@ class _ModeCards extends StatelessWidget {
       },
     );
   }
+
+  String? _unavailableReason(AppMode mode) =>
+      mode == AppMode.camera ? cameraUnavailableReason : null;
 
   Widget _content(AppMode mode) {
     return Row(
@@ -153,7 +175,7 @@ class _ModeCards extends StatelessWidget {
                 style: TextStyler().style($titleText.mix()),
               ),
               StyledText(
-                mode.description,
+                _unavailableReason(mode) ?? mode.description,
                 style: TextStyler().style($smallText.mix()).color($textMuted()),
               ),
             ],

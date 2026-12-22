@@ -12,11 +12,24 @@ DeviceSerial = Annotated[str, Field(pattern=r"^[^\x00]+$")]
 class DeviceResponse(BaseModel):
     """An attached device. Only a `ready` one can be mirrored."""
 
-    model_config = ConfigDict(from_attributes=True)
-
     name: str
     serial: str
     state: DeviceState
+    android_version: str | None = Field(
+        description='The Android version for display, such as "14". Null if unknown.'
+    )
+    api_level: int | None = Field(description="The API level to compare. Null if unknown.")
+
+    @classmethod
+    def of(cls, device: Device) -> "DeviceResponse":
+        android = device.android
+        return cls(
+            name=device.name,
+            serial=device.serial,
+            state=device.state,
+            android_version=android.release if android else None,
+            api_level=android.api_level if android else None,
+        )
 
 
 class DevicesResponse(BaseModel):
@@ -26,7 +39,7 @@ class DevicesResponse(BaseModel):
 
     @classmethod
     def of(cls, devices: list[Device]) -> "DevicesResponse":
-        return cls(devices=[DeviceResponse.model_validate(device) for device in devices])
+        return cls(devices=[DeviceResponse.of(device) for device in devices])
 
 
 class DisplayResponse(BaseModel):

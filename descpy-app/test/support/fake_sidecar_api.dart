@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/dex_settings.dart';
@@ -18,6 +19,7 @@ const secondDisplay = DeviceDisplay(id: 2, size: '1280x720');
 
 typedef FakeMirrorRun = ({String serial, MirrorSettings settings});
 typedef FakeDexRun = ({String serial, DexSettings settings});
+typedef FakeCameraRun = ({String serial, CameraSettings settings});
 
 class FakeSidecarApi implements SidecarApi {
   FakeSidecarApi({
@@ -29,10 +31,13 @@ class FakeSidecarApi implements SidecarApi {
     this.mirrorSettingsError,
     this.dexSettings = const DexSettings(),
     this.dexSettingsError,
+    this.cameraSettings = const CameraSettings(),
+    this.cameraSettingsError,
     this.displays = const {},
     this.displaysError,
     this.mirrorRunError,
     this.dexRunError,
+    this.cameraRunError,
   });
 
   HealthReport health;
@@ -44,6 +49,8 @@ class FakeSidecarApi implements SidecarApi {
   Exception? mirrorSettingsError;
   DexSettings dexSettings;
   Exception? dexSettingsError;
+  CameraSettings cameraSettings;
+  Exception? cameraSettingsError;
 
   /// Active displays per serial; others default to `[DeviceDisplay.main]`.
   Map<String, List<DeviceDisplay>> displays;
@@ -51,17 +58,20 @@ class FakeSidecarApi implements SidecarApi {
 
   Exception? mirrorRunError;
   Exception? dexRunError;
+  Exception? cameraRunError;
 
   /// When set, the matching call waits until it completes.
   Completer<void>? healthGate;
   Completer<void>? devicesGate;
   Completer<void>? mirrorSettingsGate;
   Completer<void>? dexSettingsGate;
+  Completer<void>? cameraSettingsGate;
 
   /// Display listing gates by serial.
   Map<String, Completer<void>> displaysGates = {};
   Completer<void>? mirrorRunGate;
   Completer<void>? dexRunGate;
+  Completer<void>? cameraRunGate;
 
   int healthCalls = 0;
   int devicesCalls = 0;
@@ -72,6 +82,7 @@ class FakeSidecarApi implements SidecarApi {
   final displaysCalls = <String>[];
   final mirrorRuns = <FakeMirrorRun>[];
   final dexRuns = <FakeDexRun>[];
+  final cameraRuns = <FakeCameraRun>[];
 
   @override
   Future<HealthReport> fetchHealth() async {
@@ -143,6 +154,23 @@ class FakeSidecarApi implements SidecarApi {
     dexRuns.add((serial: serial, settings: settings));
     await dexRunGate?.future;
     if (dexRunError case final error?) throw error;
+  }
+
+  @override
+  Future<CameraSettings> fetchCameraSettings() async {
+    await cameraSettingsGate?.future;
+    if (cameraSettingsError case final error?) throw error;
+    return cameraSettings;
+  }
+
+  @override
+  Future<void> runCamera({
+    required String serial,
+    required CameraSettings settings,
+  }) async {
+    cameraRuns.add((serial: serial, settings: settings));
+    await cameraRunGate?.future;
+    if (cameraRunError case final error?) throw error;
   }
 }
 

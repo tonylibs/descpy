@@ -20,3 +20,11 @@ class ScrcpyLauncher(Protocol):
     async def launch(self, options: ScrcpyOptions) -> None:
         """Start scrcpy without waiting for it; raises `ToolError` when it can't start."""
         ...
+
+    async def launch_watched(self, options: ScrcpyOptions) -> None:
+        """Start scrcpy and return once it ran for a while or ended normally.
+
+        Raises `ToolUnavailableError` when it can't start, and `ToolExecutionError` when it
+        fails soon after. A return is no proof of a visible picture.
+        """
+        ...

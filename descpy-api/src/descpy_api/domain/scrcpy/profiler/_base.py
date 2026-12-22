@@ -10,7 +10,7 @@ from pydantic import BaseModel
 if TYPE_CHECKING:
     from descpy_api.domain.scrcpy.profiler.profiler import Profiler
 
-GroupName = Literal["display", "virtual_display", "video", "audio", "window", "device"]
+GroupName = Literal["display", "virtual_display", "camera", "video", "audio", "window", "device"]
 
 
 class _GroupBuilder[C: BaseModel]:

@@ -2,7 +2,7 @@ import logging
 
 import pytest
 
-from descpy_api.domain.devices.entities import Device, DeviceState
+from descpy_api.domain.devices.entities import AndroidVersion, Device, DeviceState
 from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
 from descpy_api.infrastructure.adb import adapter
 from descpy_api.infrastructure.adb.adapter import (
@@ -10,6 +10,7 @@ from descpy_api.infrastructure.adb.adapter import (
     get_adb_version,
     list_devices,
     parse_devices,
+    read_android_version,
 )
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
@@ -195,3 +196,73 @@ async def test_devices_are_listed_by_serial(fake_adb):
         "1A2B3C4D               unauthorized transport_id:1",
     )
     assert [device.serial for device in await list_devices(RUNNER, binary)] == ["1A2B3C4D", "5E6F"]
+
+
+# Android version
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("output", "expected"),
+    [
+        ("30\n11", AndroidVersion(release="11", api_level=30)),
+        ("32\n12L", AndroidVersion(release="12L", api_level=32)),
+        ("27\n8.1.0", AndroidVersion(release="8.1.0", api_level=27)),
+    ],
+)
+async def test_reads_the_android_version(fake_adb, output, expected):
+    binary = fake_adb(androids={"1A2B3C4D": {"output": output}})
+    assert await read_android_version(RUNNER, binary, "1A2B3C4D") == expected
+
+
+UNREADABLE_VERSIONS = [
+    pytest.param({"output": ""}, id="empty"),
+    pytest.param({"output": "36"}, id="no-release"),
+    pytest.param({"output": "private\n16"}, id="no-level"),
+    pytest.param({"output": "36\n16", "exit_code": 1}, id="failing"),
+    pytest.param({"output": "36\n16", "sleep": True}, id="hanging"),
+]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("reply", UNREADABLE_VERSIONS)
+async def test_unreadable_android_version_raises_without_output(fake_adb, monkeypatch, reply):
+    monkeypatch.setattr(adapter, "ANDROID_VERSION_TIMEOUT_SECONDS", 0.5)
+    with pytest.raises(ToolExecutionError, match="adb Android version") as caught:
+        await read_android_version(RUNNER, fake_adb(androids={"1A2B3C4D": reply}), "1A2B3C4D")
+    assert "private" not in str(caught.value)
+
+
+@pytest.mark.anyio
+async def test_ready_devices_have_an_android_version(fake_adb):
+    binary = fake_adb(
+        USB_LINE,
+        WIFI_LINE,
+        "5E6F                   offline transport_id:3",
+        names={"1A2B3C4D": {"output": "Work phone"}},
+        androids={"1A2B3C4D": {"output": "34\n14"}, "5E6F": {"output": "30\n11"}},
+    )
+    assert await list_devices(RUNNER, binary) == [
+        Device("Work phone", "1A2B3C4D", DeviceState.READY, AndroidVersion("14", 34)),
+        Device("5E6F", "5E6F", DeviceState.OFFLINE),
+        Device("SM S938B", WIFI_SERIAL, DeviceState.READY),
+    ]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("reply", UNREADABLE_VERSIONS)
+async def test_unreadable_android_version_keeps_the_name(fake_adb, monkeypatch, reply):
+    monkeypatch.setattr(adapter, "ANDROID_VERSION_TIMEOUT_SECONDS", 0.5)
+    names = {"1A2B3C4D": {"output": "Work phone"}}
+    binary = fake_adb(USB_LINE, names=names, androids={"1A2B3C4D": reply})
+    assert await list_devices(RUNNER, binary) == [
+        Device("Work phone", "1A2B3C4D", DeviceState.READY)
+    ]
+
+
+@pytest.mark.anyio
+async def test_unreadable_name_keeps_the_android_version(fake_adb):
+    binary = fake_adb(USB_LINE, androids={"1A2B3C4D": {"output": "34\n14"}})
+    assert await list_devices(RUNNER, binary) == [
+        Device("Pixel 8", "1A2B3C4D", DeviceState.READY, AndroidVersion("14", 34))
+    ]

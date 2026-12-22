@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from descpy_api.domain.devices.entities import Device, DeviceState
+from descpy_api.domain.devices.entities import AndroidVersion, Device, DeviceState
 from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
 from descpy_api.infrastructure.adb.adapter import AttachedDevice
 from descpy_api.infrastructure.adb.tracker import DeviceFeed, DeviceTracker, TrackDecoder
@@ -303,6 +303,32 @@ async def test_feed_keeps_a_name_while_the_device_stays_ready(fake_adb, spawned)
     assert (await feed.next())[0].name == "Pixel 8"
     source.put([ready])
     assert (await feed.next())[0].name == "Work phone"
+    assert lookups() == 2
+
+
+@pytest.mark.anyio
+async def test_feed_reads_the_android_version_once_per_connection(fake_adb, spawned):
+    source = Source()
+    feed = feed_from(source, fake_adb(androids={"1A2B3C4D": {"output": "30\n11"}}), settle=0)
+    ready = attached("1A2B3C4D", model="Pixel_8")
+    android = AndroidVersion("11", 30)
+
+    def lookups():
+        return sum("ro.build.version.sdk" in args[0] for args, _kwargs, _process in spawned)
+
+    source.put([attached("1A2B3C4D", DeviceState.UNAUTHORIZED)])
+    assert (await feed.next())[0].android is None
+    assert lookups() == 0
+    source.put([ready])
+    assert (await feed.next())[0].android == android
+    source.put([ready, attached("5E6F", DeviceState.UNAUTHORIZED)])
+    assert (await feed.next())[0].android == android
+    assert lookups() == 1
+
+    source.put([])
+    assert await feed.next() == []
+    source.put([ready])
+    assert (await feed.next())[0].android == android
     assert lookups() == 2
 
 

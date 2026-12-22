@@ -13,6 +13,7 @@ from descpy_api.main import app
 
 IS_WINDOWS = sys.platform == "win32"
 FAKE_TRACKER = Path(__file__).with_name("fake_tracker.py")
+ANDROID_VERSION_COMMAND = "getprop ro.build.version.sdk ; getprop ro.build.version.release"
 ADB_VERSION_OUTPUT = "Android Debug Bridge version 1.0.41\nVersion 37.0.1-15733141"
 
 
@@ -84,7 +85,12 @@ def _script_reply(output="", exit_code=0, sleep=False, run=None):
 def _script(default, replies):
     """Return a script that picks its reply by the exact, space-joined arguments."""
     if IS_WINDOWS:
-        jumps = [f'if "%*"=="{args}" goto reply{i}' for i, args in enumerate(replies)]
+        # An argument with a space arrives in quotes, which `if` can't compare.
+        jumps = [
+            'set "args=%*"',
+            'if defined args set "args=%args:"=%"',
+            *(f'if "%args%"=="{args}" goto reply{i}' for i, args in enumerate(replies)),
+        ]
         bodies = [
             line
             for i, reply in enumerate(replies.values())
@@ -125,13 +131,17 @@ def fake_executable(tmp_path):
 def fake_adb(fake_executable):
     """Build a fake adb that lists the given `adb devices -l` lines.
 
-    `names` maps a serial to the reply to its name lookup; other lookups fail.
+    `names` and `androids` map a serial to the reply to its name and Android version
+    lookup; other lookups fail.
     """
 
-    def make(*lines, names=None, devices=None, version=None, tracker=None):
+    def make(*lines, names=None, androids=None, devices=None, version=None, tracker=None):
         lookups = {
             f"-s {serial} shell settings get global device_name": reply
             for serial, reply in (names or {}).items()
+        } | {
+            f"-s {serial} shell {ANDROID_VERSION_COMMAND}": reply
+            for serial, reply in (androids or {}).items()
         }
         return fake_executable(
             "unexpected call",
