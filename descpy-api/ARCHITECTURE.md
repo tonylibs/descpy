@@ -114,7 +114,9 @@ Any app of a device can be opened in a window of its own (`GET /devices/{serial}
   argument, and `app_options` drops NUL and what is over 200 characters, so that no name can
   keep its app from opening. If scrcpy is a batch file (a wrapper on `PATH`; releases have
   `scrcpy.exe`), Windows runs it with cmd.exe, so `build_launch_args` in the adapter also
-  replaces the characters that cmd.exe would read as commands.
+  replaces the characters that cmd.exe would read as commands. `ProcessRunner` refuses every
+  other argument with such a character for a batch file, such as a serial from a client, because
+  a changed serial could name another device.
 - **Package names** must match `PACKAGE_PATTERN`: `--start-app` gives a leading `+` or `?`
   a meaning of its own.
 
