@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/http_sidecar_api.dart';
-import 'package:descpy_app/core/api/mirror_settings.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

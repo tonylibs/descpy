@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:descpy_app/core/api/camera_settings.dart';
-import 'package:descpy_app/core/api/device.dart';
-import 'package:descpy_app/core/api/device_app.dart';
-import 'package:descpy_app/core/api/device_display.dart';
-import 'package:descpy_app/core/api/dex_settings.dart';
-import 'package:descpy_app/core/api/health_report.dart';
-import 'package:descpy_app/core/api/mirror_settings.dart';
+import 'package:descpy_app/core/domain/device.dart';
+import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/camera/domain/camera_settings.dart';
+import 'package:descpy_app/features/dex/domain/dex_settings.dart';
+import 'package:descpy_app/features/mirror/domain/device_display.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 
 /// The most icons fetched by the local API in one batch.
 const maxAppIconBatch = 12;

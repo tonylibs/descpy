@@ -2,7 +2,7 @@ import 'package:descpy_app/app.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
-import 'package:descpy_app/features/devices/devices_section.dart';
+import 'package:descpy_app/features/devices/presentation/devices_section.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

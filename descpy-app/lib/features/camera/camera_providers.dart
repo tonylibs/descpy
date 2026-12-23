@@ -1,8 +1,8 @@
-import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/features/camera/domain/camera_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

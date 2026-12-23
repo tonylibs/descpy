@@ -1,10 +1,10 @@
-import 'package:descpy_app/core/api/device_display.dart';
-import 'package:descpy_app/core/api/mirror_settings.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
-import 'package:descpy_app/core/api/window_mode.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/window_mode.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/features/mirror/domain/device_display.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

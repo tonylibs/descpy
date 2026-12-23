@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:descpy_app/core/api/device_display.dart';
-import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/http_sidecar_api.dart';
-import 'package:descpy_app/core/api/mirror_settings.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
-import 'package:descpy_app/core/api/window_mode.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/window_mode.dart';
+import 'package:descpy_app/features/dex/domain/dex_settings.dart';
+import 'package:descpy_app/features/mirror/domain/device_display.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

@@ -10,7 +10,10 @@ typedef ArchitectureRule = Iterable<String> Function(
 
 const architectureRules = <String, ArchitectureRule>{
   'every file belongs to a layer': _belongsToLayer,
-  'imports point inward': _pointsInward,
+  'domain knows no other layer': _domainPointsInward,
+  'application only knows domain': _applicationPointsInward,
+  'data knows no presentation': _dataPointsInward,
+  'presentation knows no data': _presentationPointsInward,
   'features stay apart': _keepsFeaturesApart,
   'blocs know no other bloc and no widget': _keepsBlocsIndependent,
   'widgets only talk to blocs': _keepsWidgetsOnBlocs,
@@ -91,9 +94,20 @@ Iterable<String> _belongsToLayer(String path, String source) => [
   if (_layerOf(path) == null) '$path is in no layer',
 ];
 
-Iterable<String> _pointsInward(String path, String source) sync* {
-  final layer = _layerOf(path);
-  if (layer == null || layer == _Layer.wiring) return;
+Iterable<String> _domainPointsInward(String path, String source) =>
+    _pointsInward(_Layer.domain, path, source);
+
+Iterable<String> _applicationPointsInward(String path, String source) =>
+    _pointsInward(_Layer.application, path, source);
+
+Iterable<String> _dataPointsInward(String path, String source) =>
+    _pointsInward(_Layer.data, path, source);
+
+Iterable<String> _presentationPointsInward(String path, String source) =>
+    _pointsInward(_Layer.presentation, path, source);
+
+Iterable<String> _pointsInward(_Layer layer, String path, String source) sync* {
+  if (_layerOf(path) != layer) return;
   final innerLayers = switch (layer) {
     _Layer.domain => {_Layer.domain},
     _Layer.application => {_Layer.domain, _Layer.application},

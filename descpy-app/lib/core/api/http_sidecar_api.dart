@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:descpy_app/core/api/camera_settings.dart';
-import 'package:descpy_app/core/api/device.dart';
-import 'package:descpy_app/core/api/device_app.dart';
-import 'package:descpy_app/core/api/device_display.dart';
-import 'package:descpy_app/core/api/dex_settings.dart';
-import 'package:descpy_app/core/api/health_report.dart';
-import 'package:descpy_app/core/api/mirror_settings.dart';
 import 'package:descpy_app/core/api/sidecar_api.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/device.dart';
+import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/camera/domain/camera_settings.dart';
+import 'package:descpy_app/features/dex/domain/dex_settings.dart';
+import 'package:descpy_app/features/mirror/domain/device_display.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:http/http.dart' as http;
 
 class HttpSidecarApi implements SidecarApi {

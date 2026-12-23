@@ -1,5 +1,5 @@
 import 'package:descpy_app/app.dart';
-import 'package:descpy_app/core/config/app_config.dart';
+import 'package:descpy_app/core/data/app_config.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

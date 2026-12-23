@@ -7,7 +7,10 @@ import 'support/architecture_rules.dart';
 /// Rules that the code still breaks while it moves to blocs. Has to end empty.
 const pendingRules = {
   'every file belongs to a layer',
-  'imports point inward',
+  'domain knows no other layer',
+  'data knows no presentation',
+  'presentation knows no data',
+  'features stay apart',
   'only the wiring uses Riverpod',
   'Riverpod holds no state',
 };
@@ -17,7 +20,7 @@ typedef Example = ({String rule, String path, List<String> imports});
 
 const invalidExamples = <Example>[
   (
-    rule: 'imports point inward',
+    rule: 'domain knows no other layer',
     path: 'core/domain/device.dart',
     imports: [
       'package:descpy_app/core/application/device_monitor.dart',
@@ -32,7 +35,7 @@ const invalidExamples = <Example>[
     ],
   ),
   (
-    rule: 'imports point inward',
+    rule: 'application only knows domain',
     path: 'features/apps/application/app_icon_cache.dart',
     imports: [
       'package:descpy_app/features/apps/data/http_apps_repository.dart',
@@ -41,7 +44,7 @@ const invalidExamples = <Example>[
     ],
   ),
   (
-    rule: 'imports point inward',
+    rule: 'data knows no presentation',
     path: 'features/mirror/data/http_mirror_repository.dart',
     imports: [
       'package:descpy_app/features/mirror/presentation/mirror_labels.dart',
@@ -50,7 +53,7 @@ const invalidExamples = <Example>[
     ],
   ),
   (
-    rule: 'imports point inward',
+    rule: 'presentation knows no data',
     path: 'features/mirror/presentation/mirror_run_section.dart',
     imports: [
       'package:descpy_app/features/mirror/data/http_mirror_repository.dart',

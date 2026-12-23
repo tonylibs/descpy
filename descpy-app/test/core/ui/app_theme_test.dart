@@ -1,5 +1,5 @@
 import 'package:descpy_app/core/ui/tokens.dart';
-import 'package:descpy_app/features/devices/devices_section.dart';
+import 'package:descpy_app/features/devices/presentation/devices_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

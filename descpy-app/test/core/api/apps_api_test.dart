@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:descpy_app/core/api/device_app.dart';
 import 'package:descpy_app/core/api/http_sidecar_api.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

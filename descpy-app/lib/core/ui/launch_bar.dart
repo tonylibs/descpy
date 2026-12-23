@@ -1,4 +1,4 @@
-import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/tokens.dart';

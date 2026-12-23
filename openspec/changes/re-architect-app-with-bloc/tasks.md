@@ -9,7 +9,7 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 2. Domain and data layers
 
-- [ ] 2.1 Move the shared entities (`Device`, `HealthReport`, `WindowMode`, `SidecarState`) and `SidecarException` to `core/domain/`, and the others to the `domain/` of their feature (`MirrorSettings` and `DeviceDisplay`, `DexSettings`, `CameraSettings`, `DeviceApp`). Only imports change.
+- [x] 2.1 Move the shared entities (`Device`, `HealthReport`, `WindowMode`, `SidecarState`) and `SidecarException` to `core/domain/`, and the others to the `domain/` of their feature (`MirrorSettings` and `DeviceDisplay`, `DexSettings`, `CameraSettings`, `DeviceApp`). Only imports change.
 - [ ] 2.2 Declare the repository interfaces with the method names of `SidecarApi`: `HealthRepository` and `DevicesRepository` in `core/domain/`, and `MirrorRepository`, `DexRepository`, `CameraRepository` and `AppsRepository` in their features. Let `FakeSidecarApi` implement all of them.
 - [ ] 2.3 Extract `SidecarClient` from `HttpSidecarApi` into `core/data/`: requests, time limits, decoding, and mapping failures to `SidecarException`. Keep the cases of `http_sidecar_api_test.dart` that cover this.
 - [ ] 2.4 Implement the six repositories on it, with the event stream in `HttpDevicesRepository` unchanged. Change the API tests to create the class of their feature, and keep every expected request and answer. Delete `SidecarApi` and `HttpSidecarApi`.

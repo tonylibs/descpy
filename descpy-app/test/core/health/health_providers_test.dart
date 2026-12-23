@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
-import 'package:descpy_app/core/sidecar/sidecar_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

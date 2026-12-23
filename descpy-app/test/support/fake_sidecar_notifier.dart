@@ -1,5 +1,5 @@
+import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
-import 'package:descpy_app/core/sidecar/sidecar_state.dart';
 
 /// The app's own sidecar, driven by the test. It starts no process.
 class FakeSidecarNotifier extends SidecarNotifier {

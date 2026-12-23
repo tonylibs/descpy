@@ -1,9 +1,9 @@
-import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/sidecar_api_provider.dart';
-import 'package:descpy_app/core/api/sidecar_exception.dart';
-import 'package:descpy_app/core/api/window_mode.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/core/domain/window_mode.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/features/dex/domain/dex_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

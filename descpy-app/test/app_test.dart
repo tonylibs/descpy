@@ -1,6 +1,6 @@
-import 'package:descpy_app/core/api/device.dart';
-import 'package:descpy_app/core/api/mirror_settings.dart';
-import 'package:descpy_app/core/sidecar/sidecar_state.dart';
+import 'package:descpy_app/core/domain/device.dart';
+import 'package:descpy_app/core/domain/sidecar_state.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
