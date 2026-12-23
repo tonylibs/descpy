@@ -1,5 +1,7 @@
+import 'package:equatable/equatable.dart';
+
 /// An attached Android device, as the sidecar reports it.
-class Device {
+class Device extends Equatable {
   const Device({
     required this.name,
     required this.serial,
@@ -28,6 +30,9 @@ class Device {
     final level? => level < _minCameraApiLevel,
     null => false,
   };
+
+  @override
+  List<Object?> get props => [name, serial, state, androidVersion, apiLevel];
 }
 
 /// The names match the sidecar's `state` values.

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +16,9 @@ final deviceAppsProvider = FutureProvider.autoDispose.family<void, String>((
   serial,
 ) async {
   try {
-    final apps = await ref.watch(sidecarApiProvider).fetchDeviceApps(serial);
+    final apps = await ref
+        .watch(appsRepositoryProvider)
+        .fetchDeviceApps(serial);
     if (ref.mounted) ref.read(savedAppsProvider.notifier).save(serial, apps);
   } on SidecarException {
     if (ref.mounted) ref.invalidate(healthProvider);
@@ -199,7 +201,7 @@ class AppLaunchNotifier extends Notifier<AppLaunches> {
     final minimum = Future<void>.delayed(minOpeningTime);
     final result = await AsyncValue.guard(
       () => ref
-          .read(sidecarApiProvider)
+          .read(appsRepositoryProvider)
           .runApp(serial: device.serial, package: app.package),
     );
     if (result.hasError && ref.mounted) ref.invalidate(healthProvider);

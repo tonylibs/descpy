@@ -85,10 +85,13 @@ void main() {
     expect(isButtonEnabled(tester, 'Run'), isFalse);
   });
 
-  testWidgets('shows a problem when the API client cannot be created', (
+  testWidgets('shows a problem when the check fails unexpectedly', (
     tester,
   ) async {
-    await pumpAppWith(tester, () => throw const FormatException('bad URL'));
+    await pumpApp(
+      tester,
+      FakeSidecarApi(healthError: const FormatException('bad URL')),
+    );
 
     expect(find.text("descpy couldn't check its setup."), findsOneWidget);
     expect(find.textContaining('bad URL'), findsNothing);

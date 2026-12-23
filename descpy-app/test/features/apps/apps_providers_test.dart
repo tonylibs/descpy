@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
@@ -12,6 +11,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_repositories.dart';
 import '../../support/fake_sidecar_api.dart';
 
 const galaxy = Device(
@@ -45,7 +45,7 @@ void main() {
     fakeAsync((async) {
       final container = ProviderContainer(
         retry: (_, _) => null,
-        overrides: [sidecarApiProvider.overrideWithValue(api)],
+        overrides: [...repositoriesFrom(api)],
       );
       container
         ..listen(shownAppsProvider, (_, _) {})

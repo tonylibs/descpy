@@ -1,8 +1,8 @@
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/window_mode.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/mirror/domain/device_display.dart';
 import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter/foundation.dart';
@@ -13,12 +13,25 @@ final mirrorSettingsProvider = FutureProvider.autoDispose<MirrorSettings>((
   ref,
 ) async {
   try {
-    return await ref.watch(sidecarApiProvider).fetchMirrorSettings();
+    return await ref.watch(mirrorRepositoryProvider).fetchMirrorSettings();
   } on SidecarException {
     if (ref.mounted) ref.invalidate(healthProvider);
     rethrow;
   }
 });
+
+/// Active displays of one device. Invalidate to ask the device again.
+final deviceDisplaysProvider = FutureProvider.autoDispose
+    .family<List<DeviceDisplay>, String>((ref, serial) async {
+      try {
+        return await ref
+            .watch(mirrorRepositoryProvider)
+            .fetchDeviceDisplays(serial);
+      } on SidecarException {
+        if (ref.mounted) ref.invalidate(healthProvider);
+        rethrow;
+      }
+    });
 
 /// Unsaved user edits for Mirror, kept while the app runs across mode switches.
 @immutable
@@ -168,7 +181,7 @@ class MirrorLaunchNotifier extends Notifier<AsyncValue<void>?> {
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => ref
-          .read(sidecarApiProvider)
+          .read(mirrorRepositoryProvider)
           .runMirror(serial: device.serial, settings: settings),
     );
     if (!ref.mounted) return;

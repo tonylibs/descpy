@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:descpy_app/core/api/sidecar_api.dart';
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/apps/apps_providers.dart';
+import 'package:descpy_app/features/apps/domain/apps_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef AppIconKey = ({String serial, String package});
@@ -15,7 +15,7 @@ final appIconCacheProvider = Provider.autoDispose.family<AppIconCache, String>((
   serial,
 ) {
   ref.watch(savedAppsProvider.select((lists) => lists[serial]));
-  final batch = AppIconCache(ref.watch(sidecarApiProvider), serial);
+  final batch = AppIconCache(ref.watch(appsRepositoryProvider), serial);
   ref.onDispose(batch.dispose);
   return batch;
 });
@@ -27,12 +27,12 @@ final appIconProvider = FutureProvider.autoDispose
     );
 
 class AppIconCache {
-  AppIconCache(this._api, this._serial);
+  AppIconCache(this._repository, this._serial);
 
   static const _maxCached = 128;
   static const _maxPending = 96;
 
-  final SidecarApi _api;
+  final AppsRepository _repository;
   final String _serial;
   final _icons = <String, Uint8List?>{};
   final _requests = <String, Completer<Uint8List?>>{};
@@ -62,7 +62,7 @@ class AppIconCache {
         final packages = _requests.keys.take(maxAppIconBatch).toList();
         Map<String, Uint8List> found;
         try {
-          found = await _api.fetchAppIcons(_serial, packages);
+          found = await _repository.fetchAppIcons(_serial, packages);
         } on Exception {
           found = const {};
         }

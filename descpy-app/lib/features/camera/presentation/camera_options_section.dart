@@ -6,6 +6,7 @@ import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/camera/camera_providers.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
 import 'package:descpy_app/features/camera/presentation/camera_hints.dart';
+import 'package:descpy_app/features/camera/presentation/camera_labels.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mix/mix.dart';

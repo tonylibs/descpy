@@ -1,16 +1,17 @@
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/data/app_config.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/fake_repositories.dart';
 import '../../support/fake_sidecar_api.dart';
 
 ProviderContainer containerWith(SidecarLaunch? launch) {
   final container = ProviderContainer.test(
     overrides: [
-      sidecarApiProvider.overrideWithValue(FakeSidecarApi()),
+      ...repositoriesFrom(FakeSidecarApi()),
       appConfigProvider.overrideWithValue(
         AppConfig(
           sidecarBaseUrl: Uri.parse('http://127.0.0.1:9'),

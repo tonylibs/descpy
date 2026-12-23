@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/api/sidecar_api.dart';
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/domain/device.dart';
+import 'package:descpy_app/core/domain/devices_repository.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
-import 'package:descpy_app/features/mirror/domain/device_display.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +29,7 @@ class DeviceList {
 /// which closes the connection and stops reconnecting.
 final devicesProvider = StreamProvider.autoDispose<DeviceList>((ref) {
   final follower = _DeviceFollower(
-    ref.watch(sidecarApiProvider),
+    ref.watch(devicesRepositoryProvider),
     checkHealth: () {
       // The service may have stopped, or a component may have broken.
       if (ref.mounted) ref.invalidate(healthProvider);
@@ -46,11 +45,11 @@ final devicesProvider = StreamProvider.autoDispose<DeviceList>((ref) {
 /// error, and health is checked once per series of failures. With a list, a lost
 /// connection keeps that list and marks it as reconnecting.
 class _DeviceFollower {
-  _DeviceFollower(this._api, {required this.checkHealth}) {
+  _DeviceFollower(this._repository, {required this.checkHealth}) {
     _connect();
   }
 
-  final SidecarApi _api;
+  final DevicesRepository _repository;
   final void Function() checkHealth;
   final _output = StreamController<DeviceList>();
   StreamSubscription<List<Device>>? _connection;
@@ -70,7 +69,7 @@ class _DeviceFollower {
       _onFailure(error);
     }
 
-    _connection = _api.watchDevices().listen(
+    _connection = _repository.watchDevices().listen(
       _onDevices,
       onError: end,
       onDone: () => end(const SidecarUnreachableException()),
@@ -170,14 +169,3 @@ final targetDeviceProvider = Provider.autoDispose<Device?>(
       ref.watch(selectedDeviceProvider) ??
       ref.watch(readyDevicesProvider).singleOrNull,
 );
-
-/// Active displays of one device. Invalidate to ask the device again.
-final deviceDisplaysProvider = FutureProvider.autoDispose
-    .family<List<DeviceDisplay>, String>((ref, serial) async {
-      try {
-        return await ref.watch(sidecarApiProvider).fetchDeviceDisplays(serial);
-      } on SidecarException {
-        if (ref.mounted) ref.invalidate(healthProvider);
-        rethrow;
-      }
-    });

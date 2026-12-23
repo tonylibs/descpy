@@ -1,3 +1,5 @@
+import 'package:equatable/equatable.dart';
+
 /// Why the app's sidecar isn't running.
 enum SidecarFailure {
   /// Its executable isn't there.
@@ -11,8 +13,11 @@ enum SidecarFailure {
 }
 
 /// What the app's own sidecar is doing.
-sealed class SidecarState {
+sealed class SidecarState extends Equatable {
   const SidecarState();
+
+  @override
+  List<Object?> get props => const [];
 }
 
 /// Started for the first time or by Retry, and not answering yet.
@@ -35,4 +40,7 @@ class SidecarFailed extends SidecarState {
   const SidecarFailed(this.reason);
 
   final SidecarFailure reason;
+
+  @override
+  List<Object?> get props => [reason];
 }

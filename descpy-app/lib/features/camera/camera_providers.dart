@@ -1,7 +1,7 @@
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +11,7 @@ final cameraSettingsProvider = FutureProvider.autoDispose<CameraSettings>((
   ref,
 ) async {
   try {
-    return await ref.watch(sidecarApiProvider).fetchCameraSettings();
+    return await ref.watch(cameraRepositoryProvider).fetchCameraSettings();
   } on SidecarException {
     if (ref.mounted) ref.invalidate(healthProvider);
     rethrow;
@@ -115,7 +115,7 @@ class CameraLaunchNotifier extends Notifier<AsyncValue<void>?> {
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
       () => ref
-          .read(sidecarApiProvider)
+          .read(cameraRepositoryProvider)
           .runCamera(serial: device.serial, settings: settings),
     );
     if (!ref.mounted) return;

@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:descpy_app/core/api/http_sidecar_api.dart';
 import 'package:descpy_app/core/data/app_config.dart';
+import 'package:descpy_app/core/data/http_health_repository.dart';
 import 'package:descpy_app/core/data/sidecar/sidecar_process.dart';
+import 'package:descpy_app/core/data/sidecar_client.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -42,7 +43,7 @@ class _Subject {
         logFolder: logFolder ?? subject.logFolder,
       ),
       baseUrl: url,
-      api: HttpSidecarApi(baseUrl: url, client: client),
+      health: HttpHealthRepository(SidecarClient(baseUrl: url, client: client)),
       onChange: subject._onChange,
       limits: limits,
     );

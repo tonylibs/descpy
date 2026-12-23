@@ -1,15 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:descpy_app/core/api/http_sidecar_api.dart';
+import 'package:descpy_app/core/data/http_health_repository.dart';
+import 'package:descpy_app/core/data/sidecar_client.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/features/apps/data/http_apps_repository.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../../support/app_icon_png.dart';
+import '../../../support/app_icon_png.dart';
 
 void main() {
   final baseUrl = Uri.parse('http://127.0.0.1:8000');
@@ -20,8 +22,10 @@ void main() {
     'asleep': false,
   };
 
-  HttpSidecarApi apiFor(Future<http.Response> Function(http.Request) handler) =>
-      HttpSidecarApi(baseUrl: baseUrl, client: MockClient(handler));
+  SidecarClient clientFor(MockClientHandler handler) =>
+      SidecarClient(baseUrl: baseUrl, client: MockClient(handler));
+  HttpAppsRepository apiFor(MockClientHandler handler) =>
+      HttpAppsRepository(clientFor(handler));
 
   group('fetchDeviceApps', () {
     test('parses the apps in the order of the sidecar', () async {
@@ -237,17 +241,17 @@ void main() {
     /// How [call] ended when the sidecar answers after [delay].
     Object? resultAfter(
       Duration delay,
-      Future<Object?> Function(HttpSidecarApi api) call,
+      Future<Object?> Function(SidecarClient client) call,
     ) {
       return fakeAsync((async) {
-        final api = apiFor((_) async {
+        final client = clientFor((_) async {
           await Future<void>.delayed(delay);
           return http.Response('{"apps": [], "healthy": true}', 200);
         });
         Object? result = 'pending';
         unawaited(() async {
           try {
-            await call(api);
+            await call(client);
             result = 'done';
           } on SidecarException catch (error) {
             result = error;
@@ -259,10 +263,16 @@ void main() {
     }
 
     for (final (name, call) in [
-      ('listing', (HttpSidecarApi api) => api.fetchDeviceApps('1A2B3C4D')),
+      (
+        'listing',
+        (SidecarClient client) =>
+            HttpAppsRepository(client).fetchDeviceApps('1A2B3C4D'),
+      ),
       (
         'opening',
-        (HttpSidecarApi api) => api.runApp(serial: '1A2B3C4D', package: 'a.b'),
+        (SidecarClient client) =>
+            HttpAppsRepository(client)
+                .runApp(serial: '1A2B3C4D', package: 'a.b'),
       ),
     ]) {
       test('$name an app may take longer than the sidecar allows', () {
@@ -277,7 +287,10 @@ void main() {
 
     test('other calls keep their limit', () {
       expect(
-        resultAfter(const Duration(seconds: 12), (api) => api.fetchHealth()),
+        resultAfter(
+          const Duration(seconds: 12),
+          (client) => HttpHealthRepository(client).fetchHealth(),
+        ),
         isA<SidecarUnreachableException>(),
       );
     });

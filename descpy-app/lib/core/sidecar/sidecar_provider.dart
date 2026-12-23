@@ -1,7 +1,6 @@
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
-import 'package:descpy_app/core/data/app_config.dart';
 import 'package:descpy_app/core/data/sidecar/sidecar_process.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What the app's own sidecar is doing. It starts when this is first used.
@@ -23,7 +22,7 @@ class SidecarNotifier extends Notifier<SidecarState> {
     final process = SidecarProcess(
       launch: launch,
       baseUrl: config.sidecarBaseUrl,
-      api: ref.watch(sidecarApiProvider),
+      health: ref.watch(healthRepositoryProvider),
       onChange: (state) => this.state = state,
     );
     ref.onDispose(process.dispose);

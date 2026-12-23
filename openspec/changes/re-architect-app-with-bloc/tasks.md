@@ -10,15 +10,15 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 ## 2. Domain and data layers
 
 - [x] 2.1 Move the shared entities (`Device`, `HealthReport`, `WindowMode`, `SidecarState`) and `SidecarException` to `core/domain/`, and the others to the `domain/` of their feature (`MirrorSettings` and `DeviceDisplay`, `DexSettings`, `CameraSettings`, `DeviceApp`). Only imports change.
-- [ ] 2.2 Declare the repository interfaces with the method names of `SidecarApi`: `HealthRepository` and `DevicesRepository` in `core/domain/`, and `MirrorRepository`, `DexRepository`, `CameraRepository` and `AppsRepository` in their features. Let `FakeSidecarApi` implement all of them.
-- [ ] 2.3 Extract `SidecarClient` from `HttpSidecarApi` into `core/data/`: requests, time limits, decoding, and mapping failures to `SidecarException`. Keep the cases of `http_sidecar_api_test.dart` that cover this.
-- [ ] 2.4 Implement the six repositories on it, with the event stream in `HttpDevicesRepository` unchanged. Change the API tests to create the class of their feature, and keep every expected request and answer. Delete `SidecarApi` and `HttpSidecarApi`.
-- [ ] 2.5 Move JSON (`fromJson`, `toRunJson`, `parseList`, `apiValue`, `parse`) from the entities to the data layer of each feature. The API tests pass unchanged.
-- [ ] 2.6 Move labels to extensions in the presentation layer, so that widgets still write `quality.label`.
-- [ ] 2.7 Let the entities extend `Equatable` in place of handwritten equality and Flutter's `@immutable`, and give `Device` value equality. Test that two equal devices are equal and that each field counts.
-- [ ] 2.8 Move `AppConfig`, `SidecarProcess` and `SidecarLog` to `core/data/`. `SidecarProcess` takes a `HealthRepository`. Their tests pass with only the setup changed.
-- [ ] 2.9 Create `di/dependencies.dart` with the providers for the configuration, `SidecarClient` and the repositories, each disposing what it creates. Point the remaining state providers to it. Add one function in `test/support/` that replaces all repositories with a `FakeSidecarApi`, and use it in `pump_app.dart` and the provider tests.
-- [ ] 2.10 Enable the rules for domain and data in `test/architecture_test.dart`.
+- [x] 2.2 Declare the repository interfaces with the method names of `SidecarApi`: `HealthRepository` and `DevicesRepository` in `core/domain/`, and `MirrorRepository`, `DexRepository`, `CameraRepository` and `AppsRepository` in their features. Let `FakeSidecarApi` implement all of them.
+- [x] 2.3 Extract `SidecarClient` from `HttpSidecarApi` into `core/data/`: requests, time limits, decoding, and mapping failures to `SidecarException`. Keep the cases of `http_sidecar_api_test.dart` that cover this.
+- [x] 2.4 Implement the six repositories on it, with the event stream in `HttpDevicesRepository` unchanged. Change the API tests to create the class of their feature, and keep every expected request and answer. Delete `SidecarApi` and `HttpSidecarApi`.
+- [x] 2.5 Move JSON (`fromJson`, `toRunJson`, `parseList`, `apiValue`, `parse`) from the entities to the data layer of each feature. The API tests pass unchanged.
+- [x] 2.6 Move labels to extensions in the presentation layer, so that widgets still write `quality.label`.
+- [x] 2.7 Let the entities extend `Equatable` in place of handwritten equality and Flutter's `@immutable`, and give `Device` value equality. Test that two equal devices are equal and that each field counts.
+- [x] 2.8 Move `AppConfig`, `SidecarProcess` and `SidecarLog` to `core/data/`. `SidecarProcess` takes a `HealthRepository`. Their tests pass with only the setup changed.
+- [x] 2.9 Create `di/dependencies.dart` with the providers for the configuration, `SidecarClient` and the repositories, each disposing what it creates. Point the remaining state providers to it. Add one function in `test/support/` that replaces all repositories with a `FakeSidecarApi`, and use it in `pump_app.dart` and the provider tests.
+- [x] 2.10 Enable the rules for domain and data in `test/architecture_test.dart`.
 
 ## 3. Sidecar and health
 

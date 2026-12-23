@@ -1,5 +1,5 @@
-import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/domain/window_mode.dart';
+import 'package:descpy_app/core/presentation/window_mode_label.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/app_icon_button.dart';
 import 'package:descpy_app/core/ui/button_styles.dart';
@@ -8,6 +8,7 @@ import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:descpy_app/features/mirror/mirror_providers.dart';
+import 'package:descpy_app/features/mirror/presentation/mirror_labels.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show Icons;

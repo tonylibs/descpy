@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:descpy_app/core/api/http_sidecar_api.dart';
+import 'package:descpy_app/core/data/sidecar_client.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/features/camera/data/http_camera_repository.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -23,10 +24,13 @@ const settings = CameraSettings(
 );
 
 void main() {
-  HttpSidecarApi apiFor(MockClientHandler handler) => HttpSidecarApi(
-    baseUrl: Uri.parse('http://127.0.0.1:8000'),
-    client: MockClient(handler),
-  );
+  HttpCameraRepository apiFor(MockClientHandler handler) =>
+      HttpCameraRepository(
+        SidecarClient(
+          baseUrl: Uri.parse('http://127.0.0.1:8000'),
+          client: MockClient(handler),
+        ),
+      );
 
   Matcher failsWith(String message) => throwsA(
     isA<SidecarResponseException>().having(

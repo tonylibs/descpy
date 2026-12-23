@@ -7,10 +7,7 @@ import 'support/architecture_rules.dart';
 /// Rules that the code still breaks while it moves to blocs. Has to end empty.
 const pendingRules = {
   'every file belongs to a layer',
-  'domain knows no other layer',
-  'data knows no presentation',
   'presentation knows no data',
-  'features stay apart',
   'only the wiring uses Riverpod',
   'Riverpod holds no state',
 };

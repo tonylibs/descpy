@@ -1,13 +1,18 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/domain/device.dart';
+import 'package:descpy_app/core/domain/devices_repository.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/core/domain/health_repository.dart';
+import 'package:descpy_app/features/apps/domain/apps_repository.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/camera/domain/camera_repository.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
+import 'package:descpy_app/features/dex/domain/dex_repository.dart';
 import 'package:descpy_app/features/dex/domain/dex_settings.dart';
 import 'package:descpy_app/features/mirror/domain/device_display.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_repository.dart';
 import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 
 const pixel = Device(
@@ -24,7 +29,15 @@ typedef FakeMirrorRun = ({String serial, MirrorSettings settings});
 typedef FakeDexRun = ({String serial, DexSettings settings});
 typedef FakeCameraRun = ({String serial, CameraSettings settings});
 
-class FakeSidecarApi implements SidecarApi {
+/// Every repository in one, as one sidecar answers all of them.
+class FakeSidecarApi
+    implements
+        HealthRepository,
+        DevicesRepository,
+        MirrorRepository,
+        DexRepository,
+        CameraRepository,
+        AppsRepository {
   FakeSidecarApi({
     this.health = const Healthy(),
     this.healthError,

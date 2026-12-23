@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// How the app starts a sidecar of its own.
 @immutable
@@ -94,8 +93,3 @@ Future<int> chooseFreePort() async {
   await socket.close();
   return port;
 }
-
-/// Overridden in `main` with the result of [AppConfig.load].
-final appConfigProvider = Provider<AppConfig>(
-  (ref) => AppConfig.fromEnvironment(),
-);

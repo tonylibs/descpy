@@ -1,4 +1,5 @@
 import 'package:descpy_app/core/domain/window_mode.dart';
+import 'package:descpy_app/core/presentation/window_mode_label.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/choice_group.dart';
@@ -6,6 +7,7 @@ import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/dex/dex_providers.dart';
 import 'package:descpy_app/features/dex/domain/dex_settings.dart';
+import 'package:descpy_app/features/dex/presentation/dex_labels.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mix/mix.dart';

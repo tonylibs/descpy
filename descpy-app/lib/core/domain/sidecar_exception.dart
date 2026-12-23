@@ -1,8 +1,13 @@
+import 'package:equatable/equatable.dart';
+
 /// A failed sidecar call, with a [message] that is safe to show to the user.
-sealed class SidecarException implements Exception {
+sealed class SidecarException extends Equatable implements Exception {
   const SidecarException(this.message);
 
   final String message;
+
+  @override
+  List<Object?> get props => [message];
 
   @override
   String toString() => message;

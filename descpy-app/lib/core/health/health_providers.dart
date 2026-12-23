@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The last health check. Invalidate it to check again.
@@ -13,7 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// after every start.
 final healthProvider = FutureProvider<HealthReport>(
   (ref) => switch (ref.watch(sidecarProvider)) {
-    SidecarRunning() => ref.watch(sidecarApiProvider).fetchHealth(),
+    SidecarRunning() => ref.watch(healthRepositoryProvider).fetchHealth(),
     SidecarFailed() => throw const SidecarUnreachableException(),
     // Never completes: the next state of the sidecar replaces it.
     SidecarStarting() ||

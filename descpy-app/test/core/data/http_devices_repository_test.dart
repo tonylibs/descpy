@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:descpy_app/core/api/http_sidecar_api.dart';
+import 'package:descpy_app/core/data/http_devices_repository.dart';
+import 'package:descpy_app/core/data/sidecar_client.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,11 +63,13 @@ void main() {
     await server.close();
   });
 
-  HttpSidecarApi api({Duration? timeout, Duration? silenceLimit}) =>
-      HttpSidecarApi(
-        baseUrl: server.url,
-        client: client,
-        timeout: timeout ?? const Duration(seconds: 2),
+  HttpDevicesRepository api({Duration? timeout, Duration? silenceLimit}) =>
+      HttpDevicesRepository(
+        SidecarClient(
+          baseUrl: server.url,
+          client: client,
+          timeout: timeout ?? const Duration(seconds: 2),
+        ),
         silenceLimit: silenceLimit ?? const Duration(seconds: 5),
       );
 
@@ -242,7 +245,8 @@ void main() {
     final url = server.url;
     await server.close();
     final watch = Watch(
-      HttpSidecarApi(baseUrl: url, client: client).watchDevices(),
+      HttpDevicesRepository(SidecarClient(baseUrl: url, client: client))
+          .watchDevices(),
     );
 
     expect(await watch.error(), isA<SidecarUnreachableException>());

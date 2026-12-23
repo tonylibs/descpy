@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:descpy_app/core/api/sidecar_api.dart';
 import 'package:descpy_app/core/data/app_config.dart';
 import 'package:descpy_app/core/data/sidecar/sidecar_log.dart';
+import 'package:descpy_app/core/domain/health_repository.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:flutter/foundation.dart';
@@ -42,14 +42,14 @@ class SidecarProcess {
   SidecarProcess({
     required this.launch,
     required this.baseUrl,
-    required this.api,
+    required this.health,
     required this.onChange,
     this.limits = const SidecarLimits(),
   }) : _log = SidecarLog.open(launch.logFolder);
 
   final SidecarLaunch launch;
   final Uri baseUrl;
-  final SidecarApi api;
+  final HealthRepository health;
 
   /// Gets every new state, except for the start that [start] was called for.
   final void Function(SidecarState state) onChange;
@@ -203,11 +203,11 @@ class SidecarProcess {
     return isReady;
   }
 
-  /// Any answer counts. Whether descpy is healthy is up to `healthProvider`.
+  /// Any answer counts. Whether descpy is healthy is up to `HealthMonitor`.
   Future<bool> _answers() async {
     if (!await _isListening()) return false;
     try {
-      await api.fetchHealth();
+      await health.fetchHealth();
       return true;
     } on SidecarUnreachableException {
       return false;
