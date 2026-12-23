@@ -41,7 +41,7 @@ The sidecar ends its open streams when it receives `SIGINT`, `SIGTERM` or, on Wi
 - The sessions API can stream its events the same way.
 
 ### Negative
-- Each open stream runs its own `adb track-devices` process.
+- Each open stream runs its own `adb track-devices` process. (Since [ADR-0015](0015-talk-to-the-adb-server-over-its-socket.md), it has its own connection to adb's server instead.)
 - Full lists are sent even when one field changes. They are small.
 
 ### Risks

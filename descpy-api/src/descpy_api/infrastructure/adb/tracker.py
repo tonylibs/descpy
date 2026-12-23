@@ -1,9 +1,7 @@
-"""Follow device changes with `adb track-devices -l` (see ADR-0005)."""
+"""Follow device changes through adb's server (see ADR-0005 and ADR-0015)."""
 
 import asyncio
 import logging
-import re
-from pathlib import Path
 from typing import Protocol
 
 from descpy_api.domain.devices.entities import Device
@@ -13,42 +11,14 @@ from descpy_api.infrastructure.adb.adapter import (
     AttachedDevice,
     DeviceDetails,
     describe_devices,
-    parse_device_lines,
+    parse_devices,
 )
-from descpy_api.infrastructure.core.process_runner import OutputStream, ProcessRunner
+from descpy_api.infrastructure.adb.server import AdbServer, MessageStream
 
 logger = logging.getLogger(__name__)
 
 # A connecting phone is reported offline for about 45 ms before it is ready.
 SETTLE_SECONDS = 0.2
-_LENGTH = re.compile(rb"[0-9a-fA-F]{4}")
-_PARSE_ERROR = "adb track-devices output could not be parsed"
-
-
-class TrackDecoder:
-    """Split the output of `adb track-devices -l` into device lists.
-
-    Each message is a four-digit hex length followed by lines as `adb devices -l` writes
-    them. On Windows adb writes `\\r\\n` line ends, but the length counts only `\\n`.
-    """
-
-    def __init__(self) -> None:
-        self._buffer = b""
-
-    def feed(self, chunk: bytes) -> list[list[AttachedDevice]]:
-        """Add output and return the device lists it completes; raises on bad output."""
-        # Serials can't contain "\r", so every one is part of a line end.
-        self._buffer += chunk.replace(b"\r", b"")
-        lists = []
-        while len(self._buffer) >= 4:
-            if not _LENGTH.fullmatch(self._buffer[:4]):
-                raise ToolExecutionError(_PARSE_ERROR)
-            end = 4 + int(self._buffer[:4], 16)
-            if len(self._buffer) < end:
-                break
-            payload, self._buffer = self._buffer[4:end], self._buffer[end:]
-            lists.append(parse_device_lines(payload.decode("utf-8", errors="replace").split("\n")))
-        return lists
 
 
 class DeviceSource(Protocol):
@@ -62,28 +32,25 @@ class DeviceSource(Protocol):
 
 
 class DeviceTracker:
-    """A running `adb track-devices -l`. Close it to stop adb."""
+    """The device lists that adb's server sends after each change. Close it to stop them."""
 
-    def __init__(self, stream: OutputStream[list[AttachedDevice]]) -> None:
-        self._stream = stream
+    def __init__(self, messages: MessageStream) -> None:
+        self._messages = messages
 
     @classmethod
-    async def start(cls, runner: ProcessRunner, path: Path) -> "DeviceTracker":
-        return cls(
-            await runner.stream(
-                path, ["track-devices", "-l"], tool="adb", decode=TrackDecoder().feed
-            )
-        )
+    async def start(cls, server: AdbServer) -> "DeviceTracker":
+        return cls(await server.follow("host:track-devices-l", command="track-devices"))
 
     async def get(self) -> list[AttachedDevice] | None:
-        """Return the next device list, or None once adb has ended or was closed."""
-        return await self._stream.get()
+        """Return the next device list, or None once the server has ended or this was closed."""
+        message = await self._messages.get()
+        return None if message is None else parse_devices(message)
 
     def has_more(self) -> bool:
-        return self._stream.has_more()
+        return self._messages.has_more()
 
     def close(self) -> None:
-        self._stream.close()
+        self._messages.close()
 
 
 class DeviceFeed:
@@ -92,14 +59,12 @@ class DeviceFeed:
     def __init__(
         self,
         source: DeviceSource,
-        runner: ProcessRunner,
-        adb: Path,
+        server: AdbServer,
         *,
         settle: float | None = None,
     ) -> None:
         self._source = source
-        self._runner = runner
-        self._adb = adb
+        self._server = server
         self._settle = SETTLE_SECONDS if settle is None else settle
         # Items taken from the source but not handled yet.
         self._held: list[list[AttachedDevice] | ToolError | None] = []
@@ -110,8 +75,7 @@ class DeviceFeed:
     @classmethod
     async def open(
         cls,
-        runner: ProcessRunner,
-        adb: Path,
+        server: AdbServer,
         *,
         timeout: float = LIST_TIMEOUT_SECONDS,
         settle: float | None = None,
@@ -119,20 +83,22 @@ class DeviceFeed:
         """Start tracking and wait for the first list, so that errors come before a stream.
 
         Raises `ToolUnavailableError` when adb can't be started, and `ToolExecutionError`
-        when it ends, prints unreadable output or sends nothing in time.
+        when its server ends, sends something unreadable or nothing in time.
         """
-        tracker = await DeviceTracker.start(runner, adb)
-        feed = cls(tracker, runner, adb, settle=settle)
+        tracker = None
         try:
-            first = await asyncio.wait_for(tracker.get(), timeout)
-        except TimeoutError:
-            feed.close()
-            raise ToolExecutionError("adb track-devices command timed out") from None
-        except ToolError:
-            feed.close()
+            async with asyncio.timeout(timeout):
+                tracker = await DeviceTracker.start(server)
+                first = await tracker.get()
+            if first is None:
+                raise ToolExecutionError("adb track-devices command ended")
+        except BaseException as exc:
+            if tracker is not None:
+                tracker.close()
+            if isinstance(exc, TimeoutError):
+                raise ToolExecutionError("adb track-devices command timed out") from None
             raise
-        if first is None:
-            raise ToolExecutionError("adb track-devices command ended")
+        feed = cls(tracker, server, settle=settle)
         feed._held.append(first)
         return feed
 
@@ -144,7 +110,7 @@ class DeviceFeed:
         try:
             while (attached := await self._next_settled()) is not None:
                 devices, self._details = await describe_devices(
-                    self._runner, self._adb, attached, self._details
+                    self._server, attached, self._details
                 )
                 if devices != self._last:
                     self._last = devices

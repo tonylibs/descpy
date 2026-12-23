@@ -13,6 +13,7 @@ from descpy_api.domain.apps.entities import (
 from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.domain.scrcpy.entities import Display, ScrcpyVersion
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.adb.sleeping_apps import list_sleeping_apps
 from descpy_api.infrastructure.core.process_runner import (
     OwnedProcess,
@@ -41,8 +42,7 @@ WATCH_SECONDS = 10.0
 # exits after a failed connection (see ADR-0003). Other platforms ignore the variable.
 SCRCPY_ENV = {"SDL_WINDOWS_DETECT_DEVICE_HOTPLUG": "0"}
 # Where scrcpy 5.0 copies its server to (SC_DEVICE_SERVER_PATH in its server.c). The loop ends
-# by itself after about 5 seconds, because a server that crashed leaves the file there. It has
-# no `&&`, which an adb that is a batch file can't take.
+# by itself after about 5 seconds, because a server that crashed leaves the file there.
 WAIT_FOR_SERVER = (
     "i=0; while [ -e /data/local/tmp/scrcpy-server.jar ]; "
     "do sleep 0.1; i=$((i+1)); if [ $i -ge 50 ]; then break; fi; done"
@@ -65,8 +65,11 @@ class ScrcpyAdapter:
     All adapters of the sidecar have to share one `starts` and one `sound`.
     """
 
-    def __init__(self, runner: ProcessRunner, starts: StartQueue, sound: PhoneSound) -> None:
+    def __init__(
+        self, runner: ProcessRunner, adb_server: AdbServer, starts: StartQueue, sound: PhoneSound
+    ) -> None:
         self._runner = runner
+        self._adb_server = adb_server
         self._starts = starts
         self._sound = sound
 
@@ -86,7 +89,7 @@ class ScrcpyAdapter:
 
     async def launch(self, options: ScrcpyOptions) -> None:
         scrcpy, adb = self._resolve_tools()
-        await self._wait_for_turn(options.serial, adb)
+        await self._wait_for_turn(options.serial)
         if not wants_phone_sound(options):
             await launch_scrcpy(self._runner, scrcpy, build_launch_args(scrcpy, options), adb=adb)
             return
@@ -109,7 +112,7 @@ class ScrcpyAdapter:
     async def _start_sound(
         self, scrcpy: Path, adb: Path, options: ScrcpyOptions
     ) -> OwnedProcess | None:
-        await self._wait_for_turn(options.serial, adb)
+        await self._wait_for_turn(options.serial)
         # A window that failed has usually ended by now.
         if not self._sound.is_wanted(options.serial):
             return None
@@ -119,7 +122,7 @@ class ScrcpyAdapter:
 
     async def _list(self, what: str, serial: str, *, timeout: float) -> str:
         scrcpy, adb = self._resolve_tools()
-        await self._wait_for_turn(serial, adb)
+        await self._wait_for_turn(serial)
         return await self._runner.run(
             scrcpy,
             [f"--list-{what}", f"--serial={serial}"],
@@ -132,7 +135,7 @@ class ScrcpyAdapter:
     async def launch_watched(self, options: ScrcpyOptions) -> None:
         """Start scrcpy as it is. Only Camera uses this, and it plays no sound of the phone."""
         scrcpy, adb = self._resolve_tools()
-        await self._wait_for_turn(options.serial, adb)
+        await self._wait_for_turn(options.serial)
         exit_code = await self._runner.launch_watched(
             scrcpy,
             build_launch_args(scrcpy, options),
@@ -146,19 +149,18 @@ class ScrcpyAdapter:
 
     async def _list_sleeping_apps(self, serial: str) -> list[DeviceApp]:
         try:
-            return await list_sleeping_apps(self._runner, self._runner.resolve("adb"), serial)
+            return await list_sleeping_apps(self._adb_server, serial)
         except ToolError as exc:
             # The others are worth showing without them.
             logger.warning("could not list the sleeping apps: %s", exc)
             return []
 
-    async def _wait_for_turn(self, serial: str | None, adb: Path) -> None:
+    async def _wait_for_turn(self, serial: str | None) -> None:
         async def wait_for_server() -> None:
             try:
-                await self._runner.run(
-                    adb,
-                    [*([] if serial is None else ["-s", serial]), "shell", WAIT_FOR_SERVER],
-                    tool="adb",
+                await self._adb_server.shell(
+                    serial,
+                    WAIT_FOR_SERVER,
                     command="shell",
                     timeout=WAIT_FOR_SERVER_TIMEOUT_SECONDS,
                 )

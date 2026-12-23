@@ -7,6 +7,8 @@ import pytest
 from sound_processes import without_sound
 from web_pages import WEB_PAGE_HEADERS
 
+from descpy_api.infrastructure.adb.sleeping_apps import LIST_SLEEPING
+
 SERIAL = "1A2B3C4D"
 OTHER_SERIAL = "5E6F7A8B"
 RUN_URL = "/apps/run"
@@ -78,13 +80,11 @@ def test_lists_apps_by_name(client, use_scrcpy, spawned):
     assert calls(spawned) == [["--list-apps", f"--serial={SERIAL}"]]
 
 
-def test_lists_and_opens_a_sleeping_app(client, use_manifest, fake_executable, spawned):
+def test_lists_and_opens_a_sleeping_app(client, use_manifest, fake_executable, adb_server, spawned):
     asleep = "com.example.music"
     lists = [f"    {asleep}/.Main", "===", f"package:{asleep}", "===", f"package:{asleep}"]
-    use_manifest(
-        binary=fake_executable(replies={list_args(): {"output": APPS_OUTPUT}}),
-        adb=fake_executable("\n".join(lists)),
-    )
+    adb_server.shells[SERIAL, LIST_SLEEPING] = {"output": "\n".join(lists)}
+    use_manifest(binary=fake_executable(replies={list_args(): {"output": APPS_OUTPUT}}))
     apps = client.get(apps_url()).json()["apps"]
     assert [app["package"] for app in apps] == [CHROME, ZALO, asleep]
     assert apps[-1] == {"name": asleep, "package": asleep, "kind": "user", "asleep": True}

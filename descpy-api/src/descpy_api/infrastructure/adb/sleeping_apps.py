@@ -5,11 +5,10 @@ launcher still shows them, but `scrcpy --list-apps` leaves out every disabled ap
 """
 
 import re
-from pathlib import Path
 
 from descpy_api.domain.apps.entities import MAX_PACKAGE_LENGTH, AppKind, DeviceApp
 from descpy_api.domain.errors import ToolExecutionError
-from descpy_api.infrastructure.core.process_runner import ProcessRunner
+from descpy_api.infrastructure.adb.server import AdbServer
 
 # It took 0.3 seconds on a phone with 64 sleeping apps. With the 30 seconds for the others, it
 # stays below the 35 that the app waits.
@@ -29,13 +28,9 @@ _ENTRY = re.compile(r"^\s*([A-Za-z0-9_.]+)/\S+\s*$", re.MULTILINE)
 _PACKAGE = re.compile(r"^package:([A-Za-z0-9_.]+)\s*$", re.MULTILINE)
 
 
-async def list_sleeping_apps(runner: ProcessRunner, adb: Path, serial: str) -> list[DeviceApp]:
-    output = await runner.run(
-        adb,
-        ["-s", serial, "shell", LIST_SLEEPING],
-        tool="adb",
-        command="sleeping apps",
-        timeout=SLEEPING_TIMEOUT_SECONDS,
+async def list_sleeping_apps(server: AdbServer, serial: str) -> list[DeviceApp]:
+    output = await server.shell(
+        serial, LIST_SLEEPING, command="sleeping apps", timeout=SLEEPING_TIMEOUT_SECONDS
     )
     return parse_sleeping_apps(output)
 

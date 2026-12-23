@@ -1,23 +1,21 @@
 import json
-import os
 import shlex
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
+from fake_adb_server import HOST, FakeAdbServer, FakeTracker
 from fastapi.testclient import TestClient
 
 from descpy_api.api import deps
 from descpy_api.api.deps import get_known_apps
 from descpy_api.config import Settings, get_settings
+from descpy_api.infrastructure.adb.adapter import ANDROID_VERSION_COMMAND, NAME_COMMAND
 from descpy_api.infrastructure.scrcpy import start_queue
 from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.main import app
 
 IS_WINDOWS = sys.platform == "win32"
-FAKE_TRACKER = Path(__file__).with_name("fake_tracker.py")
-ANDROID_VERSION_COMMAND = "getprop ro.build.version.sdk ; getprop ro.build.version.release"
 ADB_VERSION_OUTPUT = "Android Debug Bridge version 1.0.41\nVersion 37.0.1-15733141"
 
 
@@ -34,6 +32,19 @@ def data_dir(tmp_path, monkeypatch):
     get_settings.cache_clear()
     yield folder
     get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def adb_server(request, monkeypatch):
+    """Keep every test away from the user's adb server, except those for the real one."""
+    if request.node.get_closest_marker("integration"):
+        yield None
+        return
+    server = FakeAdbServer()
+    monkeypatch.setenv("ANDROID_ADB_SERVER_PORT", str(server.port))
+    monkeypatch.setattr("descpy_api.infrastructure.adb.server.HOST", HOST)
+    yield server
+    server.close()
 
 
 @pytest.fixture(autouse=True)
@@ -154,85 +165,38 @@ def fake_executable(tmp_path):
 
 
 @pytest.fixture
-def fake_adb(fake_executable):
-    """Build a fake adb that lists the given `adb devices -l` lines.
+def fake_adb(fake_executable, adb_server):
+    """Build a fake adb whose server lists the given devices, as `adb devices -l` writes them.
 
     `names` and `androids` map a serial to the reply to its name and Android version
-    lookup; other lookups fail.
+    lookup; other lookups fail. `start` is the reply to `start-server`, which does nothing
+    without it, as when the server runs.
     """
 
-    def make(*lines, names=None, androids=None, devices=None, version=None, tracker=None):
-        lookups = {
-            f"-s {serial} shell settings get global device_name": reply
-            for serial, reply in (names or {}).items()
-        } | {
-            f"-s {serial} shell {ANDROID_VERSION_COMMAND}": reply
-            for serial, reply in (androids or {}).items()
-        }
+    def make(
+        *lines, names=None, androids=None, devices=None, version=None, tracker=None, start=None
+    ):
+        adb_server.devices = devices or {"lines": lines}
+        adb_server.tracker = tracker
+        for command, replies in ((NAME_COMMAND, names), (ANDROID_VERSION_COMMAND, androids)):
+            for serial, reply in (replies or {}).items():
+                adb_server.shells[serial, command] = reply
         return fake_executable(
             "unexpected call",
             exit_code=1,
             replies={
                 "version": version or {"output": ADB_VERSION_OUTPUT},
-                "devices -l": devices
-                or {"output": "\n".join(["List of devices attached", *lines, ""])},
-                **lookups,
-                **({"track-devices -l": {"run": tracker.command}} if tracker else {}),
+                "start-server": start or {},
             },
         )
 
     return make
 
 
-class FakeTracker:
-    """Controls what a fake `adb track-devices -l` writes, through files in a folder."""
-
-    def __init__(self, folder: Path):
-        self.folder = folder
-        # A venv's python.exe on Windows starts the real one as its child, so the
-        # script's parent would be that launcher instead of the process descpy starts.
-        python = getattr(sys, "_base_executable", sys.executable)
-        self.command = [python, str(FAKE_TRACKER), str(folder)]
-        self._sent = 0
-
-    def send(self, *lines: str, newline: str = "\n") -> None:
-        """Write one device list as adb frames it; the length counts `\n` line ends."""
-        payload = "".join(f"{line}\n" for line in lines).encode()
-        message = f"{len(payload):04x}".encode() + payload.replace(b"\n", newline.encode())
-        self.send_raw(message)
-
-    def send_raw(self, data: bytes) -> None:
-        temporary = self.folder / "next.tmp"
-        temporary.write_bytes(data)
-        # The script must never see half a file.
-        os.replace(temporary, self.folder / f"{self._sent}.msg")
-        self._sent += 1
-
-    def end(self, exit_code: int = 0) -> None:
-        """Stop the script once it has written everything that was sent."""
-        (self.folder / "end").write_text(str(exit_code))
-
-    @property
-    def pid(self) -> int | None:
-        """The process descpy started for it, once it runs."""
-        path = self.folder / "pid"
-        return int(path.read_text()) if path.exists() else None
-
-
 @pytest.fixture
-def fake_tracker(tmp_path):
-    """Make fake device trackers, and stop all of them at teardown."""
-    trackers = []
-
-    def make():
-        folder = tmp_path / f"tracker-{len(trackers)}"
-        folder.mkdir()
-        trackers.append(FakeTracker(folder))
-        return trackers[-1]
-
-    yield make
-    for tracker in trackers:
-        tracker.end()
+def fake_tracker():
+    """Make device trackers for `fake_adb`."""
+    return FakeTracker
 
 
 @pytest.fixture
@@ -250,3 +214,20 @@ def spawned(monkeypatch):
     yield calls
     for _args, _kwargs, process in calls:
         process.wait(timeout=10)
+
+
+@pytest.fixture
+def steps(adb_server, spawned):
+    """Return a function that lists what was done so far, in order.
+
+    A step is the arguments of a program that was started, or the serial and the command that
+    adb's server got for a phone.
+    """
+    asked = []
+    adb_server.on_shell = lambda *call: asked.append((len(spawned), call))
+
+    def list_steps() -> list:
+        programs = [(i + 0.5, args[0][1:]) for i, (args, _kwargs, _process) in enumerate(spawned)]
+        return [step for _position, step in sorted([*asked, *programs], key=lambda s: s[0])]
+
+    return list_steps

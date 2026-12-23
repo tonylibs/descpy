@@ -102,8 +102,10 @@ and Wi-Fi appears twice, with two serials.
 `null` when the device isn't ready or didn't tell them within two seconds.
 
 The first request starts adb's background server if it isn't running, which
-takes about two seconds. If adb can't be found or started, the response is
-`503`; if it fails or takes more than five seconds, `502`. Requests from web
+takes about two seconds. The sidecar talks to that server on port 5037, or on
+the one in `ANDROID_ADB_SERVER_PORT`, like adb itself. If adb can't be found or
+started, the response is `503`, also while its server runs; if it fails or takes
+more than five seconds, `502`. Requests from web
 pages get `403`, as for running a feature below.
 
 ## Follow device changes
@@ -125,8 +127,8 @@ connects, are not sent, and neither is a list that didn't change. After 15 secon
 without a change, the stream sends a `: ping` comment, so a client that hears
 nothing for much longer can assume the connection is lost.
 
-Each open stream runs its own `adb track-devices`, which ends when the client
-leaves. Errors before the first event get the same `503`, `502` and `403` as
+Each open stream has its own connection to adb's server, which is closed when the
+client leaves. Errors before the first event get the same `503`, `502` and `403` as
 `GET /devices`. A later failure, such as adb's server being stopped, is logged
 and ends the stream: reconnect to start again. Stopping the sidecar ends open
 streams too ([ADR-0005](../docs/adr/0005-push-sidecar-events-over-server-sent-events.md)).
@@ -392,7 +394,8 @@ the setting off, or on `::1`, there were none. Others have
 [reported it to AdGuard](https://github.com/AdguardTeam/AdguardForWindows/issues/6407).
 
 Connections to adb's server aren't affected: with the setting on, none of 2,000
-short ones was reset.
+short ones was reset, and the frozen sidecar listed a fake phone 300 times without
+an error.
 
 To avoid the resets without changing that setting:
 
@@ -431,9 +434,11 @@ uv run pytest -m integration
 uv run pytest --cov=descpy_api --cov-report=term-missing
 ```
 
-Unit tests use temporary fake executables. The integration tests run the real
-scrcpy and adb, and are skipped when those are absent from `PATH`. They need no
-device, but leave adb's background server running.
+Unit tests use temporary fake executables and a fake adb server on `::1`. The
+integration tests run the real scrcpy and adb, and are skipped when those are
+absent from `PATH`. They need no device, but leave adb's background server
+running. Those in `test_real_adb_server.py` start an adb server on a port of
+its own, attach a fake phone to it, and stop it again.
 
 Lint and format:
 

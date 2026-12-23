@@ -1,6 +1,7 @@
 """Build what the handlers need, for each request, so that settings overrides apply."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends
@@ -21,6 +22,7 @@ from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
 from descpy_api.config import Settings, get_settings
 from descpy_api.infrastructure.adb.app_icons import AdbAppIcons
 from descpy_api.infrastructure.adb.devices import AdbDevices
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.apps.known_apps import InMemoryKnownApps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.core.sqlite_base import SqliteBase
@@ -34,6 +36,17 @@ from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
 
 def get_process_runner(settings: Annotated[Settings, Depends(get_settings)]) -> ProcessRunner:
     return ProcessRunner(settings.tools_manifest)
+
+
+@lru_cache
+def _adb_server(tools_manifest: Path | None) -> AdbServer:
+    return AdbServer(ProcessRunner(tools_manifest))
+
+
+# Not in a thread, so that two requests can't each make one.
+async def get_adb_server(settings: Annotated[Settings, Depends(get_settings)]) -> AdbServer:
+    """Return the same object for each manifest, so that requests start adb's server once."""
+    return _adb_server(settings.tools_manifest)
 
 
 # Not made on first use: providers run in threads, so two requests could each make one.
@@ -55,10 +68,11 @@ def get_phone_sound() -> PhoneSound:
 
 def get_scrcpy_adapter(
     runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    adb_server: Annotated[AdbServer, Depends(get_adb_server)],
     starts: Annotated[StartQueue, Depends(get_start_queue)],
     sound: Annotated[PhoneSound, Depends(get_phone_sound)],
 ) -> ScrcpyAdapter:
-    return ScrcpyAdapter(runner, starts, sound)
+    return ScrcpyAdapter(runner, adb_server, starts, sound)
 
 
 def provide_get_scrcpy_version(
@@ -68,15 +82,15 @@ def provide_get_scrcpy_version(
 
 
 def provide_list_devices(
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    adb_server: Annotated[AdbServer, Depends(get_adb_server)],
 ) -> ListDevices:
-    return ListDevices(AdbDevices(runner))
+    return ListDevices(AdbDevices(adb_server))
 
 
 def provide_follow_devices(
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    adb_server: Annotated[AdbServer, Depends(get_adb_server)],
 ) -> FollowDevices:
-    return FollowDevices(AdbDevices(runner))
+    return FollowDevices(AdbDevices(adb_server))
 
 
 def provide_list_displays(
@@ -155,7 +169,7 @@ def provide_get_camera_settings(
 
 def provide_run_camera(
     storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
-    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    adb_server: Annotated[AdbServer, Depends(get_adb_server)],
     scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> RunCamera:
-    return RunCamera(AdbDevices(runner), scrcpy, CameraSettingsRepository(storage))
+    return RunCamera(AdbDevices(adb_server), scrcpy, CameraSettingsRepository(storage))

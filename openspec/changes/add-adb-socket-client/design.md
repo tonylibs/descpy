@@ -32,11 +32,12 @@ ADRs that apply: 0001 (the sidecar owns adb; its ban covers only scrcpy's protoc
 
 ## Decisions
 
-### 1. An own client with asyncio streams
+### 1. An own client on plain sockets
 
-`AdbServer` in `infrastructure/adb/server.py` offers three things: ask a host service, run a shell command on a phone, and follow a service that keeps sending. It uses `asyncio.open_connection`, so it needs neither a process nor a thread per call. ADR-0002 isn't affected: only starting processes fails on some event loops.
+`AdbServer` in `infrastructure/adb/server.py` offers three things: ask a host service, run a shell command on a phone, and follow a service that keeps sending. It uses the socket methods of the event loop (`sock_connect`, `sock_recv`, `sock_sendall`), so it needs neither a process nor a thread per call. ADR-0002 isn't affected: only starting processes fails on some event loops.
 
 Alternatives considered:
+- *asyncio's streams*, the first plan. Closing one can fail on the proactor event loop (decision 6).
 - *`adbutils` 2.12.0.* Its tracking leaves out the model, reports differences and blocks. It can also pick another adb than the bundled one, and adds four packages.
 - *Keep the adb program.* Works for pairing, but discovery would have to poll.
 
@@ -55,9 +56,9 @@ The client reads `ANDROID_ADB_SERVER_PORT`, as adb does, and uses 5037 without i
 
 ### 4. Shell commands keep their exit status
 
-The client asks the server for the phone's features, and uses `shell,v2` if the phone has it. It then returns only the standard output, and a status other than 0 is a failure. Phones without it (Android 6 and older) get `shell`, which has no status. The adb program behaves the same way.
+The client asks the server for the phone's features (`host:transport:<serial>`, then `host:features`), and uses `shell,v2` if the phone has it. It then returns only the standard output, and a status other than 0 is a failure. Phones without it (Android 6 and older) get `shell`, which has no status. The adb program behaves the same way.
 
-Shell commands stay constants in the code. A serial is sent as part of a service name with a length in front, so it can't add a second request. No endpoint passes on a command.
+Shell commands stay constants in the code. A serial is sent as part of a service name with a length in front, so it can't add a second request, and a name too long for the four digits is refused. The other way to ask, `host-serial:<serial>:features`, isn't used: with a made-up serial it forwarded a port on a real adb server. No endpoint passes on a command.
 
 ### 5. Failures become the same domain errors
 
@@ -74,15 +75,17 @@ All requests of this change only read or wait, so the client repeats one whose c
 
 This wouldn't be enough if a filter reset many connections, as AdGuard's "Filter localhost" does with short HTTP requests (README, "Reset connections on Windows"). It was therefore tested on 2026-12-23 with that setting on, before anything was built. None of 1,800 requests to adb's server on both event loops and 200 shell commands on a phone over Wi-Fi was reset, and an idle connection that follows devices stayed open for the 8 seconds that it was watched. HTTP requests between two plain sockets, sent before and after as a control, failed in 16 to 37 of 100 cases, so the filter was active. The adb program had no failure in 30 calls either.
 
-On the proactor event loop, asyncio logged `WinError 10022` when it closed some connections, although every answer had arrived. The sidecar's own start uses the selector loop, which logged nothing.
+On the proactor event loop, asyncio logged `WinError 10022` when it closed some connections, although every answer had arrived. Its transport calls `shutdown()` before `close()`; that call fails if the other side has already left, and the socket is then never closed. It happened on `::1` too, so AdGuard only makes it more frequent. The client therefore uses plain sockets, and 1,000 requests and 40 shell commands to adb's server on both loops had neither a reset nor an error. The frozen sidecar listed a fake phone 300 times without an error, with "Filter localhost" on and the installed adb.
+
+In that run a list took 17 ms and the adb program 106 ms. Both are slower than in the proposal. The time passes while waiting for the server's `OKAY`; why was not examined.
 
 ### 7. Tests use a fake server
 
-A fake adb server on a free port answers the services with what a test prepared, including `FAIL`, resets, half answers and silence. `fake_adb` keeps its arguments, so most tests don't change. The fake program answers `version` and `start-server`. Integration tests compare the client with the real adb program.
+A fake adb server on a free port of `::1` answers the services with what a test prepared, including `FAIL`, resets, half answers and silence. `fake_adb` keeps its arguments, so most tests don't change. The fake program answers `version` and `start-server`. On `127.0.0.1`, AdGuard reset up to one in eight connections to this server, though none to adb's own. Integration tests compare the client with the real adb program, with a fake phone attached to a real adb server, so they also run without a phone.
 
 ## Risks / Trade-offs
 
-- **AdGuard resets the connections.** → Tested with none reset (decision 6). The frozen `descpy-api.exe` is another program to AdGuard than `python.exe`, so it is checked once more with the frozen build.
+- **AdGuard resets the connections.** → Tested with none reset (decision 6). The frozen `descpy-api.exe` is another program to AdGuard than `python.exe`, so it was checked once more with the frozen build: no failure in 300 lists.
 - **descpy owns protocol code.** → It is small, the services have been stable for years, and the bundled adb is pinned. An integration test covers each service that is used.
 - **Another program listens on the port.** → Its answer is unreadable, which gives `502`.
 - **A cancelled shell command may go on running on the phone.** → The same is true today. The only one that waits ends by itself after about 5 seconds.

@@ -79,11 +79,13 @@ def test_no_start_lets_an_argument_run_a_command(tmp_path, batch_file, spawned, 
     ],
 )
 def test_a_serial_from_a_client_runs_no_command(
-    client, use_manifest, fake_executable, spawned, tmp_path, method, url, fields
+    client, use_manifest, fake_adb, fake_executable, spawned, tmp_path, method, url, fields
 ):
     marker = tmp_path / "marker"
     serial = f"x&echo.>{marker}"
-    use_manifest(binary=fake_executable())
+    # Camera asks for the Android version first.
+    adb = fake_adb(androids={serial: {"output": "31\n12"}})
+    use_manifest(binary=fake_executable(), adb=adb)
     body = None if fields is None else {"serial": serial, **fields}
     response = client.request(method, url.format(serial=quote(serial, safe="")), json=body)
     for _args, _kwargs, process in spawned:
@@ -125,7 +127,6 @@ def test_a_program_gets_every_argument_unchanged():
     ids=["file stays", "file goes"],
 )
 def test_the_wait_for_the_server_ends(tmp_path, sleep, looks):
-    """The phone's shell runs it, so it must avoid what a batch file can't take."""
     (tmp_path / "server.jar").touch()
     script = WAIT_FOR_SERVER.replace(SERVER_FILE, '"$file"')
     assert script != WAIT_FOR_SERVER

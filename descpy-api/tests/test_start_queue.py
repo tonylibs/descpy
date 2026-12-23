@@ -7,6 +7,8 @@ import pytest
 
 from descpy_api.domain.errors import ToolUnavailableError
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.adapter import ANDROID_VERSION_COMMAND
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.adb.sleeping_apps import LIST_SLEEPING
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy import start_queue
@@ -113,21 +115,22 @@ def make_adapter(tmp_path, fake_adb):
         manifest = tmp_path / "tools.json"
         tools = {"scrcpy": scrcpy, "adb": adb or fake_adb()}
         manifest.write_text(json.dumps({k: {"path": str(v)} for k, v in tools.items()}))
-        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound())
+        runner = ProcessRunner(manifest)
+        return ScrcpyAdapter(runner, AdbServer(runner), StartQueue(), PhoneSound())
 
     return make
 
 
-def tools(spawned) -> list[str]:
+def tools(steps) -> list[str]:
     """Return what was started: "wait" for the look at the device, or "scrcpy".
 
     The questions for sleeping apps and for the Android version are left out, as they need
     no turn.
     """
     return [
-        "wait" if args[0][1:] == ["-s", SERIAL, "shell", WAIT_FOR_SERVER] else "scrcpy"
-        for args, _kwargs, _process in spawned
-        if args[0][-1] != LIST_SLEEPING and "getprop" not in args[0]
+        "wait" if step == (SERIAL, WAIT_FOR_SERVER) else "scrcpy"
+        for step in steps()
+        if step[-1] not in (LIST_SLEEPING, ANDROID_VERSION_COMMAND)
     ]
 
 
@@ -142,19 +145,19 @@ STARTS = {
 @pytest.mark.anyio
 @pytest.mark.parametrize("start", STARTS.values(), ids=STARTS.keys())
 async def test_every_start_waits_for_the_one_before(
-    allow_waiting, make_adapter, fake_executable, spawned, start
+    allow_waiting, make_adapter, fake_executable, steps, start
 ):
     # The fake adb fails when it is asked to wait, which must not stop scrcpy.
     adapter = make_adapter(fake_executable(BOTH_LISTS))
     await start(adapter)
     await start(adapter)
-    assert tools(spawned) == ["scrcpy", "wait", "scrcpy"]
+    assert tools(steps) == ["scrcpy", "wait", "scrcpy"]
 
 
 @pytest.mark.anyio
 @pytest.mark.parametrize("start", STARTS.values(), ids=STARTS.keys())
 async def test_a_missing_tool_is_reported_without_waiting(
-    allow_waiting, make_adapter, fake_executable, tmp_path, spawned, start
+    allow_waiting, make_adapter, fake_executable, tmp_path, steps, start
 ):
     scrcpy = fake_executable(BOTH_LISTS)
     adapter = make_adapter(scrcpy)
@@ -162,7 +165,7 @@ async def test_a_missing_tool_is_reported_without_waiting(
     scrcpy.unlink()
     with pytest.raises(ToolUnavailableError):
         await start(adapter)
-    assert tools(spawned) == ["scrcpy"]
+    assert tools(steps) == ["scrcpy"]
 
 
 @pytest.mark.parametrize(
@@ -177,11 +180,11 @@ async def test_a_missing_tool_is_reported_without_waiting(
     ],
 )
 def test_all_requests_share_one_queue(
-    allow_waiting, client, use_manifest, fake_adb, fake_executable, spawned, method, url, body
+    allow_waiting, client, use_manifest, fake_adb, fake_executable, steps, method, url, body
 ):
     adb = fake_adb(androids={SERIAL: {"output": "31\n12"}})
     use_manifest(binary=fake_executable(BOTH_LISTS), adb=adb)
     client.get(f"/devices/{SERIAL}/apps")
     client.request(method, url, json=body)
     # The sound of a window waits for its turn after that.
-    assert tools(spawned)[:3] == ["scrcpy", "wait", "scrcpy"]
+    assert tools(steps)[:3] == ["scrcpy", "wait", "scrcpy"]

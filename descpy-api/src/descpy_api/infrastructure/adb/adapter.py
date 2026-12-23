@@ -7,6 +7,7 @@ from pathlib import Path
 
 from descpy_api.domain.devices.entities import AndroidVersion, Device, DeviceState
 from descpy_api.domain.errors import ToolError, ToolExecutionError
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 
 logger = logging.getLogger(__name__)
@@ -16,8 +17,6 @@ VERSION_TIMEOUT_SECONDS = 5.0
 LIST_TIMEOUT_SECONDS = 5.0
 NAME_TIMEOUT_SECONDS = 2.0
 ANDROID_VERSION_TIMEOUT_SECONDS = 2.0
-
-_LIST_HEADER = "List of devices attached"
 
 _STATE_BY_ADB_STATE = {
     "device": DeviceState.READY,
@@ -40,7 +39,8 @@ _DEVICE_LINE = re.compile(
 )
 _MODEL = re.compile(r"(?:^|\s)model:(\S+)")
 # The device's shell runs both, so that asking once is enough.
-_ANDROID_VERSION_COMMAND = "getprop ro.build.version.sdk ; getprop ro.build.version.release".split()
+ANDROID_VERSION_COMMAND = "getprop ro.build.version.sdk ; getprop ro.build.version.release"
+NAME_COMMAND = "settings get global device_name"
 _ANDROID_VERSION = re.compile(r"([0-9]{1,4})\r?\n(\S[^\r\n]*)")
 
 
@@ -72,39 +72,24 @@ async def get_adb_version(
     return match.group(1)
 
 
-async def list_devices(runner: ProcessRunner, path: Path) -> list[Device]:
+async def list_devices(server: AdbServer) -> list[Device]:
     """List the attached devices by serial, starting adb's server if needed."""
-    output = await runner.run(
-        path,
-        ["devices", "-l"],
-        tool="adb",
-        command="devices",
-        timeout=LIST_TIMEOUT_SECONDS,
-    )
-    devices, _details = await describe_devices(runner, path, parse_devices(output))
+    output = await server.ask("host:devices-l", command="devices", timeout=LIST_TIMEOUT_SECONDS)
+    devices, _details = await describe_devices(server, parse_devices(output))
     return devices
 
 
 def parse_devices(output: str) -> list[AttachedDevice]:
-    """Parse the output of `adb devices -l`."""
-    lines = [line.strip() for line in output.splitlines()]
-    if _LIST_HEADER not in lines:
-        raise ToolExecutionError("adb devices output could not be parsed")
-    return parse_device_lines(lines[lines.index(_LIST_HEADER) + 1 :])
-
-
-def parse_device_lines(lines: Iterable[str]) -> list[AttachedDevice]:
-    """Parse device lines as `adb devices -l` and `adb track-devices -l` write them."""
-    devices = (_parse_device(line.strip()) for line in lines if line.strip())
+    """Parse a device list of adb's server, which has a line for each device."""
+    devices = (_parse_device(line.strip()) for line in output.split("\n") if line.strip())
     return [device for device in devices if device is not None]
 
 
-async def read_android_version(runner: ProcessRunner, path: Path, serial: str) -> AndroidVersion:
+async def read_android_version(server: AdbServer, serial: str) -> AndroidVersion:
     """Return the Android version of a ready device; raises `ToolError` when it can't."""
-    output = await runner.run(
-        path,
-        ["-s", serial, "shell", *_ANDROID_VERSION_COMMAND],
-        tool="adb",
+    output = await server.shell(
+        serial,
+        ANDROID_VERSION_COMMAND,
         command="Android version",
         timeout=ANDROID_VERSION_TIMEOUT_SECONDS,
     )
@@ -115,8 +100,7 @@ async def read_android_version(runner: ProcessRunner, path: Path, serial: str) -
 
 
 async def describe_devices(
-    runner: ProcessRunner,
-    path: Path,
+    server: AdbServer,
     attached: Iterable[AttachedDevice],
     known: Mapping[str, DeviceDetails] | None = None,
 ) -> tuple[list[Device], dict[str, DeviceDetails]]:
@@ -129,10 +113,7 @@ async def describe_devices(
     by_serial = sorted(attached, key=lambda device: device.serial)
     ready = [device.serial for device in by_serial if device.state is DeviceState.READY]
     found = await asyncio.gather(
-        *(
-            _complete_details(runner, path, serial, known.get(serial, DeviceDetails()))
-            for serial in ready
-        )
+        *(_complete_details(server, serial, known.get(serial, DeviceDetails())) for serial in ready)
     )
     details = dict(zip(ready, found, strict=True))
     devices = [_describe(device, details.get(device.serial)) for device in by_serial]
@@ -162,16 +143,14 @@ def _describe(device: AttachedDevice, details: DeviceDetails | None) -> Device:
     )
 
 
-async def _complete_details(
-    runner: ProcessRunner, path: Path, serial: str, known: DeviceDetails
-) -> DeviceDetails:
+async def _complete_details(server: AdbServer, serial: str, known: DeviceDetails) -> DeviceDetails:
     """Read what isn't known yet, side by side, so that neither delays the other."""
 
     async def own_name() -> str | None:
-        return known.own_name or await _get_own_name(runner, path, serial)
+        return known.own_name or await _get_own_name(server, serial)
 
     async def android() -> AndroidVersion | None:
-        return known.android or await _get_android_version(runner, path, serial)
+        return known.android or await _get_android_version(server, serial)
 
     return DeviceDetails(*await asyncio.gather(own_name(), android()))
 
@@ -181,15 +160,11 @@ def _fallback_name(device: AttachedDevice) -> str:
     return (device.model or "").replace("_", " ").strip() or device.serial
 
 
-async def _get_own_name(runner: ProcessRunner, path: Path, serial: str) -> str | None:
+async def _get_own_name(server: AdbServer, serial: str) -> str | None:
     """Return the name set on the device, or None when it is unset or can't be read."""
     try:
-        output = await runner.run(
-            path,
-            ["-s", serial, "shell", "settings", "get", "global", "device_name"],
-            tool="adb",
-            command="device name",
-            timeout=NAME_TIMEOUT_SECONDS,
+        output = await server.shell(
+            serial, NAME_COMMAND, command="device name", timeout=NAME_TIMEOUT_SECONDS
         )
     except ToolError as exc:
         logger.info("using the model as device name: %s", exc)
@@ -199,11 +174,9 @@ async def _get_own_name(runner: ProcessRunner, path: Path, serial: str) -> str |
     return None if name in ("", "null") else name
 
 
-async def _get_android_version(
-    runner: ProcessRunner, path: Path, serial: str
-) -> AndroidVersion | None:
+async def _get_android_version(server: AdbServer, serial: str) -> AndroidVersion | None:
     try:
-        return await read_android_version(runner, path, serial)
+        return await read_android_version(server, serial)
     except ToolError as exc:
         logger.info("the Android version of a device is unknown: %s", exc)
         return None
