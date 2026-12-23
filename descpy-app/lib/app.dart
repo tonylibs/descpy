@@ -1,21 +1,26 @@
 import 'dart:math';
 
 import 'package:descpy_app/app_blocs.dart';
-import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
+import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
 import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/presentation/apps_section.dart';
-import 'package:descpy_app/features/camera/camera_providers.dart';
+import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/camera_options_section.dart';
 import 'package:descpy_app/features/camera/presentation/camera_run_section.dart';
+import 'package:descpy_app/features/camera/presentation/camera_unavailable_reason.dart';
 import 'package:descpy_app/features/devices/presentation/devices_section.dart';
+import 'package:descpy_app/features/dex/presentation/bloc/dex_bloc.dart';
 import 'package:descpy_app/features/dex/presentation/dex_options_section.dart';
 import 'package:descpy_app/features/dex/presentation/dex_run_section.dart';
 import 'package:descpy_app/features/health/presentation/health_shell.dart';
+import 'package:descpy_app/features/mirror/presentation/bloc/mirror_bloc.dart';
 import 'package:descpy_app/features/mirror/presentation/mirror_options_section.dart';
 import 'package:descpy_app/features/mirror/presentation/mirror_run_section.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart'
     show Brightness, Icons, MaterialApp;
@@ -64,11 +69,40 @@ class DescpyApp extends StatelessWidget {
 }
 
 /// The page as a sliver, because the apps can be many.
-class _HomeBody extends ConsumerWidget {
+class _HomeBody extends ConsumerStatefulWidget {
   const _HomeBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_HomeBody> createState() => _HomeBodyState();
+}
+
+class _HomeBodyState extends ConsumerState<_HomeBody> {
+  @override
+  void initState() {
+    super.initState();
+    _open(ref.read(appModeProvider));
+  }
+
+  void _open(AppMode mode) => switch (mode) {
+    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorOpened()),
+    AppMode.dex => context.read<DexBloc>().add(const DexOpened()),
+    AppMode.camera => context.read<CameraBloc>().add(const CameraOpened()),
+    AppMode.apps => null,
+  };
+
+  void _close(AppMode mode) => switch (mode) {
+    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorClosed()),
+    AppMode.dex => context.read<DexBloc>().add(const DexClosed()),
+    AppMode.camera => context.read<CameraBloc>().add(const CameraClosed()),
+    AppMode.apps => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(appModeProvider, (last, next) {
+      if (last != null) _close(last);
+      _open(next);
+    });
     final mode = ref.watch(appModeProvider);
     return SliverMainAxisGroup(
       slivers: [
@@ -104,7 +138,9 @@ class _ModeSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(isHealthyProvider)) return const SizedBox.shrink();
+    final isHealthy = context.select((HealthBloc bloc) => bloc.state.isHealthy);
+    if (!isHealthy) return const SizedBox.shrink();
+    final device = context.select((DevicesBloc bloc) => bloc.state.target);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
       child: Column(
@@ -112,7 +148,7 @@ class _ModeSection extends ConsumerWidget {
         children: [
           _ModeCards(
             selected: mode,
-            cameraUnavailableReason: ref.watch(cameraUnavailableReasonProvider),
+            cameraUnavailableReason: cameraUnavailableReason(device),
             onSelect: ref.read(appModeProvider.notifier).select,
           ),
           ...switch (mode) {

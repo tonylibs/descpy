@@ -6,6 +6,7 @@ import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/features/camera/data/http_camera_repository.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
+import 'package:descpy_app/features/camera/domain/camera_support.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

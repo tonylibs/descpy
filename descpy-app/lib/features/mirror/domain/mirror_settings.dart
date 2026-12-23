@@ -1,4 +1,5 @@
 import 'package:descpy_app/core/domain/window_mode.dart';
+import 'package:descpy_app/features/mirror/domain/device_display.dart';
 import 'package:equatable/equatable.dart';
 
 /// Mirror video quality preset.
@@ -23,18 +24,15 @@ class MirrorSettings extends Equatable {
   final PhoneScreen phoneScreen;
   final WindowMode windowMode;
 
-  MirrorSettings copyWith({
-    int? displayId,
-    MirrorQuality? quality,
-    bool? audio,
-    PhoneScreen? phoneScreen,
-    WindowMode? windowMode,
-  }) => MirrorSettings(
-    displayId: displayId ?? this.displayId,
-    quality: quality ?? this.quality,
-    audio: audio ?? this.audio,
-    phoneScreen: phoneScreen ?? this.phoneScreen,
-    windowMode: windowMode ?? this.windowMode,
+  /// These settings, on the main screen if the chosen one isn't in [displays].
+  MirrorSettings onOneOf(List<DeviceDisplay> displays) => MirrorSettings(
+    displayId: displays.any((display) => display.id == displayId)
+        ? displayId
+        : DeviceDisplay.main.id,
+    quality: quality,
+    audio: audio,
+    phoneScreen: phoneScreen,
+    windowMode: windowMode,
   );
 
   @override

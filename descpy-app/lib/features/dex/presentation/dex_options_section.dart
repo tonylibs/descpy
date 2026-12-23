@@ -1,41 +1,48 @@
 import 'package:descpy_app/core/domain/window_mode.dart';
+import 'package:descpy_app/core/presentation/load_status.dart';
 import 'package:descpy_app/core/presentation/window_mode_label.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/choice_group.dart';
 import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
-import 'package:descpy_app/features/dex/dex_providers.dart';
+import 'package:descpy_app/features/dex/domain/dex_draft.dart';
 import 'package:descpy_app/features/dex/domain/dex_settings.dart';
+import 'package:descpy_app/features/dex/presentation/bloc/dex_bloc.dart';
 import 'package:descpy_app/features/dex/presentation/dex_labels.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mix/mix.dart';
 
 /// Dedicated option controls for the built-in Dex feature.
-class DexOptionsSection extends ConsumerWidget {
+class DexOptionsSection extends StatelessWidget {
   const DexOptionsSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return switch (ref.watch(dexSettingsProvider)) {
-      AsyncValue(isLoading: true) => const _Message('Loading Dex settings…'),
-      AsyncValue(hasError: true) => _Failure(
-        onRetry: () => ref.invalidate(dexSettingsProvider),
+  Widget build(BuildContext context) {
+    return switch (context.select(
+      (DexBloc bloc) => bloc.state.settingsStatus,
+    )) {
+      LoadStatus.none ||
+      LoadStatus.loading => const _Message('Loading Dex settings…'),
+      LoadStatus.failed => _Failure(
+        onRetry: () =>
+            context.read<DexBloc>().add(const DexSettingsRequested()),
       ),
-      AsyncValue() => const _DexForm(),
+      LoadStatus.loaded => const _DexForm(),
     };
   }
 }
 
-class _DexForm extends ConsumerWidget {
+class _DexForm extends StatelessWidget {
   const _DexForm();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(dexEffectiveSettingsProvider);
+  Widget build(BuildContext context) {
+    final settings = context.select((DexBloc bloc) => bloc.state.settings);
     if (settings == null) return const SizedBox.shrink();
-    final draft = ref.read(dexDraftProvider.notifier);
+    void edit(DexDraft changes) =>
+        context.read<DexBloc>().add(DexEdited(changes));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +56,7 @@ class _DexForm extends ConsumerWidget {
                 resolution: resolution.label,
             },
             value: settings.resolution,
-            onChanged: draft.setResolution,
+            onChanged: (value) => edit(DexDraft(resolution: value)),
           ),
         ),
         LabeledField(
@@ -60,7 +67,7 @@ class _DexForm extends ConsumerWidget {
               for (final onClose in DexOnClose.values) onClose: onClose.label,
             },
             value: settings.onClose,
-            onChanged: draft.setOnClose,
+            onChanged: (value) => edit(DexDraft(onClose: value)),
           ),
         ),
         LabeledField(
@@ -69,7 +76,7 @@ class _DexForm extends ConsumerWidget {
             label: 'Audio',
             choices: const {true: 'On', false: 'Off'},
             value: settings.audio,
-            onChanged: draft.setAudio,
+            onChanged: (value) => edit(DexDraft(audio: value)),
           ),
         ),
         LabeledField(
@@ -78,7 +85,7 @@ class _DexForm extends ConsumerWidget {
             label: 'Window',
             choices: {for (final mode in WindowMode.values) mode: mode.label},
             value: settings.windowMode,
-            onChanged: draft.setWindowMode,
+            onChanged: (value) => edit(DexDraft(windowMode: value)),
           ),
         ),
       ],

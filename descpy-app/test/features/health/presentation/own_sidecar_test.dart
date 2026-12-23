@@ -86,6 +86,8 @@ void main() {
       await scrollAndTap(tester, find.text('Tablet'));
       await scrollAndTap(tester, find.text('Dex'));
       expect(find.text('Dex on Tablet'), findsOneWidget);
+      // Back to the header, which choosing a mode scrolled away.
+      await tester.ensureVisible(find.text('descpy', skipOffstage: false));
 
       await crash(tester, api, sidecar);
 

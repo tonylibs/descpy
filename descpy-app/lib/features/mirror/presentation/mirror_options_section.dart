@@ -1,4 +1,5 @@
 import 'package:descpy_app/core/domain/window_mode.dart';
+import 'package:descpy_app/core/presentation/load_status.dart';
 import 'package:descpy_app/core/presentation/window_mode_label.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/app_icon_button.dart';
@@ -6,44 +7,50 @@ import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/choice_group.dart';
 import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_draft.dart';
 import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
-import 'package:descpy_app/features/mirror/mirror_providers.dart';
+import 'package:descpy_app/features/mirror/presentation/bloc/mirror_bloc.dart';
 import 'package:descpy_app/features/mirror/presentation/mirror_labels.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:mix/mix.dart';
 
 /// Dedicated option controls for the built-in Mirror feature.
-class MirrorOptionsSection extends ConsumerWidget {
+class MirrorOptionsSection extends StatelessWidget {
   const MirrorOptionsSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return switch (ref.watch(mirrorSettingsProvider)) {
-      AsyncValue(isLoading: true) => const _Message('Loading Mirror settings…'),
-      AsyncValue(hasError: true) => _Failure(
-        onRetry: () => ref.invalidate(mirrorSettingsProvider),
+  Widget build(BuildContext context) {
+    return switch (context.select(
+      (MirrorBloc bloc) => bloc.state.settingsStatus,
+    )) {
+      LoadStatus.none ||
+      LoadStatus.loading => const _Message('Loading Mirror settings…'),
+      LoadStatus.failed => _Failure(
+        onRetry: () =>
+            context.read<MirrorBloc>().add(const MirrorSettingsRequested()),
       ),
-      AsyncValue() => const _MirrorForm(),
+      LoadStatus.loaded => const _MirrorForm(),
     };
   }
 }
 
-class _MirrorForm extends ConsumerWidget {
+class _MirrorForm extends StatelessWidget {
   const _MirrorForm();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(mirrorEffectiveSettingsProvider);
+  Widget build(BuildContext context) {
+    final state = context.watch<MirrorBloc>().state;
+    final settings = state.settings;
     if (settings == null) return const SizedBox.shrink();
-    final screens = ref.watch(mirrorScreenChoicesProvider);
-    final draft = ref.read(mirrorDraftProvider.notifier);
+    void edit(MirrorDraft changes) =>
+        context.read<MirrorBloc>().add(MirrorEdited(changes));
 
-    final screenHint = switch (screens.loaded) {
-      AsyncValue(isLoading: true) => 'Loading…',
-      AsyncValue(hasError: true) => "Couldn't load screens from the device.",
-      _ => null,
+    final screenHint = switch (state.displaysStatus) {
+      LoadStatus.loading => 'Loading…',
+      LoadStatus.failed => "Couldn't load screens from the device.",
+      LoadStatus.none || LoadStatus.loaded => null,
     };
 
     return Column(
@@ -52,24 +59,24 @@ class _MirrorForm extends ConsumerWidget {
         LabeledField(
           label: 'Screen',
           hint: screenHint,
-          trailing: screens.serial == null
+          trailing: state.target.device == null
               ? null
               : AppIconButton(
                   icon: Icons.refresh,
                   tooltip: 'Refresh: Screen',
-                  onPressed: screens.loaded?.isLoading ?? false
+                  onPressed: state.displaysStatus == LoadStatus.loading
                       ? null
-                      : () => ref.invalidate(
-                          deviceDisplaysProvider(screens.serial!),
+                      : () => context.read<MirrorBloc>().add(
+                          const MirrorDisplaysRequested(),
                         ),
                 ),
           child: ChoiceGroup<int>(
             label: 'Screen',
             choices: {
-              for (final display in screens.displays) display.id: display.label,
+              for (final display in state.displays) display.id: display.label,
             },
-            value: screens.selectedId,
-            onChanged: draft.setDisplayId,
+            value: settings.displayId,
+            onChanged: (value) => edit(MirrorDraft(displayId: value)),
           ),
         ),
         LabeledField(
@@ -81,7 +88,7 @@ class _MirrorForm extends ConsumerWidget {
                 quality: quality.label,
             },
             value: settings.quality,
-            onChanged: draft.setQuality,
+            onChanged: (value) => edit(MirrorDraft(quality: value)),
           ),
         ),
         LabeledField(
@@ -90,7 +97,7 @@ class _MirrorForm extends ConsumerWidget {
             label: 'Audio',
             choices: const {true: 'On', false: 'Off'},
             value: settings.audio,
-            onChanged: draft.setAudio,
+            onChanged: (value) => edit(MirrorDraft(audio: value)),
           ),
         ),
         LabeledField(
@@ -99,7 +106,7 @@ class _MirrorForm extends ConsumerWidget {
             label: 'Phone screen',
             choices: {for (final mode in PhoneScreen.values) mode: mode.label},
             value: settings.phoneScreen,
-            onChanged: draft.setPhoneScreen,
+            onChanged: (value) => edit(MirrorDraft(phoneScreen: value)),
           ),
         ),
         LabeledField(
@@ -108,7 +115,7 @@ class _MirrorForm extends ConsumerWidget {
             label: 'Window',
             choices: {for (final mode in WindowMode.values) mode: mode.label},
             value: settings.windowMode,
-            onChanged: draft.setWindowMode,
+            onChanged: (value) => edit(MirrorDraft(windowMode: value)),
           ),
         ),
       ],

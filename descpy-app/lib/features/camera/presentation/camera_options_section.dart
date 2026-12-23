@@ -1,34 +1,38 @@
+import 'package:descpy_app/core/presentation/load_status.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/choice_group.dart';
 import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
-import 'package:descpy_app/features/camera/camera_providers.dart';
+import 'package:descpy_app/features/camera/domain/camera_draft.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
+import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/camera_hints.dart';
 import 'package:descpy_app/features/camera/presentation/camera_labels.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mix/mix.dart';
 
 /// Option controls for the built-in Camera feature, and hints for its window.
-class CameraOptionsSection extends ConsumerWidget {
+class CameraOptionsSection extends StatelessWidget {
   const CameraOptionsSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 16,
       children: [
-        switch (ref.watch(cameraSettingsProvider)) {
-          AsyncValue(isLoading: true) => const _Message(
-            'Loading Camera settings…',
+        switch (context.select(
+          (CameraBloc bloc) => bloc.state.settingsStatus,
+        )) {
+          LoadStatus.none ||
+          LoadStatus.loading => const _Message('Loading Camera settings…'),
+          LoadStatus.failed => _Failure(
+            onRetry: () =>
+                context.read<CameraBloc>().add(const CameraSettingsRequested()),
           ),
-          AsyncValue(hasError: true) => _Failure(
-            onRetry: () => ref.invalidate(cameraSettingsProvider),
-          ),
-          AsyncValue() => const _CameraForm(),
+          LoadStatus.loaded => const _CameraForm(),
         },
         const CameraHints(),
       ],
@@ -36,14 +40,15 @@ class CameraOptionsSection extends ConsumerWidget {
   }
 }
 
-class _CameraForm extends ConsumerWidget {
+class _CameraForm extends StatelessWidget {
   const _CameraForm();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(cameraEffectiveSettingsProvider);
+  Widget build(BuildContext context) {
+    final settings = context.select((CameraBloc bloc) => bloc.state.settings);
     if (settings == null) return const SizedBox.shrink();
-    final draft = ref.read(cameraDraftProvider.notifier);
+    void edit(CameraDraft changes) =>
+        context.read<CameraBloc>().add(CameraEdited(changes));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +61,7 @@ class _CameraForm extends ConsumerWidget {
               for (final facing in CameraFacing.values) facing: facing.label,
             },
             value: settings.facing,
-            onChanged: draft.setFacing,
+            onChanged: (value) => edit(CameraDraft(facing: value)),
           ),
         ),
         LabeledField(
@@ -68,7 +73,7 @@ class _CameraForm extends ConsumerWidget {
                 quality: quality.label,
             },
             value: settings.quality,
-            onChanged: draft.setQuality,
+            onChanged: (value) => edit(CameraDraft(quality: value)),
           ),
         ),
         LabeledField(
@@ -80,7 +85,7 @@ class _CameraForm extends ConsumerWidget {
                 rotation: rotation.label,
             },
             value: settings.rotation,
-            onChanged: draft.setRotation,
+            onChanged: (value) => edit(CameraDraft(rotation: value)),
           ),
         ),
         LabeledField(
@@ -89,7 +94,7 @@ class _CameraForm extends ConsumerWidget {
             label: 'Phone microphone',
             choices: const {true: 'On', false: 'Off'},
             value: settings.microphone,
-            onChanged: draft.setMicrophone,
+            onChanged: (value) => edit(CameraDraft(microphone: value)),
           ),
         ),
       ],

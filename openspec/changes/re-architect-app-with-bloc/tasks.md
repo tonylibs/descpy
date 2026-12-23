@@ -39,23 +39,23 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 5. Mirror
 
-- [ ] 5.1 Move `MirrorDraft` and the fallback to the main screen to the domain, with tests.
-- [ ] 5.2 Write tests for `MirrorBloc`: opening loads the settings, a failed load checks health and can be retried, edits apply over the saved settings and stay after closing, displays load for the target device and fall back to the main screen, and becoming healthy again loads the settings again while a restart doesn't.
-- [ ] 5.3 Write tests for its launches: two quick run events start one launch, a result is dropped after closing, after a change of device and after losing readiness, a dropped failure doesn't check health, a launch on a new device isn't blocked by one on the old, and an error that isn't a `SidecarException` is shown and reported.
-- [ ] 5.4 Add `LaunchStatus` in `core/presentation/`, with the function that turns an error into the text for the user, and move `LaunchBar` to it. Until sections 6 and 7 are done, Dex and Camera convert their old launch state where they use it.
-- [ ] 5.5 Implement `features/mirror/presentation/bloc/` until 5.2 and 5.3 pass: `restartable()` for loads, attempt numbers for launches.
-- [ ] 5.6 Move the Mirror widgets to `MirrorBloc`, send the opened and closed events from `app.dart`, and delete `mirror_providers.dart`. `mirror_test.dart` passes with unchanged expectations.
+- [x] 5.1 Move `MirrorDraft` and the fallback to the main screen to the domain, with tests.
+- [x] 5.2 Write tests for `MirrorBloc`: opening loads the settings, a failed load checks health and can be retried, edits apply over the saved settings and stay after closing, displays load for the target device and fall back to the main screen, and becoming healthy again loads the settings again while a restart doesn't.
+- [x] 5.3 Write tests for its launches: two quick run events start one launch, a result is dropped after closing, after a change of device and after losing readiness, a dropped failure doesn't check health, a launch on a new device isn't blocked by one on the old, and an error that isn't a `SidecarException` is shown and reported.
+- [x] 5.4 Add `LaunchStatus` in `core/presentation/`, with the function that turns an error into the text for the user, and move `LaunchBar` to it. Until sections 6 and 7 are done, Dex and Camera convert their old launch state where they use it.
+- [x] 5.5 Implement `features/mirror/presentation/bloc/` until 5.2 and 5.3 pass: `restartable()` for loads, attempt numbers for launches.
+- [x] 5.6 Move the Mirror widgets to `MirrorBloc`, send the opened and closed events from `app.dart`, and delete `mirror_providers.dart`. `mirror_test.dart` passes with unchanged expectations.
 
 ## 6. Dex
 
-- [ ] 6.1 Move `DexDraft` to the domain. Write tests for `DexBloc` with the cases of 5.2 and 5.3 that apply (no displays), then implement it.
-- [ ] 6.2 Move the Dex widgets to it and delete `dex_providers.dart`. `dex_test.dart` passes with unchanged expectations.
+- [x] 6.1 Move `DexDraft` to the domain. Write tests for `DexBloc` with the cases of 5.2 and 5.3 that apply (no displays), then implement it.
+- [x] 6.2 Move the Dex widgets to it and delete `dex_providers.dart`. `dex_test.dart` passes with unchanged expectations.
 
 ## 7. Camera
 
-- [ ] 7.1 Move `CameraDraft` and the rule that a device needs Android 12 to the domain of Camera, with tests.
-- [ ] 7.2 Write tests for `CameraBloc` with the cases of 5.2 and 5.3 that apply (no displays), then implement it.
-- [ ] 7.3 Move the Camera widgets and the mode card to them and delete `camera_providers.dart`. `camera_test.dart` passes with unchanged expectations.
+- [x] 7.1 Move `CameraDraft` and the rule that a device needs Android 12 to the domain of Camera, with tests.
+- [x] 7.2 Write tests for `CameraBloc` with the cases of 5.2 and 5.3 that apply (no displays), then implement it.
+- [x] 7.3 Move the Camera widgets and the mode card to them and delete `camera_providers.dart`. `camera_test.dart` passes with unchanged expectations.
 
 ## 8. Apps
 

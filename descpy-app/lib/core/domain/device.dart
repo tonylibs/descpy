@@ -10,9 +10,6 @@ class Device extends Equatable {
     this.apiLevel,
   });
 
-  // Android 12.
-  static const _minCameraApiLevel = 31;
-
   final String name;
   final String serial;
   final DeviceState state;
@@ -24,12 +21,6 @@ class Device extends Equatable {
   final int? apiLevel;
 
   bool get isReady => state == DeviceState.ready;
-
-  /// False when the version is unknown; the sidecar checks it again.
-  bool get isTooOldForCamera => switch (apiLevel) {
-    final level? => level < _minCameraApiLevel,
-    null => false,
-  };
 
   @override
   List<Object?> get props => [name, serial, state, androidVersion, apiLevel];

@@ -1,6 +1,9 @@
 import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
 import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/di/dependencies.dart';
+import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
+import 'package:descpy_app/features/dex/presentation/bloc/dex_bloc.dart';
+import 'package:descpy_app/features/mirror/presentation/bloc/mirror_bloc.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +32,28 @@ class AppBlocs extends ConsumerWidget {
             health: ref.read(healthMonitorProvider),
             devices: ref.read(deviceMonitorProvider),
           )..add(const DevicesStarted()),
+        ),
+        // Created once their mode is opened.
+        BlocProvider(
+          create: (_) => MirrorBloc(
+            repository: ref.read(mirrorRepositoryProvider),
+            health: ref.read(healthMonitorProvider),
+            devices: ref.read(deviceMonitorProvider),
+          ),
+        ),
+        BlocProvider(
+          create: (_) => DexBloc(
+            repository: ref.read(dexRepositoryProvider),
+            health: ref.read(healthMonitorProvider),
+            devices: ref.read(deviceMonitorProvider),
+          ),
+        ),
+        BlocProvider(
+          create: (_) => CameraBloc(
+            repository: ref.read(cameraRepositoryProvider),
+            health: ref.read(healthMonitorProvider),
+            devices: ref.read(deviceMonitorProvider),
+          ),
         ),
       ],
       child: child,

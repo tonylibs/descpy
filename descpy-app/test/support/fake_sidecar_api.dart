@@ -111,6 +111,7 @@ class FakeSidecarApi
   int devicesCalls = 0;
   int mirrorSettingsCalls = 0;
   int dexSettingsCalls = 0;
+  int cameraSettingsCalls = 0;
 
   /// Serials requested for display listing, in call order.
   final displaysCalls = <String>[];
@@ -232,6 +233,7 @@ class FakeSidecarApi
 
   @override
   Future<CameraSettings> fetchCameraSettings() async {
+    cameraSettingsCalls++;
     await cameraSettingsGate?.future;
     if (cameraSettingsError case final error?) throw error;
     return cameraSettings;
