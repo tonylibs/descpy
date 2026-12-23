@@ -376,6 +376,33 @@ checksum, stages `tools/` and `THIRD_PARTY_NOTICES/`, and smoke-tests the
 frozen executable via `.github/scripts/package_windows_release.py` before
 creating the release zip.
 
+## Reset connections on Windows
+
+If clients on Windows often get `ConnectionResetError` (WinError 10054) from
+`127.0.0.1`, look for a program that filters local network traffic. The known
+one is AdGuard: turn off **Filter localhost** in its advanced settings. The
+sidecar may have done the work and logged a normal status, so don't blindly
+repeat a `POST`.
+
+This was measured with AdGuard's network driver 8.0.93.0. With the setting on,
+27 to 60 of 100 `POST` requests with `Connection: close` were reset, with both
+event loops and both HTTP parsers of uvicorn. Two plain Python sockets without
+the sidecar were reset too, so neither the sidecar nor uvicorn causes it. With
+the setting off, or on `::1`, there were none. Others have
+[reported it to AdGuard](https://github.com/AdguardTeam/AdguardForWindows/issues/6407).
+
+To avoid the resets without changing that setting:
+
+- Keep connections open. `Connection: keep-alive` had no resets, but a request
+  on a connection that was idle for more than 5 seconds can still get no answer.
+  Python's `urllib` always sends `Connection: close`; `http.client` doesn't.
+- Or start the sidecar on IPv6 and call it as `localhost`:
+
+  ```sh
+  uv run python -m descpy_api.entrypoint --host ::1 --port 8000
+  curl http://localhost:8000/health
+  ```
+
 ## Docker
 
 From `descpy-api/`:
