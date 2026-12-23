@@ -391,6 +391,9 @@ the sidecar were reset too, so neither the sidecar nor uvicorn causes it. With
 the setting off, or on `::1`, there were none. Others have
 [reported it to AdGuard](https://github.com/AdguardTeam/AdguardForWindows/issues/6407).
 
+Connections to adb's server aren't affected: with the setting on, none of 2,000
+short ones was reset.
+
 To avoid the resets without changing that setting:
 
 - Keep connections open. `Connection: keep-alive` had no resets, but a request
