@@ -175,7 +175,7 @@ Iterable<String> _keepsRiverpodInWiring(String path, String source) => [
 
 Iterable<String> _keepsStateOutOfRiverpod(String path, String source) => [
   for (final match in RegExp(
-    r'\b\w*(?:Notifier|Future|Stream|State)Provider\b',
+    r'\b(?!WidgetState)\w*(?:Notifier|Future|Stream|State)Provider\b',
   ).allMatches(source))
     '$path uses ${match.group(0)}',
 ];

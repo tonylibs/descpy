@@ -1,3 +1,4 @@
+import 'package:descpy_app/app_mode.dart';
 import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
 import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/di/dependencies.dart';
@@ -65,6 +66,7 @@ class AppBlocs extends ConsumerWidget {
           ),
         ),
         BlocProvider(create: (_) => AppFilterCubit()),
+        BlocProvider(create: (_) => AppModeCubit()),
       ],
       child: child,
     );

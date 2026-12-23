@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:descpy_app/app_blocs.dart';
+import 'package:descpy_app/app_mode.dart';
 import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
 import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
@@ -22,34 +23,9 @@ import 'package:descpy_app/features/mirror/presentation/mirror_options_section.d
 import 'package:descpy_app/features/mirror/presentation/mirror_run_section.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart'
     show Brightness, Icons, MaterialApp;
 import 'package:mix/mix.dart';
-
-/// The built-in modes of descpy.
-enum AppMode {
-  mirror('Mirror', 'Show and control a screen of your phone.'),
-  dex('Dex', 'Use your phone as a desktop, on a new screen.'),
-  camera('Camera', 'Show what the camera of your phone sees.'),
-  apps('Apps', 'Open apps of your phone, each in its own window.');
-
-  const AppMode(this.title, this.description);
-
-  final String title;
-  final String description;
-}
-
-final appModeProvider = NotifierProvider<AppModeNotifier, AppMode>(
-  AppModeNotifier.new,
-);
-
-class AppModeNotifier extends Notifier<AppMode> {
-  @override
-  AppMode build() => AppMode.mirror;
-
-  void select(AppMode mode) => state = mode;
-}
 
 class DescpyApp extends StatelessWidget {
   const DescpyApp({super.key});
@@ -70,18 +46,22 @@ class DescpyApp extends StatelessWidget {
 }
 
 /// The page as a sliver, because the apps can be many.
-class _HomeBody extends ConsumerStatefulWidget {
+class _HomeBody extends StatefulWidget {
   const _HomeBody();
 
   @override
-  ConsumerState<_HomeBody> createState() => _HomeBodyState();
+  State<_HomeBody> createState() => _HomeBodyState();
 }
 
-class _HomeBodyState extends ConsumerState<_HomeBody> {
+/// Tells the bloc of a mode when the user opens and leaves it.
+class _HomeBodyState extends State<_HomeBody> {
+  late AppMode _mode;
+
   @override
   void initState() {
     super.initState();
-    _open(ref.read(appModeProvider));
+    _mode = context.read<AppModeCubit>().state;
+    _open(_mode);
   }
 
   void _open(AppMode mode) => switch (mode) {
@@ -100,11 +80,16 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(appModeProvider, (last, next) {
-      if (last != null) _close(last);
-      _open(next);
-    });
-    final mode = ref.watch(appModeProvider);
+    return BlocConsumer<AppModeCubit, AppMode>(
+      listener: (context, mode) {
+        _close(_mode);
+        _open(_mode = mode);
+      },
+      builder: (context, mode) => _page(mode),
+    );
+  }
+
+  Widget _page(AppMode mode) {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -130,7 +115,7 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
   }
 }
 
-class _ModeSection extends ConsumerWidget {
+class _ModeSection extends StatelessWidget {
   const _ModeSection({required this.mode});
 
   static const _maxWidth = 720.0;
@@ -138,7 +123,7 @@ class _ModeSection extends ConsumerWidget {
   final AppMode mode;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final isHealthy = context.select((HealthBloc bloc) => bloc.state.isHealthy);
     if (!isHealthy) return const SizedBox.shrink();
     final device = context.select((DevicesBloc bloc) => bloc.state.target);
@@ -150,7 +135,7 @@ class _ModeSection extends ConsumerWidget {
           _ModeCards(
             selected: mode,
             cameraUnavailableReason: cameraUnavailableReason(device),
-            onSelect: ref.read(appModeProvider.notifier).select,
+            onSelect: context.read<AppModeCubit>().select,
           ),
           ...switch (mode) {
             AppMode.mirror => const [

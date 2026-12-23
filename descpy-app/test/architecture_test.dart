@@ -4,13 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/architecture_rules.dart';
 
-/// Rules that the code still breaks while it moves to blocs. Has to end empty.
-const pendingRules = {
-  'every file belongs to a layer',
-  'only the wiring uses Riverpod',
-  'Riverpod holds no state',
-};
-
 /// Reported by the rule for a file of `lib/` with these imports.
 typedef Example = ({String rule, String path, List<String> imports});
 
@@ -167,11 +160,7 @@ void main() {
           for (final MapEntry(key: path, value: source) in files.entries)
             ...check(path, source),
         ];
-        if (pendingRules.contains(name)) {
-          expect(violations, isNotEmpty, reason: 'no longer pending: $name');
-        } else {
-          expect(violations, isEmpty);
-        }
+        expect(violations, isEmpty);
       });
     }
   });
@@ -212,6 +201,8 @@ void main() {
         expect(check('di/a.dart', source), hasLength(1), reason: provider);
       }
       expect(check('di/a.dart', 'final a = Provider<int>((_) => 1);'), isEmpty);
+      // Mix has this one.
+      expect(check('core/ui/a.dart', 'WidgetStateProvider(a)'), isEmpty);
     });
   });
 

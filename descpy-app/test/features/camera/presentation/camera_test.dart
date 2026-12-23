@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:descpy_app/app.dart';
+import 'package:descpy_app/app_mode.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';

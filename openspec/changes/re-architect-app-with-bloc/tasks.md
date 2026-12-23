@@ -67,10 +67,10 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 9. Page and cleanup
 
-- [ ] 9.1 Add `app_mode.dart` with `AppMode` and `AppModeCubit`. In `app.dart`, open the first mode when the page starts, and send closed and opened events on every change.
-- [ ] 9.2 Delete `appModeProvider` and all temporary providers, and search `lib/` and `test/` for leftovers of the old names and of `core/api/`.
-- [ ] 9.3 Enable every rule in `test/architecture_test.dart`. Break each rule once in `lib/`, see the test name the file, and revert.
-- [ ] 9.4 Compare the tests with the baseline of 1.1: no case is missing, and the diff of the widget and API tests shows only setup changes.
+- [x] 9.1 Add `app_mode.dart` with `AppMode` and `AppModeCubit`. In `app.dart`, open the first mode when the page starts, and send closed and opened events on every change.
+- [x] 9.2 Delete `appModeProvider` and all temporary providers, and search `lib/` and `test/` for leftovers of the old names and of `core/api/`.
+- [x] 9.3 Enable every rule in `test/architecture_test.dart`. Break each rule once in `lib/`, see the test name the file, and revert.
+- [x] 9.4 Compare the tests with the baseline of 1.1: no case is missing, and the diff of the widget and API tests shows only setup changes.
 
 ## 10. Documentation
 
