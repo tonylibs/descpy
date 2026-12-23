@@ -2,10 +2,10 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 1. Baseline and foundations
 
-- [ ] 1.1 Merge `main`, and compare `lib/` with what `design.md` describes (`5edcb0f`). Update this change first if state or sidecar calls were added since. Run `flutter test` and record the number of passing tests (398 at `5edcb0f`).
-- [ ] 1.2 Before changing any code, add widget tests for what the spec promises and no test covers yet: the focus stays on a mode card after changing the mode with the keyboard, edits are kept and the launch status is gone after returning to a mode, and a selected device and loaded settings stay during a service restart.
-- [ ] 1.3 Add `flutter_bloc`, `bloc_concurrency` and `equatable` to `pubspec.yaml`, and commit the lock file.
-- [ ] 1.4 Add `test/architecture_test.dart` with the rules of design decision 10 as functions over a path and source text. Test each rule with an invalid example. Apply to `lib/` the rules that already hold, and list the others as pending in the file.
+- [x] 1.1 Merge `main`, and compare `lib/` with what `design.md` describes (`5edcb0f`). Update this change first if state or sidecar calls were added since. Run `flutter test` and record the number of passing tests (398 at `5edcb0f`).
+- [x] 1.2 Before changing any code, add widget tests for what the spec promises and no test covers yet: the focus stays on a mode card after changing the mode with the keyboard, edits are kept and the launch status is gone after returning to a mode, and a selected device and loaded settings stay during a service restart.
+- [x] 1.3 Add `flutter_bloc`, `bloc_concurrency` and `equatable` to `pubspec.yaml`, and commit the lock file.
+- [x] 1.4 Add `test/architecture_test.dart` with the rules of design decision 10 as functions over a path and source text. Test each rule with an invalid example. Apply to `lib/` the rules that already hold, and list the others as pending in the file.
 
 ## 2. Domain and data layers
 
