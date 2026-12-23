@@ -7,6 +7,7 @@ import 'package:descpy_app/core/ui/app_theme.dart';
 import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/presentation/apps_section.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/camera_options_section.dart';
 import 'package:descpy_app/features/camera/presentation/camera_run_section.dart';
@@ -87,14 +88,14 @@ class _HomeBodyState extends ConsumerState<_HomeBody> {
     AppMode.mirror => context.read<MirrorBloc>().add(const MirrorOpened()),
     AppMode.dex => context.read<DexBloc>().add(const DexOpened()),
     AppMode.camera => context.read<CameraBloc>().add(const CameraOpened()),
-    AppMode.apps => null,
+    AppMode.apps => context.read<AppsBloc>().add(const AppsOpened()),
   };
 
   void _close(AppMode mode) => switch (mode) {
     AppMode.mirror => context.read<MirrorBloc>().add(const MirrorClosed()),
     AppMode.dex => context.read<DexBloc>().add(const DexClosed()),
     AppMode.camera => context.read<CameraBloc>().add(const CameraClosed()),
-    AppMode.apps => null,
+    AppMode.apps => context.read<AppsBloc>().add(const AppsClosed()),
   };
 
   @override

@@ -158,7 +158,7 @@ Each handler keeps the loading logic of today, including `minOpeningTime` for ap
 
 **Launcher icons** follow the same rules with a different means. `AppIconCache` keeps its batches and limits, moves to the application layer of Apps, and takes an `AppsRepository`. `AppsBloc` owns one cache for the shown list:
 
-- A tile sends an event when it is built and may load its icon, so only tiles near the visible area ask, as today. It selects its own icon from the state, which holds no more icons than the cache.
+- A tile sends an event when it is built and may load its icon, so only tiles near the visible area ask, as today. It selects its own icon from the state, which holds no more icons than the cache. The events of one frame arrive one by one, so the cache starts a batch with a timer instead of a microtask, which would run after the first of them.
 - Every successful refresh replaces the cache, also when the new list equals the old one. Today that follows from `savedAppsProvider` holding a new list object. A bloc drops an equal state, so the handler has to do it explicitly.
 - Closing the mode, losing readiness and changing the device dispose the cache, and a late icon is then dropped.
 - A missing icon stays a letter and is never an error.

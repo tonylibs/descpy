@@ -59,11 +59,11 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 8. Apps
 
-- [ ] 8.1 Move `AppFilter` and `matchingApps` to the domain, with their tests, and the texts of `AppFilter` to the presentation layer.
-- [ ] 8.2 Port every other case of `apps_providers_test.dart` to `AppsBloc`, including the last list of each device, the shown device while none is ready, `minOpeningTime` and two apps opening at once. Add cases for a newer refresh that finishes first, and for closing during a load and during a launch.
-- [ ] 8.3 Implement `AppsBloc` and `AppFilterCubit`.
-- [ ] 8.4 Move `AppIconCache` to `features/apps/application/` with an `AppsRepository`, and keep the cases of `app_icons_cache_test.dart`. Let `AppsBloc` own it. Test that a refresh with an equal list still replaces it, that closing, losing readiness and changing the device dispose it, that a late icon is dropped, and that a sleeping app asks for none. Delete `app_icons.dart`.
-- [ ] 8.5 Move `AppsSection` and `AppGrid` to them, with selectors so that opening one app doesn't rebuild the whole page. The search text stays in the widget. Delete `apps_providers.dart`. In `apps_test.dart`, change only the test that invalidates `healthProvider`, which now sends an event to `HealthBloc`.
+- [x] 8.1 Move `AppFilter` and `matchingApps` to the domain, with their tests, and the texts of `AppFilter` to the presentation layer.
+- [x] 8.2 Port every other case of `apps_providers_test.dart` to `AppsBloc`, including the last list of each device, the shown device while none is ready, `minOpeningTime` and two apps opening at once. Add cases for a newer refresh that finishes first, and for closing during a load and during a launch.
+- [x] 8.3 Implement `AppsBloc` and `AppFilterCubit`.
+- [x] 8.4 Move `AppIconCache` to `features/apps/application/` with an `AppsRepository`, and keep the cases of `app_icons_cache_test.dart`. Let `AppsBloc` own it. Test that a refresh with an equal list still replaces it, that closing, losing readiness and changing the device dispose it, that a late icon is dropped, and that a sleeping app asks for none. Delete `app_icons.dart`.
+- [x] 8.5 Move `AppsSection` and `AppGrid` to them, with selectors so that opening one app doesn't rebuild the whole page. The search text stays in the widget. Delete `apps_providers.dart`. In `apps_test.dart`, change only the test that invalidates `healthProvider`, which now sends an event to `HealthBloc`. The icon tests also pump once more, because the icons of a frame are requested after all its events.
 
 ## 9. Page and cleanup
 

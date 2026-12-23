@@ -54,6 +54,7 @@ void main() {
         },
       );
       final monitors = Monitors(api);
+      addTearDown(monitors.close);
       bloc = MirrorBloc(
         repository: api,
         health: monitors.health,

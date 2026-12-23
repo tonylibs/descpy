@@ -1,4 +1,5 @@
 import 'package:descpy_app/core/domain/device.dart';
+import 'package:descpy_app/core/presentation/load_status.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/app_icon_button.dart';
 import 'package:descpy_app/core/ui/app_text_field.dart';
@@ -7,18 +8,21 @@ import 'package:descpy_app/core/ui/choice_group.dart';
 import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/message_box.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
-import 'package:descpy_app/features/apps/app_icons.dart';
-import 'package:descpy_app/features/apps/apps_providers.dart';
+import 'package:descpy_app/features/apps/domain/app_filter.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/apps/presentation/app_filter_labels.dart';
 import 'package:descpy_app/features/apps/presentation/app_grid.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:descpy_app/features/apps/presentation/apps_blocked_reason.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/app_filter_cubit.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mix/mix.dart';
 
 /// The apps of the chosen device, each of which opens in a window of its own.
 ///
 /// A sliver, so that only the visible tiles are built.
-class AppsSection extends ConsumerStatefulWidget {
+class AppsSection extends StatefulWidget {
   const AppsSection({super.key});
 
   static const _maxWidth = 720.0;
@@ -27,22 +31,28 @@ class AppsSection extends ConsumerStatefulWidget {
       'known. Opening one wakes it. Refresh then shows its name.';
 
   @override
-  ConsumerState<AppsSection> createState() => _AppsSectionState();
+  State<AppsSection> createState() => _AppsSectionState();
 }
 
-class _AppsSectionState extends ConsumerState<AppsSection> {
+class _AppsSectionState extends State<AppsSection> {
   var _search = '';
 
   @override
   Widget build(BuildContext context) {
-    final device = ref.watch(shownDeviceProvider);
-    final blockedReason = ref.watch(appsBlockedReasonProvider);
-    if (device != null && blockedReason == null) {
-      ref.watch(appIconCacheProvider(device.serial));
-    }
-    final shown = ref.watch(shownAppsProvider);
-    final filter = ref.watch(appFilterProvider);
-    final apps = switch (shown.apps) {
+    // Not the whole state, which also changes with every icon and opened app.
+    final device = context.select((AppsBloc bloc) => bloc.state.shownDevice);
+    final blockedReason = context.select(
+      (AppsBloc bloc) => appsBlockedReason(bloc.state),
+    );
+    final listStatus = context.select((AppsBloc bloc) => bloc.state.listStatus);
+    final shownApps = context.select((AppsBloc bloc) => bloc.state.apps);
+    final iconVersion = context.select(
+      (AppsBloc bloc) => bloc.state.iconVersion,
+    );
+    final filter = context.watch<AppFilterCubit>().state;
+    final canOpen = blockedReason == null;
+    final isLoading = listStatus == LoadStatus.loading;
+    final apps = switch (shownApps) {
       final apps? => matchingApps(apps, filter: filter, search: _search),
       null => null,
     };
@@ -55,34 +65,41 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _header(device, canLoad: blockedReason == null, shown: shown),
+                _header(device, canRefresh: canOpen && !isLoading),
                 const SizedBox(height: 8),
                 if (device == null)
                   MessageBox(blockedReason ?? '')
                 else ...[
                   if (blockedReason != null) _Status(blockedReason),
                   _controls(filter),
-                  _statusLine(filter, apps, isLoading: shown.isLoading),
+                  _statusLine(filter, apps, isLoading: isLoading),
                   if (apps?.any((app) => app.isAsleep) ?? false)
                     StyledText(AppsSection._sleepNote, style: _Status._style),
-                  _failures(device, hasListFailed: shown.hasFailed),
+                  _Failures(
+                    hasListFailed: listStatus == LoadStatus.failed,
+                    onRefresh: _refresh,
+                    onOpen: _open,
+                  ),
                   const SizedBox(height: 8),
                 ],
               ],
             ),
           ),
           if (device != null)
-            ..._content(device, filter, apps, canOpen: blockedReason == null),
+            ..._content(
+              device,
+              filter,
+              apps,
+              isLoading: isLoading,
+              canOpen: canOpen,
+              iconVersion: canOpen && !isLoading ? iconVersion : null,
+            ),
         ],
       ),
     );
   }
 
-  Widget _header(
-    Device? device, {
-    required bool canLoad,
-    required ShownApps shown,
-  }) {
+  Widget _header(Device? device, {required bool canRefresh}) {
     return Row(
       children: [
         Expanded(
@@ -97,16 +114,16 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
         AppIconButton(
           icon: Icons.refresh,
           tooltip: 'Refresh apps',
-          onPressed: device != null && canLoad && !shown.isLoading
-              ? () => _load(device)
-              : null,
+          onPressed: device != null && canRefresh ? _refresh : null,
         ),
       ],
     );
   }
 
-  void _load(Device device) =>
-      ref.invalidate(deviceAppsProvider(device.serial));
+  void _refresh() => context.read<AppsBloc>().add(const AppsRefreshRequested());
+
+  void _open(DeviceApp app) =>
+      context.read<AppsBloc>().add(AppOpenRequested(app));
 
   Widget _controls(AppFilter filter) {
     return Column(
@@ -127,7 +144,7 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
               for (final filter in AppFilter.values) filter: filter.label,
             },
             value: filter,
-            onChanged: ref.read(appFilterProvider.notifier).select,
+            onChanged: context.read<AppFilterCubit>().select,
           ),
         ),
       ],
@@ -141,7 +158,6 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
     List<DeviceApp>? apps, {
     required bool isLoading,
   }) {
-    final opening = ref.watch(appLaunchProvider.select((it) => it.opening));
     return Wrap(
       spacing: 16,
       children: [
@@ -154,43 +170,20 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
             ),
           ),
         if (isLoading) const _Status('Loading apps…'),
-        if (opening.isNotEmpty)
-          _Status('Opening ${opening.map((app) => app.name).join(', ')}…'),
+        const _Opening(),
       ],
     );
   }
-
-  /// Empty while apps can't be opened, because both failures are reset then.
-  Widget _failures(Device device, {required bool hasListFailed}) {
-    final failed = ref.watch(appLaunchProvider.select((it) => it.failed));
-    return Column(
-      children: [
-        if (hasListFailed)
-          _Failure("Couldn't load the apps.", onRetry: () => _load(device)),
-        if (failed != null)
-          _Failure(
-            "Couldn't open ${failed.name}.",
-            onRetry: () => _open(failed),
-          ),
-      ],
-    );
-  }
-
-  Future<void> _open(DeviceApp app) =>
-      ref.read(appLaunchProvider.notifier).open(app);
 
   List<Widget> _content(
     Device device,
     AppFilter filter,
     List<DeviceApp>? apps, {
+    required bool isLoading,
     required bool canOpen,
+    required int? iconVersion,
   }) {
-    if (apps == null) {
-      final isLoading = ref.watch(
-        shownAppsProvider.select((shown) => shown.isLoading),
-      );
-      return [if (isLoading) const PlaceholderGrid()];
-    }
+    if (apps == null) return [if (isLoading) const PlaceholderGrid()];
     if (apps.isEmpty) {
       return [
         SliverToBoxAdapter(
@@ -204,14 +197,52 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
     }
     return [
       AppGrid(
-        serial: device.serial,
         apps: apps,
-        loadIcons:
-            canOpen &&
-            !ref.watch(shownAppsProvider.select((shown) => shown.isLoading)),
+        iconVersion: iconVersion,
         onOpen: canOpen ? _open : null,
       ),
     ];
+  }
+}
+
+/// The apps that are opening, if any.
+class _Opening extends StatelessWidget {
+  const _Opening();
+
+  @override
+  Widget build(BuildContext context) {
+    final opening = context.select((AppsBloc bloc) => bloc.state.opening);
+    if (opening.isEmpty) return const SizedBox.shrink();
+    return _Status('Opening ${opening.map((app) => app.name).join(', ')}…');
+  }
+}
+
+/// Empty while apps can't be opened, because both failures are reset then.
+class _Failures extends StatelessWidget {
+  const _Failures({
+    required this.hasListFailed,
+    required this.onRefresh,
+    required this.onOpen,
+  });
+
+  final bool hasListFailed;
+  final VoidCallback onRefresh;
+  final ValueChanged<DeviceApp> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final failed = context.select((AppsBloc bloc) => bloc.state.failed);
+    return Column(
+      children: [
+        if (hasListFailed)
+          _Failure("Couldn't load the apps.", onRetry: onRefresh),
+        if (failed != null)
+          _Failure(
+            "Couldn't open ${failed.name}.",
+            onRetry: () => onOpen(failed),
+          ),
+      ],
+    );
   }
 }
 

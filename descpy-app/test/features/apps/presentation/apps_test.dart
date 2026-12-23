@@ -83,6 +83,13 @@ Future<void> pumpShortly(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 50));
 }
 
+/// Also runs what the last frame started, as icons are requested after a frame.
+Future<void> settleIcons(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pump(Duration.zero);
+  await tester.pumpAndSettle();
+}
+
 bool isRefreshAppsEnabled(WidgetTester tester) => tester
     .getSemantics(
       find.descendant(
@@ -109,6 +116,7 @@ void main() {
       api.appIcons[pixel.serial] = {gmail.package: png};
 
       await openApps(tester, api);
+      await settleIcons(tester);
       final gmailTile = tileOf(gmail.name);
       expect(gmailTile, findsOneWidget);
       expect(tester.widget<LetterTile>(gmailTile).iconBytes, isNull);
@@ -121,7 +129,7 @@ void main() {
       );
 
       gate.complete();
-      await tester.pumpAndSettle();
+      await settleIcons(tester);
       expect(tester.widget<LetterTile>(gmailTile).iconBytes, same(png));
       expect(
         find.descendant(of: gmailTile, matching: find.byType(Image)),
@@ -132,7 +140,7 @@ void main() {
 
       api.appIcons[pixel.serial] = {};
       await tester.tap(find.byTooltip('Refresh apps'));
-      await tester.pumpAndSettle();
+      await settleIcons(tester);
       expect(api.appIconCalls, hasLength(2));
       expect(tester.widget<LetterTile>(gmailTile).iconBytes, isNull);
     });
@@ -149,13 +157,14 @@ void main() {
         final old = api.appIconsGate = Completer<void>();
 
         await openApps(tester, api);
+        await settleIcons(tester);
         expect(api.appIconCalls.single.serial, pixel.serial);
         api.appIconsGate = null;
         api.watch.push([galaxy]);
-        await tester.pumpAndSettle();
+        await settleIcons(tester);
         expect(api.appIconCalls.last.serial, galaxy.serial);
         old.complete();
-        await tester.pumpAndSettle();
+        await settleIcons(tester);
         expect(tester.widget<LetterTile>(tileOf(gmail.name)).iconBytes, isNull);
       },
     );

@@ -1,33 +1,30 @@
 import 'package:descpy_app/core/ui/letter_tile.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
-import 'package:descpy_app/features/apps/app_icons.dart';
-import 'package:descpy_app/features/apps/apps_providers.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mix/mix.dart';
 
 /// A tile for each app, of which only the visible ones are built.
-class AppGrid extends ConsumerWidget {
+class AppGrid extends StatelessWidget {
   const AppGrid({
-    required this.serial,
     required this.apps,
     required this.onOpen,
-    required this.loadIcons,
+    required this.iconVersion,
     super.key,
   });
 
-  final String serial;
-  final bool loadIcons;
-
   final List<DeviceApp> apps;
+
+  /// The tiles request their icons whenever it changes. Null shows letters.
+  final int? iconVersion;
 
   /// Null disables the tiles.
   final ValueChanged<DeviceApp>? onOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final launches = ref.watch(appLaunchProvider);
+  Widget build(BuildContext context) {
     final onOpen = this.onOpen;
     return SliverGrid(
       gridDelegate: _gridDelegate(context),
@@ -43,9 +40,7 @@ class AppGrid extends ConsumerWidget {
           return _AppTile(
             key: ValueKey(app.package),
             app: app,
-            serial: serial,
-            loadIcon: loadIcons && !app.isAsleep,
-            isBusy: launches.isOpening(app),
+            iconVersion: iconVersion,
             onPressed: onOpen == null ? null : () => onOpen(app),
           );
         },
@@ -54,37 +49,54 @@ class AppGrid extends ConsumerWidget {
   }
 }
 
-class _AppTile extends ConsumerWidget {
+class _AppTile extends StatefulWidget {
   const _AppTile({
     required this.app,
-    required this.serial,
-    required this.loadIcon,
-    required this.isBusy,
+    required this.iconVersion,
     required this.onPressed,
     super.key,
   });
 
   final DeviceApp app;
-  final String serial;
-  final bool loadIcon;
-  final bool isBusy;
+  final int? iconVersion;
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final png = loadIcon
-        ? ref
-              .watch(appIconProvider((serial: serial, package: app.package)))
-              .asData
-              ?.value
-        : null;
+  State<_AppTile> createState() => _AppTileState();
+}
+
+class _AppTileState extends State<_AppTile> {
+  @override
+  void initState() {
+    super.initState();
+    _requestIcon();
+  }
+
+  @override
+  void didUpdateWidget(_AppTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.iconVersion != oldWidget.iconVersion) _requestIcon();
+  }
+
+  void _requestIcon() {
+    if (widget.iconVersion == null) return;
+    context.read<AppsBloc>().add(AppIconRequested(widget.app));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = widget.app;
+    final isBusy = context.select((AppsBloc bloc) => bloc.state.isOpening(app));
+    final png = context.select(
+      (AppsBloc bloc) => bloc.state.icons[app.package],
+    );
     return LetterTile(
       name: app.name,
       colorKey: app.package,
       isBusy: isBusy,
       isAsleep: app.isAsleep,
-      iconBytes: png,
-      onPressed: onPressed,
+      iconBytes: widget.iconVersion == null ? null : png,
+      onPressed: widget.onPressed,
     );
   }
 }

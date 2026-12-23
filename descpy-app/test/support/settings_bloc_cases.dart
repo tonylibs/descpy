@@ -87,6 +87,7 @@ void testSettingsBloc<Event, State>(SettingsFeature<Event, State> feature) {
     errors = reportedErrors();
     api = FakeSidecarApi();
     monitors = Monitors(api);
+    addTearDown(monitors.close);
     bloc = feature.create(api, monitors);
     addTearDown(bloc.close);
     await pumpEventQueue();

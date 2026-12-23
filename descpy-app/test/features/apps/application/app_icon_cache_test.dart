@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:descpy_app/features/apps/app_icons.dart';
+import 'package:descpy_app/features/apps/application/app_icon_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/fake_sidecar_api.dart';
+import '../../../support/fake_sidecar_api.dart';
 
 void main() {
   test(
