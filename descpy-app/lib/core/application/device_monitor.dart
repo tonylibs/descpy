@@ -84,11 +84,11 @@ class DeviceMonitor {
 
   void _connect() {
     var hasEnded = false;
-    void end(Object error) {
+    void end(Object error, [StackTrace? stackTrace]) {
       if (hasEnded) return;
       hasEnded = true;
       _connection = null;
-      _onFailure(error);
+      _onFailure(error, stackTrace);
     }
 
     _connection = _repository.watchDevices().listen(
@@ -109,7 +109,7 @@ class DeviceMonitor {
     );
   }
 
-  void _onFailure(Object error) {
+  void _onFailure(Object error, StackTrace? stackTrace) {
     if (error is SidecarUnreachableException && _hasList) {
       _state.value = DevicesState(
         devices: state.devices,
@@ -118,7 +118,7 @@ class DeviceMonitor {
       );
     } else {
       _hasList = false;
-      _state.value = DevicesState(error: error);
+      _state.value = DevicesState(error: error, stackTrace: stackTrace);
     }
     _retry = Timer(deviceReconnectDelay, _connect);
   }

@@ -83,6 +83,6 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 - [ ] 11.1 Run `flutter pub get`, `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze`, `flutter test` and `flutter build windows --debug`. Check that coverage of the new blocs, services and repositories is at least 80%.
 - [ ] 11.2 Try the app with a real device: all four modes, switching modes and devices during a launch, unplugging, and refreshing. Then try it without a device.
 - [ ] 11.3 Try a Windows release build that starts its own sidecar: end the sidecar process and see the page stay and recover, then close the app and see nothing left running (ADR-0012).
-- [ ] 11.4 Review the diff with the `flutter-reviewer` agent, and fix what it finds to be important.
-- [ ] 11.5 Run `openspec validate re-architect-app-with-bloc --type change --strict`.
+- [x] 11.4 Review the diff with the `flutter-reviewer` agent, and fix what it finds to be important.
+- [x] 11.5 Run `openspec validate re-architect-app-with-bloc --type change --strict`.
 - [ ] 11.6 Open one pull request with a test plan that lists the runs with and without a device.

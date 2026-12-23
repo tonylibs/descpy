@@ -1,4 +1,5 @@
 import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:equatable/equatable.dart';
 
@@ -36,6 +37,14 @@ class HealthState extends Equatable {
 
   /// Whether session actions may be used.
   bool get canMirror => isHealthy && sidecar is SidecarRunning;
+
+  /// Whether the service gives no answer, and isn't about to start either.
+  bool get isServiceDown =>
+      error is SidecarUnreachableException &&
+      switch (sidecar) {
+        SidecarStarting() || SidecarRestarting() => false,
+        SidecarRunning() || SidecarFailed() => true,
+      };
 
   @override
   List<Object?> get props => [sidecar, report, error, isChecking, isFirstCheck];

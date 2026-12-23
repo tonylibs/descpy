@@ -265,8 +265,8 @@ class FakeDeviceWatch {
   void push(List<Device> devices) => _controller.add(devices);
 
   /// Ends the stream with [error], as the API client does.
-  void fail(Exception error) {
-    _controller.addError(error);
+  void fail(Exception error, [StackTrace? stackTrace]) {
+    _controller.addError(error, stackTrace);
     unawaited(_controller.close());
   }
 

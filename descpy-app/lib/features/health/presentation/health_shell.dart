@@ -1,6 +1,5 @@
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/health_state.dart';
-import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
@@ -34,6 +33,7 @@ class HealthShell extends StatelessWidget {
     final padding = EdgeInsets.all(isNarrow ? 16 : 40);
 
     final (status, problem) = switch (health.sidecar) {
+      _ when health.isServiceDown => (null, null),
       SidecarStarting() => (HealthStatusKind.starting, null),
       SidecarRestarting() => (
         HealthStatusKind.reconnecting,
@@ -63,10 +63,9 @@ class HealthShell extends StatelessWidget {
     );
   }
 
-  /// The status, or null if the service is down, and the problem to explain.
-  static (HealthStatusKind?, Unhealthy?) _readiness(HealthState health) {
+  /// The status of a service that answers, and the problem to explain.
+  static (HealthStatusKind, Unhealthy?) _readiness(HealthState health) {
     return switch (health) {
-      HealthState(error: SidecarUnreachableException()) => (null, null),
       HealthState(error: _?) => (HealthStatusKind.issue, _unusableAnswer),
       HealthState(report: final Unhealthy report) => (
         HealthStatusKind.issue,

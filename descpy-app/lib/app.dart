@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:descpy_app/app_blocs.dart';
 import 'package:descpy_app/app_mode.dart';
+import 'package:descpy_app/core/domain/health_state.dart';
 import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
 import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
@@ -40,28 +41,41 @@ class DescpyApp extends StatelessWidget {
       // Above the Navigator, so that dialogs and menus get the tokens too.
       builder: (context, navigator) => AppTheme(child: navigator!),
       // Joined here, because features must not import each other.
-      home: const AppBlocs(child: HealthShell(slivers: [_HomeBody()])),
+      home: const AppBlocs(
+        child: _ModeOpener(child: HealthShell(slivers: [_HomeBody()])),
+      ),
     );
   }
 }
 
-/// The page as a sliver, because the apps can be many.
-class _HomeBody extends StatefulWidget {
-  const _HomeBody();
+/// Tells the bloc of a mode when the user begins and stops to see it.
+class _ModeOpener extends StatefulWidget {
+  const _ModeOpener({required this.child});
+
+  final Widget child;
 
   @override
-  State<_HomeBody> createState() => _HomeBodyState();
+  State<_ModeOpener> createState() => _ModeOpenerState();
 }
 
-/// Tells the bloc of a mode when the user opens and leaves it.
-class _HomeBodyState extends State<_HomeBody> {
-  late AppMode _mode;
+class _ModeOpenerState extends State<_ModeOpener> {
+  AppMode? _opened;
 
   @override
   void initState() {
     super.initState();
-    _mode = context.read<AppModeCubit>().state;
-    _open(_mode);
+    _update();
+  }
+
+  void _update() {
+    // Another view replaces the page while the service is down.
+    final isServiceDown = context.read<HealthBloc>().state.isServiceDown;
+    final next = isServiceDown ? null : context.read<AppModeCubit>().state;
+    final last = _opened;
+    if (next == last) return;
+    _opened = next;
+    if (last != null) _close(last);
+    if (next != null) _open(next);
   }
 
   void _open(AppMode mode) => switch (mode) {
@@ -80,16 +94,23 @@ class _HomeBodyState extends State<_HomeBody> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AppModeCubit, AppMode>(
-      listener: (context, mode) {
-        _close(_mode);
-        _open(_mode = mode);
-      },
-      builder: (context, mode) => _page(mode),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AppModeCubit, AppMode>(listener: (_, _) => _update()),
+        BlocListener<HealthBloc, HealthState>(listener: (_, _) => _update()),
+      ],
+      child: widget.child,
     );
   }
+}
 
-  Widget _page(AppMode mode) {
+/// The page as a sliver, because the apps can be many.
+class _HomeBody extends StatelessWidget {
+  const _HomeBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = context.watch<AppModeCubit>().state;
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(

@@ -6,6 +6,7 @@ class DevicesState extends Equatable {
   const DevicesState({
     this.devices,
     this.error,
+    this.stackTrace,
     this.isLoading = false,
     this.isReconnecting = false,
     this.selectedSerial,
@@ -16,6 +17,9 @@ class DevicesState extends Equatable {
 
   /// Why the devices can't be loaded. Kept while they are requested again.
   final Object? error;
+
+  /// Where [error] comes from, for the log.
+  final StackTrace? stackTrace;
 
   /// Whether the first list after a start or a refresh is awaited.
   final bool isLoading;

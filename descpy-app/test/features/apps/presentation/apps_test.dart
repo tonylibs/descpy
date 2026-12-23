@@ -508,6 +508,26 @@ void main() {
       expect(isRefreshAppsEnabled(tester), isFalse);
     });
 
+    testWidgets('forgets the device once the service is down', (tester) async {
+      final api = apiWith();
+      await openApps(tester, api);
+      api
+        ..healthError = const SidecarUnreachableException()
+        ..devices = const [];
+      tester
+          .element(find.byType(AppGrid))
+          .read<HealthBloc>()
+          .add(const HealthCheckRequested());
+      await tester.pumpAndSettle();
+      expect(find.byType(AppGrid), findsNothing);
+
+      api.healthError = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('A ready device is needed.'), findsOneWidget);
+      expect(find.byType(AppGrid), findsNothing);
+    });
+
     testWidgets('keeps the grid while the app restarts its sidecar', (
       tester,
     ) async {

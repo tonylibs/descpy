@@ -137,7 +137,7 @@ BlocProvider(
 
 ### 7. Modes are opened and closed by events
 
-`app.dart` listens to `AppModeCubit` and sends the bloc of the old mode a `…Closed` event and the bloc of the new one an `…Opened` event. The first mode is opened when the page starts. This replaces `autoDispose`:
+`app.dart` listens to `AppModeCubit` and sends the bloc of the old mode a `…Closed` event and the bloc of the new one an `…Opened` event. The first mode is opened when the page starts, and the shown one is closed when the page is replaced because the service is down. This replaces `autoDispose`:
 
 | Moment | Feature bloc |
 |---|---|

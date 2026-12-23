@@ -139,6 +139,17 @@ void main() {
     });
   });
 
+  test('knows where an error comes from', () {
+    final api = FakeSidecarApi();
+    withDevices(api, (async, monitor) {
+      final trace = StackTrace.current;
+      api.watch.fail(const FormatException('odd'), trace);
+      async.elapse(Duration.zero);
+
+      expect(monitor.state.stackTrace, same(trace));
+    });
+  });
+
   test('stopping forgets everything and ends the retrying', () {
     final api = FakeSidecarApi();
     withDevices(api, (async, monitor) {

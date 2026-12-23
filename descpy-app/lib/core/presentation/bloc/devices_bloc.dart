@@ -32,20 +32,21 @@ class DevicesBloc extends Bloc<DevicesEvent, DevicesState> {
         emit.onEach(
           _devices.states,
           onData: (next) {
-            if (_startsFailing(next)) _onFailure(next.error!);
+            final error = next.error;
+            if (error != null && _startsFailing(next)) {
+              _onFailure(error, next.stackTrace);
+            }
             emit(next);
           },
         ),
       ]);
 
-  /// Whether [next] is the first of a series of failures.
+  /// Whether [next], which has an error, is the first of a series of failures.
   bool _startsFailing(DevicesState next) =>
-      next.error != null &&
-      !next.isLoading &&
-      (state.error == null || state.isLoading);
+      !next.isLoading && (state.error == null || state.isLoading);
 
-  void _onFailure(Object error) {
-    if (error is! SidecarException) addError(error);
+  void _onFailure(Object error, StackTrace? stackTrace) {
+    if (error is! SidecarException) addError(error, stackTrace);
     // The service may have stopped, or a component may have broken.
     _health.check();
   }

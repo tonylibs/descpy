@@ -61,7 +61,7 @@ Blocs don't talk to each other. They listen to the services in `core/application
 
 ## Open and close a mode
 
-All blocs live as long as the page, so that edits stay. `app.dart` sends the bloc of a mode an `…Opened` event when the user sees it and a `…Closed` event when they leave.
+All blocs live as long as the page, so that edits stay. `app.dart` sends the bloc of a mode an `…Opened` event when the user sees it and a `…Closed` event when they leave, also when the page is replaced because the service is down.
 
 | Moment | What a feature bloc does |
 |---|---|
