@@ -1,40 +1,28 @@
-import 'dart:async';
-
-import 'package:descpy_app/core/domain/health_report.dart';
-import 'package:descpy_app/core/domain/sidecar_exception.dart';
-import 'package:descpy_app/core/domain/sidecar_state.dart';
-import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
+import 'package:descpy_app/core/domain/health_state.dart';
 import 'package:descpy_app/di/dependencies.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The last health check. Invalidate it to check again.
-///
-/// It waits while the app starts its own sidecar, and checks again by itself
-/// after every start.
-final healthProvider = FutureProvider<HealthReport>(
-  (ref) => switch (ref.watch(sidecarProvider)) {
-    SidecarRunning() => ref.watch(healthRepositoryProvider).fetchHealth(),
-    SidecarFailed() => throw const SidecarUnreachableException(),
-    // Never completes: the next state of the sidecar replaces it.
-    SidecarStarting() ||
-    SidecarRestarting() => Completer<HealthReport>().future,
-  },
+// Temporary, for the features that don't have a bloc yet. They only forward
+// `HealthMonitor`, and are deleted once the last feature has moved.
+
+final healthProvider = NotifierProvider<_HealthNotifier, HealthState>(
+  _HealthNotifier.new,
 );
 
-/// Whether the last health check was good. Stays true during a restart, so that
-/// the page can keep what it shows.
+class _HealthNotifier extends Notifier<HealthState> {
+  @override
+  HealthState build() {
+    final monitor = ref.watch(healthMonitorProvider);
+    final changes = monitor.states.listen((next) => state = next);
+    ref.onDispose(changes.cancel);
+    return monitor.state;
+  }
+}
+
 final isHealthyProvider = Provider<bool>(
-  (ref) => switch (ref.watch(healthProvider)) {
-    // Comes first: a failed check still carries the value of the last good one.
-    AsyncValue(hasError: true) => false,
-    AsyncValue(value: Healthy()) => true,
-    _ => false,
-  },
+  (ref) => ref.watch(healthProvider.select((health) => health.isHealthy)),
 );
 
-/// Whether session actions may be used.
 final canMirrorProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(isHealthyProvider) &&
-      ref.watch(sidecarProvider) is SidecarRunning,
+  (ref) => ref.watch(healthProvider.select((health) => health.canMirror)),
 );

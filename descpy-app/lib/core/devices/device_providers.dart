@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/devices_repository.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
-import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/di/dependencies.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +31,7 @@ final devicesProvider = StreamProvider.autoDispose<DeviceList>((ref) {
     ref.watch(devicesRepositoryProvider),
     checkHealth: () {
       // The service may have stopped, or a component may have broken.
-      if (ref.mounted) ref.invalidate(healthProvider);
+      if (ref.mounted) ref.read(healthMonitorProvider).check();
     },
   );
   ref.onDispose(follower.dispose);

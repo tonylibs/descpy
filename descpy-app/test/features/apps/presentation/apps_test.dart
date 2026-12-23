@@ -7,7 +7,7 @@ import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
-import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/letter_tile.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:descpy_app/features/apps/presentation/app_grid.dart';
@@ -15,14 +15,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:remix/remix.dart' show RemixSpinner;
 
 import '../../../support/app_icon_png.dart';
+import '../../../support/fake_app_sidecar.dart';
 import '../../../support/fake_sidecar_api.dart';
-import '../../../support/fake_sidecar_notifier.dart';
 import '../../../support/pump_app.dart';
 
 const galaxy = Device(
@@ -72,7 +72,7 @@ Finder tileOf(String name) => find.ancestor(
 Future<void> openApps(
   WidgetTester tester,
   FakeSidecarApi api, {
-  FakeSidecarNotifier? sidecar,
+  FakeSidecar? sidecar,
 }) async {
   tester.view
     ..physicalSize = const Size(1000, 1600)
@@ -494,8 +494,10 @@ void main() {
       final api = apiWith();
       await openApps(tester, api);
       api.health = const Unhealthy(reason: 'Broken.', hint: 'Repair it.');
-      ProviderScope.containerOf(tester.element(find.byType(AppGrid)))
-          .invalidate(healthProvider);
+      tester
+          .element(find.byType(AppGrid))
+          .read<HealthBloc>()
+          .add(const HealthCheckRequested());
       await tester.pumpAndSettle();
       expect(find.text('descpy has to be ready first.'), findsOneWidget);
       expect(isButtonEnabled(tester, 'Gmail'), isFalse);
@@ -506,7 +508,7 @@ void main() {
       tester,
     ) async {
       final api = apiWith();
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await openApps(tester, api, sidecar: sidecar);
 
       api.devicesError = const SidecarUnreachableException();

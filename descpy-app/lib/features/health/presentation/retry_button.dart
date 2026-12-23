@@ -1,32 +1,34 @@
-import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mix/mix.dart';
 
-/// Runs the health check again; disabled while a check is running.
-class RetryButton extends ConsumerWidget {
-  const RetryButton({super.key, this.foreground = $accent, this.beforeCheck});
+/// Sends [event], which has health checked again. Disabled while a check runs.
+class RetryButton extends StatelessWidget {
+  const RetryButton({
+    super.key,
+    this.foreground = $accent,
+    this.event = const HealthCheckRequested(),
+  });
 
   final ColorToken foreground;
 
-  /// Called first when the button is pressed.
-  final VoidCallback? beforeCheck;
+  final HealthEvent event;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isChecking = ref.watch(healthProvider).isLoading;
+  Widget build(BuildContext context) {
+    final isChecking = context.select(
+      (HealthBloc bloc) => bloc.state.isChecking,
+    );
     return AppButton(
       label: 'Retry',
       style: outlinedButtonStyle(foreground),
       onPressed: isChecking
           ? null
-          : () {
-              beforeCheck?.call();
-              ref.invalidate(healthProvider);
-            },
+          : () => context.read<HealthBloc>().add(event),
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:descpy_app/app.dart';
-import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/devices/presentation/devices_section.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -7,9 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_app_sidecar.dart';
 import 'fake_repositories.dart';
 import 'fake_sidecar_api.dart';
-import 'fake_sidecar_notifier.dart';
 
 /// Runs the whole app with [api] in place of the sidecar.
 ///
@@ -17,14 +17,14 @@ import 'fake_sidecar_notifier.dart';
 Future<void> pumpApp(
   WidgetTester tester,
   FakeSidecarApi api, {
-  FakeSidecarNotifier? sidecar,
+  FakeSidecar? sidecar,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
         ...repositoriesFrom(api),
-        if (sidecar != null) sidecarProvider.overrideWith(() => sidecar),
+        if (sidecar != null) sidecarProvider.overrideWithValue(sidecar),
       ],
       child: const DescpyApp(),
     ),

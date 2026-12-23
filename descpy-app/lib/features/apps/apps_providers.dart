@@ -21,7 +21,7 @@ final deviceAppsProvider = FutureProvider.autoDispose.family<void, String>((
         .fetchDeviceApps(serial);
     if (ref.mounted) ref.read(savedAppsProvider.notifier).save(serial, apps);
   } on SidecarException {
-    if (ref.mounted) ref.invalidate(healthProvider);
+    if (ref.mounted) ref.read(healthMonitorProvider).check();
     rethrow;
   }
 });
@@ -204,7 +204,7 @@ class AppLaunchNotifier extends Notifier<AppLaunches> {
           .read(appsRepositoryProvider)
           .runApp(serial: device.serial, package: app.package),
     );
-    if (result.hasError && ref.mounted) ref.invalidate(healthProvider);
+    if (result.hasError && ref.mounted) ref.read(healthMonitorProvider).check();
     await minimum;
     if (!ref.mounted) return;
     state = AppLaunches(

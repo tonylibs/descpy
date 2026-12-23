@@ -14,7 +14,7 @@ final dexSettingsProvider = FutureProvider.autoDispose<DexSettings>((
   try {
     return await ref.watch(dexRepositoryProvider).fetchDexSettings();
   } on SidecarException {
-    if (ref.mounted) ref.invalidate(healthProvider);
+    if (ref.mounted) ref.read(healthMonitorProvider).check();
     rethrow;
   }
 });
@@ -104,6 +104,6 @@ class DexLaunchNotifier extends Notifier<AsyncValue<void>?> {
     );
     if (!ref.mounted) return;
     state = result;
-    if (result.hasError) ref.invalidate(healthProvider);
+    if (result.hasError) ref.read(healthMonitorProvider).check();
   }
 }

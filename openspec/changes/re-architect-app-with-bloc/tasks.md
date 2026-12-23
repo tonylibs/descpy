@@ -22,13 +22,13 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 3. Sidecar and health
 
-- [ ] 3.1 Add `CurrentValue<T>` in `core/application/`. Test that a late listener gets the current value first, that a change made while subscribing isn't lost, that several listeners work, and that closing ends the streams.
-- [ ] 3.2 Add the `Sidecar` interface to `core/domain/`, and `OwnSidecar` and `ExternalSidecar` to `core/data/`. Port the two cases of `sidecar_provider_test.dart`.
-- [ ] 3.3 Add `HealthState` and `HealthMonitor`. Port every case of `health_providers_test.dart`. Add cases for: only the newest check counts, a requested check keeps the last error until it ends, a new start clears the error while `isFirstCheck` stays false, a failed check drops the report, and no request is made while the sidecar isn't running.
-- [ ] 3.4 Add `HealthBloc` in `core/presentation/` with events to follow the monitor, to check again, and to start the sidecar again and check. Test each event.
-- [ ] 3.5 Add `app_blocs.dart` with `HealthBloc`, created at once so that the sidecar starts with the app, and put it around the page in `app.dart`. Install `AppBlocObserver` in `main.dart`, and test that it logs an error with its stack trace.
-- [ ] 3.6 Move `HealthShell`, `ServiceDownView` and `RetryButton` to `HealthBloc`. Replace `FakeSidecarNotifier` with `FakeSidecar`. `health_shell_test.dart` and `own_sidecar_test.dart` pass with unchanged expectations.
-- [ ] 3.7 Turn `healthProvider`, `isHealthyProvider`, `canMirrorProvider` and `sidecarProvider` into temporary providers that only forward the monitor, marked for deletion in 9.2, for the features that haven't moved.
+- [x] 3.1 Add `CurrentValue<T>` in `core/application/`. Test that a late listener gets the current value first, that a change made while subscribing isn't lost, that several listeners work, and that closing ends the streams.
+- [x] 3.2 Add the `Sidecar` interface to `core/domain/`, and `OwnSidecar` and `ExternalSidecar` to `core/data/`. Port the two cases of `sidecar_provider_test.dart`.
+- [x] 3.3 Add `HealthState` and `HealthMonitor`. Port every case of `health_providers_test.dart`. Add cases for: only the newest check counts, a requested check keeps the last error until it ends, a new start clears the error while `isFirstCheck` stays false, a failed check drops the report, and no request is made while the sidecar isn't running.
+- [x] 3.4 Add `HealthBloc` in `core/presentation/` with events to follow the monitor, to check again, and to start the sidecar again and check. Test each event.
+- [x] 3.5 Add `app_blocs.dart` with `HealthBloc`, created at once so that the sidecar starts with the app, and put it around the page in `app.dart`. Install `AppBlocObserver` in `main.dart`, and test that it logs an error with its stack trace.
+- [x] 3.6 Move `HealthShell`, `ServiceDownView` and `RetryButton` to `HealthBloc`. Replace `FakeSidecarNotifier` with `FakeSidecar`. `health_shell_test.dart` and `own_sidecar_test.dart` pass with unchanged expectations.
+- [x] 3.7 Turn `healthProvider`, `isHealthyProvider`, `canMirrorProvider` and `sidecarProvider` into temporary providers that only forward the monitor, marked for deletion in 9.2, for the features that haven't moved.
 
 ## 4. Devices
 

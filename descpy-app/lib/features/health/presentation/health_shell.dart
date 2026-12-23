@@ -1,19 +1,19 @@
 import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/core/domain/health_state.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
-import 'package:descpy_app/core/health/health_providers.dart';
-import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
+import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/health/presentation/health_banner.dart';
 import 'package:descpy_app/features/health/presentation/health_status.dart';
 import 'package:descpy_app/features/health/presentation/service_down_view.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mix/mix.dart';
 
 /// The app frame: shows readiness above [slivers], or instead of it when the
 /// service is down.
-class HealthShell extends ConsumerWidget {
+class HealthShell extends StatelessWidget {
   const HealthShell({required this.slivers, super.key});
 
   static const _narrowWidth = 480.0;
@@ -28,12 +28,12 @@ class HealthShell extends ConsumerWidget {
   final List<Widget> slivers;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final health = ref.watch(healthProvider);
+  Widget build(BuildContext context) {
+    final health = context.watch<HealthBloc>().state;
     final isNarrow = MediaQuery.sizeOf(context).width < _narrowWidth;
     final padding = EdgeInsets.all(isNarrow ? 16 : 40);
 
-    final (status, problem) = switch (ref.watch(sidecarProvider)) {
+    final (status, problem) = switch (health.sidecar) {
       SidecarStarting() => (HealthStatusKind.starting, null),
       SidecarRestarting() => (
         HealthStatusKind.reconnecting,
@@ -64,22 +64,16 @@ class HealthShell extends ConsumerWidget {
   }
 
   /// The status, or null if the service is down, and the problem to explain.
-  static (HealthStatusKind?, Unhealthy?) _readiness(
-    AsyncValue<HealthReport> health,
-  ) {
+  static (HealthStatusKind?, Unhealthy?) _readiness(HealthState health) {
     return switch (health) {
-      // The sidecar was started again, which makes the last error outdated. A
-      // check that the user asked for is an `AsyncError` until it has finished.
-      AsyncLoading(hasError: true) => (HealthStatusKind.checking, null),
-      // Errors come first: a failed check still carries the last good value.
-      AsyncValue(error: SidecarUnreachableException()) => (null, null),
-      AsyncValue(hasError: true) => (HealthStatusKind.issue, _unusableAnswer),
-      AsyncValue(value: final Unhealthy report) => (
+      HealthState(error: SidecarUnreachableException()) => (null, null),
+      HealthState(error: _?) => (HealthStatusKind.issue, _unusableAnswer),
+      HealthState(report: final Unhealthy report) => (
         HealthStatusKind.issue,
         report,
       ),
-      AsyncValue(value: Healthy()) => (HealthStatusKind.ready, null),
-      _ => (HealthStatusKind.checking, null),
+      HealthState(report: Healthy()) => (HealthStatusKind.ready, null),
+      HealthState(report: null) => (HealthStatusKind.checking, null),
     };
   }
 

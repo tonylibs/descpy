@@ -4,7 +4,7 @@ import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
-import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/apps/apps_providers.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:fake_async/fake_async.dart';
@@ -147,7 +147,7 @@ void main() {
               state: DeviceState.unauthorized,
             ),
           ];
-        container.invalidate(healthProvider);
+        container.read(healthMonitorProvider).check();
         settle(async);
         expect(
           container.read(appsBlockedReasonProvider),
@@ -161,7 +161,7 @@ void main() {
       final api = apiWith();
       withApps(api, (container, async) {
         api.health = const Unhealthy(reason: 'Broken.', hint: 'Repair it.');
-        container.invalidate(healthProvider);
+        container.read(healthMonitorProvider).check();
         settle(async);
         expect(container.read(shownDeviceProvider), pixel);
         expect(container.read(shownAppsProvider).apps, const [chrome, zalo]);

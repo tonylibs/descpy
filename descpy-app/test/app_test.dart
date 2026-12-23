@@ -4,8 +4,8 @@ import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/fake_app_sidecar.dart';
 import 'support/fake_sidecar_api.dart';
-import 'support/fake_sidecar_notifier.dart';
 import 'support/pump_app.dart';
 
 const galaxy = Device(
@@ -59,7 +59,7 @@ void main() {
       devices: const [pixel, galaxy],
       mirrorSettings: const MirrorSettings(quality: MirrorQuality.low),
     );
-    final sidecar = FakeSidecarNotifier(const SidecarRunning());
+    final sidecar = FakeSidecar(const SidecarRunning());
     await pumpApp(tester, api, sidecar: sidecar);
     await scrollAndTap(tester, find.text(galaxy.name));
 

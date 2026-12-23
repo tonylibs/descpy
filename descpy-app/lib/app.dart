@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:descpy_app/app_blocs.dart';
 import 'package:descpy_app/core/health/health_providers.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
 import 'package:descpy_app/core/ui/selectable_row.dart';
@@ -57,7 +58,7 @@ class DescpyApp extends StatelessWidget {
       // Above the Navigator, so that dialogs and menus get the tokens too.
       builder: (context, navigator) => AppTheme(child: navigator!),
       // Joined here, because features must not import each other.
-      home: const HealthShell(slivers: [_HomeBody()]),
+      home: const AppBlocs(child: HealthShell(slivers: [_HomeBody()])),
     );
   }
 }

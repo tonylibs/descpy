@@ -62,9 +62,7 @@ class DevicesSection extends ConsumerWidget {
   }
 
   Widget _notReady(WidgetRef ref) {
-    final health = ref.watch(healthProvider);
-    final isFirstCheck = !health.hasValue && !health.hasError;
-    return isFirstCheck
+    return ref.watch(healthProvider).isFirstCheck
         ? const MessageBox('Looking for devices…')
         : const MessageBox('Devices appear here once descpy is ready.');
   }

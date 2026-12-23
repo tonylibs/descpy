@@ -8,8 +8,8 @@ import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/fake_app_sidecar.dart';
 import '../../../support/fake_sidecar_api.dart';
-import '../../../support/fake_sidecar_notifier.dart';
 import '../../../support/pump_app.dart';
 
 const serviceDown = "descpy service isn't running";
@@ -34,7 +34,7 @@ const tablet = Device(
 Future<void> crash(
   WidgetTester tester,
   FakeSidecarApi api,
-  FakeSidecarNotifier sidecar,
+  FakeSidecar sidecar,
 ) async {
   api.devicesError = const SidecarUnreachableException();
   api.watch.end();
@@ -46,7 +46,7 @@ Future<void> crash(
 Future<void> recover(
   WidgetTester tester,
   FakeSidecarApi api,
-  FakeSidecarNotifier sidecar,
+  FakeSidecar sidecar,
 ) async {
   api.devicesError = null;
   sidecar.become(const SidecarRunning());
@@ -59,7 +59,7 @@ void main() {
     tester,
   ) async {
     final api = FakeSidecarApi()..healthGate = Completer();
-    final sidecar = FakeSidecarNotifier();
+    final sidecar = FakeSidecar();
     await pumpApp(tester, api, sidecar: sidecar);
 
     expect(find.text('Starting…'), findsOneWidget);
@@ -81,7 +81,7 @@ void main() {
   group('restart', () {
     testWidgets('keeps the page and blocks actions', (tester) async {
       final api = FakeSidecarApi(devices: [pixel, tablet]);
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
       await scrollAndTap(tester, find.text('Tablet'));
       await scrollAndTap(tester, find.text('Dex'));
@@ -106,7 +106,7 @@ void main() {
 
     testWidgets('keeps options that were not used yet', (tester) async {
       final api = FakeSidecarApi();
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
       await scrollAndTap(tester, find.text('Low bandwidth'));
 
@@ -122,7 +122,7 @@ void main() {
       tester,
     ) async {
       final api = FakeSidecarApi();
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
       await crash(tester, api, sidecar);
 
@@ -137,7 +137,7 @@ void main() {
       final api = FakeSidecarApi(
         health: const Unhealthy(reason: 'Some reason.', hint: 'Some hint.'),
       );
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
 
       sidecar.become(const SidecarRestarting());
@@ -153,7 +153,7 @@ void main() {
       final api = FakeSidecarApi(
         mirrorRunError: const SidecarUnreachableException(),
       )..mirrorRunGate = Completer();
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
       await scrollAndTap(tester, find.text('Run'));
 
@@ -176,7 +176,7 @@ void main() {
         await pumpApp(
           tester,
           FakeSidecarApi(),
-          sidecar: FakeSidecarNotifier(SidecarFailed(reason)),
+          sidecar: FakeSidecar(SidecarFailed(reason)),
         );
 
         expect(find.text(serviceDown), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
         tester,
       ) async {
         useNarrowWindowWithLargeText(tester);
-        final sidecar = FakeSidecarNotifier(SidecarFailed(reason));
+        final sidecar = FakeSidecar(SidecarFailed(reason));
         await pumpApp(tester, FakeSidecarApi(), sidecar: sidecar);
 
         // An overflow would already have failed the test.
@@ -207,7 +207,7 @@ void main() {
       await pumpApp(
         tester,
         FakeSidecarApi(),
-        sidecar: FakeSidecarNotifier(const SidecarFailed(reason)),
+        sidecar: FakeSidecar(const SidecarFailed(reason)),
       );
 
       expect(
@@ -223,7 +223,7 @@ void main() {
       tester,
     ) async {
       final api = FakeSidecarApi();
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
       await crash(tester, api, sidecar);
 
@@ -237,7 +237,7 @@ void main() {
 
     testWidgets('goes from Retry through Starting to Ready', (tester) async {
       final api = FakeSidecarApi();
-      final sidecar = FakeSidecarNotifier(
+      final sidecar = FakeSidecar(
         const SidecarFailed(SidecarFailure.couldNotStart),
       );
       await pumpApp(tester, api, sidecar: sidecar);
@@ -266,7 +266,7 @@ void main() {
       final api = FakeSidecarApi(
         healthError: const SidecarUnreachableException(),
       );
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
       expect(find.text(serviceDown), findsOneWidget);
 
@@ -281,7 +281,7 @@ void main() {
       final api = FakeSidecarApi(
         health: const Unhealthy(reason: 'r', hint: 'h'),
       );
-      final sidecar = FakeSidecarNotifier(const SidecarRunning());
+      final sidecar = FakeSidecar(const SidecarRunning());
       await pumpApp(tester, api, sidecar: sidecar);
 
       await tester.tap(find.text('Retry'));

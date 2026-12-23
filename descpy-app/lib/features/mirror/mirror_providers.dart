@@ -15,7 +15,7 @@ final mirrorSettingsProvider = FutureProvider.autoDispose<MirrorSettings>((
   try {
     return await ref.watch(mirrorRepositoryProvider).fetchMirrorSettings();
   } on SidecarException {
-    if (ref.mounted) ref.invalidate(healthProvider);
+    if (ref.mounted) ref.read(healthMonitorProvider).check();
     rethrow;
   }
 });
@@ -28,7 +28,7 @@ final deviceDisplaysProvider = FutureProvider.autoDispose
             .watch(mirrorRepositoryProvider)
             .fetchDeviceDisplays(serial);
       } on SidecarException {
-        if (ref.mounted) ref.invalidate(healthProvider);
+        if (ref.mounted) ref.read(healthMonitorProvider).check();
         rethrow;
       }
     });
@@ -186,6 +186,6 @@ class MirrorLaunchNotifier extends Notifier<AsyncValue<void>?> {
     );
     if (!ref.mounted) return;
     state = result;
-    if (result.hasError) ref.invalidate(healthProvider);
+    if (result.hasError) ref.read(healthMonitorProvider).check();
   }
 }

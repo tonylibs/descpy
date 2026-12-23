@@ -1,19 +1,21 @@
 import 'package:descpy_app/core/domain/sidecar_state.dart';
-import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
+import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/health/presentation/retry_button.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mix/mix.dart';
 
-class ServiceDownView extends ConsumerWidget {
+class ServiceDownView extends StatelessWidget {
   const ServiceDownView({super.key});
 
   static const _messageWidth = 480.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final explanation = switch (ref.watch(sidecarProvider)) {
+  Widget build(BuildContext context) {
+    final explanation = switch (context.select(
+      (HealthBloc bloc) => bloc.state.sidecar,
+    )) {
       SidecarFailed(:final reason) => _explain(reason),
       _ => null,
     };
@@ -25,10 +27,7 @@ class ServiceDownView extends ConsumerWidget {
           child: _message(explanation),
         ),
         const SizedBox(height: 20),
-        RetryButton(
-          // Also replaces a sidecar that runs but doesn't answer.
-          beforeCheck: ref.read(sidecarProvider.notifier).startAgain,
-        ),
+        const RetryButton(event: HealthServiceRestartRequested()),
       ],
     );
   }
