@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/devices/device_providers.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
+import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
 import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/apps/apps_providers.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
@@ -14,11 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/fake_repositories.dart';
 import '../../support/fake_sidecar_api.dart';
 
-const galaxy = Device(
-  name: 'Galaxy S23',
-  serial: 'R5CT1234',
-  state: DeviceState.ready,
-);
 const chrome = DeviceApp(
   name: 'Chrome',
   package: 'com.android.chrome',
@@ -47,11 +42,16 @@ void main() {
         retry: (_, _) => null,
         overrides: [...repositoriesFrom(api)],
       );
+      final devices = DevicesBloc(
+        health: container.read(healthMonitorProvider),
+        devices: container.read(deviceMonitorProvider),
+      )..add(const DevicesStarted());
       container
         ..listen(shownAppsProvider, (_, _) {})
         ..listen(appLaunchProvider, (_, _) {});
       async.elapse(const Duration(milliseconds: 10));
       body(container, async);
+      unawaited(devices.close());
       container.dispose();
       async.elapse(const Duration(minutes: 1));
     });
@@ -182,7 +182,7 @@ void main() {
         );
         expect(api.appsCalls, isEmpty);
 
-        container.read(selectedSerialProvider.notifier).select(galaxy);
+        container.read(deviceMonitorProvider).select(galaxy);
         settle(async);
         expect(container.read(shownDeviceProvider), galaxy);
         expect(container.read(shownAppsProvider).apps, const [gmail]);
@@ -288,7 +288,7 @@ void main() {
     test('is forgotten when the device changes, also when it ends later', () {
       final api = apiWith(devices: const [pixel, galaxy]);
       withApps(api, (container, async) {
-        container.read(selectedSerialProvider.notifier).select(pixel);
+        container.read(deviceMonitorProvider).select(pixel);
         settle(async);
         final gate = api.appRunGates[chrome.package] = Completer();
         api.appRunError = failure;
@@ -296,7 +296,7 @@ void main() {
         settle(async);
         expect(launches(container).opening, {chrome});
 
-        container.read(selectedSerialProvider.notifier).select(galaxy);
+        container.read(deviceMonitorProvider).select(galaxy);
         settle(async);
         expect(launches(container).opening, isEmpty);
 

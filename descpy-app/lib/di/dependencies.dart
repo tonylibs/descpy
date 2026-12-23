@@ -1,3 +1,4 @@
+import 'package:descpy_app/core/application/device_monitor.dart';
 import 'package:descpy_app/core/application/health_monitor.dart';
 import 'package:descpy_app/core/data/app_config.dart';
 import 'package:descpy_app/core/data/http_devices_repository.dart';
@@ -76,6 +77,12 @@ final healthMonitorProvider = Provider<HealthMonitor>((ref) {
     ref.watch(healthRepositoryProvider),
     ref.watch(sidecarProvider),
   );
+  ref.onDispose(monitor.dispose);
+  return monitor;
+});
+
+final deviceMonitorProvider = Provider<DeviceMonitor>((ref) {
+  final monitor = DeviceMonitor(ref.watch(devicesRepositoryProvider));
   ref.onDispose(monitor.dispose);
   return monitor;
 });

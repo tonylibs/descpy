@@ -12,11 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../support/fake_sidecar_api.dart';
 import '../../../support/pump_app.dart';
 
-const galaxy = Device(
-  name: 'Galaxy S23',
-  serial: 'R5CT1234',
-  state: DeviceState.ready,
-);
 const unauthorized = Device(
   name: 'R5CT9999',
   serial: 'R5CT9999',

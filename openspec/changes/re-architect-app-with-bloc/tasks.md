@@ -32,10 +32,10 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 4. Devices
 
-- [ ] 4.1 Add `DevicesState` and `DeviceMonitor`, with the reconnecting of `_DeviceFollower` unchanged and the selection included. Port every case of `device_providers_test.dart`, including the connection being closed on `stop()`.
-- [ ] 4.2 Add `RunTarget` and `watchRunTarget`. Test each combination of readiness and devices, and that equal values aren't repeated.
-- [ ] 4.3 Add `DevicesBloc`: follows devices while healthy, stops and forgets otherwise, refreshes, selects, and asks for one health check per series of failures. Test it with both monitors and `FakeSidecarApi`.
-- [ ] 4.4 Create `DevicesBloc` in `app_blocs.dart`, and move `DevicesSection` to it. `devices_section_test.dart` passes with unchanged expectations. Turn the device providers that other features still use into temporary forwarding ones.
+- [x] 4.1 Add `DevicesState` and `DeviceMonitor`, with the reconnecting of `_DeviceFollower` unchanged and the selection included. Port every case of `device_providers_test.dart`, including the connection being closed on `stop()`.
+- [x] 4.2 Add `RunTarget` and `watchRunTarget`. Test each combination of readiness and devices, and that equal values aren't repeated.
+- [x] 4.3 Add `DevicesBloc`: follows devices while healthy, stops and forgets otherwise, refreshes, selects, and asks for one health check per series of failures. Test it with both monitors and `FakeSidecarApi`.
+- [x] 4.4 Create `DevicesBloc` in `app_blocs.dart`, and move `DevicesSection` to it. `devices_section_test.dart` passes with unchanged expectations. Turn the device providers that other features still use into temporary forwarding ones.
 
 ## 5. Mirror
 

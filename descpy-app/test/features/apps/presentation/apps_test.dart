@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:descpy_app/app.dart';
-import 'package:descpy_app/core/devices/device_providers.dart';
+import 'package:descpy_app/core/application/device_monitor.dart';
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
@@ -25,11 +25,6 @@ import '../../../support/fake_app_sidecar.dart';
 import '../../../support/fake_sidecar_api.dart';
 import '../../../support/pump_app.dart';
 
-const galaxy = Device(
-  name: 'Galaxy S23',
-  serial: 'R5CT1234',
-  state: DeviceState.ready,
-);
 const longName = 'An app with a name that is far too long for its tile';
 const failure = SidecarResponseException('scrcpy --list-apps failed');
 const loadFailed = "Couldn't load the apps.";

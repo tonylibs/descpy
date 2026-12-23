@@ -21,6 +21,12 @@ const pixel = Device(
   state: DeviceState.ready,
 );
 
+const galaxy = Device(
+  name: 'Galaxy S23',
+  serial: 'R5CT1234',
+  state: DeviceState.ready,
+);
+
 const mainDisplay = DeviceDisplay(id: 0, size: '1080x2400');
 const secondDisplay = DeviceDisplay(id: 2, size: '1280x720');
 

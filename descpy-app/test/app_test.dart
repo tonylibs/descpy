@@ -1,4 +1,3 @@
-import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 import 'package:flutter/services.dart';
@@ -7,12 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/fake_app_sidecar.dart';
 import 'support/fake_sidecar_api.dart';
 import 'support/pump_app.dart';
-
-const galaxy = Device(
-  name: 'Galaxy S23',
-  serial: 'R5CT1234',
-  state: DeviceState.ready,
-);
 
 bool hasFocus(WidgetTester tester, String text) {
   final data = tester.getSemantics(find.text(text)).getSemanticsData();

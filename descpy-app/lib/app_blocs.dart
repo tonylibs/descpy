@@ -1,3 +1,4 @@
+import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
 import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/di/dependencies.dart';
 import 'package:flutter/widgets.dart';
@@ -21,6 +22,13 @@ class AppBlocs extends ConsumerWidget {
           create: (_) =>
               HealthBloc(ref.read(healthMonitorProvider))
                 ..add(const HealthStarted()),
+        ),
+        BlocProvider(
+          lazy: false,
+          create: (_) => DevicesBloc(
+            health: ref.read(healthMonitorProvider),
+            devices: ref.read(deviceMonitorProvider),
+          )..add(const DevicesStarted()),
         ),
       ],
       child: child,

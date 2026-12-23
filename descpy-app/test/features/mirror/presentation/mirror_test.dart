@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/window_mode.dart';
@@ -10,12 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fake_sidecar_api.dart';
 import '../../../support/pump_app.dart';
-
-const galaxy = Device(
-  name: 'Galaxy S23',
-  serial: 'R5CT1234',
-  state: DeviceState.ready,
-);
 
 const unhealthy = Unhealthy(
   reason: 'A required component is missing.',

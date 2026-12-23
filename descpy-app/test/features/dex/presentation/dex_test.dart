@@ -1,4 +1,3 @@
-import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/window_mode.dart';
 import 'package:descpy_app/features/dex/domain/dex_settings.dart';
@@ -6,12 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fake_sidecar_api.dart';
 import '../../../support/pump_app.dart';
-
-const galaxy = Device(
-  name: 'Galaxy S23',
-  serial: 'R5CT1234',
-  state: DeviceState.ready,
-);
 
 void main() {
   testWidgets('shows saved Dex settings, preserves edits, and launches Dex', (
