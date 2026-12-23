@@ -9,6 +9,7 @@ import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/message_box.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/app_grid.dart';
+import 'package:descpy_app/features/apps/app_icons.dart';
 import 'package:descpy_app/features/apps/apps_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +37,9 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
   Widget build(BuildContext context) {
     final device = ref.watch(shownDeviceProvider);
     final blockedReason = ref.watch(appsBlockedReasonProvider);
+    if (device != null && blockedReason == null) {
+      ref.watch(appIconCacheProvider(device.serial));
+    }
     final shown = ref.watch(shownAppsProvider);
     final filter = ref.watch(appFilterProvider);
     final apps = switch (shown.apps) {
@@ -198,7 +202,16 @@ class _AppsSectionState extends ConsumerState<AppsSection> {
         ),
       ];
     }
-    return [AppGrid(apps: apps, onOpen: canOpen ? _open : null)];
+    return [
+      AppGrid(
+        serial: device.serial,
+        apps: apps,
+        loadIcons:
+            canOpen &&
+            !ref.watch(shownAppsProvider.select((shown) => shown.isLoading)),
+        onOpen: canOpen ? _open : null,
+      ),
+    ];
   }
 }
 

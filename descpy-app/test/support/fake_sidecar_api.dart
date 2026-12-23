@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/device.dart';
@@ -97,6 +98,12 @@ class FakeSidecarApi implements SidecarApi {
 
   /// Serials whose apps were listed, in call order.
   final appsCalls = <String>[];
+
+  /// Successful icons, keyed by device then package. Empty means no helper.
+  final appIcons = <String, Map<String, Uint8List>>{};
+  final appIconCalls = <({String serial, List<String> packages})>[];
+  Completer<void>? appIconsGate;
+  Exception? appIconsError;
   final appRuns = <FakeAppRun>[];
   final mirrorRuns = <FakeMirrorRun>[];
   final dexRuns = <FakeDexRun>[];
@@ -144,6 +151,21 @@ class FakeSidecarApi implements SidecarApi {
     await appsGate?.future;
     if (appsError case final error?) throw error;
     return apps[serial] ?? const [];
+  }
+
+  @override
+  Future<Map<String, Uint8List>> fetchAppIcons(
+    String serial,
+    List<String> packages,
+  ) async {
+    appIconCalls.add((serial: serial, packages: List.of(packages)));
+    if (appIconsGate case final gate?) await gate.future;
+    if (appIconsError case final error?) throw error;
+    final icons = appIcons[serial] ?? const <String, Uint8List>{};
+    return {
+      for (final package in packages)
+        if (icons[package] case final Uint8List png) package: png,
+    };
   }
 
   @override

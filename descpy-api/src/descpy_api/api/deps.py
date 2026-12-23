@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
+from descpy_api.application.apps.get_app_icons import GetAppIcons
 from descpy_api.application.apps.list_apps import ListApps
 from descpy_api.application.apps.run_app import RunApp
 from descpy_api.application.camera.get_settings import GetCameraSettings
@@ -18,6 +19,7 @@ from descpy_api.application.mirror.get_settings import GetMirrorSettings
 from descpy_api.application.mirror.run_mirror import RunMirror
 from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
 from descpy_api.config import Settings, get_settings
+from descpy_api.infrastructure.adb.app_icons import AdbAppIcons
 from descpy_api.infrastructure.adb.devices import AdbDevices
 from descpy_api.infrastructure.apps.known_apps import InMemoryKnownApps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
@@ -94,6 +96,13 @@ def provide_list_apps(
     known: Annotated[InMemoryKnownApps, Depends(get_known_apps)],
 ) -> ListApps:
     return ListApps(scrcpy, known)
+
+
+def provide_get_app_icons(
+    runner: Annotated[ProcessRunner, Depends(get_process_runner)],
+    known: Annotated[InMemoryKnownApps, Depends(get_known_apps)],
+) -> GetAppIcons:
+    return GetAppIcons(AdbAppIcons(runner), known)
 
 
 def provide_run_app(

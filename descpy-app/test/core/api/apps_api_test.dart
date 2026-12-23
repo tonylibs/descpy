@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../../support/app_icon_png.dart';
+
 void main() {
   final baseUrl = Uri.parse('http://127.0.0.1:8000');
   const chrome = {
@@ -147,6 +149,58 @@ void main() {
         );
       });
     }
+  });
+
+  group('fetchAppIcons', () {
+    test(
+      'scopes and validates the batch without trusting extra keys',
+      () async {
+        late http.Request sent;
+        final api = apiFor((request) async {
+          sent = request;
+          return http.Response(
+            jsonEncode({
+              'icons': {
+                'com.android.chrome': appIconPng,
+                'com.example.missing': 'not a PNG',
+                'com.example.large': List.filled(30000, 'A').join(),
+                'not.requested': appIconPng,
+              },
+            }),
+            200,
+          );
+        });
+
+        final icons = await api.fetchAppIcons('adb-X (2):5555', [
+          'com.android.chrome',
+          'com.example.missing',
+          'com.example.large',
+        ]);
+
+        expect(sent.method, 'POST');
+        expect(sent.url.pathSegments, [
+          'devices',
+          'adb-X (2):5555',
+          'apps',
+          'icons',
+        ]);
+        expect(sent.headers['x-descpy-app-icons'], '1');
+        expect(jsonDecode(sent.body), {
+          'packages': [
+            'com.android.chrome',
+            'com.example.missing',
+            'com.example.large',
+          ],
+        });
+        expect(icons.keys, ['com.android.chrome']);
+        expect(icons['com.android.chrome'], base64Decode(appIconPng));
+      },
+    );
+
+    test('treats an empty batch as a normal fallback', () async {
+      final api = apiFor((_) async => http.Response('{"icons":{}}', 200));
+      expect(await api.fetchAppIcons('local', ['com.example.app']), isEmpty);
+    });
   });
 
   group('runApp', () {

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/click_of_any_length.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
@@ -17,6 +19,7 @@ class LetterTile extends StatelessWidget {
     required this.onPressed,
     this.isBusy = false,
     this.isAsleep = false,
+    this.iconBytes,
     super.key,
   });
 
@@ -72,6 +75,9 @@ class LetterTile extends StatelessWidget {
   /// stays enabled, so that it keeps the keyboard focus.
   final bool isBusy;
 
+  /// Optional installed launcher icon; sleeping/opening states take precedence.
+  final Uint8List? iconBytes;
+
   /// Shows a moon instead of the letter.
   final bool isAsleep;
 
@@ -108,14 +114,31 @@ class LetterTile extends StatelessWidget {
 
   Widget _badge() {
     final (:tile, :letter) = $letterTileColors[colorIndexOf(colorKey)];
+    final png = iconBytes;
+    if (png != null && !isBusy && !isAsleep) {
+      return Image.memory(
+        png,
+        width: _badgeSize,
+        height: _badgeSize,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+        frameBuilder: (_, image, frame, _) =>
+            frame == null ? _letterBadge(tile(), letter()) : image,
+        errorBuilder: (_, _, _) => _letterBadge(tile(), letter()),
+      );
+    }
+    return _letterBadge(tile(), letter());
+  }
+
+  Widget _letterBadge(Color tile, Color letter) {
     return Box(
       style: BoxStyler()
           .size(_badgeSize, _badgeSize)
           .alignment(.center)
-          .color(tile())
+          .color(tile)
           .borderRadius(.circular(16))
           .onDisabled(BoxStyler().color($text().withValues(alpha: 0.08))),
-      child: _symbol(letter()),
+      child: _symbol(letter),
     );
   }
 

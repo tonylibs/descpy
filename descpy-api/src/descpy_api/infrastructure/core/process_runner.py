@@ -48,6 +48,11 @@ class OutputStream[T]:
             self._ended = True
         return item
 
+    @property
+    def returncode(self) -> int | None:
+        """The exit status, if the reader has already reaped the process."""
+        return self._process.returncode
+
     def has_more(self) -> bool:
         """Whether `get` would return at once."""
         return not self._ended and not self._queue.empty()
@@ -134,6 +139,38 @@ class ProcessRunner:
         return await asyncio.to_thread(
             _run, path, args, tool=tool, command=command, timeout=timeout, env=env or {}
         )
+
+    async def run_bounded(
+        self,
+        path: Path,
+        args: Sequence[str],
+        *,
+        tool: str,
+        command: str,
+        timeout: float,
+        max_bytes: int,
+    ) -> str:
+        """Read bounded stdout, discard stderr and stop on timeout or overflow."""
+        output = bytearray()
+
+        def collect(chunk: bytes) -> Iterable[bytes]:
+            if len(output) + len(chunk) > max_bytes:
+                raise ToolExecutionError(f"{tool} {command} output exceeds its size limit")
+            output.extend(chunk)
+            return ()
+
+        child = await self.stream(path, args, tool=tool, decode=collect)
+        try:
+            await asyncio.wait_for(child.get(), timeout)
+        except TimeoutError as exc:
+            child.close()
+            raise ToolExecutionError(f"{tool} {command} command timed out") from exc
+        except asyncio.CancelledError:
+            child.close()
+            raise
+        if child.returncode != 0:
+            raise ToolExecutionError(f"{tool} {command} command failed")
+        return output.decode("utf-8", errors="replace")
 
     async def launch(
         self,
