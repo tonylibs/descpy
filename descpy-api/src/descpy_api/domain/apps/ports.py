@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Protocol
 
 from descpy_api.domain.apps.entities import DeviceApp
@@ -7,6 +7,12 @@ from descpy_api.domain.apps.entities import DeviceApp
 class AppLister(Protocol):
     async def list_apps(self, serial: str) -> list[DeviceApp]:
         """Return the apps of a device that can be opened; raises `ToolError` when it can't."""
+        ...
+
+
+class AppIconReader(Protocol):
+    async def read_icons(self, serial: str, packages: Sequence[str]) -> dict[str, str]:
+        """Return available base64 PNG icons; an unsupported device can return none."""
         ...
 
 

@@ -139,9 +139,20 @@ version changes to `main`.
 | `POST` | `/dex/run` | Runs Dex on the device with the given `serial` and remembers the resolved settings. Responds `202` without waiting for scrcpy, `422` for invalid fields, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 | `GET` | `/camera/settings` | Returns the last-used typed Camera settings (`facing`, `quality`, `rotation`, `microphone`), or defaults on first use. Responds `503` if app data can't be read, and `403` to requests from web pages. |
 | `POST` | `/camera/run` | Opens a camera of the device with the given `serial` and remembers the resolved settings. Responds `202` once scrcpy has run for 10 s without failing, `409` if the device has an Android version older than 12, `422` for invalid fields, `502` if the device doesn't answer or the camera can't be opened, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
+| `POST` | `/devices/{serial}/apps/icons` | Reads available icons for 1–12 packages from the latest app list of this device. Send `{"packages":["com.example.app"]}` with `X-Descpy-App-Icons: 1`. Returns `{"icons":{}}` when none are available; values are base64 64×64 PNGs. Local only, no caching by browsers. |
 | `POST` | `/apps/run` | Opens the app with the given `package` on the device with the given `serial`, in a window of its own. Responds `202` without waiting for scrcpy, `404` if the device doesn't have the app, `422` for invalid fields, `502` if the device's apps had to be listed first and that failed, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 
 Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).
+
+### Android launcher icons (optional)
+
+The desktop Apps grid can show icons from the currently active Android user.
+Build and manually install the [optional Android icon helper](descpy-icon-provider/README.md)
+on a device you control, then choose **Refresh apps** in DESCpy. If you switch
+Android users on the same device, refresh again; profiles are not merged.
+Without the helper or if it cannot read a specific icon, the existing letter or
+sleeping indicator remains. App lists and launches do not depend on the helper.
+The desktop client never installs the helper or downloads installed APKs.
 
 ## Development
 

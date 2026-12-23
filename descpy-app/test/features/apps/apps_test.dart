@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:descpy_app/app.dart';
 import 'package:descpy_app/core/api/device.dart';
@@ -19,6 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:remix/remix.dart' show RemixSpinner;
 
+import '../../support/app_icon_png.dart';
 import '../../support/fake_sidecar_api.dart';
 import '../../support/fake_sidecar_notifier.dart';
 import '../../support/pump_app.dart';
@@ -102,6 +104,68 @@ void expectAnnounced(WidgetTester tester, String text) => expect(
 );
 
 void main() {
+  group('launcher icons', () {
+    testWidgets('shows an icon without blocking the list or asleep indicator', (
+      tester,
+    ) async {
+      final api = apiWith(apps: [gmail, zalo, music]);
+      final gate = api.appIconsGate = Completer<void>();
+      final png = base64Decode(appIconPng);
+      api.appIcons[pixel.serial] = {gmail.package: png};
+
+      await openApps(tester, api);
+      final gmailTile = tileOf(gmail.name);
+      expect(gmailTile, findsOneWidget);
+      expect(tester.widget<LetterTile>(gmailTile).iconBytes, isNull);
+      expect(tester.widget<LetterTile>(tileOf(music.name)).isAsleep, isTrue);
+      expect(api.appIconCalls, hasLength(1));
+      expect(api.appIconCalls.single.serial, pixel.serial);
+      expect(
+        api.appIconCalls.single.packages,
+        unorderedEquals([gmail.package, zalo.package]),
+      );
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(tester.widget<LetterTile>(gmailTile).iconBytes, same(png));
+      expect(
+        find.descendant(of: gmailTile, matching: find.byType(Image)),
+        findsOneWidget,
+      );
+      expect(tester.widget<LetterTile>(tileOf(zalo.name)).iconBytes, isNull);
+      expect(api.appIconCalls, hasLength(1));
+
+      api.appIcons[pixel.serial] = {};
+      await tester.tap(find.byTooltip('Refresh apps'));
+      await tester.pumpAndSettle();
+      expect(api.appIconCalls, hasLength(2));
+      expect(tester.widget<LetterTile>(gmailTile).iconBytes, isNull);
+    });
+
+    testWidgets(
+      'ignores an old result for the same package on another device',
+      (tester) async {
+        final api = apiWith();
+        api.apps = {
+          pixel.serial: [gmail],
+          galaxy.serial: [gmail],
+        };
+        api.appIcons[pixel.serial] = {gmail.package: base64Decode(appIconPng)};
+        final old = api.appIconsGate = Completer<void>();
+
+        await openApps(tester, api);
+        expect(api.appIconCalls.single.serial, pixel.serial);
+        api.appIconsGate = null;
+        api.watch.push([galaxy]);
+        await tester.pumpAndSettle();
+        expect(api.appIconCalls.last.serial, galaxy.serial);
+        old.complete();
+        await tester.pumpAndSettle();
+        expect(tester.widget<LetterTile>(tileOf(gmail.name)).iconBytes, isNull);
+      },
+    );
+  });
+
   group('showing apps', () {
     testWidgets('lists the user apps of the only ready device', (tester) async {
       await openApps(tester, apiWith());

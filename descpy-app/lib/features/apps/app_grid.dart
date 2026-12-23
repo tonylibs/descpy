@@ -1,6 +1,7 @@
 import 'package:descpy_app/core/api/device_app.dart';
 import 'package:descpy_app/core/ui/letter_tile.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
+import 'package:descpy_app/features/apps/app_icons.dart';
 import 'package:descpy_app/features/apps/apps_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,16 @@ import 'package:mix/mix.dart';
 
 /// A tile for each app, of which only the visible ones are built.
 class AppGrid extends ConsumerWidget {
-  const AppGrid({required this.apps, required this.onOpen, super.key});
+  const AppGrid({
+    required this.serial,
+    required this.apps,
+    required this.onOpen,
+    required this.loadIcons,
+    super.key,
+  });
+
+  final String serial;
+  final bool loadIcons;
 
   final List<DeviceApp> apps;
 
@@ -30,16 +40,51 @@ class AppGrid extends ConsumerWidget {
         },
         (context, index) {
           final app = apps[index];
-          return LetterTile(
+          return _AppTile(
             key: ValueKey(app.package),
-            name: app.name,
-            colorKey: app.package,
+            app: app,
+            serial: serial,
+            loadIcon: loadIcons && !app.isAsleep,
             isBusy: launches.isOpening(app),
-            isAsleep: app.isAsleep,
             onPressed: onOpen == null ? null : () => onOpen(app),
           );
         },
       ),
+    );
+  }
+}
+
+class _AppTile extends ConsumerWidget {
+  const _AppTile({
+    required this.app,
+    required this.serial,
+    required this.loadIcon,
+    required this.isBusy,
+    required this.onPressed,
+    super.key,
+  });
+
+  final DeviceApp app;
+  final String serial;
+  final bool loadIcon;
+  final bool isBusy;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final png = loadIcon
+        ? ref
+              .watch(appIconProvider((serial: serial, package: app.package)))
+              .asData
+              ?.value
+        : null;
+    return LetterTile(
+      name: app.name,
+      colorKey: app.package,
+      isBusy: isBusy,
+      isAsleep: app.isAsleep,
+      iconBytes: png,
+      onPressed: onPressed,
     );
   }
 }
