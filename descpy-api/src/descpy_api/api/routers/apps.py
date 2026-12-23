@@ -1,12 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
-from descpy_api.api.deps import provide_list_apps, provide_run_app
+from descpy_api.api.deps import provide_get_app_icons, provide_list_apps, provide_run_app
 from descpy_api.api.errors import ToolErrorResponse
-from descpy_api.api.schemas.apps import AppRunRequest, DeviceAppsResponse
+from descpy_api.api.schemas.apps import (
+    AppIconsRequest,
+    AppIconsResponse,
+    AppRunRequest,
+    DeviceAppsResponse,
+)
 from descpy_api.api.schemas.devices import DeviceSerial
 from descpy_api.api.web_pages import WEB_PAGE_RESPONSES, reject_web_pages
+from descpy_api.application.apps.get_app_icons import GetAppIcons
 from descpy_api.application.apps.list_apps import ListApps
 from descpy_api.application.apps.run_app import RunApp
 
@@ -35,6 +41,24 @@ async def get_device_apps(
 ) -> DeviceAppsResponse:
     """List the apps of a device that can be opened, by name. This can take up to 30 seconds."""
     return DeviceAppsResponse.of(await list_apps.execute(serial))
+
+
+@router.post("/devices/{serial}/apps/icons")
+async def get_device_app_icons(
+    serial: DeviceSerial,
+    body: AppIconsRequest,
+    request: Request,
+    response: Response,
+    get_icons: Annotated[GetAppIcons, Depends(provide_get_app_icons)],
+) -> AppIconsResponse:
+    """Read available icons for up to twelve already listed apps of this device."""
+    # Plain web forms and resource tags cannot set this header. The route's Origin/Host
+    # check also covers cross-origin fetches and DNS rebinding. It is not local app auth.
+    if request.headers.get("x-descpy-app-icons") != "1":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "an explicit local icon request is required")
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    return AppIconsResponse(icons=await get_icons.execute(serial, body.packages))
 
 
 @router.post(

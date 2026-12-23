@@ -5,11 +5,11 @@
 
 ## Review Summary
 
-ADR review completed for this change. The repository keeps its ADRs in `docs/adr/` (per `openspec/config.yaml`). The highest number in use on `main` is 0013. The open PR [tonylibs/descpy#29](https://github.com/tonylibs/descpy/pull/29) adds 0014, so this change uses 0015.
+ADR review completed for this change. The repository keeps its ADRs in `docs/adr/` (per `openspec/config.yaml`). The highest number in use on `main` is 0014. The open PR [tonylibs/descpy#32](https://github.com/tonylibs/descpy/pull/32) uses 0015, so this change uses 0016.
 
 The design keeps to every ADR in force and supersedes none. ADR-0006 gives the sidecar its layers, and the app follows the same idea. ADR-0001, ADR-0004, ADR-0005, ADR-0009 and ADR-0012 constrain the app directly.
 
-An earlier draft of ADR-0015 had blocs and Riverpod without the layers. It was never committed. The project owner then asked for Clean Architecture, and accepted the amended ADR.
+An earlier draft of ADR-0016 had blocs and Riverpod without the layers. It was never committed. The project owner then asked for Clean Architecture, and accepted the amended ADR.
 
 These choices need no ADR of their own, because they can be changed inside the app without affecting later decisions: the handwritten `CurrentValue`, `equatable`, `restartable()` for loads, and feature blocs that live as long as the page.
 
@@ -30,4 +30,4 @@ These choices need no ADR of their own, because they can be changed inside the a
 
 ## New Durable ADRs Created
 
-- [ADR-0015](../../../docs/adr/0015-layer-the-app-around-blocs-and-inject-with-riverpod.md): layer the app around blocs, and use Riverpod only for dependency injection (accepted by the project owner on 2026-12-23)
+- [ADR-0016](../../../docs/adr/0016-layer-the-app-around-blocs-and-inject-with-riverpod.md): layer the app around blocs, and use Riverpod only for dependency injection (accepted by the project owner on 2026-12-23)

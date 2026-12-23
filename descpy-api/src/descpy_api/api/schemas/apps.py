@@ -34,6 +34,16 @@ class DeviceAppsResponse(BaseModel):
         return cls(apps=[DeviceAppResponse.model_validate(app) for app in apps])
 
 
+class AppIconsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    packages: list[PackageName] = Field(min_length=1, max_length=12)
+
+
+class AppIconsResponse(BaseModel):
+    icons: dict[str, str]
+
+
 class AppRunRequest(BaseModel):
     """The app to open, and the device that has it."""
 

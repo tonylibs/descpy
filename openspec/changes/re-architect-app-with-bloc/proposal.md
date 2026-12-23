@@ -38,4 +38,4 @@ Out of scope:
 - **Tests**: the four provider test files are rewritten for services and blocs, with every case kept. The API tests keep their cases and expectations, and create the class of their feature instead of `HttpSidecarApi`. The widget tests keep their expectations, and only their setup changes.
 - **Dependencies**: adds `flutter_bloc`, `bloc_concurrency` and `equatable`. Keeps `flutter_riverpod` and `riverpod_lint`. No code generation.
 - **CI and release**: no new steps, because the check runs in `flutter test`.
-- **Work in progress**: this change starts after [tonylibs/descpy#29](https://github.com/tonylibs/descpy/pull/29) (launcher icons) has landed, because that adds Riverpod state and an API call to the Apps feature.
+- **Work in progress**: the launcher icons of [tonylibs/descpy#29](https://github.com/tonylibs/descpy/pull/29) have landed and are part of this plan. [tonylibs/descpy#32](https://github.com/tonylibs/descpy/pull/32) plans a change to the sidecar only.

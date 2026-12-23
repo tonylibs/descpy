@@ -7,6 +7,7 @@ parse the output. Process calls block, so they run in worker threads (see ADR-00
 import asyncio
 import logging
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -22,6 +23,10 @@ logger = logging.getLogger(__name__)
 
 NO_WINDOW_FLAGS = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 _READ_SIZE = 4096
+_BATCH_SUFFIXES = {".bat", ".cmd"}
+# What cmd.exe reads as more than text. Quotes don't help: many batch files put their
+# arguments in a variable with `set "args=%*"`, where an argument's own quotes end the outer ones.
+_UNSAFE_IN_BATCH = re.compile(r'["%!^&|<>\r\n]')
 
 
 class OutputStream[T]:
@@ -42,6 +47,11 @@ class OutputStream[T]:
         if item is None:
             self._ended = True
         return item
+
+    @property
+    def returncode(self) -> int | None:
+        """The exit status, if the reader has already reaped the process."""
+        return self._process.returncode
 
     def has_more(self) -> bool:
         """Whether `get` would return at once."""
@@ -129,6 +139,38 @@ class ProcessRunner:
         return await asyncio.to_thread(
             _run, path, args, tool=tool, command=command, timeout=timeout, env=env or {}
         )
+
+    async def run_bounded(
+        self,
+        path: Path,
+        args: Sequence[str],
+        *,
+        tool: str,
+        command: str,
+        timeout: float,
+        max_bytes: int,
+    ) -> str:
+        """Read bounded stdout, discard stderr and stop on timeout or overflow."""
+        output = bytearray()
+
+        def collect(chunk: bytes) -> Iterable[bytes]:
+            if len(output) + len(chunk) > max_bytes:
+                raise ToolExecutionError(f"{tool} {command} output exceeds its size limit")
+            output.extend(chunk)
+            return ()
+
+        child = await self.stream(path, args, tool=tool, decode=collect)
+        try:
+            await asyncio.wait_for(child.get(), timeout)
+        except TimeoutError as exc:
+            child.close()
+            raise ToolExecutionError(f"{tool} {command} command timed out") from exc
+        except asyncio.CancelledError:
+            child.close()
+            raise
+        if child.returncode != 0:
+            raise ToolExecutionError(f"{tool} {command} command failed")
+        return output.decode("utf-8", errors="replace")
 
     async def launch(
         self,
@@ -218,7 +260,7 @@ def _run(
 ) -> str:
     try:
         result = subprocess.run(
-            [str(path.resolve()), *args],
+            _command(path, args, tool),
             check=False,
             stdin=subprocess.DEVNULL,
             # Keeps stderr apart from stdout, because adb prints server notices to it.
@@ -250,7 +292,7 @@ def _launch(
     """`on_exit` gets the exit code in another thread."""
     try:
         process = subprocess.Popen(
-            [str(path.resolve()), *args],
+            _command(path, args, tool),
             stdin=subprocess.DEVNULL,
             # Nobody reads the output, and a full pipe would block the process.
             stdout=subprocess.DEVNULL,
@@ -288,7 +330,7 @@ def _launch_owned(
 def _start_stream(path: Path, args: Sequence[str], *, tool: str) -> subprocess.Popen[bytes]:
     try:
         return subprocess.Popen(
-            [str(path.resolve()), *args],
+            _command(path, args, tool),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             # adb prints server notices to stderr, and nobody reads them.
@@ -297,6 +339,24 @@ def _start_stream(path: Path, args: Sequence[str], *, tool: str) -> subprocess.P
         )
     except OSError as exc:
         raise _could_not_start(tool) from exc
+
+
+def is_batch_file(path: Path) -> bool:
+    """Whether Windows runs it with cmd.exe, which reads the arguments as commands again."""
+    return path.suffix.lower() in _BATCH_SUFFIXES
+
+
+def _command(path: Path, args: Sequence[str], tool: str) -> list[str]:
+    """Return what to start. Every start needs it, or an argument could run a program.
+
+    An unsafe argument is refused and not changed, because it can name a device.
+    """
+    binary = path.resolve()
+    if is_batch_file(binary) and any(_UNSAFE_IN_BATCH.search(arg) for arg in args):
+        raise ToolUnavailableError(
+            f"{tool} unavailable: a batch file can't take this argument safely"
+        )
+    return [str(binary), *args]
 
 
 def _could_not_start(tool: str) -> ToolUnavailableError:

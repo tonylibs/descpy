@@ -1,4 +1,4 @@
-# ADR-0015: Layer the app around blocs, and use Riverpod only for dependency injection
+# ADR-0016: Layer the app around blocs, and use Riverpod only for dependency injection
 
 **Date**: 2026-12-23
 **Status**: accepted

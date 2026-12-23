@@ -2,12 +2,12 @@
 
 ## Context
 
-See `proposal.md` for the motivation and `specs/app-architecture/spec.md` for the requirements. This describes the app as of `eb8a1e9`.
+See `proposal.md` for the motivation and `specs/app-architecture/spec.md` for the requirements. This describes the app as of `5edcb0f`, with the launcher icons.
 
 - **State today**: plain values (`appModeProvider`, drafts, filter), loads (`mirrorSettingsProvider`, `deviceAppsProvider`), a stream (`devicesProvider`), launches (`mirrorLaunchProvider`) and values derived from all of them (`targetDeviceProvider`, `appsBlockedReasonProvider`). `autoDispose` decides when something is loaded again or reset, so leaving a mode or becoming unhealthy resets state only because nobody watches it any more.
-- **Sidecar access today**: `SidecarApi` has every call of every feature, and `HttpSidecarApi` implements it in 350 lines. The settings models have `fromJson`, `toRunJson`, `apiValue` and `label`.
-- **Tests**: 392 tests pass. Widget tests replace `sidecarApiProvider` through `pump_app.dart`, so most of them don't depend on how state is held.
-- **Packages**: `flutter_bloc` 9.1.4, `bloc_concurrency` 0.3.2 and `equatable` 3.0.0 resolve next to `flutter_riverpod` 3.5.0 with Flutter 3.50.3, and the 392 tests still pass with them added.
+- **Sidecar access today**: `SidecarApi` has every call of every feature, and `HttpSidecarApi` implements it in more than 400 lines. The settings models have `fromJson`, `toRunJson`, `apiValue` and `label`.
+- **Tests**: 398 tests pass. Widget tests replace `sidecarApiProvider` through `pump_app.dart`, so most of them don't depend on how state is held.
+- **Packages**: `flutter_bloc` 9.1.4, `bloc_concurrency` 0.3.2 and `equatable` 3.0.0 resolve next to `flutter_riverpod` 3.5.0 with Flutter 3.50.3. The 392 tests of `eb8a1e9` still passed with them added.
 - **ADRs**: ADR-0006 gives the sidecar its layers, and this design follows its idea. ADR-0001 (the sidecar owns sessions and app data), ADR-0004 (Mix and Remix), ADR-0005 (event streams), ADR-0009 (dedicated features) and ADR-0012 (job object) constrain the app, and it keeps to them.
 
 ## Goals / Non-Goals
@@ -156,6 +156,13 @@ BlocProvider(
 
 Each handler keeps the loading logic of today, including `minOpeningTime` for apps.
 
+**Launcher icons** follow the same rules with a different means. `AppIconCache` keeps its batches and limits, moves to the application layer of Apps, and takes an `AppsRepository`. `AppsBloc` owns one cache for the shown list:
+
+- A tile sends an event when it is built and may load its icon, so only tiles near the visible area ask, as today. It selects its own icon from the state, which holds no more icons than the cache.
+- Every successful refresh replaces the cache, also when the new list equals the old one. Today that follows from `savedAppsProvider` holding a new list object. A bloc drops an equal state, so the handler has to do it explicitly.
+- Closing the mode, losing readiness and changing the device dispose the cache, and a late icon is then dropped.
+- A missing icon stays a letter and is never an error.
+
 ### 9. Entities and states are immutable values
 
 Entities and states extend `Equatable`. A bloc drops a state that equals the last one, and widgets rebuild less with `context.select` and `BlocSelector`. It replaces the handwritten equality of the models, and `@immutable` from Flutter, which the domain must not import.
@@ -204,8 +211,8 @@ Riverpod can hold both dependencies and the remaining state during the work, so 
 5. The mode and the page. Delete the old providers and the temporary ones, and enable every rule.
 6. Documentation, then a run with a real device and one without.
 
-It starts when tonylibs/descpy#29 has landed, and lands as one pull request, so `main` never has two ways to hold state. Nothing is stored and no API changes, so reverting the pull request is a complete rollback.
+It lands as one pull request, so `main` never has two ways to hold state. Nothing is stored and no API changes, so reverting the pull request is a complete rollback.
 
 ## Open Questions
 
-None. No accepted ADR has to be revisited. ADR-0015 records the layers, blocs and the limited role of Riverpod, and the project owner accepted it on 2026-12-23. The number 0014 is used by tonylibs/descpy#29.
+None. No accepted ADR has to be revisited. ADR-0016 records the layers, blocs and the limited role of Riverpod, and the project owner accepted it on 2026-12-23. The number 0015 is used by tonylibs/descpy#32.

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:descpy_app/core/api/camera_settings.dart';
 import 'package:descpy_app/core/api/device.dart';
 import 'package:descpy_app/core/api/device_app.dart';
@@ -5,6 +7,9 @@ import 'package:descpy_app/core/api/device_display.dart';
 import 'package:descpy_app/core/api/dex_settings.dart';
 import 'package:descpy_app/core/api/health_report.dart';
 import 'package:descpy_app/core/api/mirror_settings.dart';
+
+/// The most icons fetched by the local API in one batch.
+const maxAppIconBatch = 12;
 
 /// The descpy-api calls the app uses. Failures throw a `SidecarException`.
 abstract interface class SidecarApi {
@@ -23,6 +28,12 @@ abstract interface class SidecarApi {
 
   /// The apps of one device that can be opened, by name. This can take long.
   Future<List<DeviceApp>> fetchDeviceApps(String serial);
+
+  /// Reads available launcher icons for up to [maxAppIconBatch] listed apps.
+  Future<Map<String, Uint8List>> fetchAppIcons(
+    String serial,
+    List<String> packages,
+  );
 
   /// Opens an app of [serial] in a window of its own. Completes once started.
   Future<void> runApp({required String serial, required String package});

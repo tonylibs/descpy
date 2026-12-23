@@ -36,7 +36,7 @@ class SavedAppsNotifier extends Notifier<Map<String, List<DeviceApp>>> {
   Map<String, List<DeviceApp>> build() => const {};
 
   void save(String serial, List<DeviceApp> apps) =>
-      state = {...state, serial: apps};
+      state = {...state, serial: List.unmodifiable(apps)};
 }
 
 /// The device whose apps are shown: the target device, or the last one while no
