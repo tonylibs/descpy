@@ -74,9 +74,9 @@ All paths are in `descpy-app/` unless they start with `docs/`, `openspec/` or `A
 
 ## 10. Documentation
 
-- [ ] 10.1 Write `ARCHITECTURE.md`: the layers and their rules, where each part of a new feature belongs, when to use a Bloc, a Cubit or an application service, how blocs share state, opened and closed events, dropping outdated results, what Riverpod is for, and how to test each layer.
-- [ ] 10.2 Shorten the state rules in the "Architecture (descpy-app)" section of `AGENTS.md` to the new ones, with links to `ARCHITECTURE.md` and ADR-0016. Remove the rules about `ref`, `AsyncValue.guard` and `invalidate`, and correct the paths and class names.
-- [ ] 10.3 Update the layout section of `README.md`.
+- [x] 10.1 Write `ARCHITECTURE.md`: the layers and their rules, where each part of a new feature belongs, when to use a Bloc, a Cubit or an application service, how blocs share state, opened and closed events, dropping outdated results, what Riverpod is for, and how to test each layer.
+- [x] 10.2 Shorten the state rules in the "Architecture (descpy-app)" section of `AGENTS.md` to the new ones, with links to `ARCHITECTURE.md` and ADR-0016. Remove the rules about `ref`, `AsyncValue.guard` and `invalidate`, and correct the paths and class names.
+- [x] 10.3 Update the layout section of `README.md`.
 
 ## 11. Verification
 

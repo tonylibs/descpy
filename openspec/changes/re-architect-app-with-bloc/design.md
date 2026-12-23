@@ -151,7 +151,7 @@ BlocProvider(
 
 ### 8. Two ways to drop outdated results
 
-- **Loads** (settings, displays, app list): the event that loads and the one that clears share a parent type and one handler with `restartable()` from `bloc_concurrency`. A newer event cancels the older handler, whose `emit` then does nothing. After each `await`, a handler returns if `emit.isDone`, before it asks for a health check.
+- **Loads** (settings, displays, app list): one event both loads and clears, depending on the target device and readiness at that moment, with `restartable()` from `bloc_concurrency`. A newer event cancels the older handler, whose `emit` then does nothing. After each `await`, a handler returns if `emit.isDone`, before it asks for a health check.
 - **Launches**: they can't use `restartable()`, because a second click must not cancel a running launch, nor `droppable()`, because a launch on the previous device must not block one on the new device. The handler ignores the event while a launch is in progress. Every start and every reset increases an attempt number in the bloc, and a result with an older number is dropped.
 
 Each handler keeps the loading logic of today, including `minOpeningTime` for apps.
