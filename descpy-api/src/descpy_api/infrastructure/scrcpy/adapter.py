@@ -14,7 +14,11 @@ from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.domain.scrcpy.entities import Display, ScrcpyVersion
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
 from descpy_api.infrastructure.adb.sleeping_apps import list_sleeping_apps
-from descpy_api.infrastructure.core.process_runner import OwnedProcess, ProcessRunner
+from descpy_api.infrastructure.core.process_runner import (
+    OwnedProcess,
+    ProcessRunner,
+    is_batch_file,
+)
 from descpy_api.infrastructure.scrcpy.command import build_scrcpy_args
 from descpy_api.infrastructure.scrcpy.phone_sound import (
     PhoneSound,
@@ -37,10 +41,11 @@ WATCH_SECONDS = 10.0
 # exits after a failed connection (see ADR-0003). Other platforms ignore the variable.
 SCRCPY_ENV = {"SDL_WINDOWS_DETECT_DEVICE_HOTPLUG": "0"}
 # Where scrcpy 5.0 copies its server to (SC_DEVICE_SERVER_PATH in its server.c). The loop ends
-# by itself after about 5 seconds, because a server that crashed leaves the file there.
+# by itself after about 5 seconds, because a server that crashed leaves the file there. It has
+# no `&&`, which an adb that is a batch file can't take.
 WAIT_FOR_SERVER = (
-    "i=0; while [ -e /data/local/tmp/scrcpy-server.jar ] && [ $i -lt 50 ]; "
-    "do sleep 0.1; i=$((i+1)); done"
+    "i=0; while [ -e /data/local/tmp/scrcpy-server.jar ]; "
+    "do sleep 0.1; i=$((i+1)); if [ $i -ge 50 ]; then break; fi; done"
 )
 WAIT_FOR_SERVER_TIMEOUT_SECONDS = 8.0
 _DISPLAY_LINE = re.compile(
@@ -50,7 +55,6 @@ _APPS_HEADER = "List of apps:"
 _APP_KIND_BY_MARK = {" * ": AppKind.SYSTEM, " - ": AppKind.USER}
 _LOG_PREFIXES = ("[server] ", "INFO: ", "WARN: ", "ERROR: ")
 
-_BATCH_SUFFIXES = {".bat", ".cmd"}
 # What cmd.exe reads as more than text, inside or outside quotes.
 _CMD_SPECIAL = re.compile(r'["%!^&|<>()\r\n]')
 
@@ -200,7 +204,7 @@ def build_launch_args(scrcpy: Path, options: ScrcpyOptions) -> list[str]:
     Windows runs a batch file with cmd.exe, which reads the arguments as commands again. An
     app's name comes from the phone, so it could run a program on the computer.
     """
-    if options.window_title is not None and scrcpy.suffix.lower() in _BATCH_SUFFIXES:
+    if options.window_title is not None and is_batch_file(scrcpy):
         title = _CMD_SPECIAL.sub(" ", options.window_title)
         options = options.model_copy(update={"window_title": title})
     return build_scrcpy_args(options)
