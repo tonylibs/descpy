@@ -137,7 +137,7 @@ BlocProvider(
 
 ### 7. Modes are opened and closed by events
 
-`app.dart` listens to `AppModeCubit` and sends the bloc of the old mode a `…Closed` event and the bloc of the new one an `…Opened` event. The first mode is opened when the page starts. This replaces `autoDispose`:
+`app.dart` listens to `AppModeCubit` and sends the bloc of the old mode a `…Closed` event and the bloc of the new one an `…Opened` event. The first mode is opened when the page starts, and the shown one is closed when the page is replaced because the service is down. This replaces `autoDispose`:
 
 | Moment | Feature bloc |
 |---|---|
@@ -151,14 +151,14 @@ BlocProvider(
 
 ### 8. Two ways to drop outdated results
 
-- **Loads** (settings, displays, app list): the event that loads and the one that clears share a parent type and one handler with `restartable()` from `bloc_concurrency`. A newer event cancels the older handler, whose `emit` then does nothing. After each `await`, a handler returns if `emit.isDone`, before it asks for a health check.
+- **Loads** (settings, displays, app list): one event both loads and clears, depending on the target device and readiness at that moment, with `restartable()` from `bloc_concurrency`. A newer event cancels the older handler, whose `emit` then does nothing. After each `await`, a handler returns if `emit.isDone`, before it asks for a health check.
 - **Launches**: they can't use `restartable()`, because a second click must not cancel a running launch, nor `droppable()`, because a launch on the previous device must not block one on the new device. The handler ignores the event while a launch is in progress. Every start and every reset increases an attempt number in the bloc, and a result with an older number is dropped.
 
 Each handler keeps the loading logic of today, including `minOpeningTime` for apps.
 
 **Launcher icons** follow the same rules with a different means. `AppIconCache` keeps its batches and limits, moves to the application layer of Apps, and takes an `AppsRepository`. `AppsBloc` owns one cache for the shown list:
 
-- A tile sends an event when it is built and may load its icon, so only tiles near the visible area ask, as today. It selects its own icon from the state, which holds no more icons than the cache.
+- A tile sends an event when it is built and may load its icon, so only tiles near the visible area ask, as today. It selects its own icon from the state, which holds no more icons than the cache. The events of one frame arrive one by one, so the cache starts a batch with a timer instead of a microtask, which would run after the first of them.
 - Every successful refresh replaces the cache, also when the new list equals the old one. Today that follows from `savedAppsProvider` holding a new list object. A bloc drops an equal state, so the handler has to do it explicitly.
 - Closing the mode, losing readiness and changing the device dispose the cache, and a late icon is then dropped.
 - A missing icon stays a letter and is never an error.

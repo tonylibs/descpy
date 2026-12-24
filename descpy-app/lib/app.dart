@@ -1,48 +1,32 @@
 import 'dart:math';
 
-import 'package:descpy_app/core/health/health_providers.dart';
+import 'package:descpy_app/app_blocs.dart';
+import 'package:descpy_app/app_mode.dart';
+import 'package:descpy_app/core/domain/health_state.dart';
+import 'package:descpy_app/core/presentation/bloc/devices_bloc.dart';
+import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/core/ui/app_theme.dart';
 import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
-import 'package:descpy_app/features/apps/apps_section.dart';
-import 'package:descpy_app/features/camera/camera_options_section.dart';
-import 'package:descpy_app/features/camera/camera_providers.dart';
-import 'package:descpy_app/features/camera/camera_run_section.dart';
-import 'package:descpy_app/features/devices/devices_section.dart';
-import 'package:descpy_app/features/dex/dex_options_section.dart';
-import 'package:descpy_app/features/dex/dex_run_section.dart';
-import 'package:descpy_app/features/health/health_shell.dart';
-import 'package:descpy_app/features/mirror/mirror_options_section.dart';
-import 'package:descpy_app/features/mirror/mirror_run_section.dart';
+import 'package:descpy_app/features/apps/presentation/apps_section.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
+import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
+import 'package:descpy_app/features/camera/presentation/camera_options_section.dart';
+import 'package:descpy_app/features/camera/presentation/camera_run_section.dart';
+import 'package:descpy_app/features/camera/presentation/camera_unavailable_reason.dart';
+import 'package:descpy_app/features/devices/presentation/devices_section.dart';
+import 'package:descpy_app/features/dex/presentation/bloc/dex_bloc.dart';
+import 'package:descpy_app/features/dex/presentation/dex_options_section.dart';
+import 'package:descpy_app/features/dex/presentation/dex_run_section.dart';
+import 'package:descpy_app/features/health/presentation/health_shell.dart';
+import 'package:descpy_app/features/mirror/presentation/bloc/mirror_bloc.dart';
+import 'package:descpy_app/features/mirror/presentation/mirror_options_section.dart';
+import 'package:descpy_app/features/mirror/presentation/mirror_run_section.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart'
     show Brightness, Icons, MaterialApp;
 import 'package:mix/mix.dart';
-
-/// The built-in modes of descpy.
-enum AppMode {
-  mirror('Mirror', 'Show and control a screen of your phone.'),
-  dex('Dex', 'Use your phone as a desktop, on a new screen.'),
-  camera('Camera', 'Show what the camera of your phone sees.'),
-  apps('Apps', 'Open apps of your phone, each in its own window.');
-
-  const AppMode(this.title, this.description);
-
-  final String title;
-  final String description;
-}
-
-final appModeProvider = NotifierProvider<AppModeNotifier, AppMode>(
-  AppModeNotifier.new,
-);
-
-class AppModeNotifier extends Notifier<AppMode> {
-  @override
-  AppMode build() => AppMode.mirror;
-
-  void select(AppMode mode) => state = mode;
-}
 
 class DescpyApp extends StatelessWidget {
   const DescpyApp({super.key});
@@ -57,18 +41,76 @@ class DescpyApp extends StatelessWidget {
       // Above the Navigator, so that dialogs and menus get the tokens too.
       builder: (context, navigator) => AppTheme(child: navigator!),
       // Joined here, because features must not import each other.
-      home: const HealthShell(slivers: [_HomeBody()]),
+      home: const AppBlocs(
+        child: _ModeOpener(child: HealthShell(slivers: [_HomeBody()])),
+      ),
+    );
+  }
+}
+
+/// Tells the bloc of a mode when the user begins and stops to see it.
+class _ModeOpener extends StatefulWidget {
+  const _ModeOpener({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ModeOpener> createState() => _ModeOpenerState();
+}
+
+class _ModeOpenerState extends State<_ModeOpener> {
+  AppMode? _opened;
+
+  @override
+  void initState() {
+    super.initState();
+    _update();
+  }
+
+  void _update() {
+    // Another view replaces the page while the service is down.
+    final isServiceDown = context.read<HealthBloc>().state.isServiceDown;
+    final next = isServiceDown ? null : context.read<AppModeCubit>().state;
+    final last = _opened;
+    if (next == last) return;
+    _opened = next;
+    if (last != null) _close(last);
+    if (next != null) _open(next);
+  }
+
+  void _open(AppMode mode) => switch (mode) {
+    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorOpened()),
+    AppMode.dex => context.read<DexBloc>().add(const DexOpened()),
+    AppMode.camera => context.read<CameraBloc>().add(const CameraOpened()),
+    AppMode.apps => context.read<AppsBloc>().add(const AppsOpened()),
+  };
+
+  void _close(AppMode mode) => switch (mode) {
+    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorClosed()),
+    AppMode.dex => context.read<DexBloc>().add(const DexClosed()),
+    AppMode.camera => context.read<CameraBloc>().add(const CameraClosed()),
+    AppMode.apps => context.read<AppsBloc>().add(const AppsClosed()),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AppModeCubit, AppMode>(listener: (_, _) => _update()),
+        BlocListener<HealthBloc, HealthState>(listener: (_, _) => _update()),
+      ],
+      child: widget.child,
     );
   }
 }
 
 /// The page as a sliver, because the apps can be many.
-class _HomeBody extends ConsumerWidget {
+class _HomeBody extends StatelessWidget {
   const _HomeBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(appModeProvider);
+  Widget build(BuildContext context) {
+    final mode = context.watch<AppModeCubit>().state;
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -94,7 +136,7 @@ class _HomeBody extends ConsumerWidget {
   }
 }
 
-class _ModeSection extends ConsumerWidget {
+class _ModeSection extends StatelessWidget {
   const _ModeSection({required this.mode});
 
   static const _maxWidth = 720.0;
@@ -102,8 +144,10 @@ class _ModeSection extends ConsumerWidget {
   final AppMode mode;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(isHealthyProvider)) return const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    final isHealthy = context.select((HealthBloc bloc) => bloc.state.isHealthy);
+    if (!isHealthy) return const SizedBox.shrink();
+    final device = context.select((DevicesBloc bloc) => bloc.state.target);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
       child: Column(
@@ -111,8 +155,8 @@ class _ModeSection extends ConsumerWidget {
         children: [
           _ModeCards(
             selected: mode,
-            cameraUnavailableReason: ref.watch(cameraUnavailableReasonProvider),
-            onSelect: ref.read(appModeProvider.notifier).select,
+            cameraUnavailableReason: cameraUnavailableReason(device),
+            onSelect: context.read<AppModeCubit>().select,
           ),
           ...switch (mode) {
             AppMode.mirror => const [

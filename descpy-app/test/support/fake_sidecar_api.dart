@@ -1,18 +1,29 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:descpy_app/core/api/camera_settings.dart';
-import 'package:descpy_app/core/api/device.dart';
-import 'package:descpy_app/core/api/device_app.dart';
-import 'package:descpy_app/core/api/device_display.dart';
-import 'package:descpy_app/core/api/dex_settings.dart';
-import 'package:descpy_app/core/api/health_report.dart';
-import 'package:descpy_app/core/api/mirror_settings.dart';
-import 'package:descpy_app/core/api/sidecar_api.dart';
+import 'package:descpy_app/core/domain/device.dart';
+import 'package:descpy_app/core/domain/devices_repository.dart';
+import 'package:descpy_app/core/domain/health_report.dart';
+import 'package:descpy_app/core/domain/health_repository.dart';
+import 'package:descpy_app/features/apps/domain/apps_repository.dart';
+import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/camera/domain/camera_repository.dart';
+import 'package:descpy_app/features/camera/domain/camera_settings.dart';
+import 'package:descpy_app/features/dex/domain/dex_repository.dart';
+import 'package:descpy_app/features/dex/domain/dex_settings.dart';
+import 'package:descpy_app/features/mirror/domain/device_display.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_repository.dart';
+import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
 
 const pixel = Device(
   name: 'Pixel 8',
   serial: '1A2B3C4D',
+  state: DeviceState.ready,
+);
+
+const galaxy = Device(
+  name: 'Galaxy S23',
+  serial: 'R5CT1234',
   state: DeviceState.ready,
 );
 
@@ -24,7 +35,15 @@ typedef FakeMirrorRun = ({String serial, MirrorSettings settings});
 typedef FakeDexRun = ({String serial, DexSettings settings});
 typedef FakeCameraRun = ({String serial, CameraSettings settings});
 
-class FakeSidecarApi implements SidecarApi {
+/// Every repository in one, as one sidecar answers all of them.
+class FakeSidecarApi
+    implements
+        HealthRepository,
+        DevicesRepository,
+        MirrorRepository,
+        DexRepository,
+        CameraRepository,
+        AppsRepository {
   FakeSidecarApi({
     this.health = const Healthy(),
     this.healthError,
@@ -92,6 +111,7 @@ class FakeSidecarApi implements SidecarApi {
   int devicesCalls = 0;
   int mirrorSettingsCalls = 0;
   int dexSettingsCalls = 0;
+  int cameraSettingsCalls = 0;
 
   /// Serials requested for display listing, in call order.
   final displaysCalls = <String>[];
@@ -213,6 +233,7 @@ class FakeSidecarApi implements SidecarApi {
 
   @override
   Future<CameraSettings> fetchCameraSettings() async {
+    cameraSettingsCalls++;
     await cameraSettingsGate?.future;
     if (cameraSettingsError case final error?) throw error;
     return cameraSettings;
@@ -244,8 +265,8 @@ class FakeDeviceWatch {
   void push(List<Device> devices) => _controller.add(devices);
 
   /// Ends the stream with [error], as the API client does.
-  void fail(Exception error) {
-    _controller.addError(error);
+  void fail(Exception error, [StackTrace? stackTrace]) {
+    _controller.addError(error, stackTrace);
     unawaited(_controller.close());
   }
 

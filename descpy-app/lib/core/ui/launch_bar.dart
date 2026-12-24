@@ -1,10 +1,8 @@
-import 'package:descpy_app/core/api/sidecar_exception.dart';
+import 'package:descpy_app/core/presentation/launch_status.dart';
 import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:mix/mix.dart';
 
@@ -30,7 +28,7 @@ class LaunchBar extends StatelessWidget {
   final String? statusText;
 
   /// State of the most recent launch, or null before launching / after reset.
-  final AsyncValue<void>? launch;
+  final LaunchStatus? launch;
   final VoidCallback onRun;
 
   /// The label of the button.
@@ -47,7 +45,7 @@ class LaunchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final launch = this.launch;
     final statusText = this.statusText;
-    final onPressed = canRun && launch is! AsyncLoading ? onRun : null;
+    final onPressed = canRun && launch is! LaunchRunning ? onRun : null;
     // Wraps so that the texts move below the button in a narrow window.
     return Wrap(
       spacing: 16,
@@ -63,7 +61,7 @@ class LaunchBar extends StatelessWidget {
         if (statusText != null)
           StyledText(statusText, style: TextStyler().style($bodyText.mix())),
         if (launch != null) _result(launch),
-        if (canRetry && launch is AsyncError)
+        if (canRetry && launch is LaunchFailed)
           AppButton(
             label: 'Retry',
             style: outlinedButtonStyle($accent),
@@ -73,11 +71,14 @@ class LaunchBar extends StatelessWidget {
     );
   }
 
-  Widget _result(AsyncValue<void> launch) {
+  Widget _result(LaunchStatus launch) {
     final (text, color) = switch (launch) {
-      AsyncLoading() => (progressText, $textMuted),
-      AsyncError(:final error) => (launchErrorMessage(error), $danger),
-      AsyncData() => (successText ?? '$featureName was launched.', $accent),
+      LaunchRunning() => (progressText, $textMuted),
+      LaunchFailed(:final message) => (message, $danger),
+      LaunchSucceeded() => (
+        successText ?? '$featureName was launched.',
+        $accent,
+      ),
     };
     return Semantics(
       liveRegion: true,
@@ -88,11 +89,3 @@ class LaunchBar extends StatelessWidget {
     );
   }
 }
-
-/// Converts a launch failure into a user-facing message.
-String launchErrorMessage(Object error) => switch (error) {
-  SidecarException(:final message) => message,
-  // Riverpod wraps errors from other providers, with a full stack trace.
-  ProviderException(:final exception) => launchErrorMessage(exception),
-  _ => 'unexpected error: $error',
-};
