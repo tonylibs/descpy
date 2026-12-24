@@ -55,9 +55,14 @@ dart format lib test
 ## Layout
 
 ```
-lib/core/              Config and the sidecar API client, shared by features
-lib/core/sidecar/      Starts and watches the app's own sidecar in a release
+lib/main.dart          Starts the app
+lib/di/                Creates the dependencies, with Riverpod
+lib/app_blocs.dart     Creates the blocs of the page
+lib/app.dart           The page, which joins the features and switches modes
+lib/core/              What features share, in layers, and the app's own sidecar
 lib/core/ui/           Design tokens, theme, shared controls and their styles
-lib/features/<name>/   One folder per feature: its screen, widgets and providers
-test/                  Mirrors lib/; test/support/ holds the fake API client
+lib/features/<name>/   One folder per feature: domain, data and presentation
+test/                  Mirrors lib/; test/support/ holds the fakes
 ```
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the layers and blocs, and how to add a feature.

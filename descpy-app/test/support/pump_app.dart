@@ -1,42 +1,36 @@
 import 'package:descpy_app/app.dart';
-import 'package:descpy_app/core/api/sidecar_api.dart';
-import 'package:descpy_app/core/api/sidecar_api_provider.dart';
-import 'package:descpy_app/core/sidecar/sidecar_provider.dart';
-import 'package:descpy_app/features/devices/devices_section.dart';
+import 'package:descpy_app/di/dependencies.dart';
+import 'package:descpy_app/features/devices/presentation/devices_section.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fake_sidecar_notifier.dart';
+import 'fake_app_sidecar.dart';
+import 'fake_repositories.dart';
+import 'fake_sidecar_api.dart';
 
-/// Runs the whole app with the sidecar replaced by what [createApi] returns.
+/// Runs the whole app with [api] in place of the sidecar.
 ///
 /// With [sidecar], the app starts the sidecar itself, as a release does.
-Future<void> pumpAppWith(
+Future<void> pumpApp(
   WidgetTester tester,
-  SidecarApi Function() createApi, {
-  FakeSidecarNotifier? sidecar,
+  FakeSidecarApi api, {
+  FakeSidecar? sidecar,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
-        sidecarApiProvider.overrideWith((ref) => createApi()),
-        if (sidecar != null) sidecarProvider.overrideWith(() => sidecar),
+        ...repositoriesFrom(api),
+        if (sidecar != null) sidecarProvider.overrideWithValue(sidecar),
       ],
       child: const DescpyApp(),
     ),
   );
   await tester.pumpAndSettle();
 }
-
-Future<void> pumpApp(
-  WidgetTester tester,
-  SidecarApi api, {
-  FakeSidecarNotifier? sidecar,
-}) => pumpAppWith(tester, () => api, sidecar: sidecar);
 
 /// A 240-pixel-wide window with text at twice the normal size.
 void useNarrowWindowWithLargeText(WidgetTester tester) {
