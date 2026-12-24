@@ -6,6 +6,7 @@ import pytest
 
 from descpy_api.domain.apps.entities import AppKind, DeviceApp
 from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter, parse_apps
 from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
@@ -135,7 +136,8 @@ def adapter(tmp_path, fake_adb):
         manifest = tmp_path / "tools.json"
         paths = {"scrcpy": scrcpy, "adb": adb or fake_adb()}
         manifest.write_text(json.dumps({k: {"path": str(v)} for k, v in paths.items()}))
-        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound())
+        runner = ProcessRunner(manifest)
+        return ScrcpyAdapter(runner, AdbServer(runner), StartQueue(), PhoneSound())
 
     return make
 

@@ -22,6 +22,20 @@ or `sqlite3`.
   binaries, runs short commands, launches detached processes, optionally watching them for
   an early exit, launches processes that must not outlive the sidecar, and follows the output of long-running ones. Arguments, timeouts and
   parsing belong in the adapter of the tool.
+- `infrastructure/adb/server.py` talks to adb's server over its local socket
+  ([ADR-0015](../docs/adr/0015-talk-to-the-adb-server-over-its-socket.md)). `AdbServer` asks
+  a host service (`ask`), runs a shell command on a phone (`shell`), or follows a service that
+  keeps sending (`follow`). Use it for every question to adb, and `ProcessRunner` only for what
+  needs the adb program: starting the server, its version, and the app icons, whose output has
+  to be limited. It uses the port in `ANDROID_ADB_SERVER_PORT` or 5037, like the program, and
+  starts a missing server itself. `api/deps.py` holds one `AdbServer` per manifest, so that
+  requests at the same time start the server once.
+  - Services and shell commands are constants. Never put text from a client into them: a serial
+    goes only into the `serial` argument, which can't name another service.
+  - A lost connection is tried again once. Pass `repeat=False` for what changes something.
+  - Errors have fixed texts, because the server's own can contain a serial. Those are logged.
+  - It uses plain sockets through the event loop, not asyncio's streams: closing a stream can
+    fail on Windows with the proactor loop, which leaves its socket open.
 - `infrastructure/scrcpy/start_queue.py` lets scrcpy start on a device only when the start
   before it is over. They share a file on the device, and the second of two quick starts can
   fail without it, after the API has answered `202`. `ScrcpyAdapter` waits for its turn

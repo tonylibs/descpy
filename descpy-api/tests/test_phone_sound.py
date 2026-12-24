@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from descpy_api.domain.errors import ToolUnavailableError
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy import phone_sound as phone_sound_module
 from descpy_api.infrastructure.scrcpy import start_queue
@@ -241,7 +242,8 @@ def make_adapter(tmp_path, fake_adb, phone_sound):
         manifest = tmp_path / "tools.json"
         tools = {"scrcpy": scrcpy, "adb": fake_adb()}
         manifest.write_text(json.dumps({k: {"path": str(v)} for k, v in tools.items()}))
-        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), phone_sound)
+        runner = ProcessRunner(manifest)
+        return ScrcpyAdapter(runner, AdbServer(runner), StartQueue(), phone_sound)
 
     return make
 
@@ -302,15 +304,14 @@ async def test_ends_the_sound_when_the_window_closes(
 
 @pytest.mark.anyio
 async def test_the_sound_waits_for_its_turn(
-    make_adapter, fake_executable, long_running, monkeypatch
+    make_adapter, fake_executable, long_running, steps, monkeypatch
 ):
-    spawned = long_running
     monkeypatch.setattr(start_queue, "LONGEST_START_SECONDS", 60)
     monkeypatch.setattr(start_queue, "COPY_SECONDS", 0)
     adapter = make_adapter(fake_executable(run=WAIT_LONG))
     await adapter.launch(ScrcpyOptions(serial=SERIAL))
-    await wait_until(lambda: len(spawned) == 3)
-    assert started(spawned) == [WINDOW, ["-s", SERIAL, "shell", WAIT_FOR_SERVER], SOUND]
+    await wait_until(lambda: len(steps()) == 3)
+    assert steps() == [WINDOW, (SERIAL, WAIT_FOR_SERVER), SOUND]
 
 
 @pytest.mark.anyio
@@ -361,7 +362,7 @@ def test_mirror_dex_and_apps_share_the_sound(client, use_manifest, fake_executab
         assert time.monotonic() < deadline
         time.sleep(0.01)
     assert started(spawned).count(SOUND) == 1
-    windows = [args for args in started(spawned) if args != SOUND and "shell" not in args]
+    windows = [args for args in started(spawned) if args != SOUND]
     assert [("--no-audio" in args) for args in windows if "--list-apps" not in args] == [True] * 3
 
 

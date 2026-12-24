@@ -210,15 +210,18 @@ def first_event(lines):
     return json.loads(next(line for line in lines if line.startswith("data: "))[6:])
 
 
-def test_leaving_the_stream_ends_adb(server):
+def test_leaving_the_stream_closes_its_connection(server, adb_server):
     server, tracker = server
-    with open_events(server) as response:
-        # Dropping the line iterator would close the connection.
-        lines = response.iter_lines()
-        assert first_event(lines)["devices"][0]["serial"] == "1A2B3C4D"
-        time.sleep(0.5)
-        assert is_running(tracker.pid)
-    assert wait_until(lambda: not is_running(tracker.pid), STOP_SECONDS)
+    # The second time shows that adb's server still runs.
+    for _ in range(2):
+        with open_events(server) as response:
+            # Dropping the line iterator would close the connection.
+            lines = response.iter_lines()
+            assert first_event(lines)["devices"][0]["serial"] == "1A2B3C4D"
+            time.sleep(0.5)
+            assert tracker.followers == 1
+        assert wait_until(lambda: tracker.followers == 0, STOP_SECONDS)
+    assert "host:kill" not in adb_server.requests
 
 
 def test_server_stops_with_a_stream_open(server):
@@ -237,7 +240,7 @@ def test_server_stops_with_a_stream_open(server):
             pass
     server.process.wait(timeout=STOP_SECONDS * 3)
     assert time.monotonic() - start < STOP_SECONDS
-    assert not is_running(tracker.pid)
+    assert wait_until(lambda: tracker.followers == 0, STOP_SECONDS)
 
 
 def test_stopping_ends_the_sound_and_leaves_the_window(server):

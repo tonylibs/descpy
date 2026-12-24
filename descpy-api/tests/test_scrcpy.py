@@ -9,6 +9,7 @@ import pytest
 from descpy_api.domain.errors import ToolExecutionError, ToolUnavailableError
 from descpy_api.domain.scrcpy.entities import ScrcpyVersion
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.adapter import (
     ScrcpyAdapter,
@@ -63,7 +64,10 @@ async def test_adapter_uses_the_binary_of_the_manifest(fake_executable, tmp_path
     path = fake_executable("scrcpy 5.0")
     manifest = tmp_path / "tools.json"
     manifest.write_text(json.dumps({"scrcpy": {"path": str(path)}}))
-    result = await ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound()).get_version()
+    runner = ProcessRunner(manifest)
+    result = await ScrcpyAdapter(
+        runner, AdbServer(runner), StartQueue(), PhoneSound()
+    ).get_version()
     assert result == ScrcpyVersion(version="5.0", path=path.resolve())
 
 
@@ -176,7 +180,8 @@ async def test_a_title_runs_no_command_when_scrcpy_is_a_batch_file(tmp_path, nam
     tool = {"path": str(scrcpy)}
     manifest.write_text(json.dumps({"scrcpy": tool, "adb": tool}), encoding="utf-8")
     sound = PhoneSound()
-    adapter = ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), sound)
+    runner = ProcessRunner(manifest)
+    adapter = ScrcpyAdapter(runner, AdbServer(runner), StartQueue(), sound)
 
     title = name.format(marker=marker)
     await adapter.launch(ScrcpyOptions(window_title=title, no_audio=no_audio))

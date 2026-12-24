@@ -6,6 +6,7 @@ import pytest
 
 from descpy_api.domain.apps.entities import AppKind, DeviceApp
 from descpy_api.domain.errors import ToolExecutionError
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.adb.sleeping_apps import LIST_SLEEPING, parse_sleeping_apps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter
@@ -58,26 +59,24 @@ def test_output_without_all_parts_is_an_error(output):
 
 
 @pytest.fixture
-def adapter(tmp_path, fake_executable):
+def adapter(tmp_path, fake_adb, fake_executable, adb_server):
     """Make an adapter whose adb answers the question for sleeping apps as given."""
 
     def make(**reply):
-        paths = {
-            "scrcpy": fake_executable(SCRCPY_OUTPUT),
-            "adb": fake_executable(**reply),
-        }
+        adb_server.shells[SERIAL, LIST_SLEEPING] = reply
+        paths = {"scrcpy": fake_executable(SCRCPY_OUTPUT), "adb": fake_adb()}
         manifest = tmp_path / "tools.json"
         manifest.write_text(json.dumps({k: {"path": str(v)} for k, v in paths.items()}))
-        return ScrcpyAdapter(ProcessRunner(manifest), StartQueue(), PhoneSound())
+        runner = ProcessRunner(manifest)
+        return ScrcpyAdapter(runner, AdbServer(runner), StartQueue(), PhoneSound())
 
     return make
 
 
 @pytest.mark.anyio
-async def test_adds_sleeping_apps_to_the_list(adapter, spawned):
+async def test_adds_sleeping_apps_to_the_list(adapter, adb_server):
     assert await adapter(output=ADB_OUTPUT).list_apps(SERIAL) == [CHROME, MUSIC, STUDIO]
-    args = spawned[-1][0][0]
-    assert args[1:] == ["-s", SERIAL, "shell", LIST_SLEEPING]
+    assert adb_server.shell_calls == [(SERIAL, LIST_SLEEPING)]
 
 
 @pytest.mark.anyio

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from descpy_api.config import Settings
+from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.adb.tracker import DeviceFeed
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
 from descpy_api.infrastructure.scrcpy.adapter import launch_scrcpy
@@ -83,7 +84,7 @@ def test_real_scrcpy_on_path_lists_the_apps_of_a_device(client, use_settings):
 @pytest.mark.anyio
 @pytest.mark.skipif(shutil.which("adb") is None, reason="adb is not on PATH")
 async def test_real_adb_on_path_reports_device_changes():
-    feed = await DeviceFeed.open(ProcessRunner(), Path(shutil.which("adb")))
+    feed = await DeviceFeed.open(AdbServer(ProcessRunner()))
     try:
         devices = await asyncio.wait_for(feed.next(), 10)
         assert devices is not None
