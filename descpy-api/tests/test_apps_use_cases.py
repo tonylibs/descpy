@@ -36,6 +36,7 @@ DEFAULT_ARGS = [
     "--flex-display",
     "--keep-active",
     "--new-display=412x915/160",
+    "--no-vd-system-decorations",
     "--render-fit=letterbox",
     "--video-bit-rate=16M",
 ]
@@ -193,8 +194,7 @@ async def test_opens_with_exactly_the_default_template():
     setup = Setup({PHONE: [CHROME]})
     await setup.run_app.execute(PHONE, CHROME.package)
     [options] = setup.launcher.launched
-    # So no --no-audio, --no-control, --no-vd-system-decorations, --no-vd-destroy-content
-    # and no window flag but the title.
+    # So no --no-audio, --no-control, --no-vd-destroy-content and no window flag but the title.
     assert sorted(build_scrcpy_args(options)) == [
         *DEFAULT_ARGS[:-1],
         f"--serial={PHONE}",

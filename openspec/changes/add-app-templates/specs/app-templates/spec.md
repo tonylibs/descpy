@@ -38,7 +38,7 @@ The settings of the window SHALL give exactly these arguments:
 #### Scenario: Move to the phone
 - **GIVEN** an app was opened with a template with `on_close` `move`
 - **WHEN** its window is closed
-- **THEN** the app keeps running and is on the phone's screen
+- **THEN** the app keeps running on the phone, where the user finds it among the recent apps
 
 #### Scenario: Larger than the PC's screen
 - **GIVEN** the PC's screen has 1920x1080 pixels
@@ -76,12 +76,16 @@ With `audio` on, the sound of the phone SHALL be played as `phone-sound` specifi
 - **THEN** its display starts with 2560x1440 each time, unless the phone's video encoder is too small for that
 
 ### Requirement: Open every template in a resizable window
-Every template, Default included, SHALL add `--flex-display`, `--render-fit=letterbox` and `--keep-active`, and SHALL NOT add `--max-size`, `--no-control`, `--no-vd-system-decorations` or a window flag other than `--window-title`.
+Every template, Default included, SHALL add `--flex-display`, `--render-fit=letterbox`, `--no-vd-system-decorations` and `--keep-active`, and SHALL NOT add `--max-size`, `--no-control` or a window flag other than `--window-title`.
 
 #### Scenario: Every choice changed
 - **GIVEN** a template with `1080p`, `move`, `restart`, `window`, audio off and `low`
 - **WHEN** a client opens `com.android.chrome` with it on `1A2B3C4D`
-- **THEN** the arguments of scrcpy are exactly `--serial=1A2B3C4D`, `--new-display=1920x1080/160`, `--flex-display`, `--render-fit=letterbox`, `--no-vd-destroy-content`, `--display-ime-policy=local`, `--keep-active`, `--video-bit-rate=2M`, `--max-fps=30.0`, `--start-app=+com.android.chrome`, `--window-title=Chrome` and `--no-audio`, in any order, and no sound is played
+- **THEN** the arguments of scrcpy are exactly `--serial=1A2B3C4D`, `--new-display=1920x1080/160`, `--flex-display`, `--render-fit=letterbox`, `--no-vd-destroy-content`, `--no-vd-system-decorations`, `--display-ime-policy=local`, `--keep-active`, `--video-bit-rate=2M`, `--max-fps=30.0`, `--start-app=+com.android.chrome`, `--window-title=Chrome` and `--no-audio`, in any order, and no sound is played
+
+#### Scenario: Only the app in the window
+- **WHEN** an app is opened with any template
+- **THEN** its window shows the app without the taskbar or status bar of the phone
 
 #### Scenario: Resize the window
 - **GIVEN** an app was opened with any template

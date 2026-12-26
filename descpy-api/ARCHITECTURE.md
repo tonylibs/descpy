@@ -147,7 +147,8 @@ options, so that what a choice means can change later
   and `to_profiler()` gives them their meaning. Every template sets `flex`, so that the display
   follows the window, and `keep_active`. `flex` also sets `--render-fit=letterbox`, or a window
   that starts smaller than its display would show only a part of the app. No quality sets a
-  size, because that would shrink the display and change the app's layout.
+  size, because that would shrink the display and change the app's layout. System decorations
+  are off, or the phone would show its taskbar in every window.
 - **Default** has the `id` 0, is defined in code and is never stored.
 - **Names**: `domain/templates/names.py` cleans a name and derives the key by which names
   count as the same. The key is `UNIQUE` in the database, so two requests at once can't store

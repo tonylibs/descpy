@@ -251,7 +251,9 @@ the size of the window when the user resizes it. The window's title is the app's
 last list, which for a sleeping app is its package. Without a template, the window starts with
 the size of a phone (412x915), has sound and the best quality, shows the keyboard on the
 phone, and ends the app when it closes. Add `"template_id": 1` to open the app with a
-[template](#save-templates-for-opening-apps) instead.
+[template](#save-templates-for-opening-apps) instead. The window shows only the app, without the
+phone's taskbar. A right-click goes back, and going back from the first page of the app leaves
+the window black until it is closed.
 
 The sound of a phone is always that of the whole phone, so the sidecar plays it once per
 device, with an additional scrcpy that has no window
@@ -298,7 +300,7 @@ curl -X DELETE http://127.0.0.1:8000/templates/1
 | Setting | Values, Default's first | Effect |
 |---|---|---|
 | `starting_size` | `phone`, `tablet`, `1080p`, `1440p` | 412x915, 1280x800, 1920x1080 or 2560x1440, until the window is resized. On a smaller screen, the window starts smaller and shows the whole app scaled down |
-| `on_close` | `close`, `move` | Closing the window ends the app, or moves it to the phone's screen |
+| `on_close` | `close`, `move` | Closing the window ends the app, or moves it to the phone, where it is among the recent apps |
 | `on_open` | `resume`, `restart` | The app goes on where it was, or is stopped first, also in its other windows |
 | `keyboard` | `phone`, `window` | Where the on-screen keyboard shows |
 | `audio` | `true`, `false` | Whether the window wants the phone's sound |

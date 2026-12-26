@@ -89,6 +89,8 @@ class TemplateSettings:
                     d.resolution(width, height)
                     .dpi(_DPI)
                     .flex()
+                    # The phone would add its taskbar to the window of the app.
+                    .system_decorations(False)
                     .destroy_content_on_close(self.on_close is OnClose.CLOSE)
                     .ime_policy(_IME_POLICIES[self.keyboard])
                 )

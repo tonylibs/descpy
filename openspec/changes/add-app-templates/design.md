@@ -81,11 +81,15 @@ Restart is the `+` before the package. It is added in `StartAppDecorator`, next 
 
 `VirtualDisplayConfig` gets `flex` and `DeviceConfig` gets `keep_active`, both off by default, so Mirror, Dex and Camera compile to the same arguments as before. `flex` also sets `--render-fit=letterbox`: on a PC with a screen of 1920x1080, the windows of 1080p and 1440p start smaller than their display, and would show only a part of the app. The `Profiler` refuses `flex` together with a window size, so that the mistake shows in a test and not as a scrcpy that ends at once. It has no settings for a crop or for turning control off, the other two that scrcpy refuses.
 
-### 8. Quality never sets a size
+### 8. No system decorations
+
+With system decorations, a Samsung phone shows its taskbar and status bar in the window of every app, which takes room and squeezes the clock at the width of a phone. So every template turns them off. The keyboard still shows where the template says, because its policy is always set. Without the taskbar there is no Back button in the window, but scrcpy goes back on a right-click. Going back from the first page of an app leaves the window black until it is closed, where the phone's desktop showed before. Dex keeps the decorations, because it shows a desktop.
+
+### 9. Quality never sets a size
 
 Mirror's presets limit the size of the picture. With a flexible display, that would shrink the display and change the layout of the app. Templates take only the bit rate and the frame rate from them. The values are repeated and not shared, because the two may change for different reasons.
 
-### 9. App: one bloc, inside the Apps feature
+### 10. App: one bloc, inside the Apps feature
 
 Templates stay in `features/apps/`, because features may not import each other and only this screen uses them. `TemplatesBloc` holds the list, the picked `id`, and the open editor with its draft, status and name error. `AppsBloc` doesn't know it (ADR-0016): the widget passes the template in `AppOpenRequested(app, template)`, and a failure keeps both for Retry. A `BlocListener` loads the templates again after such a failure.
 
@@ -95,7 +99,7 @@ Picking changes the state at once and then saves it. If saving fails, the choice
 
 Assumption: only saving a *new* template picks it. The task says so for "+ New template". Editing another template than the picked one shouldn't change what the next click does.
 
-### 10. App: picker, menu and panel
+### 11. App: picker, menu and panel
 
 - **Picker**: a `NakedPopover` with one `SelectableRow` per template and an `AppIconButton` for editing. A menu can't hold a second button per row. The summary below comes from a function on the template, so the tile menu and tests can use it too.
 - **Tile menu**: the same popup as the picker's, `AppPopup` on a `NakedPopover`. `NakedMenu` and `RemixSelect` ignore a click on an item that is held for half a second or longer. It opens at the pointer on a right-click, and at the tile with the context menu key and Shift+F10. `LetterTile` gets one callback for both.
@@ -117,7 +121,7 @@ Assumption: only saving a *new* template picks it. The task says so for "+ New t
 Tried on a Galaxy S25 Ultra (SM-S938B) over Wi-Fi on 2026-12-27, with Calculator, Clock and Settings:
 
 - Each size starts as specified, except that scrcpy rounds 412x915 to 412x914. After a resize, the display has the size of the window.
-- Closing ends the app, or moves it to the phone's screen. Resume keeps what was entered, and Restart clears it.
+- Closing ends the app, or moves it to the phone, where it keeps running among the recent apps, behind the home screen. Resume keeps what was entered, and Restart clears it.
 - The keyboard shows on the phone or in the window. Each quality and audio off start scrcpy with the specified arguments. The sound itself wasn't listened to.
 - Deleting the picked template picks Default, and its open window stays.
 - A display larger than the PC's screen was cut off until the window was resized. That is why `flex` sets `--render-fit=letterbox`.

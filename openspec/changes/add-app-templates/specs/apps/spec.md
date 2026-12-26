@@ -30,11 +30,11 @@ The API SHALL expose `POST /apps/run`, taking a JSON body with a `serial`, a `pa
 - **THEN** the API responds `422` and nothing is started
 
 ### Requirement: Use the built-in Default template
-An app SHALL open with the Default template unless another one is given. Default is defined in code and never stored, has the settings that `app-templates` lists, and wants sound. The window's scrcpy SHALL get `--no-audio`, because the sound of the phone is played as `phone-sound` specifies. It SHALL NOT get `--max-size`, `--no-control`, `--no-vd-system-decorations`, `--no-vd-destroy-content` or a window flag other than `--window-title`.
+An app SHALL open with the Default template unless another one is given. Default is defined in code and never stored, has the settings that `app-templates` lists, and wants sound. The window's scrcpy SHALL get `--no-audio`, because the sound of the phone is played as `phone-sound` specifies. It SHALL NOT get `--max-size`, `--no-control`, `--no-vd-destroy-content` or a window flag other than `--window-title`.
 
 #### Scenario: Exact arguments
 - **WHEN** `com.android.chrome` is opened on `1A2B3C4D` without a template
-- **THEN** the arguments of the window's scrcpy are exactly `--serial=1A2B3C4D`, `--new-display=412x915/160`, `--flex-display`, `--render-fit=letterbox`, `--display-ime-policy=fallback`, `--keep-active`, `--video-bit-rate=16M`, `--start-app=com.android.chrome`, `--window-title=Chrome` and `--no-audio`, in any order
+- **THEN** the arguments of the window's scrcpy are exactly `--serial=1A2B3C4D`, `--new-display=412x915/160`, `--flex-display`, `--render-fit=letterbox`, `--no-vd-system-decorations`, `--display-ime-policy=fallback`, `--keep-active`, `--video-bit-rate=16M`, `--start-app=com.android.chrome`, `--window-title=Chrome` and `--no-audio`, in any order
 
 ### Requirement: Open an app from the grid
 Activating a tile once SHALL open that app on the shown device with the picked template, through `POST /apps/run`. The tile SHALL show a spinner, and ignore further activation, until the request has ended and at least three seconds have passed. Other tiles SHALL stay usable. If opening fails, the app SHALL show "Couldn't open <name>." with a Retry action for that app and the template it was opened with, and check health again, without showing technical details. It SHALL also load the templates again, because the template may have been deleted.
