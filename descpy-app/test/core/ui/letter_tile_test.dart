@@ -14,6 +14,7 @@ import '../../support/pump_app.dart';
 
 void main() {
   late int presses;
+  late List<Offset> menus;
   final tile = find.byType(LetterTile);
 
   Future<void> pumpTile(
@@ -25,6 +26,7 @@ void main() {
     double width = 112,
   }) async {
     presses = 0;
+    menus = [];
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, navigator) => AppTheme(child: navigator!),
@@ -39,6 +41,7 @@ void main() {
                 isBusy: isBusy,
                 isAsleep: isAsleep,
                 onPressed: isEnabled ? () => presses++ : null,
+                onMenu: menus.add,
               ),
             ),
           ),
@@ -110,6 +113,63 @@ void main() {
       );
     });
   }
+
+  group('the menu', () {
+    Future<void> rightClick(WidgetTester tester) async {
+      await tester.tapAt(
+        tester.getTopLeft(tile) + const Offset(20, 30),
+        buttons: kSecondaryButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump();
+    }
+
+    Future<void> pressMenuKeys(WidgetTester tester) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+    }
+
+    testWidgets('is asked for with a right-click, at the pointer', (
+      tester,
+    ) async {
+      await pumpTile(tester);
+      await rightClick(tester);
+      expect(menus, [const Offset(20, 30)]);
+      expect(presses, 0);
+    });
+
+    testWidgets('is asked for with the keys, only with the focus', (
+      tester,
+    ) async {
+      await pumpTile(tester);
+      await pressMenuKeys(tester);
+      expect(menus, isEmpty);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      // Without Shift, F10 isn't a key for the menu.
+      await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+      expect(menus, isEmpty);
+
+      await pressMenuKeys(tester);
+      final center = tester.getSize(tile).center(Offset.zero);
+      expect(menus, [center, center]);
+      expect(presses, 0);
+    });
+
+    testWidgets('is not available while busy or disabled', (tester) async {
+      await pumpTile(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (final isBusy in [true, false]) {
+        await pumpTile(tester, isBusy: isBusy, isEnabled: isBusy);
+        await rightClick(tester);
+        await pressMenuKeys(tester);
+        expect(menus, isEmpty);
+      }
+    });
+  });
 
   testWidgets('is one button with its full name for screen readers', (
     tester,

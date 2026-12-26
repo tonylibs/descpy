@@ -20,5 +20,11 @@ class SidecarUnreachableException extends SidecarException {
 
 /// The sidecar answered with an error or with something unexpected.
 class SidecarResponseException extends SidecarException {
-  const SidecarResponseException(super.message);
+  const SidecarResponseException(super.message, {this.statusCode});
+
+  /// The HTTP status of an error. Null for something unexpected.
+  final int? statusCode;
+
+  @override
+  List<Object?> get props => [message, statusCode];
 }

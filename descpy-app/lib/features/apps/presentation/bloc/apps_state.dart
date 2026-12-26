@@ -1,5 +1,16 @@
 part of 'apps_bloc.dart';
 
+/// An app and what it was opened with.
+class AppLaunch extends Equatable {
+  const AppLaunch(this.app, this.template);
+
+  final DeviceApp app;
+  final AppTemplate template;
+
+  @override
+  List<Object?> get props => [app, template];
+}
+
 class AppsState extends Equatable {
   const AppsState({
     this.target = const RunTarget(),
@@ -28,7 +39,7 @@ class AppsState extends Equatable {
 
   /// The apps that are opening, and the one that failed last.
   final Set<DeviceApp> opening;
-  final DeviceApp? failed;
+  final AppLaunch? failed;
 
   /// The launcher icons of the shown list by package, as far as they are known.
   final Map<String, Uint8List> icons;
@@ -51,7 +62,7 @@ class AppsState extends Equatable {
     Map<String, List<DeviceApp>>? lists,
     LoadStatus? listStatus,
     Set<DeviceApp>? opening,
-    DeviceApp? Function()? failed,
+    AppLaunch? Function()? failed,
     Map<String, Uint8List>? icons,
     int? iconVersion,
   }) => AppsState(

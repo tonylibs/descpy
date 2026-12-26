@@ -10,6 +10,7 @@ import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/presentation/apps_section.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/templates_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/camera_options_section.dart';
 import 'package:descpy_app/features/camera/presentation/camera_run_section.dart';
@@ -78,19 +79,33 @@ class _ModeOpenerState extends State<_ModeOpener> {
     if (next != null) _open(next);
   }
 
-  void _open(AppMode mode) => switch (mode) {
-    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorOpened()),
-    AppMode.dex => context.read<DexBloc>().add(const DexOpened()),
-    AppMode.camera => context.read<CameraBloc>().add(const CameraOpened()),
-    AppMode.apps => context.read<AppsBloc>().add(const AppsOpened()),
-  };
+  void _open(AppMode mode) {
+    switch (mode) {
+      case AppMode.mirror:
+        context.read<MirrorBloc>().add(const MirrorOpened());
+      case AppMode.dex:
+        context.read<DexBloc>().add(const DexOpened());
+      case AppMode.camera:
+        context.read<CameraBloc>().add(const CameraOpened());
+      case AppMode.apps:
+        context.read<AppsBloc>().add(const AppsOpened());
+        context.read<TemplatesBloc>().add(const TemplatesOpened());
+    }
+  }
 
-  void _close(AppMode mode) => switch (mode) {
-    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorClosed()),
-    AppMode.dex => context.read<DexBloc>().add(const DexClosed()),
-    AppMode.camera => context.read<CameraBloc>().add(const CameraClosed()),
-    AppMode.apps => context.read<AppsBloc>().add(const AppsClosed()),
-  };
+  void _close(AppMode mode) {
+    switch (mode) {
+      case AppMode.mirror:
+        context.read<MirrorBloc>().add(const MirrorClosed());
+      case AppMode.dex:
+        context.read<DexBloc>().add(const DexClosed());
+      case AppMode.camera:
+        context.read<CameraBloc>().add(const CameraClosed());
+      case AppMode.apps:
+        context.read<AppsBloc>().add(const AppsClosed());
+        context.read<TemplatesBloc>().add(const TemplatesClosed());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +183,7 @@ class _ModeSection extends StatelessWidget {
               SizedBox(height: 16),
               CameraOptionsSection(),
             ],
-            // Apps open with fixed settings.
+            // Its templates are part of the section with the apps.
             AppMode.apps => const <Widget>[],
           },
         ],

@@ -10,7 +10,9 @@ import 'package:descpy_app/core/domain/devices_repository.dart';
 import 'package:descpy_app/core/domain/health_repository.dart';
 import 'package:descpy_app/core/domain/sidecar.dart';
 import 'package:descpy_app/features/apps/data/http_apps_repository.dart';
+import 'package:descpy_app/features/apps/data/http_templates_repository.dart';
 import 'package:descpy_app/features/apps/domain/apps_repository.dart';
+import 'package:descpy_app/features/apps/domain/templates_repository.dart';
 import 'package:descpy_app/features/camera/data/http_camera_repository.dart';
 import 'package:descpy_app/features/camera/domain/camera_repository.dart';
 import 'package:descpy_app/features/dex/data/http_dex_repository.dart';
@@ -56,6 +58,10 @@ final cameraRepositoryProvider = Provider<CameraRepository>(
 
 final appsRepositoryProvider = Provider<AppsRepository>(
   (ref) => HttpAppsRepository(ref.watch(sidecarClientProvider)),
+);
+
+final templatesRepositoryProvider = Provider<TemplatesRepository>(
+  (ref) => HttpTemplatesRepository(ref.watch(sidecarClientProvider)),
 );
 
 /// Starts the app's own sidecar when it is first used, if there is one.

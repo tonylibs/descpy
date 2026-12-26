@@ -1,8 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/click_of_any_length.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:naked_ui/naked_ui.dart';
@@ -17,6 +16,8 @@ class LetterTile extends StatelessWidget {
     required this.name,
     required this.colorKey,
     required this.onPressed,
+    this.onMenu,
+    this.focusNode,
     this.isBusy = false,
     this.isAsleep = false,
     this.iconBytes,
@@ -71,6 +72,13 @@ class LetterTile extends StatelessWidget {
   /// Null disables the tile.
   final VoidCallback? onPressed;
 
+  /// Asks for a menu at this place in the tile: with a right-click, the context
+  /// menu key or Shift+F10. Never called while the tile is busy or disabled.
+  final ValueChanged<Offset>? onMenu;
+
+  /// Gives the tile the focus from outside.
+  final FocusNode? focusNode;
+
   /// Shows a spinner instead of the letter, and ignores activation. The tile
   /// stays enabled, so that it keeps the keyboard focus.
   final bool isBusy;
@@ -85,11 +93,17 @@ class LetterTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final onPressed = this.onPressed;
     final action = onPressed == null || !isBusy ? onPressed : _ignore;
+    final onMenu = onPressed == null || isBusy ? null : this.onMenu;
+    return _MenuRequests(onMenu: onMenu, child: _button(action));
+  }
+
+  Widget _button(VoidCallback? action) {
     return ClickOfAnyLength(
       onPressed: action,
       builder: (onLongPress) => NakedButton(
         onPressed: action,
         onLongPress: onLongPress,
+        focusNode: focusNode,
         semanticLabel: isAsleep ? '$name, asleep' : name,
         semanticHint: isBusy ? 'Opening' : null,
         builder: (context, _, _) => StyleBuilder<BoxSpec>(
@@ -173,4 +187,37 @@ class LetterTile extends StatelessWidget {
   /// A whole emoji or letter, however many code units it has.
   String get _firstCharacter =>
       name.characters.isEmpty ? '' : name.characters.first.toUpperCase();
+}
+
+/// Reports a right-click on [child], and the keys for a menu while it has the
+/// focus.
+class _MenuRequests extends StatelessWidget {
+  const _MenuRequests({required this.onMenu, required this.child});
+
+  /// Null while there is no menu.
+  final ValueChanged<Offset>? onMenu;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final onMenu = this.onMenu;
+    void openAtCenter() => onMenu?.call(context.size!.center(Offset.zero));
+    return CallbackShortcuts(
+      bindings: {
+        if (onMenu != null) ...{
+          const SingleActivator(LogicalKeyboardKey.contextMenu): openAtCenter,
+          const SingleActivator(LogicalKeyboardKey.f10, shift: true):
+              openAtCenter,
+        },
+      },
+      child: GestureDetector(
+        // A screen reader user has the keys.
+        excludeFromSemantics: true,
+        onSecondaryTapUp: onMenu == null
+            ? null
+            : (details) => onMenu(details.localPosition),
+        child: child,
+      ),
+    );
+  }
 }

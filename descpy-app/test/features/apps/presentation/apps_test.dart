@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:descpy_app/app.dart';
 import 'package:descpy_app/core/application/device_monitor.dart';
-import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
@@ -21,6 +20,7 @@ import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:remix/remix.dart' show RemixSpinner;
 
 import '../../../support/app_icon_png.dart';
+import '../../../support/apps_page.dart';
 import '../../../support/fake_app_sidecar.dart';
 import '../../../support/fake_sidecar_api.dart';
 import '../../../support/pump_app.dart';
@@ -29,14 +29,6 @@ const longName = 'An app with a name that is far too long for its tile';
 const failure = SidecarResponseException('scrcpy --list-apps failed');
 const loadFailed = "Couldn't load the apps.";
 
-DeviceApp user(String name, String package) =>
-    DeviceApp(name: name, package: package, kind: AppKind.user);
-DeviceApp system(String name, String package) =>
-    DeviceApp(name: name, package: package, kind: AppKind.system);
-
-final chrome = system('Chrome', 'com.android.chrome');
-final gmail = user('Gmail', 'com.google.android.gm');
-final zalo = user('Zalo', 'com.zing.zalo');
 const music = DeviceApp(
   name: 'com.example.music',
   package: 'com.example.music',
@@ -46,36 +38,6 @@ const music = DeviceApp(
 const sleepNote =
     'Apps with a moon are asleep on the phone, and only their package is '
     'known. Opening one wakes it. Refresh then shows its name.';
-
-FakeSidecarApi apiWith({
-  List<DeviceApp>? apps,
-  List<Device> devices = const [pixel],
-}) => FakeSidecarApi(
-  devices: devices,
-  apps: {
-    pixel.serial: apps ?? [chrome, gmail, zalo],
-    galaxy.serial: [user('Notes', 'com.samsung.notes')],
-  },
-);
-
-Finder tileOf(String name) => find.ancestor(
-  of: find.text(name, skipOffstage: false),
-  matching: find.byType(LetterTile, skipOffstage: false),
-);
-
-/// Shows the apps in a window that has room for the whole page.
-Future<void> openApps(
-  WidgetTester tester,
-  FakeSidecarApi api, {
-  FakeSidecar? sidecar,
-}) async {
-  tester.view
-    ..physicalSize = const Size(1000, 1600)
-    ..devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await pumpApp(tester, api, sidecar: sidecar);
-  await scrollAndTap(tester, find.text('Apps'));
-}
 
 /// One frame and a bit, because a spinner would never let it settle.
 Future<void> pumpShortly(WidgetTester tester) async {
@@ -99,11 +61,6 @@ bool isRefreshAppsEnabled(WidgetTester tester) => tester
     )
     .getSemanticsData()
     .hasAction(SemanticsAction.tap);
-
-void expectAnnounced(WidgetTester tester, String text) => expect(
-  tester.getSemantics(find.text(text)),
-  isSemantics(label: text, isLiveRegion: true),
-);
 
 void main() {
   group('launcher icons', () {
@@ -201,7 +158,7 @@ void main() {
       expect(find.text('Gmail'), findsNothing);
       await scrollAndTap(tester, find.text('Notes'));
       expect(api.appRuns, [
-        (serial: galaxy.serial, package: 'com.samsung.notes'),
+        (serial: galaxy.serial, package: 'com.samsung.notes', templateId: null),
       ]);
     });
 
@@ -395,8 +352,8 @@ void main() {
       expect(find.byType(RemixSpinner), findsNWidgets(2));
       expectAnnounced(tester, 'Opening Gmail, Zalo…');
       expect(api.appRuns, [
-        (serial: pixel.serial, package: gmail.package),
-        (serial: pixel.serial, package: zalo.package),
+        (serial: pixel.serial, package: gmail.package, templateId: null),
+        (serial: pixel.serial, package: zalo.package, templateId: null),
       ]);
 
       await tester.pump(const Duration(seconds: 3));
@@ -418,8 +375,8 @@ void main() {
       await scrollAndTap(tester, find.text('Retry'));
       expect(find.text("Couldn't open Zalo."), findsNothing);
       expect(api.appRuns, [
-        (serial: pixel.serial, package: zalo.package),
-        (serial: pixel.serial, package: zalo.package),
+        (serial: pixel.serial, package: zalo.package, templateId: null),
+        (serial: pixel.serial, package: zalo.package, templateId: null),
       ]);
     });
 
@@ -557,23 +514,6 @@ void main() {
       useNarrowWindowWithLargeText(tester);
       await pumpApp(tester, api);
       await scrollAndTap(tester, find.text('Apps'));
-    }
-
-    /// Scrolls from the top through the whole page, so that all of it is laid
-    /// out: an overflow fails the test.
-    Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-      final position = tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position;
-      position.jumpTo(0);
-      await tester.pump();
-      await tester.scrollUntilVisible(
-        finder,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.ensureVisible(finder);
-      await tester.pump();
     }
 
     testWidgets('everything can be used', (tester) async {

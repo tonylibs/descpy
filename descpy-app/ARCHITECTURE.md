@@ -59,6 +59,14 @@ Blocs don't talk to each other. They listen to the services in `core/application
 - `DeviceMonitor` follows the devices, reconnects, and holds the selection. `DevicesBloc` tells it when to follow.
 - `watchRunTarget` joins both to one `RunTarget`: whether something can run now, and on which device. Feature blocs listen to it only.
 
+A feature can have several blocs, and those don't talk to each other either: the widget joins them. A click on an app takes the picked template from `TemplatesBloc` and gives it to `AppsBloc` in `AppOpenRequested`. When opening fails, a `BlocListener` asks `TemplatesBloc` to load again, because the template may be gone.
+
+## Show a panel or a menu
+
+- `AppDropdown` shows a choice and opens an `AppPopup` below it, `AppSelect` is one for a few plain values, and a menu at the pointer is an `AppPopup` with an `anchorKey`. Fill a popup with `PopupChoice` and other controls. The menus of naked_ui and Remix ignore a click on an item that is held for half a second or longer.
+- `showSidePanel` and `confirm` in `core/ui/app_dialogs.dart` are pages above the one with the blocs. Pass a bloc on with `BlocProvider.value`. A panel therefore stays, with what the user entered, while the service is down.
+- Keep what a panel edits in the bloc, and let only the bloc close it: the buttons and Escape send an event, and the panel pops when the editor is gone from the state.
+
 ## Open and close a mode
 
 All blocs live as long as the page, so that edits stay. `app.dart` sends the bloc of a mode an `…Opened` event when the user sees it and a `…Closed` event when they leave, also when the page is replaced because the service is down.
@@ -69,7 +77,7 @@ All blocs live as long as the page, so that edits stay. `app.dart` sends the blo
 | Closed or unhealthy | Drops what it loaded, and the status of the last launch |
 | Other device, or `canMirror` changes | Forgets the last launch. Mirror loads the displays and Apps the list of the new device |
 | The service restarts | Keeps the settings |
-| Always | Keeps the user's edits, and Apps the last list of each device |
+| Always | Keeps the user's edits, and Apps the last list of each device and the templates |
 
 ## Drop outdated results
 
@@ -77,6 +85,7 @@ An answer can arrive after the user has moved on. It must then change nothing, a
 
 - **Loads** use `restartable()`: a newer event ends the older handler. Check `emit.isDone` after every `await` before doing more than `emit`. The same event also clears: it drops the old value when nothing should be loaded any more.
 - **Launches** must not be cancelled by a second click, and one on the old device must not block one on the new. The handler ignores a click while a launch is running. The bloc counts launches and resets, and drops a result whose number is no longer the newest.
+- **Templates** can change while their list loads. `TemplatesBloc` counts the changes, and loads again if there was one. It also counts the editors that opened and closed, so that saving in one never closes the next.
 - **Launcher icons**: `AppsBloc` owns one `AppIconCache` per shown list, and replaces it when the list, the device or readiness changes.
 
 ## Errors

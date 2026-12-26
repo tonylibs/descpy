@@ -35,10 +35,13 @@ class HttpAppsRepository implements AppsRepository {
   );
 
   @override
-  Future<void> runApp({required String serial, required String package}) =>
-      _client.post(
-        const ['apps', 'run'],
-        body: {'serial': serial, 'package': package},
-        timeout: _timeout,
-      );
+  Future<void> runApp({
+    required String serial,
+    required String package,
+    int? templateId,
+  }) => _client.post(
+    const ['apps', 'run'],
+    body: {'serial': serial, 'package': package, 'template_id': ?templateId},
+    timeout: _timeout,
+  );
 }

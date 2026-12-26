@@ -2,7 +2,7 @@
 
 The Flutter desktop UI for descpy. It talks to the [descpy-api](../descpy-api/README.md) sidecar over HTTP and never starts scrcpy or adb itself.
 
-This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, runs Mirror, Dex or Camera on one of them, and opens its apps in windows of their own. Only Windows has been tried so far.
+This is a proof of concept with one screen: it shows whether descpy is ready to mirror, lists the attached Android devices, runs Mirror, Dex or Camera on one of them, and opens its apps in windows of their own, with templates for their size, sound and more. Only Windows has been tried so far.
 
 ## Run
 
@@ -39,6 +39,8 @@ Choose Mirror, Dex or Camera and its options, then Run, or Open camera. The side
 Camera shows what a camera of the phone sees, and needs Android 12 or later. The app waits about 10 seconds before it says "Camera was opened.", because a camera that can't be opened fails only after some seconds. The window may already be open by then. Zoom and flashlight work with the shortcuts listed under the options. Windows doesn't list the phone as a webcam: for video calls, capture the window in OBS and start OBS's virtual camera.
 
 Choose Apps to see the apps of the selected phone, or of the only ready one. Click an app to open it in a window of its own; several can be open at once. The list shows the apps that the user installed at first; choose System or All for the others, or search by name or package. An app with a moon is asleep on the phone and shows its package: open it once, then refresh to see its name. Loading takes a few seconds on the first visit. Later visits show the last list at once and load a new one meanwhile. Use the refresh button after installing an app.
+
+"Open with" above the search is the template that apps open with, and the app remembers it. Default starts with a window of a phone's size, which you can resize. Choose "New template" for another starting size, to move an app to the phone when its window closes, to restart it when it opens, to show the on-screen keyboard on the PC, or for other sound and quality. The pencil next to a template changes or deletes it. Open windows stay as they are. To open an app with another template just once, right-click its tile, or press the context menu key or Shift+F10 on it.
 
 A tile shows a spinner for at least three seconds, because the window needs that long to appear and the sidecar can't tell when it does.
 
