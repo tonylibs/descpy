@@ -37,7 +37,7 @@ def test_each_request_uses_the_current_settings(client, use_manifest, fake_execu
         assert client.get("/scrcpy/version").json()["version"] == version
 
 
-@pytest.mark.parametrize("path", ["/templates", "/sessions", "/events"])
+@pytest.mark.parametrize("path", ["/sessions", "/events"])
 def test_reserved_features_have_no_endpoints(client, path):
     response = client.get(path)
     assert response.status_code == 404

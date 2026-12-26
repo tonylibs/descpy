@@ -42,6 +42,7 @@ class VirtualDisplayConfig(BaseModel):
     width: PositiveI32 | None = None
     height: PositiveI32 | None = None
     dpi: PositiveI32 | None = None
+    flex: bool = False
     destroy_content_on_close: bool = True
     system_decorations: bool = True
     ime_policy: DisplayImePolicy | None = None
@@ -70,6 +71,11 @@ class VirtualDisplayBuilder(_GroupBuilder[VirtualDisplayConfig]):
         self._update(dpi=value)
         return self
 
+    def flex(self, value: bool = True) -> Self:
+        """Let the display follow the size of the window. The resolution is where it starts."""
+        self._update(flex=value)
+        return self
+
     def destroy_content_on_close(self, value: bool = True) -> Self:
         self._update(destroy_content_on_close=value)
         return self
@@ -96,6 +102,12 @@ class VirtualDisplayOptionsDecorator(GroupOptionsDecorator[VirtualDisplayConfig]
         else:
             options["new_display"] = True
 
+        if config.flex:
+            options["flex_display"] = True
+            # A window that starts smaller than the display, because the PC's screen is, only
+            # resizes the display once the user resizes it. Until then, scrcpy would cut off
+            # what doesn't fit.
+            options["render_fit"] = "letterbox"
         if not config.destroy_content_on_close:
             options["no_vd_destroy_content"] = True
         if not config.system_decorations:

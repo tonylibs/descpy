@@ -6,9 +6,20 @@ from descpy_api.application.apps.list_apps import ListApps
 from descpy_api.application.apps.run_app import RunApp
 from descpy_api.domain.apps.entities import AppKind, DeviceApp
 from descpy_api.domain.apps.options import MAX_TITLE_LENGTH
-from descpy_api.domain.errors import AppNotFoundError, ToolExecutionError
+from descpy_api.domain.errors import (
+    AppNotFoundError,
+    StorageError,
+    TemplateNotFoundError,
+    ToolExecutionError,
+)
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
-from descpy_api.domain.templates.entities import DEFAULT_TEMPLATE
+from descpy_api.domain.templates.entities import (
+    DEFAULT_TEMPLATE,
+    AppTemplate,
+    OnOpen,
+    StartingSize,
+    TemplateSettings,
+)
 from descpy_api.infrastructure.apps.known_apps import InMemoryKnownApps
 from descpy_api.infrastructure.scrcpy.command import build_scrcpy_args
 
@@ -16,6 +27,18 @@ PHONE = "1A2B3C4D"
 TABLET = "5E6F7A8B"
 CHROME = DeviceApp("Chrome", "com.android.chrome", AppKind.SYSTEM)
 ZALO = DeviceApp("Zalo", "com.zing.zalo", AppKind.USER)
+BIG = AppTemplate(
+    3, "Big browser", TemplateSettings(starting_size=StartingSize.FHD, on_open=OnOpen.RESTART)
+)
+# What the Default template adds to the serial, the package and the title.
+DEFAULT_ARGS = [
+    "--display-ime-policy=fallback",
+    "--flex-display",
+    "--keep-active",
+    "--new-display=412x915/160",
+    "--render-fit=letterbox",
+    "--video-bit-rate=16M",
+]
 
 
 class FakeAppLister:
@@ -40,13 +63,28 @@ class FakeLauncher:
         self.launched.append(options)
 
 
+class FakeTemplates:
+    """Has one user template, or a database that can't be used."""
+
+    def __init__(self) -> None:
+        self.is_broken = False
+
+    async def get(self, template_id: int) -> AppTemplate:
+        if self.is_broken:
+            raise StorageError("storage could not be used")
+        if template_id != BIG.id:
+            raise TemplateNotFoundError("there is no such template")
+        return BIG
+
+
 class Setup:
     def __init__(self, apps: dict[str, list[DeviceApp]]) -> None:
+        self.templates = FakeTemplates()
         self.lister = FakeAppLister(apps)
         self.launcher = FakeLauncher()
         known = InMemoryKnownApps()
         self.list_apps = ListApps(self.lister, known)
-        self.run_app = RunApp(self.list_apps, known, self.launcher)
+        self.run_app = RunApp(self.list_apps, known, self.templates, self.launcher)
 
     @property
     def opened(self) -> list[tuple[str | None, str | None]]:
@@ -158,19 +196,59 @@ async def test_opens_with_exactly_the_default_template():
     # So no --no-audio, --no-control, --no-vd-system-decorations, --no-vd-destroy-content
     # and no window flag but the title.
     assert sorted(build_scrcpy_args(options)) == [
-        "--display-ime-policy=fallback",
-        "--new-display",
+        *DEFAULT_ARGS[:-1],
         f"--serial={PHONE}",
         f"--start-app={CHROME.package}",
+        DEFAULT_ARGS[-1],
         "--window-title=Chrome",
     ]
 
 
 def test_the_default_template_names_no_app():
-    options = DEFAULT_TEMPLATE.to_scrcpy_options(PHONE)
+    options = DEFAULT_TEMPLATE.settings.to_profiler().to_scrcpy_options(PHONE)
     assert options.start_app is None
     assert options.window_title is None
-    assert options.new_display is True
+
+
+# User templates
+
+
+@pytest.mark.anyio
+async def test_opens_with_a_user_template():
+    setup = Setup({PHONE: [CHROME]})
+    await setup.run_app.execute(PHONE, CHROME.package, BIG.id)
+    [options] = setup.launcher.launched
+    assert options.new_display == "1920x1080/160"
+    assert options.start_app == f"+{CHROME.package}"
+    assert options.window_title == "Chrome"
+
+
+@pytest.mark.anyio
+async def test_an_unknown_template_opens_and_lists_nothing():
+    setup = Setup({PHONE: [CHROME]})
+    with pytest.raises(TemplateNotFoundError):
+        await setup.run_app.execute(PHONE, CHROME.package, 4)
+    assert setup.opened == []
+    assert setup.lister.requested == []
+
+
+@pytest.mark.anyio
+async def test_default_needs_no_database():
+    setup = Setup({PHONE: [CHROME]})
+    setup.templates.is_broken = True
+    await setup.run_app.execute(PHONE, CHROME.package)
+    await setup.run_app.execute(PHONE, CHROME.package, DEFAULT_TEMPLATE.id)
+    assert setup.opened == [(PHONE, CHROME.package)] * 2
+    with pytest.raises(StorageError):
+        await setup.run_app.execute(PHONE, CHROME.package, BIG.id)
+
+
+@pytest.mark.anyio
+async def test_a_template_opens_only_apps_that_the_device_has():
+    setup = Setup({PHONE: [CHROME]})
+    with pytest.raises(AppNotFoundError):
+        await setup.run_app.execute(PHONE, ZALO.package, BIG.id)
+    assert setup.opened == []
 
 
 # The window title
@@ -182,8 +260,7 @@ async def title_args(app: DeviceApp) -> list[str]:
     await setup.run_app.execute(PHONE, app.package)
     [options] = setup.launcher.launched
     others = {
-        "--display-ime-policy=fallback",
-        "--new-display",
+        *DEFAULT_ARGS,
         f"--serial={PHONE}",
         f"--start-app={app.package}",
     }

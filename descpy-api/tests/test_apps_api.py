@@ -56,10 +56,14 @@ def calls(spawned) -> list[list[str]]:
 def opened(serial: str, package: str, title: str) -> list[str]:
     return [
         "--display-ime-policy=fallback",
-        "--new-display",
+        "--flex-display",
+        "--keep-active",
+        "--new-display=412x915/160",
         "--no-audio",
+        "--render-fit=letterbox",
         f"--serial={serial}",
         f"--start-app={package}",
+        "--video-bit-rate=16M",
         f"--window-title={title}",
     ]
 
@@ -202,12 +206,98 @@ def test_opens_nothing_when_the_apps_cannot_be_listed(
         pytest.param({"serial": SERIAL, "package": "a" * 256}, id="too-long"),
         pytest.param({"serial": SERIAL, "package": CHROME, "new_display": "1x1"}, id="extra"),
         pytest.param({"serial": SERIAL, "package": CHROME, "name": "Chrome"}, id="name"),
+        *(
+            pytest.param({"serial": SERIAL, "package": CHROME, "template_id": value}, id=name)
+            for name, value in {
+                "negative-template": -1,
+                "text-template": "1",
+                "boolean-template": True,
+                "fraction-template": 1.5,
+                "null-template": None,
+                "huge-template": 2**63,
+            }.items()
+        ),
     ],
 )
 def test_run_rejects_invalid_bodies(client, use_scrcpy, spawned, body):
     use_scrcpy()
     assert client.post(RUN_URL, json=body).status_code == 422
     assert spawned == []
+
+
+EVERY_CHOICE_CHANGED = {
+    "name": "Big browser",
+    "starting_size": "1080p",
+    "on_close": "move",
+    "on_open": "restart",
+    "keyboard": "window",
+    "audio": False,
+    "quality": "low",
+}
+
+
+def test_opens_an_app_with_a_user_template(client, use_scrcpy, spawned):
+    use_scrcpy()
+    template_id = client.post("/templates", json=EVERY_CHOICE_CHANGED).json()["id"]
+    client.get(apps_url())
+    already_started = len(spawned)
+
+    body = {"serial": SERIAL, "package": CHROME, "template_id": template_id}
+    assert client.post(RUN_URL, json=body).status_code == 202
+
+    # Every process, so also none for the sound.
+    assert [sorted(args[0][1:]) for args, _kwargs, _process in spawned[already_started:]] == [
+        [
+            "--display-ime-policy=local",
+            "--flex-display",
+            "--keep-active",
+            "--max-fps=30.0",
+            "--new-display=1920x1080/160",
+            "--no-audio",
+            "--no-vd-destroy-content",
+            "--render-fit=letterbox",
+            f"--serial={SERIAL}",
+            f"--start-app=+{CHROME}",
+            "--video-bit-rate=2M",
+            "--window-title=Chrome",
+        ]
+    ]
+
+
+def test_the_picked_template_does_not_change_what_a_client_opens(client, use_scrcpy, spawned):
+    use_scrcpy()
+    template_id = client.post("/templates", json=EVERY_CHOICE_CHANGED).json()["id"]
+    client.put("/templates/selected", json={"id": template_id})
+    body = {"serial": SERIAL, "package": CHROME}
+    assert client.post(RUN_URL, json=body).status_code == 202
+    assert calls(spawned)[-1] == opened(SERIAL, CHROME, "Chrome")
+
+    body["template_id"] = 0
+    assert client.post(RUN_URL, json=body).status_code == 202
+    assert calls(spawned)[-1] == opened(SERIAL, CHROME, "Chrome")
+
+
+def test_a_deleted_template_opens_nothing(client, use_scrcpy, spawned):
+    use_scrcpy()
+    template_id = client.post("/templates", json=EVERY_CHOICE_CHANGED).json()["id"]
+    client.delete(f"/templates/{template_id}")
+    body = {"serial": SERIAL, "package": CHROME, "template_id": template_id}
+    response = client.post(RUN_URL, json=body)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "there is no such template"}
+    assert spawned == []
+
+
+def test_opens_with_default_when_the_database_cannot_be_used(client, use_scrcpy, spawned, data_dir):
+    data_dir.mkdir()
+    (data_dir / "descpy.db").write_bytes(b"not a database" * 500)
+    use_scrcpy()
+    body = {"serial": SERIAL, "package": CHROME}
+    assert client.post(RUN_URL, json=body).status_code == 202
+    assert calls(spawned)[-1] == opened(SERIAL, CHROME, "Chrome")
+    response = client.post(RUN_URL, json={**body, "template_id": 1})
+    assert response.status_code == 503
+    assert response.json() == {"detail": "storage unavailable"}
 
 
 # Both
@@ -258,4 +348,4 @@ def test_openapi_documents_both_endpoints(client):
     assert set(models["DeviceAppResponse"]["required"]) == {"name", "package", "kind", "asleep"}
     assert set(models["AppKind"]["enum"]) == {"user", "system"}
     assert models["AppRunRequest"]["additionalProperties"] is False
-    assert set(models["AppRunRequest"]["properties"]) == {"serial", "package"}
+    assert set(models["AppRunRequest"]["properties"]) == {"serial", "package", "template_id"}
