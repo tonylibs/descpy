@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ab507e8d013640544c642b002e95452219a246d987f4117f3f6d926d0ae53b52",
+  "claims": [
+    {
+      "id": "claim_af5cae9391bd47ee80afe7199659c3ab",
+      "statement": "Automated architecture rules keep features from importing each other, blocs from importing other blocs or widgets, widgets from importing application services or repositories, and Riverpod out of everything but the wiring.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/test/support/architecture_rules.dart#L11-L22",
+          "version": "repo-lines-v1:sha256:c91ae23dce6951d8f032eaa6a1cfb12a12155a76b693cc2dbb2079aa9d1186fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NzA2ZDg4YWE1ODc0ODg0MTQ5NjdhOTJlYzY2ZjYxZjc3NjUwZDIwY2RlN2Y5MjFlN2UwNDVkOWNlZTU3NjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWQxYTYzMzkwMjI5Yzc5ODM0N2U4M2EwNDA1NDQxYzk0MDAwMzUyODRhZDE2OGMxYmY2Y2RmMWQ3MGEzNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkYjNiODVmMGFmYjNjYmVmZDFiNjJkMGE0NWU2NDE4ZWQ2MzRkNTdjMmIwM2YxM2Q1MDViY2RkOGYxYjM0NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhNmNjNzRhYmQyZDNlZjkyODAxNzkzMTNlMzg3YWU4YTA2ZDU0OGMyNGVkZTk0ZTk4MzYzZjU0NTJjZDUxNjIifQ"
+        },
+        {
+          "resource": "repo://descpy-app/test/support/architecture_rules.dart#L133-L181",
+          "version": "repo-lines-v1:sha256:1d3b26b42be4abae63a6b5ba0f3f25d6aa289667661153f8389ae94fd7b8324b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZjI4NTZjZjhmZWJlYTVlOTMwZWNiYTdiYzhkOTRiZTdkNGE4MzM1MmQ4NDEyOWY2ZDkzNzQ0YjU3MDc2YTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMmQyYzBkNmRjNWU3NGQ5MmZhMTRiOTFkYmVhMjY0MDkwYmViMzVmZGI5MTg4ZDliMzQxMTgxZGNlOWY0Y2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ddb50151801f422f8b34173775f3472a",
+      "statement": "HealthBloc and DevicesBloc are created eagerly, which also starts the app's own sidecar, while feature blocs are created once their mode is opened.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/app_blocs.dart#L23-L70",
+          "version": "repo-lines-v1:sha256:c9f931e00efc966ca73ac655e14b5a4a88e614a423d1a05831c4290a773629ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YTE1MDEzM2MyNzI5M2VjMzZlNGNmYmE1MTFjMmZlYTEyZTNjYmYzNDlkYWUxZjRjZjkzY2NjNDRlZmFhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwMzYwYWEwMWYxYTk5NDVkNTJiYjQ1ZjhlNDIxNmU5NzNmOWRjNTRkYTM5ODQwZjhhNjM1MWQ3NWM1MDAyZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMTRiZjMzYzljNmYzMmE2ZDYxNGNiZjQ4YjEyOTY3ZDg2ZmMxYzA2MmM5MGMyNDY1ZjgxNDA4ZWYyNWIzYzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_74a9a49f2dd449b59a63d622ffb02d2c",
+      "statement": "isHealthy stays true during a sidecar restart, while canMirror additionally requires the sidecar to be running.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/domain/health_state.dart#L34-L39",
+          "version": "repo-lines-v1:sha256:cd9e4053b7c0c0e5d9b40e056a5a823d1a9671e15a03ba50095682c8ca43dcdb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTExZTYyMDA1ZDBiMzhiNGI3ZjkwMmZiOTlmMDYwZTcwOWQ5ZmI5OGU5YzE2MTZhOTdiOWNkNTI0Mjk1MWE2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWMzYTU4NjI5NzllNGQyZDZmNTcxYzg0OWM4ZmE5YWNhZmFkNzI2NjA5YjJhNDYxZWI0YTlhZWNlMTJlMGI2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2RmN2JmODE4YjBkOWM4MGNmOWJlNjIwZDE3OGIyOWI5Nzc5ZWMyNmFiODVkNmM1MWYxNzJjOWRlZmViNzUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc3Y2ZhOGI1YTc0YzMyOTY4ZmM2ZTZiMGQwYzUxMWM5MDE1Mzk5MWZlNTEyNDQ0ZGQ3YmNlZDVkMTc3OGU2NyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c062e1422984a099884205421bc10e7",
+      "statement": "RunTarget is empty whenever descpy is not healthy, because the devices are outdated then.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/domain/run_target.dart#L15-L25",
+          "version": "repo-lines-v1:sha256:379b5042c7881dcf38eec0a31697e7e2181d8bd8deed874f076258c34daaf6e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMTczYTQ5YWI2OTAyNGMxOTEwNjk0YjlmN2E3NzZiNWI5MWUwN2I1MjE4YWE1NTczNGM0MDE1OWNhMjM2YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhNzA3ZjhmMzIyZjM1YTJiZjI1YzM3MzY2NWI0MzIxZmIwMjJhMWU4MDc0OTRlNGMzNDRkODNiNmI2NjExOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiMTlhZjNmNWMzNGEzN2M3ZGMzOTAzNzRhYWYzZjUwOTM5NTBiNWZhOWIwNzFhMDhmNDVlOWZkNmI1NDFkMDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a64742916da4bc692580de8a8c5aeea",
+      "statement": "Mirror loads are restartable, while launches ignore clicks during a running launch and drop results whose attempt number is outdated; a current failure requests a health check.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/features/mirror/presentation/bloc/mirror_bloc.dart#L153-L174",
+          "version": "repo-lines-v1:sha256:51811d83c0dce9d5d81c16fb6e1b86743a8b1f89f525106bf948a57102446858:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MjIwNDkxODc1OGYyODkwOTg2MzM1ZTY0YTc0NDU4NDBjZjg0OWUyNDliZTYyN2EzMGRkN2M0NGQ5M2I0ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/mirror/presentation/bloc/mirror_bloc.dart#L32-L45",
+          "version": "repo-lines-v1:sha256:267e8cb02b890861a30cd79a7ddc23bd5787d1f0ffcee5bae76f1aea7a8e01d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3ODY1YjE5YzQ5MTFmMDU5YTE4YzUxZjI0YmYxMjAyNzI4Y2E5ZjkwOTJhZjMyYWNkYmM3YWU0NzhhYjIxNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzN2VkMTFkZmNmM2Y3ZDE2ODJmOTg5YTZjZDY3NjI5YzBiMjJmMjVhNmFjZGJhZmI0YjVjNDhjODUzZmY5NzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2ODRiNTNmZjVkZTBkOTVhZjk2NGI2NzFiNzI4OTJjYTc3ZTVjMjYyMGQ1YWZlMWVmMzVhMDJkZjliYmYyZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZTRiNzJlY2M4ZmE4NmFkMjc1MWI3OTlkMmY3NjYwMmY1MzhiNzZhODllNTk3MjhjNmYzYWUyZGRmMmI3ZWEifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/mirror/presentation/bloc/mirror_bloc.dart#L77-L87",
+          "version": "repo-lines-v1:sha256:e70a1b22795901ee75e533532f42d1a1662968a19fd77e70dfca2bd0db706ab7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhY2VlMmJiMDA0YTVkZTY3YzczNzgzMDI1M2IzNjJhZDBmMjFmYjI4ZGQ3YzVjOGE3NDc4YzMzOTFlOTlmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlM2EyNzI1MWRkZWViZjczZmQ2YTQ3ZmZmYjI3M2I3N2U4N2NkYmI0MmJjZGVkZmYyMjE2NjcxNWQ0NTU2ZDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4ba9eb905f446fda28e64181411ed3e",
+      "statement": "SidecarClient has a default timeout of 10 seconds and maps connection failures, timeouts, error statuses and unparseable answers to SidecarException subclasses.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar_client.dart#L18-L24",
+          "version": "repo-lines-v1:sha256:b8bd6179d0e8b17ad7915e2f2ad2119958c50e02e6d405a4d68eef84a432cf4d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmFkNjA2MDZjNGZlYmZiMDk3NTUyOTgwZjJhODk4NmI5YjlmYTQyNWIyMGY2YmZmYWE1OTUyYjMwZGI4MjVhZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTVlZjAxYmMwOGRiYzNiNjNlNGU3NWVhM2QyNmE1Yjk0MTg5MTg3N2UyN2FkODkxMzI5Yzg0MTFkN2Q4ZGM0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTQ5NmM1NjJmM2YwYzIwMGY3ZWU3MWI0MTNhM2RhN2NkNTA1NzY4ZjE2M2FhMGZhYjczMTc0YTM5MmNiMmM1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGI1MGRhNDA4MTUyM2I4MzhiMmQ2MjA2NTRhMzNmODQzMDE5NDA5NzE0NmQ4ODdkOTgwMzNkZmY0Y2M4ZWM2NiJ9"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar_client.dart#L62-L108",
+          "version": "repo-lines-v1:sha256:18e15ff817a70256bd8e965a05c82c7aae6e79445270c0837f8770f09be9adfa:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwN2JjNmJiMTgwNjc5MDY1ZmQzZjlhNGYzOWNkMDQyOTJmMGRhNmM0ZWQyOWE4N2I1ODIzYWMxZTVmYjIyOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhYWU4MmZlMWIyZWRjMzA3NGY2ZjU5OTMxZDcyYmMyZTU5YWI5YWRjZjE2MzUxZjZmYWM3MmE2NWJjZDNhZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMjZkZWRhOWZiZGYyNmU3MzFhODZhZDFjZmYxYzRiN2Q2ZTQ0N2NmOGY1NWYxOTQ2NzEzM2NiMmU2ZjM0NWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e75dc96fd91644439dd625b60c3699b3",
+      "statement": "The pinned naked_ui prerelease ignores clicks held for half a second or longer, which ClickOfAnyLength works around for AppButton.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/ui/app_button.dart#L5-L35",
+          "version": "repo-lines-v1:sha256:fe3ddb7841697252ef2fe712cb9e1ce5d0c969af8464cf5c911785dcc1e2fef5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5OWI3MmJkODYxNTA5Nzk5ZGRkMmNjNTM1MDI5OTY5ZWE3ZDQ0NzFhZWI1YzJkZDIxZGNhNWY4ZWU1ZWJiNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1NmQxNzNlNDJjNThiOGM3NGYwYjExMzVjODdkZTNhYThlNDUzNGRiMDExOTJmNmQ2MDg3NDFmMzFjOTE4YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/ui/click_of_any_length.dart#L3-L12",
+          "version": "repo-lines-v1:sha256:37bc934643af864eee9adf3c8b65edf641dbddcbeff47c63f41fa2b39b97f83f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMDUwMmM0YTA4ZTQzZDAwNjczYzY3NWI2ZDQ1YzUzNWVhNGU3ZTU4ZjAzZDYwMDc0ZmIxNDFkMTJkNzk2NmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOTk3ZWVkYjM2NTM5YjZmNTc0ZDdjNWE5MjIyOTQ4MWNmNTkxMzRhNDFiM2U4ZGJlMmQ4OWI2MjRjOTQ5MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhODUxZjYwYzIyYWVkMGZmNTdmOTI4NmRiZGJkZTFjNTJmOWMwYTM1YjEwMTQ3NTQyOWJjM2YxYTdjNjM0ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4NmQ1N2M2ZmUxZDQwNThhYjdkYmJlMjU2OWZjZjJmOTExOTY0OWE5YTEzMjQ5NzgyZmRlYjRmNzgxYTg3ZjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_777b440b278b40fab9e1361b9bf40107",
+      "statement": "The mode opener sends opened and closed events to the bloc of a mode, and treats the page as closed while the service is down.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/app.dart#L70-L93",
+          "version": "repo-lines-v1:sha256:e5df45db433fda77cbe8025f56b164721ee2bd37ade69cd8df1f9fb527b4d0a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MDg0MWQ3YTc5MjZlN2Y1YzFkMmNkODYzZDZlNjE3MTBkNjE5MDIxNzM5OWEyM2NjNjhmNDU2YWU1YmFiNWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzMmQ2MzEyYTc2ODU2MmEzMzQ3ODMwNDZmOWJmZTJkMGNlMGY4NGViYWVkZjAxMmYwYmI2M2VmMzlhM2ZlN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlYmJlMDIyM2YwMmNkMGUxYzk2MDRhN2NkNWU1Y2FmYWY5ZjUzNDQyNGQ1ZWZiNTlmYzU0YTY1NjRmYWZlZmQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

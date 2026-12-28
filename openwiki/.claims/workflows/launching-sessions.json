@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:28830d17cf3518231b4e130bf4bd34d8d8dcf127e71ddda13918aa3138a27e4f",
+  "claims": [
+    {
+      "id": "claim_c2f1888a66774a4e87cd858e5e871b81",
+      "statement": "Mirror settings are saved only after scrcpy was launched, and a storage failure at that point does not fail the request.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/mirror/run_mirror.py#L18-L25",
+          "version": "repo-lines-v1:sha256:5088bb6885dfe690f608790aab5b7b85d1c2f999f8eceb8431857984e3a103c6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDExMzllNGUyYWQ2NDQ1NzFkYzc1ZjI2ZDM5MmVhMTgzZDhkMzVjMjkwMmM2ZTU1MWM2MTY3MTIxZTk0ODM2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZlNDE2ODBmMDQ0M2U0MTM5ZTQ5ZGQxMWM5OGRhMjJlYTU4NTAzN2I1ODlkZWE4YTgxOTcxODIzYTBjYTExMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDEyOWZhNDk1MTY1OTU5ZGJmYzAyYzFjNGEzYjZmYzQ0Y2FkODIzOWFkN2ExMDA2YTFiNmIzZWE4MmM1OGQ0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_87fe5611759a4a3688b22b93c56cee6e",
+      "statement": "Camera refuses devices below API level 31 with UnsupportedDeviceError before launching.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/camera/run_camera.py#L44-L54",
+          "version": "repo-lines-v1:sha256:8dd15ca322645824deab0e14cbd72bd83ff12f32a9694ec2b70b51056d0faa7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNTkyNjM4OTJiNWVkN2M1ODAyMmI1ZWE2ZGZkOGI4YzFlYmZmNGI1NWYxMDFmZmY2M2NjMDdlMTMyOWJkODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4ZDZhMDY0NDY0YWM2MDQzMDQxOTY0ODVjMGVkMjFjNTkwMzUzYzZlYzFiOTk0YjI3MWFhYmQyZTQ4ZTJjMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/camera/entities.py#L9-L10",
+          "version": "repo-lines-v1:sha256:6a308daeec2155e3458f422af7acd1d1acf5eb42a7ab4f2a83cabaf4bbb6c92b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiNjVhNzRkMDVmODFkN2EwYjFhMWI0ZjE5M2FlZGYxNzIyMTY0YjU3ZmMxZTkzZmFkN2U0MmM4NWIwYjlmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk0NDBlM2EyZWZkNTU4ZjMwOWRkNTA1NWQ5YWFlYTAyZjc5ZmU5NmVkMjZiYzViZWU4M2E5Njc2ZjM3NDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNmZmVjNDExZWU1NmJlNWE4NGJhNmI3OThlMDA1OWNkOGUyZGI2N2RlMWEzNjAzOTk5YmM3ZWI4ODhlMWU1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNhMzBhNTA3MWRmYjc1YzllNTM0MTExZmNlZDMzZjFkMTRlNzQ1ZDg0OThlNzVkMDc0YzExMzk3YjUxNmZlZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_72f82b9cfcf3482cb3daed8f469244e2",
+      "statement": "A 202 from Camera means no failure was seen within 10 seconds, not that the picture is visible.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/camera.py#L55-L65",
+          "version": "repo-lines-v1:sha256:a342d5a6d13d3eeb5a7acdccdcdf9c9ac16968fee79b1db687b721a799c2941e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYzAzYTZjNjU2Y2U2NGY3YjVkMDEwMzM0OTBhNGY0MGVmMDQ3MmNlMDE5OThlZDIxNGRjMjcwMTI3NDEwNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzNkYzRhM2VkMTUxMTg3NzUwMDcwMGUyZDlkNzZiMjcyMmIxYTgxM2I3M2U4NDc4ZGIyM2E1MDdkNDhiNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1ZmM3YmQzYmMxZWY1MTExOGVmZDY5YjJlOTI1MmY1Nzk1NTY2NmIyZjE2ZTQwNTFkODdmYjI2M2IxZjIzMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_23da2586b04f4e65a32798050be48824",
+      "statement": "RunApp opens only packages found in the device's remembered list, listing the apps again when the package is missing.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/apps/run_app.py#L17-L25",
+          "version": "repo-lines-v1:sha256:8a2471185a972664367f52c7f5eb273d8d4e9ce93ad92818e5565d5df0be0348:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODc1Y2QyMDI5YTI0MTdhYTA5OTAwNDJjODNkYTg4NDQzOWEwNWM5ODM3ZWM5MDhiZWJjNDhkOWM5NGJkNzQ5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I1ZDlhMDgwNzBkMjg1NTEyZTJmMWIxYjNlOWRhNDMyZDBkMjMzN2E2NjE0ODUxZDU1NzBkZWU5OWVjNTk3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGRjNmFmNDI4YjA1OWRjYjI1Njk1N2RjMzEzMzBjNzE0MzMxMDkxMDc4NGMwYzJmYzNkMDQ2YWE5Y2ZjNWMwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7966aba4d8f948d6afde46b17adbad10",
+      "statement": "An app's window title comes from the listed app name, shortened to 200 characters, and the package is added by a decorator for that launch.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/apps/options.py#L12-L40",
+          "version": "repo-lines-v1:sha256:ec4840657a8074f3b82110fa03b53604d406bc2525228e69c7370bbe9de2a42d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMmI4YjExMTBjNWY3ODVmYzFmNTI0NGVmOWU3MThlOTU3MjA3M2I3NTYwMzk3OWY1ZTQ4Njg0ZTgzNTU4YTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YTc0NTgxN2I1NzRiN2IwYzdmMjk3MWJiMzRhMTA0ZTFiZTM1MDY1OTc4MDI2ZjNjMDA5M2I2YzcxOTcxMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzYjA5OTZjMWQwMjA3MzIyYmNmNGFlMzQ2YTUwNzIyNTY1YzQ4MThjMzQ4MGUzYzJmM2UyZjNkZWQxM2M5MTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5674009cd5b40dc9b609b00ca20f92a",
+      "statement": "Sleeping apps are added to scrcpy's list, and a failure to find them leaves the other apps in the result.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L150-L156",
+          "version": "repo-lines-v1:sha256:d7cb718c13f559bd15dd08a5dbda9679e371d97a632ab187533e860d0538f078:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBlOGUzNTViMDgwMzdhMjk4MTBhOWY0YTc2MWNlYWI1NDk3NDQwY2E5YjA0YmI4OTU1ZDE5MzdjMDVjMDAyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBmMTBmNzk0MjI3MTY3MmY3ZjM5YmY4ZmE4Njk3NWZmMWIzZjNjMjRhNGYxNjFlMTdjNjYxNGFiYWU3NzY1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmVjZTcyYTQ1NWFkZGQ2ODI3NDI4ODJlNTIwZTkwYWNjMTA0ODY3YTI2NmJjNjk2Mjk4YTU3Y2Q0ZGMzNDExZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNkYTNjOWM4ODljZmQ0OTZlYjI0NTQ2YTc1OWU1Njk4NmI2ZTJiMzk3YmQxYzU4MTkxNjg4Yjk5NjZlZWJlNiJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L83-L88",
+          "version": "repo-lines-v1:sha256:687908d680a139e0bc559bc362c9880a38548d53e788fa17c66ee23db175b7d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE2MWVlMzc5NTdmOWQyYTMwNWM1YTcxM2RkNDkzOGRlOTZhOTlkNDJmOTI4NDg1OWQ4YzdiZjI5N2RjMGFhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUxMDE2YjgxMTBhMjE1MmQ0ZGQ4MmViMjE0YTY2ODc3ZTFmMjcwMjAwZTJkN2E1NDIwMmIxZDdhYmVmYTNiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdiNjc5N2IwZWVkOWJhMGY0MTM5MDg1OTNjODcyNGI3MzkwNTNmMjI5ZGY1MDU2MGY1YmZkNmEwOGEzMmJhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDZmYTUzNzViODMxN2M3ZThlZmY2ZjdhYjMzZDYwNjhjNzA1MjYxMzk5ODQwMGI3ZDNlZmJkZjhkMDVjODFkMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_dac494e314ef47eaa52443bbac016eeb",
+      "statement": "Icon reads run at most two at a time, accept only 64x64 PNG images of up to 20 KiB, and turn tool failures into missing icons.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/app_icons.py#L14-L22",
+          "version": "repo-lines-v1:sha256:9a8f95ed8d9efa3e485776c736a543c71b913c32a12e214ed4dbfe4629e35563:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVhNGUzMjk0ZTNmYzZiYzEyNWQ0NWYxOTJlMzE3MzdjZjU3M2NjM2Y4YzM4MDRhZjhkNTNmMmIzY2Q0MDUwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRlYzRmYjE0YzE1ZGRkODZiMTA1ZGExZDhiMzFmZDhmOGQ2MjI2NjM5ZWNjMWY2MTM2NjUzZmZiYThjZDkzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FiMzJkMTliNzRlYjU4MzZjZWFiNjI2MDA3YjU2YzlkNDJhZDQyMWUzNTZiODBhZTVhOGIxZWYzODRjOWU2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTcwYzJkNmVjYTc2MDI4ZGMxNGM5ZDZiNjAyNDJmMDZkYzc5ZTJhMDdlNjc0YTQ1YmZkM2I3Y2RhMzhhY2Q2NCJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/app_icons.py#L35-L68",
+          "version": "repo-lines-v1:sha256:6a325c05cc3a70da307869a69edce12555550e224b693b154e40e1262da03263:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjljYjA5MjgwZWUwNzgxOTQ1ZTQ4ZDQwNDFiZDJkZmFhZTY5MWFkMmVhYmY1ZDNjYmEwODQ2YzcyMTZjYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODgyZjYzNTNiNzg5YmVmODUyNWRmOTI1NzY1YmYwNjlkOTcwNDljZjRlODY0MzllOWQwNjVjYjU0Y2YxMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MzQ4YTY4MDJkMjY1ZTQ4NzdjYzg0ZjFiZjhkNTgxMDQwYjFlODZlYTEyOThiMTg0NTg2ZmFkY2YwZDUwYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNDhhNWUzZTQxZjYxMWFiYzJiZjEyMmU4ZmUxOTIyM2JjYWJhOWJiOGVlNTJiYTE1YWI1MmYzNWNhYThmYjgifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/app_icons.py#L83-L98",
+          "version": "repo-lines-v1:sha256:02efaca1a58c28191625150abb9636be404082aec49beb6298c651a2fda69eed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYWY4ZjRhYzU4N2RhMWNkZGFiMTA2ODg4YjQ1YWYzMDAxZmNmYTAxMGFmOWQ5MTdhMDgwMzI4ZTc0ZjYyMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkYTZkOTc2NjVlYWNmMTUxNTc5ZThkMGI1NjY5YmY3ZTc5YjYyYmYxNDIwYWU3YTI0MjBhYjZlZmQ4OWViNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczN2Y5NjkzMzkwYTVhODA2NjgwNjY0OGRiODk3YzYzYTk5NDI0ZGQ4ZmNkYWVlNWU3MmVjMWNjODg1M2JjYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_659dd2c2a3594634a519453a37c72648",
+      "statement": "The app shows an app as opening for at least 3 seconds because the sidecar answers before the window appears.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart#L158-L179",
+          "version": "repo-lines-v1:sha256:c4ef497dce875cc9885ce46d8a31efe48eaf4e0a4187c1e973f460121b605020:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYWNkMGQ1OWYzYWI1NzJiZjU1OGMxY2Q2NTFhZWJlYzhjYjIzY2I5NmVmMzY1NzI2NTU5MjU0NTAwMTZkYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyY2E3NjJmZmFlNDlkNmY4ODM5Y2Y2ZWRlZDIzOTRkYmRjYjE3ZDk0ZWZkOWU1ODBiNWZiNTAzODg0MTUwOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MGNmYzA1OTAxYzQwZWE2NzY0ZGZlNGJiYjlhY2Q3NDIwMTk5MjNiYWM4ZmEyY2U5MzgzOGZmNzNjYThiMmEifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart#L20-L23",
+          "version": "repo-lines-v1:sha256:1da17de0fe4a8609fa5c9564b0761be91109665a1bbf1cbffc2d5d138f05dda0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ0NGIxNmY4MDRjMzY1OTllNWNiOTA5MTZhNWRkNDAxYzU2YzlmNGIxNWQwOTcyMTcwYTE0MWVkYmM3OWFhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk4YjkwYjdiNWIwYTJiNWM0MDRlNTUzMDZmZGRkZDI5MWNmMzU0MWFmMjlkY2I5YjEwOTgyMmRlNGQ5NzE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTI3ZTcwOGYwODU3YzVmZDY4N2QxYzc0MTM2ZjU3MGRiMWVkMDQ0OWUzYmVjNTllM2M1M2UzYmYxYTJjZTNjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjcyYWI2ODAyMGQxZmFkNzNjODMwOTc1ZTk2NWQ5NTE1YTE1NTVkZTUwYThjMjExNGY5MmM3MWQwZWU1MWZhMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb66d68cabb745e29dd42753492abcd3",
+      "statement": "The Android icon helper answers only the debugging shell.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-icon-provider/src/app/descpy/iconprovider/IconProvider.java#L32-L40",
+          "version": "repo-lines-v1:sha256:bdf6537ed3c6396ec12fd3c00d537fc19796e7eaa947e2df367ebcddc6809053:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRjMmIzMTFhYmU4NzU3MmU4YTdjYzBkOTk2YTY1ODQ0MDc2ZTUyMzJkMjFiN2E4NTQ3NWY5YjQwNTViNzQ5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDgwZWFhNjZlNWUzMWM2MTU4MDI3ZDc2NDBjN2RhNGEyM2M0OGI0MzU0ZDUxYzVkOTVjMTEwN2Q0MGFhNTZjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDc1YzhjNjc2ZTU1OGY3NWY4YjdmNjk2ODljZDU4MDM0OGVhZTkxMzlmMjQ1MDk2YzU3MDU0YWNiOTdkMDRiZiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

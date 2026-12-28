@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8e8db6cae4dde2d00b5ee9b3025e943573cd00e90e4873a8408fa03087a5375d",
+  "claims": [
+    {
+      "id": "claim_f0d38afc238d42ab9a0c66e7b187402b",
+      "statement": "A Profiler has seven optional groups and allows at most one of display, virtual_display and camera.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L73-L95",
+          "version": "repo-lines-v1:sha256:c5a5e7ee3d3948b62365f3c25b020824c2300657619a469e531c400aedb6d4f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZjU1OTk2MzcwODQwMGVjNTA0M2M1NzQwMDA4YzM0MWQwZjA5NWQzOTkxNDUzODE3YWYxMjdlNDVmNWI1ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYWIwOTBiY2QxNjIwZmE2MmVhZWUxNTdhNzRmY2E2MzVhYTI5ZTEyY2JmZmQ2MThiNTc5MmQ4N2JjMDNhM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0OTUxMDc1OThkYmJlODQ4YmE0NjVlZjcxYWVmOGFjY2IzZGZlODEyNmIyOGQxMGJlMmQ0NTVkOGFkNTM1YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5M2M3YWE0ZDhiOTdjMTJkOTQ1MzFmNjYzZjJjYjZjMjc5MmQxZTA3MzA0ODNkNDIwNzY3NWJhZDFlYWFjYjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_efa183d70a064c028c1ed4b23635ff66",
+      "statement": "The device serial is bound only when a Profiler is compiled, and the result is validated as ScrcpyOptions.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L104-L111",
+          "version": "repo-lines-v1:sha256:e488f3ea468e1e49bc0cbdf8c4d937aa441a875381129beb9966427175d793c5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzI3Yzk2MjY4ODU5NTJjZGRiNjAxZjI4ODE1NjM3YjhiNTVlZGU0OWYyYmRmMTJlNWE3NGFhOGY3OWYwNWQyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBmZDE1YjBiOThlZmYwYTgzN2JmOGU5YjVkYTM3MDE5N2VlZDEwMzRlOTI1ZGU4NWExZWQ0MjY1Y2ZkYjM0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA1MzFhMjJkMWVkOTNhOGVmYjYyOWRhNDcwMjIxNGQ4ODhmN2UxN2Q3OTk5M2ZlZTk0YzZjMTQzODg0Yzc5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTQ3NGQ1ZWRkMjJjOTYwMDk3YmRhNGFlNGFkM2RhOWUxM2E3ZmRmY2VlN2ExMTZmOGY2ZTlmNTI3NmFiZWJjNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_465bb98df3654e1ebce3495b6bd03b39",
+      "statement": "A group configuration function must return the builder it was given, otherwise a TypeError is raised, and successive calls add up.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L123-L128",
+          "version": "repo-lines-v1:sha256:4be1cec159d04e7523fc545e56b2293b76e8f9b6090c092281a36d26e2326fec:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU5ZTUyNGRjZDU3NDUwYjJjNjRlM2M0ZmIyY2QwYzM0ZWNhZjAyZjFjOGQ3YTZiNzYzMzM1ZWI3MTU0MjA4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNzE1MjU3MmVlODRmMTA5MDZjNzRiOWYyYTkyNDM0ZGRhYjBlM2M0MjgxM2IwNGU1OTdlZmNlYzk1MWIyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Y3NGNkMWVhMzU5Nzg2MjU4ZWQ2ZDRmNmY2YTlkOWFjMmVhMTkxMjVmNjA4MGRiYTE2MjkwODYzOGI3ZDA2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc4ZmRlYjIzOTdlY2M1YjgzNDM3MDc3YzdjZDgzMmMxZmRiMjE3MGY0MDA2YmMxYjUxNjNhNzAxZmVmYmEwNCJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L182-L187",
+          "version": "repo-lines-v1:sha256:f17c9833a4f72a4cb310cd3cef264f028af126153dfd9b3948c2fed9d9f79425:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTRiYzlkOGEyMzQ5MDQ5N2MyMDFjOTZjNGU5N2Y2MTg0ZTZiODhhZDkzMTllZDRhZjMxMDc3Y2I4ZGY5ZDM0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJhYjA5MGJjZDE2MjBmYTYyZWFlZTE1N2E3NGZjYTYzNWFhMjllMTJjYmZmZDYxOGI1NzkyZDg3YmMwM2EzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZjYzU3MDgxNjk3YTZjODk1NzQyNWY4ZjYzN2M5NTU3MTVhZTI3M2VkMTQ4NTdjMWE5NzNmYjI4OTU2ZmMwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4100f4710bb04b14a0d320467d0b7bb0",
+      "statement": "The outermost options decorator runs last and so has the final say over what the groups set.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/_base.py#L55-L71",
+          "version": "repo-lines-v1:sha256:46d57904d0726c0cf42059dadd3779ee012988ac6d3458937847de23dc94b294:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZmZjMWM4N2QwZWI2ZTE4NjA0MDg1MmZlZTlmNjBjNmZmOTg4YzEwODJkOWIxNDFmNTkxNWYyMzM2M2MxZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNjEwMzEwYjQ3NDE5ODQ0MTgxMDJjYzkxNDk5ZWY2MWZiOTdiN2NjYzg4NmUzMDI3NjE5M2UxZDJkMTgwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlMjY4MGI3ODEyNDU0NGNlNzE0ZDU1M2EyNTk1MDM3MzFhM2QzOTg4ZjNiNWU2NTIwNTJlNjIwZDAyZWUyZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMGZmMzk3YzE3MjA3NmU2NmZjM2M4YzkxN2VjNjhlYWJkNDc0YjhiNWM0OWFiMDAwOWYyZTExN2M3YmRlNzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6e66722899a487ca05ca76db7fb3016",
+      "statement": "Mirror's balanced quality sets a bit rate of 8M, a maximum size of 1600 and at most 60 frames per second.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/mirror/entities.py#L34-L38",
+          "version": "repo-lines-v1:sha256:29bccafba407438b9d5772313d256112a961df4fc55551a28d1116d1ba936821:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDE0Y2Y2ODZmNzM5YTYzYTUxM2I5NzNhNTMwNGVhZmUzYjJjODkzODQxMTIwMWFhYTU3Nzc2NzNkYzliNjAwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTlkNGRjYmJmMzYxMTBmMTdlZjdlZTMxNzhmMDAwNWMwNGY1YmJkOTMzMzVhYTZkYzNhN2RiNjAwZTRmZTM2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzBjZTNmMjRhYjQ3YzJmNWE5ZDMzN2YzNzdlZDg1NzNmYTU2NTg0MDc2NDAyZjFhZjA1NGEzZGVkNjE5NDYyZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4ab607ac1af494ea14fe67b3dd5ca25",
+      "statement": "Stored settings fall back to the default per field when a stored value is no longer valid.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/mirror/entities.py#L70-L94",
+          "version": "repo-lines-v1:sha256:5dc887a65920645c67af7b800c375a76d1bc9051c85dfeba64c2d2e4a92e3743:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMGI0NTNmNWUwYzkyZDVmNmMyNTFhNWVhMTk2MGQ3MmYzYmQwNzk1NmFlODU3ZGEyMGUzMWE4OGM1NTk2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDkxZmZlMjQyZjZkMzJkOTUwMjlkZWEzOTJhNWNkNTdkZGJkOTc0YjcwNjZlMzMxNjFiMWNlZmJlNmUzZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/stored_values.py#L6-L14",
+          "version": "repo-lines-v1:sha256:3849e3ad1ed525c6cc2f6f33c88c68414da54a3cf8bb88c7ce7ee99bba7484e1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFlMDYwYTk4MjQ2ZmQ0N2E2MWE5YzkxOGY4MmIyMzFiMDhlNWZiN2JjMWY2NTM4MTE0ZDFjMmRiMDc3M2ZlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFhN2MxNTYyYmI5NWQxY2VlYWY2NjMxYmM4OGFjYTRkNmZjNDc0MjA0MTk2NTRkOWMwY2M5N2M3NjNjMzVhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTFmMDYzNDI3NzJiOTdkMDEzZDdhNTQ1ZDllNDBkNjQ0YzY0MjhkZjhkNDFhMDg2Yzc0YzJkNDNmZjUzZmU2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4dd813e71b56420f98b9be1ac88aedaa",
+      "statement": "ScrcpyOptions covers the 112 options of scrcpy 5.0, and tests fail while the Dockerfile or the Windows pin names another version.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/test_scrcpy_options.py#L22-L50",
+          "version": "repo-lines-v1:sha256:4071196d0cede6c499ff9b92a939abcb1cb387d5b587248136946c1afb1f4575:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMTQ5MDk5YjdmZTMwOTQ0NDZmNGJhYjEyMjYwNzgxZjI0ZmFkYmVmZTEzOWRjZmVhZWRjMTk0MGQwOTUyNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkOWU3ODJkZmExNThlYWVjNGE4MGZmMjQ1NzIwZWVmMmI4YzBiYTFiNzY3NGVmZDIxNzI2Y2I0NzFjOWI0ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZTljNzlkZGZhY2Y4MjMxYTk4ZDQ1NDM0NWQ5NGI4NmYyOGU5NTcwNTZiNWQ4MDM0ZWE0MWNlMWFlNjcwYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMjBiMDEwZDg3MGJmOWE1ZTk4ZGZjNzQwNDkwMWE4MTFjZjVkZWE0MDQ0NzNjNTExMjQ5YzIxOWYyM2E5ZWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56afbb24cbab4ea9b2a18823510c26ab",
+      "statement": "Arguments are serialized from ScrcpyOptions in field-name order, omitting unset options.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/command.py#L15-L30",
+          "version": "repo-lines-v1:sha256:6595570008baa2381a67a1d94771a7bfb03b961361cdc5e715a8775d8558d3a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5N2NmMDY3Y2E3NzUwZDA5YWVmNDhkYTlkNWYwYzYxMjY0YWM4YTdlNGQ0MmI1M2YwZDhmNTgyMDRlNTU4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ODdkMzU5ZWM2NGRhOTZmOGY1Y2IxNTI2ZmQ4ZmM3ZDQ1ZTA0ODM0ODllZTgyYzg3NjZmZWNlNzJiYWM1ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5MDk4ZDI0MjJjMDQ3MDliYmFiZTAzMDgzY2JjMWYyNGZmMWU4NWI1MzBjZGRhMjBiYWQyOTY1MThmNjU4ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMTY2OWE3MWVjZGQwOGI2MzUxZWJlZjRiMTBmZmM5YzhmMmRiYWI2ZWIzZjcwMzI2NDc2OWViM2UyZTJkMGUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

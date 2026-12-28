@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6ab1a6bdf94b02f3dfcd301f7204351dae0c13d4efdb6549aba82866efa2a070",
+  "claims": [
+    {
+      "id": "claim_a62bfccfe0cd43f4b77277cc4379344a",
+      "statement": "Releases can only be dispatched from main, run one at a time, and build the commit captured at dispatch.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L28-L30",
+          "version": "repo-lines-v1:sha256:53bdac45916847e1df5a18eecdeac397605929ed7941dcea2a82cdf6ad5d17b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODRhZmUyNGRhZjM0ZDFiNWNmODNmY2FhM2Y1NmFhNGMxMDdjMDU4MDM5Yzg1N2JjYjZkNTE2ZDYyMTk0N2YwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRhMDFmMjhiNmIwNGQ0NWNhZDBmZTZiODYyZDFhODAyZDdjMWJjNWU3N2ViODg1ODAwYjhkOTFjZjdmNDQ4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmYxZDcwZDcyYmFkMjMxZDQzYzU3NWFjZWY2OTQ2NTgwZTQzOWM4Nzk3OTRlZDJlYTFmNGE0MDM0MDI0NTE3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjEwMTBmNjU1YWE1M2Q3YTdhYWMyZmU2ZGRmZTBhN2M5ZWNmYjI2NjRhNDA1ZjJlYjc4YzY5NzE1NzI3NmE1MCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L43-L50",
+          "version": "repo-lines-v1:sha256:2defa63777c521deb38785f013bb4ea4aa2c02d88187bb61a59def3984dfda7a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2ZhN2Q3MDZmMzkwMzQxMTljOWVkNmQ3MzQ2NTQ4OTA5N2YwMWZmYWVlN2NjZjA2ZmJhMzZlMzEzNTg5N2EwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY1NTk3OWNlNzMwMjAzM2U2YjJmZDdkODhmNTM3YTNiOGUwOTFlYTMwNWM4MTFmZmExMjc0YmY1NzY0ZWE1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U4ZDQxNTBiZDk1MjRmZWMwYTlkYjM1NTBjMzM2YmVjM2YwMzdjOWM5ODkwNzYzMThkZDRkYWU5NjM0ZTFkZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWZjMWRmZjg3OGI0NzZiZGQ4YTA2MzcyYTNjNjc0NzZkM2JlOThkNzgwMTMwNjQwZjJlOThjNDQxMGZjMmRhYiJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L66-L84",
+          "version": "repo-lines-v1:sha256:5df35dd379be0ca3d5e2ed7dfad8ab1cd9c63b5886b9c258ae00a9ed7807cdbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjNWRhMjM1YzFmOWFkMjU5MWJmZDhjN2FlNzRjNGZhNTM4NThkNTQ1OWNjNTYwYTQxNGFiNmU5ZWEzMGRlZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MmMwOGVjOGZlM2Y4NjFkZTY1MjY0MTMxNmY5MjFmZmE4NzZhNGUzYTQ5MjRlZGI2YzA4Nzg4NjZmYjAxYmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwN2I0ZmExNzU0YjI0YWYyYWU2OWM2MGZkNWE3ZTI2NmI1ZWI2NzVhMTExN2E5NTY1MDI2NzdmZWY0N2JiYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMGEwZmUwNmFhN2M2Y2M3OGEzY2IzODIzYzI3YzNhZjAxZDU5ZjBkYTNhYWFhM2IzMmQwNGE3ZDAyMzViNDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9e4a369abbb44935a565c1d68973dc51",
+      "statement": "The release workflow calls the CI workflow before building, and only the publish job has write permission to contents.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L126-L131",
+          "version": "repo-lines-v1:sha256:790c7c8383be70b134490aa20e361a540b50da7823d16859a55fc9766cd9e360:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTgyNTRjOTE2YTQ0ODEyM2UyZDNkOTVlYmFhMmU0YjFkYjBmYTdiNTQzZTEyYzNlMWIxMWNmMzYyMTZmMjAwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQxYWRlZjYzZmE5ODA0ZDBhYjZjZTVkMWE4N2M2Nzk5ZTQ0NTYyMGM3ZWNjM2FmMTk5MTZjNmJlYWZlZWY1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTM2NWE1OGJkNWY5MjU5MTE2YjBkMTliYmVjMTdjYTc2ZTAwNmU0OWIzYjIxNzQ4MDAyMDE0ZjJmZTI5MjZiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQyZmNlNjA5NmQ5YTcxMjQ2M2NmMTRkMWQyOGQ5NTM1MmE0ZTZhZDA0MDc3ODE0ZTEyMmIyZjhiNjk0ZDg4NiJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L72-L77",
+          "version": "repo-lines-v1:sha256:aa7a0e0c69389a5ca42502adfb4f65da50e532eed2bdde69ef95c99107c86744:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTcxMjIyOTNhOGIxYjY1NjFiOWI3M2QyZDdiMTQzNzIwN2UzOTU2MzA3M2FiZmJhZjM0ODQ2NTdjNzNlYzEwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTliOTVlNDVkMWFmM2VmNmNhYzg0ZGRmMjU2MmFmMzU1N2ZmN2IwNzQ4NDA4NDQzMGJlOTgzMDZjZTI4MWRmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTE4MGZlZGRkYjI1NjA4OGJjOTZjMzcxOWE3YmM1OTcyNjdiM2Y4NWRiNDBmNjhhNmVmZmFhNjQ2NDVhZDAxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmY2ZjVkYjljNTU0OWRlZjUzMjQ3MjU1NTE3Zjc4OWFlMWE0ZWJiYmUzNGFjYjc1ZDQ2OThlOTVlNDRiNjgxYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_04144d997993417a819059e35aa334f1",
+      "statement": "Without an explicit version the highest stable tag is bumped, starting at 0.1.0, and an existing tag is an error.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/resolve_release_version.py#L18-L58",
+          "version": "repo-lines-v1:sha256:fd5b97fc9cae7adfe8a32415a67d02117631e3a29173d38f340ad1bd210549da:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YjRjZmViOTU3YzFkZmNmZjViMjEzY2U1YzFlYmJkMjdkZGU0YmQ1ZTM4MDVlYzhjZTBhYjQyMmI3Y2Y1OTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4ODkxMGNkYjYzMDJhZmEyODM4MjNmMTEwNmQ0MTgyNWJlNjAyMDY2ZjBhNmRiNmZlZmNiMWEzMzM2MjBmMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5M2JkNjZlMmJiNzFmM2I4YTkyNDA2NGJiZjdiMDdjNTkwM2E3NzNmYTRmOGMzNTQ2MDYwMzg2NjcxZDNhNzMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce698750f8ce4adb925873cb291f2e51",
+      "statement": "The bundled scrcpy archive must match the SHA-256 in the pin file, and archive members that would leave the target folder are refused.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L161-L161",
+          "version": "repo-lines-v1:sha256:4833be8f5579aa703fbe693336070160f7daae68348bc388683aa7492730633e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzM2JlOGY1NTc5YWE3MDNmYmU2OTMzMzYwNzAxNjBmN2RhYWU2ODM0OGJjMzg4NjgzYWE3NDkyNzMwNjMzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzM2JlOGY1NTc5YWE3MDNmYmU2OTMzMzYwNzAxNjBmN2RhYWU2ODM0OGJjMzg4NjgzYWE3NDkyNzMwNjMzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDU1MjA0NmYxOThhYTU1MjA0MzE2MDRjZDFkOTM0N2Q1NWU3MDUyMTU3MDEwNmUxMTM4YTUxYzYxYWIwZWQ0YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMyYzFhOTlhYmRhMjEzNjFkYTZmYmJhMTNjMzY4MDQ1NWEyZmRjNzhlZWE5ZDE4Mjg5MGJiN2E2OGJlN2ZlMSJ9"
+        },
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L56-L62",
+          "version": "repo-lines-v1:sha256:83fe12490dc2ae87ec84d51e3583e68d04eee63af860dd250b75c414729d3456:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFlMTIyMzNiMmU4MGRkMzQyM2FhYzU0MmFhYzAzOWJkYmE1ZDdjNmVkNDVmN2FmYWM0OTA1MmIzNDAyZTE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkwOWE1M2E2MThkMDI4ZTFkMzAwMGMwYTdhYmNlZWNiZTVmYjM3ZjRlNTExZWZlNDY2NDNmYWQ2ZTY2ODcyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY1YjFhMGQ4ZjJhODVjNzQ0OWE5YzgwNDRmZWVmOTJmYTNiNGI4OWJmNzlkZGU3Mjg0YWE1ZGQxZmFlNjA1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmU1ZjFkOTAzNDkzNDM5MGI2ODc2M2JiODU4NDUyODEyYTMxNzg5Nzg5OTRiNWNiNGNhNGY1OGI2MTlmODhkNSJ9"
+        },
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L93-L105",
+          "version": "repo-lines-v1:sha256:8ada98b2fa9520a77126495156cd02893ef765dc2018a180ecc9ea02d1c5b761:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMDUzMmU2ODg5ZDg2OTZiMjdjNGFjMTY0OGRjOGUzMzU0ZGQ4NDVmZDViMDVhNDUxN2QyNGVhM2E0Y2Q4NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxODczMDJhZjFmZTBiZDA4Y2ZhYTg0ZTlhMDllNTM0MzU2MGVhMGVlYjA3NmFiZTRlMmI3NWQwNWYwM2Q5ZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNDQwYjI3M2Q2ZTZkYjFhOGYxNzgwMzQ2ZjhmYWQyZmNmYzhlMjc5NjE1ZmNlZTQ1MzNlNzBlZjZjMWMwMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1ZDk0NzQ0ZjQwMDAyZjI1ZTEyYTU2MDZkOTg2MTFiYzdiYzIxMGI1MTc2NDIzYjZiZmNkMWJhYjE5NDg2MzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d9bad06866a4d78ab03d7ecf6db5873",
+      "statement": "The sidecar smoke test runs without a manifest setting and requires a healthy status, the pinned bundled scrcpy and a created database.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L256-L356",
+          "version": "repo-lines-v1:sha256:06d6a23510dcfb044d7e23328ecf5add508cb77ef0e26eff8df6d6440a12fe2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNzAwZTk2NmYxMjBiNWY1ODIzMzY4YjcwYjU4NGRhODUxN2E3YTVmYTMwOGZlZWNlMGQ2Nzc4ZDE5MjY4YjViIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNWQ5NjcwZWUxMjVhNzRlNWM4OWRjNWI0NTM4ZTg3ZDdlNzk4ZTViYzg1ZDZlNzhlMTNjNzA1OWE5ZjUyNjUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwMzRmMjY0MWQzM2JlYzNkMTdiZTU3NGY0M2M0OTY4ZTQ3OWU0MTU0OTllNjI4ZjhiMWE2MjdlMWI2NjVlNjM3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNTJmYmUyY2M1Y2RiY2I3OGQ2N2M0ZDk2MjZmNDQzOWQ2NjJiOTdmNDlhYTc2NmMxZDlhMTg3YWU0MWRkOTAzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_8947308c3fd44771815ecc3d06caf6c8",
+      "statement": "The app smoke test closes the app once and kills it once, and requires the sidecar and adb server to end each time.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L378-L385",
+          "version": "repo-lines-v1:sha256:f21631393da4e884c2934d3edb4e761c136a636e3b62ab207e6d113d581301b2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjVhYzU2OTlhMDczNDhiOTZhM2E1M2ZhMGNmMWFkOTVhMjZiNmU1MmU1NzM1YmFkNzNmMDMxYWNiZWU0OGIyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVkOTY3MGVlMTI1YTc0ZTVjODlkYzViNDUzOGU4N2Q3ZTc5OGU1YmM4NWQ2ZTc4ZTEzYzcwNTlhOWY1MjY1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzYxNGZhNmMxMWQ2ZjU3ZjQwOGE1MTUwNGY4NWE5NmRiYmY2ZmJhYmIzZjc2YmQyNzMyMWFiZjUzNzlmNDIwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJhNWQwOTRjNGQ3YzFjZWEwN2UwN2U1MWNkMjdjMGE2ODI2OTg2YzQ0MTU0ZTk0NTNjODA3MGJkZjEzMTgyNiJ9"
+        },
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L418-L432",
+          "version": "repo-lines-v1:sha256:50ea9945c8d851383fd697c2e45482e29a73fa74d127e3fac8ece7cc9f565ae9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjljYjA5MjgwZWUwNzgxOTQ1ZTQ4ZDQwNDFiZDJkZmFhZTY5MWFkMmVhYmY1ZDNjYmEwODQ2YzcyMTZjYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNDhlN2U3ZTY5OGI0Y2Y5MzNjZGY2NjFkNWZlOGRhZTAyODhiODA1YjRhMWQ5NmQwNDMwNGEzMDcxMzhjZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YzExYWFjYjY2ZDdjNjdkNWFhNTFkN2NkYTk3MTNiM2Y1MjgxNWRmYTQ5NTUwZWU1NDk4ZGM1NzdlZDU5MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNGZiNzMyZWVmMTY5OWRjYzdkNDljMDU3M2RlNDFhOWVhYjA3MTE3YTI5NjI4YWIzNzk5ZWUzYzIzMjhhZjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_97f6f3ab36db44e391dc2381eb5514bf",
+      "statement": "The app smoke test depends on the texts 'ready on port' and 'started as process' in sidecar.log.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L442-L456",
+          "version": "repo-lines-v1:sha256:776e48988b77f022f732aed8ff6a749db8a7d8ab3860e78e6199cd28dca8739e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhOGQ1ZGQ3NDIwMDkwZGJiMGZlYTQ2ZmNmMDA0MDY1MGQzNjQ0YmYwMmQ3MTk1YzkwMjZiMzA4M2NhMGY1ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlM2U3ODM0ZjgxM2JjZGMxNjEwYzkxOTY1MTIwOTM3NDYxZjMxZTQ0MTk1YWUwNDNjZDViOWYyNDJmODMzZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwYTY3ZjJlYmEyNzIwMzg4ZmU2Y2MyNWU0Nzg1MWRiYWFkYWNmYjgxZmJmNzlmZDcxNDYzMjAzMGY0NDY1NjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0Mjg3MDdkNjlmODgwYmRlN2MyMTRlOWExZDIzMDY4NmU2ZDY1ZTkxNDNiMGRlODA0MDNiOGY2OWZlODM0NWMifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/package_windows_release.py#L499-L507",
+          "version": "repo-lines-v1:sha256:00dfff015cc90c4b8a80a0bbc74b2bf0bfc22969c9ee93b87cb937cfabafa2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM3M2NlMWMxMmYzY2I1ODk4MTVlYWFiOWY4YjE0YWY4YjBiMWE5NDgzNzg4YzYyYTM2OGMyOGZlZjVkOTliNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJlOTgwYmZhYzY1OTU3MzQ2MTBiMDc2ODc3ZjVkZDA2NGE3MjRlZGI4MDE2ZDVmMGEyOTRhNjQxMWFiMjIzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU3NTc1YzNiNzc3NmNmMmY5YzJiZmJjYTQ0ZjIxNDgxM2E3ODI3ZWFhOWMzODQ1NGM3MDNiNjg5YTc0NDM4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTg4Y2M3YjNkY2NjMGJkN2M2ODc5MjQ4MTM4OWRlNzQ2NjgyMTQwMTAwMmQ1NmM1NGM5Y2M1NWM4MWNkODJhOCJ9"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_process.dart#L157-L164",
+          "version": "repo-lines-v1:sha256:c9f1017838a7f7f65609d7e12bde809134874f4cb365ce7a0da20c3c55072892:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjUxNTE3YTVhOWYxYzdlMzRmYWI0MDBhNDY0NmFmYmUyNWVjNmMwZDU4OTc1ZWFmNjM1MTg0NTkxZjFjNWNhMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM5ODQ5ZjllYTZhZjUzNjBkNGMwZDk0NmI4MmQ5MDM5ZDA4MzdlOTI1ZTllOTFiMzYyZWI2NDkwNGRhMTA1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjFmMTk4YzcyNjRlNDk3YmY1ZWRkODM3YjgxOWFjNjQ0MjAzMGI2NThkYmVlYjk1YzMyNDI0OTI0NGVlNDgzMSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

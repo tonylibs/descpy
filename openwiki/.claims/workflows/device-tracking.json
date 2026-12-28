@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5031e35d9c0680951df78f90226c2aadc800cff141827b78d3074094d97a436a",
+  "claims": [
+    {
+      "id": "claim_f5b02091110245d99ac8c5909460ef84",
+      "statement": "DeviceFeed waits 0.2 seconds after a change, uses the newest list and sends only lists that differ from the last one.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/tracker.py#L105-L146",
+          "version": "repo-lines-v1:sha256:fd693addccd32d6e67da3ab8cdfac8cc7a8d6aeb55b6f4b4107dbaf5601ebaa0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMGJkYzEzOGY0NzZiZTk2NjFlYTg2ZGRkNTAwNDc1OWVhMWZhYWQ2N2UzOGQyODVjYjRiM2RkN2VhNTQ3MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMGRjZWQxYmUwZWIwNzllNzA2OGE4YmMzZDQ2OGM0NTk1NjUyZjM3NmY2YjhjZmE2NDQ0ZTNhYjIwMDAzNjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmOGRkZjE0MDNkYWQzYmVlMmM2MjQwMjkzOTVlOTM5MzBjZmRiNTNkYjNhZTE0ODZjYjYzMjFjZDIyMzIxYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMGNhMmI5ZTdhZWQ0ZTg3YTcxNjgxN2E1OTViMjY4YWZmZjI5NGQzOTA3MzdmZDFhMTUyODVlZWIzODcwNTMifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/tracker.py#L20-L21",
+          "version": "repo-lines-v1:sha256:32a2ce66f94862fb9f2a0c5ab40ce424779bb4decf504c13a0dd585a34831550:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGI1Y2QyMDFkZDQ2ZWRmOGZkNjQwMjQxMGRjODRkYjA3ODBmMTlkODJiYzA5NTdhNmUwMDdjNGIwZTBmZDM2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjMDUwZmMyZTVjYzRkMTIzOWFlZWQ3ODA0OGZjZjk5ZjQwODQxYjFkZjBkZDZjZDViYzZiYWJlMmMxZGQ5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVjMWM0NjJlMmEzOWQ3NDc1OWY1ZTFiMTI2Zjc2ODNhMmI3MzAxMThlMThmNTEyMmIwOGNlZGVlYjY1MGUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTA0ZTFjMmIxMDQyMTE0ODcxMTRmMTY3MGZjNTM2NWU0YTIwYjQxZGI5OTY4YWVhZjU1ZTg1MDg5MDRkNzZkOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_025853822cd5430b9dadb86a54acb645",
+      "statement": "Details already read from a ready device are not read again, and missing ones are tried again with the next list.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/adapter.py#L102-L120",
+          "version": "repo-lines-v1:sha256:e7853cfc71d48a4dd4bf334408c503c046681f429def22c1c88a3cdf45b3d2d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MTMxMjJhOTZkYTFhN2MzZTc3Y2E1N2U3MzFlZDVhM2RiYTM2NDk2MTFhMTkxZTA5MzUxYmRhNWM3N2E2MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzM2ZmYWY2MjFiMWNjYTYyYmE3ZjBmYjJjNWIyM2ZkZDg3MGRiZjk0YTVmNGE5NzFlMmNlODdmYjZmMzZjMzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwYTA4MmFjZTVkMGFkNzhhZmMxOWYxNmM0YjdhMDg4MzEwMmQ0MjA2YTZmOTFiYTU2NDZmMTJhZDIwNTM4ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0Mzc0ODBiZmQzY2UxYjI1OWNjOTQxNDAzMjA5YjhmZTJjYmY4OGYxNGE1NzBlNmNjNDliMDhlYmQ4MGU0NjAifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/adapter.py#L146-L155",
+          "version": "repo-lines-v1:sha256:71a311ca4a44229b8aac9617ee365191071f680016c9f3f385529a035f8bf1e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MDc1Njg0ZTQ0Y2VjZmQzNWM1OGMyOGM5ODI2ZWRjOWViZjA1YWM1NTYzOGRkYWZjNzQzOTE0ZjAyNGU3NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZThlZWUwOTg3ZGVhYzdiZGU1ODg3MDYwZGU3NWFiNDQ3MjZlMzQ0NzBjMDM0N2YwNThhZGJiYTU4NGNlZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxYjQ0MTRjMWIxN2UwMjg4MmIyZDFlY2E2NTVkMjA0MjE1NWZmMzk5YmVmN2I2Y2RmYzIzYjJlMzkyNWFkNTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a2c4f7d8fa44171aa0986413e62b307",
+      "statement": "The device feed is opened in a dependency so that failures get a status before the stream starts, and each event holds the whole list.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/devices.py#L71-L101",
+          "version": "repo-lines-v1:sha256:f423c5bf6952a6fff3379ec27273d8c4aa60b071ce83b9668211fa95b9ceefd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNDU0M2FlMjkwZGQyNGZhMjhmZWM2ZTY3NTNhZGY4MWJkMmJiYmZlOTkyMDdkMjFlMDA0MDIyZGU4ZjJlNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYTdlODVjNzVkMDk4Y2ZkMWVlMDRjYmRiYzcwY2UyMDZkNmUyMzUyZmVjMDE0MzJhOTllY2MyMDllYzlhNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZDdiODFmYjAxOTFlZWZmNDExOTU0ZGE2ODhhY2RmNDI1N2Q0NjYzZjIyZmVjZDYzYzE2YzljNGViNjEyYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e698bd8d00d444da637ec80574a7050",
+      "statement": "The app treats a device stream that is silent for 45 seconds as broken.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/http_devices_repository.dart#L156-L162",
+          "version": "repo-lines-v1:sha256:07e0017002be5f33bbd6499bb03b3bc53b2e6b1d359166fe793dba99494ea3f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FlNGJkZmM2NjNmODU5YWEwYzNlNmVlY2ZiNWEyYjNhMWZjZGI2MGM5MmM1ODk5NTM4OTIzZTEwYjcxNDA2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNjZTNmNmY0NWNlYmNjZTg4NjhjNDcwMmU2MGVhZWJjODUyYjM0YmIwYTMwMzg5MWRmY2VmMjM4N2VhNWIwMyJ9"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/data/http_devices_repository.dart#L16-L22",
+          "version": "repo-lines-v1:sha256:81d6f0ef164937c1ed5e04be0ec601585bef25557562d4ea7fa1aaf85711662d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y3NzJkZDk2ODI0YTM0MjA1NzE0ZThiOTFhZWU3OGRiOTdhZGM1NTJkZTQ5ZGQ5YzAyMGQ5OTMzNTIzODkyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzM3YWJiNTNmYzU5MzIyMWEyYmZhZGFkYmFlMDczMjIxYzJjYTQwYjNlNzQ4MzA2OTU2NTEwMTU1N2JkMjllNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI4NWNkMWVlYTU1ZDc4MzUxNjkzMTIwZjRiZjZmNzBlZGQ5YWQ2MGJhOTJmMjc3OGJjNzFhNWVlMjAzNTMyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzkwYzkwNjljYzhlNGEwNmIyNmQ1YWZiOTVlMTE1NGQ4NzZlNjVkZDdjZDM4NzFkMzgzZGE3YmEwN2U1ZTRiMSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4b4976c0cc84dd8be302e6ef5b9351d",
+      "statement": "DeviceMonitor reconnects after one second, keeping a known list only when the connection was lost rather than when the sidecar reported an error.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/application/device_monitor.dart#L112-L124",
+          "version": "repo-lines-v1:sha256:819a6c176334d64799b5ddf746d6381279c58f985837de9530a38daab3583896:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MDJlY2E0NjQ0YTA3N2UyOGYzMTk5ZDQ3NmZhZWU2ZTc0YTA5MWM4MzJjM2UxYjJjZDEzOWQwYmZjZjUxNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNzBiMWM3ZDdiNzQ5OGU5NmEwOTIwNDZkYTlkY2NjMDMzODA4MDY0ODlmODQwZjdmN2QzODNjNjFhN2ViNDkifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/application/device_monitor.dart#L9-L10",
+          "version": "repo-lines-v1:sha256:9f02b5455dde01fa6c06bf671cb1c81d72d3d3cfe7d42e6ec118425274cf0252:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU0ZTk2N2ZlYTZiNjE4ZjQzMTA0MjE4YzZkMmZjODZlNDBkOWQ2MjNiNTVjYzA4ZTRjOWFhZGE4ZGIwOTk4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ5OWY2YjBlY2Q3NWMyMTRiNjFkNjExMGMwY2U3MDllM2Q4ZjcwY2I5MjQ5NGFhNjI3MTgxNTQzYzNlNzdhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODc4MTc3ZWVjYzZjMGM5NTFlZGM2NzVkMmU1ZGQzYWY5NGNhMmY0M2RkMTc0MTYwNDMzODkwMTJlZDY1ZDczMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2E2MzlkZmI4YzQxMjY2MWI5MTQ3MzNhMjI1Zjk1MjFjY2EwNWEzZGFmZGVlZjZjZTA1Y2I1ZmY3YzNlMTdhYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb2c7d9b2a0c4dc6aae910351904063b",
+      "statement": "A selection is cleared for good once its device is no longer ready.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/application/device_monitor.dart#L102-L110",
+          "version": "repo-lines-v1:sha256:369a891282ed4b6d384c5ca6098ac676d53ba9888360d2e75d5b39e277443b58:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U0MTQwZTU0MTM2MmZhMzZkY2JkNGFiOTI2MzI3NzFiNDM0MzJlZjQzNzU4NDc5NjM3NjU4MzQwNjM5ZjNhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWRiM2U3Y2QwYzNhNjIzMDQ3NjY4MTYxZDEwNGU5OWQ4NjIwOWNhM2U3NzU0YTI1YjExOWE0OTA3ODc4MDQyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzdmMDU4YmFmMDc4YzFlZTIwMTU4OGU2N2RhNzM3OGNkNThkMTIzY2Q3ZGM5M2Y3NDEyYTQ4YWI1NzI2MTk3ZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d810c2b68dd44ba0a398106dd4be5748",
+      "statement": "The target device is the selected one, or the only ready one.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/domain/devices_state.dart#L35-L40",
+          "version": "repo-lines-v1:sha256:0260c70b25262bc6b8ef1621b2d4a459932a9c7c9ee0bbee0440d368bdeaf8e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNkZThjNGJhMmNmNDdjMjhlMmU1MzU3ZmYyZDhkZjM4ZTkyNTZlMWM2OGFmYTNhN2Q4YTYyZmJmNjZmZDkwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdkMTlmZWE4Y2UyNjQ0MzE3ZjQ1NDQ2Mzg4M2I0MjAyMjQ0OTYwN2YyNjY5MzQ4NjRhZmE0MmE4MjQ0ZTJlNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTg2ZDAzZDNiNjZlMWNlMmM1ZGE3YWU0NzkxMTgwMDMzZDhhODc0ZmEyMmI1YzNmODAxYzRkNjk3ZDQ4NDY1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmJlYmJjNmRiNzg3NWUwMmNlOTdiODRiYjI4ZGZhNjIwZGYwZjBlYjMyOTM4MDlmMjczNWZkNWMxZDU3ZDIxMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_909589206c67427989f33c0e41e31cf4",
+      "statement": "Devices are followed only while descpy is healthy.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/presentation/bloc/devices_bloc.dart#L25-L31",
+          "version": "repo-lines-v1:sha256:dbc7a22ab3868cc49ae6f1858f7a4afa8fe055103162fd65a2313631395c3e4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkOTcxNTEyNDdhZjI3NzY4MzBiNzJiMGFhY2ZlYmMwNjIwMjU4YjdiMWE5OTI5NzQ5MTAwMWI2YzQzYmI3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQzM2QwZWE5ZWNmMmYzOWM5YTUwNDA3Mzk1ZWU0MTE3MmZlNjgyYzljODg1YTM1MDhmNzViZGVlMTUxZWZmZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y1Yzg5MjdiNzYwNjQ5MmVhZDU4ZTUxNGVkNTM5MDFiN2Q5ZTVkZDM5N2Y4MTQwZTQwMTkzYjM3NjU4MTUyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjVhZjhiNTg3MjAyZTY4MjAyYzg0MzA1OTg0NjNiM2I4ZDM0MmVlZWFhODNkZTUyYWYzOTRiZTc1MTRmODgzNSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

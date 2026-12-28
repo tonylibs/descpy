@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:428a8ed595a12f8884edd82109a40469ccbed4115ebcb63756b3f45513c9426d",
+  "claims": [
+    {
+      "id": "claim_c3326cb18d15435aa7123ab57a74fae6",
+      "statement": "descpy launches the real scrcpy command-line tool, and mirroring is shown in scrcpy's own window rather than inside the app.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L20-L23",
+          "version": "repo-lines-v1:sha256:4aea62cf3946f4789773fbd7dbba3dce0d8cabc676ac5be20f26a5fe6eb14548:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTgxOTdhMWVjYzk1MjZlOWMxOWFmZmZlNTM3YmUzMGY3MDUxYzczNzg1YjU0MTYzY2RiZWI0NDI5ZWUzMjZkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVkMTQwYmY3YzlhMGM2NjhkNTkzMGM0OGYxYjUwZTk2NWIwMmVmMTI1YzBlOGI0MDZkMmU2MGMwMjZkMzQ1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWZjNmQ1Y2JkY2NmYTJjZWNiNTJjNDUzODM0OGZlNWY0OTAzYjNhYTI3ODNlMzIyY2Y3ODlhZjkwMGU2Yjg5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNlMTVkMWNlMDgzNTY3Y2Y4NDRkNjc2YWIzY2YyMGFmM2Y2OGFhZDg5NzNlN2ZjMmFjYzcyMWJlN2IwMjc0OCJ9"
+        },
+        {
+          "resource": "repo://README.md#L5-L5",
+          "version": "repo-lines-v1:sha256:4123beaf596ee4d252177c693148876c358c1abfadf669dfcd59aea6a0497734:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyM2JlYWY1OTZlZTRkMjUyMTc3YzY5MzE0ODg3NmMzNThjMWFiZmFkZjY2OWRmY2Q1OWFlYTZhMDQ5NzczNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyM2JlYWY1OTZlZTRkMjUyMTc3YzY5MzE0ODg3NmMzNThjMWFiZmFkZjY2OWRmY2Q1OWFlYTZhMDQ5NzczNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGNiYjFmNzQ3MGI5NTZiODY3YjQ4ZmQ0MmU4ZWJmZDZkYjVhNWU2NTgyZmU0YTY4MTA1MDhjODQ2MjVkZTg3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JlYjhlNzY4MjY2MDA3MDk5MzEyYTc0NjgxNmJlZmQ4ZDIxNzkyZmIxNTcyYmZiNWY0NjFhMDdkZGZlM2M3OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9f6ba9dc67340b1befff6e27e018f93",
+      "statement": "Developers start the sidecar by hand, while a Windows release without a configured API address starts its own.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/app_config.dart#L47-L69",
+          "version": "repo-lines-v1:sha256:cb394016ab2cfd133916428a7787fde6573a262e961a34bdee868387b788a041:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTk5MDEyNmQ1MzNlMjQ2MDQ0ZmEyOTlkMTM0MWZkZDg2YjEyMWZjY2M1ZmNhZThjOWFiODNhZGFkN2JkMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMzU4NTc3MzkwNjA4YzAxOTEwYjJlMmQ0M2RmZjA3MTdhMDAzMmZlODA5MGYxNjM4NWY4ODhkODhlNTFhZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiNmI3NWEwNTJiNTczNjlkMzEyZmEyMDhkMTBlZWNkMjgwMWJmYWFjN2Y5NzIyZjU1NzUwMmJiYzgzYTQ3OTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1afef5f55da41c791e00551464ef127",
+      "statement": "Session tracking is not built yet.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L7-L7",
+          "version": "repo-lines-v1:sha256:eed9ec67008c6fd24736c7e801a1fc3dea95a0ee7923e84468e87088910475c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWVkOWVjNjcwMDhjNmZkMjQ3MzZjN2U4MDFhMWZjM2RlYTk1YTBlZTc5MjNlODQ0NjhlODcwODg5MTA0NzVjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWVkOWVjNjcwMDhjNmZkMjQ3MzZjN2U4MDFhMWZjM2RlYTk1YTBlZTc5MjNlODQ0NjhlODcwODg5MTA0NzVjNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQ1Y2VjNGM3ZjM4OWFhYjAyMWEyNWEzNDYyZTQ1ZGRhZDM4MjA1NGQ5ZDY5NmRmZTU2NDExMjU2YzI0MWUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI1NDNlMDJhMjhmMzI4YmEwYjgwMzBlYjBmYzEyNjI4MTIyYzVmODM4Njk3NTNiZmE0MzQ4NjM0ZmZkMjJkNSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/sessions.py#L1-L5",
+          "version": "repo-lines-v1:sha256:3e463853f0c0b2aef403936b5bdbe357263c3e86495b1d4a429f1a5173860eba:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwYTVmNDk0MmIwMjcwNmJkZDBkMjI1NmVlMDExODQyYzJjNWJkZGY5Yjk1MTA4NjQ2NDcyYjVjMWM4NTNkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY3Nzc3YjFlNjY0MDhmOGJjZTFkMzc1ZWFjYjhiMDc1ZWFjMWY3OGRjMjk4ZTMzOWZkNGExMmFiY2JhZDUzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1d1ef0a91be416385771209e26bb974",
+      "statement": "GET /health reports readiness from the tools and storage and needs no device.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/README.md#L61-L69",
+          "version": "repo-lines-v1:sha256:2a57aa2cc19715ee22a81a92c2b521e33ba266938ffa8d9dbebaaac40e5e7eb1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5MmVmMTFlMmQ5MTIyMmY1MWJkOTFmNDE3YWQ0MjdiYzUzNTQxZDM5MmRkNmQwODNhYjBmZTc0MmYxNWQ1MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjIxZjVhOGI2MzFhZjUyMzFkNjMzODk3NGQ3ODA2MDg3ZWM1YmVjYWE3ZTZlYjBmMzM0OTYzNmM5Y2FlNzkwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmExMWQ3YzYwM2UzYjdjNTg1NGUxZTQ1MjI4OTE0NjQ1MzAwNDRmMTEzNTY5MzMyYmZiODhhZDMwM2UyMTljMSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}
