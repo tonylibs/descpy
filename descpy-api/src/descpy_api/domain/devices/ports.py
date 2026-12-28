@@ -1,11 +1,17 @@
 from typing import Protocol
 
-from descpy_api.domain.devices.entities import Device
+from descpy_api.domain.devices.entities import AndroidVersion, Device
 
 
 class DeviceLister(Protocol):
     async def list_devices(self) -> list[Device]:
         """Return the attached devices by serial; raises `ToolError` when it can't."""
+        ...
+
+
+class AndroidVersionReader(Protocol):
+    async def read_android_version(self, serial: str) -> AndroidVersion:
+        """Ask a device for its Android version; raises `ToolError` when it doesn't answer."""
         ...
 
 

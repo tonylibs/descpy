@@ -49,7 +49,7 @@ or `sqlite3`.
   the one object of the process. `api/lifespan.py` stops the sound with the sidecar. On
   Windows, `infrastructure/core/ending_with_sidecar.py` also covers a crash. In tests, leave
   the player out with `without_sound` from `tests/sound_processes.py`: it can start at any
-  time after a window.
+  time after a window. Audio uses the same player without a window (see "Audio").
 - Importing or composing the app starts no process and touches no storage
   (`tests/test_composition.py`).
 
@@ -133,6 +133,31 @@ Any app of a device can be opened in a window of its own (`GET /devices/{serial}
   a changed serial could name another device.
 - **Package names** must match `PACKAGE_PATTERN`: `--start-app` gives a leading `+` or `?`
   a meaning of its own.
+
+## Audio
+
+Audio plays the sound of a phone without a window
+([ADR-0018](../docs/adr/0018-play-phone-sound-without-a-window.md)). It has no settings, so
+nothing is stored.
+
+- **One owner**: `PhoneSound` holds for each phone whether Audio is on, next to the number of
+  its windows. The player runs while one of them wants it. A client never starts a second one.
+- **State**: `off`, `connecting`, `playing`, or `ended` with a reason. `playing` needs proof,
+  because scrcpy keeps running for a moment when a phone refuses its sound:
+  `infrastructure/adb/recordings.py` looks for the recorder of scrcpy in `dumpsys audio`. If
+  the phone doesn't show it, a scrcpy that has run for 10 seconds counts as proof. The player
+  gets `--require-audio`, or it would go on in silence.
+- **Reasons** come from the exit code: `2` is a disconnect. Audio never restarts by itself.
+- **Media buttons**: `infrastructure/adb/media_session.py` maps the three buttons to constant
+  commands. They are sent with `repeat=False`, because a repeated press skips two tracks.
+- **What plays** comes from `dumpsys media_session`, which is made for people and can change:
+  a format that isn't known is a `ToolExecutionError`, and `FollowAudio` then reports nothing.
+  It asks once a second, only while the sound plays and a client follows the phone.
+- **Privacy**: never log or store a track, and never put it into an error. `NowPlaying`
+  leaves it out of its `repr`.
+- **Tests**: `tests/test_audio_sound.py` (the shared player), `tests/test_audio_adb.py` (the
+  output of phones), `tests/application/test_audio_use_cases.py`, `tests/test_audio_api.py`,
+  and the event stream in `tests/test_shutdown.py`.
 
 ## Grouped scrcpy Profiler
 

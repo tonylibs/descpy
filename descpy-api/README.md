@@ -255,7 +255,7 @@ The sound of a phone is always that of the whole phone, so the sidecar plays it 
 device, with an additional scrcpy that has no window
 ([ADR-0013](../docs/adr/0013-play-phone-sound-with-one-hidden-scrcpy.md)). It starts a second
 or more after the first Mirror, Dex or app window that wants sound, and ends with the last
-one, or with the sidecar. The windows themselves always get `--no-audio`. Camera's microphone
+one, or with the sidecar, unless [Audio](#play-only-the-sound) is on. The windows themselves always get `--no-audio`. Camera's microphone
 is not affected.
 
 Two scrcpy processes that start on one device at the same time can make each other fail. The
@@ -274,6 +274,56 @@ answers, which takes as long as the request above.
 | `422` | Unknown field, or an invalid or missing serial or package |
 | `502` | Listing the apps failed or took more than 30 seconds |
 | `503` | scrcpy or adb can't be found or started |
+
+## Play only the sound
+
+Audio plays the sound of a phone on this PC without a window. The phone itself is silent
+meanwhile. It needs Android 11 or later.
+
+```sh
+curl -X POST http://127.0.0.1:8000/audio/start -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234"}'
+curl -X POST http://127.0.0.1:8000/audio/button -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234","button":"next"}'
+curl -X POST http://127.0.0.1:8000/audio/stop -H "Content-Type: application/json" \
+  -d '{"serial":"R5CT1234"}'
+```
+
+`start` answers `202` before the sound plays, usually after about four seconds. Follow the
+sound to learn what came of it:
+
+```sh
+curl -N http://127.0.0.1:8000/devices/R5CT1234/audio/events
+# data: {"state":"connecting","reason":null,"window_plays":false,"now_playing":null}
+#
+# data: {"state":"playing","reason":null,"window_plays":false,
+#        "now_playing":{"track":"Tone One, The Sines, Basic","app":"Example Music",
+#                       "is_playing":true,"buttons":["previous","play_pause","next"]}}
+```
+
+(One line per event; wrapped here.) The first event is the state at that moment, and one
+follows each change. The sound goes on when you stop following it.
+
+| Field | Meaning |
+|---|---|
+| `state` | `off`, `connecting`, `playing`, or `ended` if the sound ended by itself |
+| `reason` | Why it `ended`: `could_not_start`, `unlock_phone` (the same on Android 11, where the phone has to be unlocked), `disconnected` or `stopped`. It doesn't start again by itself |
+| `window_plays` | An open Mirror, Dex or app window plays the sound, so it goes on after `stop` |
+| `now_playing` | The app that gets the buttons, at most about two seconds old. `null` if nothing is known. Each field but `buttons` can be `null` too |
+
+`button` is `previous`, `play_pause` or `next`, and works like the button of a headset. The
+sidecar sends it once. After a `502` it may still have arrived, so don't repeat it blindly.
+Some apps ignore buttons that they don't support; `buttons` lists those that the app supports.
+
+What plays is never logged or stored, and the phone is asked only while a client follows it.
+
+| Status | Cause |
+|---|---|
+| `409` | `start`: the phone has an Android version older than 11. `button`: the sound isn't on |
+| `502` | The phone didn't answer |
+
+The other statuses are as for Mirror and Dex. Each `detail` of a `409` or `502` can be shown
+to the user.
 
 ## Build scrcpy commands from Python
 
@@ -336,7 +386,8 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
 executed. Over HTTP, clients can only send the typed settings accepted by
-`/mirror/run`, `/dex/run` and `/camera/run`, and a serial and a package to `/apps/run`.
+`/mirror/run`, `/dex/run` and `/camera/run`, a serial and a package to `/apps/run`, and a
+serial and one of three named buttons to `/audio/*`.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.

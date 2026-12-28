@@ -14,9 +14,13 @@ import httpx
 import pytest
 
 from descpy_api.api.shutdown import end_on_shutdown, end_streams_on_shutdown
+from descpy_api.infrastructure.adb.adapter import ANDROID_VERSION_COMMAND
+from descpy_api.infrastructure.adb.media_session import SESSIONS_COMMAND
+from descpy_api.infrastructure.adb.recordings import RECORDINGS_COMMAND
 
 SERVE_APP = Path(__file__).with_name("serve_app.py")
 READY_LINE = "1A2B3C4D       device product:shiba model:Pixel_8 device:shiba transport_id:1"
+HEARD = "riid 7; active? true\nrec update riid:7 uid:2000 session:1 src:REMOTE_SUBMIX"
 STARTUP_SECONDS = 20
 STOP_SECONDS = 5
 # On one Windows PC, up to 1 in 100 closes between two sockets on 127.0.0.1 never reached
@@ -168,7 +172,7 @@ def server(tmp_path, fake_adb, fake_tracker, fake_executable):
     tracker = fake_tracker()
     tracker.send(READY_LINE)
     manifest = tmp_path / "tools.json"
-    sound_args = "--no-control --no-video --no-window --serial=1A2B3C4D"
+    sound_args = "--no-control --no-video --no-window --require-audio --serial=1A2B3C4D"
     scrcpy = fake_executable(
         run=fake_scrcpy_command(tmp_path / "window"),
         replies={sound_args: {"run": fake_scrcpy_command(tmp_path / "sound")}},
@@ -261,6 +265,31 @@ def test_stopping_ends_the_sound_and_leaves_the_window(server):
         assert is_running(window_pid)
     finally:
         os.kill(window_pid, signal.SIGTERM)
+
+
+def test_streams_the_sound_until_the_server_stops(server, adb_server):
+    """Start, what plays, and the end of the stream and the sound, through real HTTP."""
+    server, _ = server
+    adb_server.shells["1A2B3C4D", ANDROID_VERSION_COMMAND] = {"output": "34\n14"}
+    adb_server.shells["1A2B3C4D", RECORDINGS_COMMAND] = {"output": HEARD}
+    adb_server.shells["1A2B3C4D", SESSIONS_COMMAND] = {"output": "Media button session is null"}
+    off = {"state": "off", "reason": None, "window_plays": False, "now_playing": None}
+    url = f"{server.url}/devices/1A2B3C4D/audio/events"
+    with httpx.stream("GET", url, headers=CLIENT_HEADERS, timeout=10) as response:
+        lines = response.iter_lines()
+        assert first_event(lines) == off
+        start_url, body = f"{server.url}/audio/start", {"serial": "1A2B3C4D"}
+        answer = httpx.post(start_url, headers=CLIENT_HEADERS, json=body, timeout=10)
+        assert answer.status_code == 202
+        assert first_event(lines) == {**off, "state": "connecting"}
+        assert first_event(lines) == {**off, "state": "playing"}
+        assert wait_until(lambda: ("1A2B3C4D", SESSIONS_COMMAND) in adb_server.shell_calls, 5)
+        server.stop()
+        server.process.wait(timeout=STOP_SECONDS * 3)
+    sound = server.folder / "sound"
+    if sound.exists() and sound.read_text().endswith("."):
+        pid = int(sound.read_text().rstrip("."))
+        assert wait_until(lambda: not is_running(pid), STOP_SECONDS)
 
 
 def connect(server):

@@ -1,17 +1,21 @@
 """Play the sound of each phone once, while its windows are silent (see ADR-0013).
 
 scrcpy captures the sound of the whole phone, so every window with sound would play all of
-it, and several windows give an echo.
+it, and several windows give an echo. The user can also turn the sound on without a window,
+which is called Audio here (see ADR-0018).
 """
 
 import asyncio
 import logging
 import threading
+import time
 from collections import defaultdict
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Protocol
 
+from descpy_api.domain.audio.entities import EndReason, SoundState, SoundStatus
 from descpy_api.domain.errors import ToolError
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
 
@@ -21,6 +25,12 @@ _PHONE_SOURCES = ("output", "playback")
 # Starting a process takes a fraction of it. Waiting for a turn can take longer, but starts
 # nothing any more once the sound is stopped.
 CLOSE_SECONDS = 1.0
+# How often to ask a phone whether its sound is captured, which takes it about 3 seconds.
+LISTEN_SECONDS = 0.5
+# A phone that doesn't tell is believed to play by then. scrcpy ends earlier if it refuses.
+SILENT_START_SECONDS = 10.0
+# scrcpy's exit code after it lost the connection (SCRCPY_EXIT_DISCONNECTED).
+_DISCONNECTED = 2
 
 
 def wants_phone_sound(options: ScrcpyOptions) -> bool:
@@ -47,6 +57,8 @@ def sound_only(options: ScrcpyOptions) -> ScrcpyOptions:
             "no_video": True,
             "no_window": True,
             "no_control": True,
+            # Without it, scrcpy runs on in silence if the phone refuses its sound.
+            "require_audio": True,
         }
     )
 
@@ -60,11 +72,19 @@ def _is_audio(name: str) -> bool:
 
 
 class Player(Protocol):
-    """The process that plays the sound of a phone. Both methods return at once."""
+    """The process that plays the sound of a phone."""
 
     def is_running(self) -> bool: ...
 
-    def stop(self) -> None: ...
+    def exit_code(self) -> int | None: ...
+
+    def stop(self) -> None:
+        """End the process, and return at once."""
+        ...
+
+    async def is_heard(self) -> bool:
+        """Whether the phone says that its sound is captured. False if it can't be read."""
+        ...
 
 
 type StartPlayer = Callable[[], Awaitable[Player | None]]
@@ -75,35 +95,102 @@ class _Phone:
     windows: int = 0
     player: Player | None = None
     is_starting: bool = False
+    # The player is known to play, and doesn't only try to.
+    is_heard: bool = False
+    audio: SoundState = SoundState.OFF
+    reason: EndReason | None = None
+    if_it_fails: EndReason = EndReason.COULD_NOT_START
+
+    @property
+    def status(self) -> SoundStatus:
+        has_player = self.is_starting or self.player is not None
+        return SoundStatus(self.audio, self.reason, window_plays=self.windows > 0 and has_player)
+
+    @property
+    def is_wanted(self) -> bool:
+        return self.windows > 0 or self.status.is_on
+
+    def stop_if_unwanted(self) -> None:
+        if self.player is not None and not self.is_wanted:
+            self.player.stop()
+            self.forget_player()
+
+    def forget_player(self) -> None:
+        self.player = None
+        self.is_heard = False
+
+    def end_audio(self, reason: EndReason) -> None:
+        """Say why the sound ended, if the user had turned it on."""
+        if self.status.is_on:
+            self.audio, self.reason = SoundState.ENDED, reason
 
 
 class PhoneSound:
-    """Counts the open windows that want sound, and keeps one player per phone for them.
+    """Keeps one player per phone, while a window wants its sound or Audio is on.
 
-    The end of a window is reported from another thread, so a lock guards the state.
+    The end of a window or a player is reported from another thread, so a lock guards the state.
     """
 
     def __init__(self) -> None:
         self._phones: defaultdict[str | None, _Phone] = defaultdict(_Phone)
+        self._followers: defaultdict[str | None, list[Callable[[], None]]] = defaultdict(list)
         self._lock = threading.Lock()
         self._tasks: set[asyncio.Task[None]] = set()
 
     def window_opens(self, serial: str | None) -> None:
         """Count a window. Call it before the window starts, so that it can't end first."""
-        with self._lock:
-            self._phones[serial].windows += 1
+        with self._changing(serial) as phone:
+            phone.windows += 1
 
     def window_closed(self, serial: str | None) -> None:
-        """Stop the sound if this was the last window."""
-        with self._lock:
-            phone = self._phones[serial]
+        """Stop the sound if this was the last window and Audio is off."""
+        with self._changing(serial) as phone:
             phone.windows = max(0, phone.windows - 1)
-            if not phone.windows:
-                _stop(phone)
+            phone.stop_if_unwanted()
+
+    def turn_on(self, serial: str, start: StartPlayer, if_it_fails: EndReason) -> None:
+        """Turn Audio on, and call `play` without waiting for it."""
+        with self._changing(serial) as phone:
+            if phone.status.is_on:
+                return
+            _notice_end(phone)
+            phone.audio = SoundState.PLAYING if phone.is_heard else SoundState.CONNECTING
+            phone.reason = None
+            phone.if_it_fails = if_it_fails
+        self.play_soon(serial, start)
+
+    def turn_off(self, serial: str) -> None:
+        """Turn Audio off at once. The sound goes on if a window wants it."""
+        with self._changing(serial) as phone:
+            phone.audio, phone.reason = SoundState.OFF, None
+            phone.stop_if_unwanted()
+
+    def status(self, serial: str) -> SoundStatus:
+        with self._lock:
+            return self._phones[serial].status
+
+    def follow(self, serial: str, on_change: Callable[[], None]) -> Callable[[], None]:
+        """Call `on_change` in any thread after each change, until the result is called.
+
+        It must return at once, and must not call this object.
+        """
+        with self._lock:
+            self._followers[serial].append(on_change)
+
+        def unfollow() -> None:
+            with self._lock:
+                self._followers[serial].remove(on_change)
+
+        return unfollow
+
+    def player_ended(self, serial: str | None) -> None:
+        """Look whether the player still runs. No other one starts by itself."""
+        with self._changing(serial) as phone:
+            _notice_end(phone)
 
     def is_wanted(self, serial: str | None) -> bool:
         with self._lock:
-            return self._phones[serial].windows > 0
+            return self._phones[serial].is_wanted
 
     def play_soon(self, serial: str | None, start: StartPlayer) -> None:
         """Call `play` without waiting for it."""
@@ -113,35 +200,74 @@ class PhoneSound:
         task.add_done_callback(self._tasks.discard)
 
     async def play(self, serial: str | None, start: StartPlayer) -> None:
-        """Start a player if a window wants sound and none plays it yet.
+        """Start a player if the sound is wanted and none plays it yet.
 
-        `start` may return None if the sound is no longer wanted. A failure is only logged:
-        the window is open already, and the next one tries again.
+        `start` may return None if the sound is no longer wanted. A failure is logged and, if
+        Audio is on, reported by `status`. The next window tries again.
         """
-        with self._lock:
-            phone = self._phones[serial]
-            is_playing = phone.player is not None and phone.player.is_running()
-            if not phone.windows or is_playing or phone.is_starting:
-                return
+        while self._claim_start(serial):
+            if await self._start(serial, start):
+                break
+        await self._wait_until_heard(serial)
+
+    def _claim_start(self, serial: str | None) -> bool:
+        with self._changing(serial) as phone:
+            _notice_end(phone)
+            if not phone.is_wanted or phone.player is not None or phone.is_starting:
+                return False
             phone.is_starting = True
+            return True
+
+    async def _start(self, serial: str | None, start: StartPlayer) -> bool:
+        """Return False if it was given up as unwanted, which may have changed again."""
         player = None
+        has_failed = True
         try:
             player = await start()
+            has_failed = False
         except ToolError as exc:
             logger.warning("could not play the sound of the phone: %s", exc)
         finally:
-            with self._lock:
+            with self._changing(serial) as phone:
                 phone.is_starting = False
                 phone.player = player
-                if not phone.windows:
-                    _stop(phone)
+                if has_failed:
+                    phone.end_audio(phone.if_it_fails)
+                phone.stop_if_unwanted()
+                # It can have ended before it was known here.
+                _notice_end(phone)
+        return has_failed or player is not None
+
+    async def _wait_until_heard(self, serial: str | None) -> None:
+        """Turn "connecting" into "playing" once there is evidence for it."""
+        waited_for = self._connecting_player(serial)
+        if waited_for is None:
+            return
+        deadline = time.monotonic() + SILENT_START_SECONDS
+        while self._connecting_player(serial) is waited_for:
+            if await waited_for.is_heard() or time.monotonic() >= deadline:
+                with self._changing(serial) as phone:
+                    if phone.player is waited_for and waited_for.is_running():
+                        phone.is_heard = True
+                        if phone.audio is SoundState.CONNECTING:
+                            phone.audio = SoundState.PLAYING
+                return
+            await asyncio.sleep(LISTEN_SECONDS)
+
+    def _connecting_player(self, serial: str | None) -> Player | None:
+        with self._lock:
+            phone = self._phones[serial]
+            return phone.player if phone.audio is SoundState.CONNECTING else None
 
     def stop_all(self) -> None:
         """Stop the sound of every phone. The windows stay open."""
         with self._lock:
-            for phone in self._phones.values():
+            serials = list(self._phones)
+        for serial in serials:
+            with self._changing(serial) as phone:
                 phone.windows = 0
-                _stop(phone)
+                phone.audio, phone.reason = SoundState.OFF, None
+                phone.stop_if_unwanted()
 
     async def close(self) -> None:
         """Stop the sound of every phone, also one that is just starting."""
@@ -150,8 +276,28 @@ class PhoneSound:
         if self._tasks:
             await asyncio.wait(self._tasks, timeout=CLOSE_SECONDS)
 
+    @contextmanager
+    def _changing(self, serial: str | None) -> Iterator[_Phone]:
+        """Hold the lock for a change, and tell those who follow the phone about it."""
+        with self._lock:
+            phone = self._phones[serial]
+            before = phone.status
+            yield phone
+            if phone.status != before:
+                for on_change in self._followers[serial]:
+                    on_change()
 
-def _stop(phone: _Phone) -> None:
-    if phone.player is not None:
-        phone.player.stop()
-        phone.player = None
+
+def _notice_end(phone: _Phone) -> None:
+    """Forget a player that ended by itself, and say why."""
+    if phone.player is None or phone.player.is_running():
+        return
+    if phone.player.exit_code() == _DISCONNECTED:
+        reason = EndReason.DISCONNECTED
+    elif phone.audio is SoundState.CONNECTING:
+        reason = phone.if_it_fails
+    else:
+        reason = EndReason.STOPPED
+    logger.warning("the sound of the phone ended with exit status %s", phone.player.exit_code())
+    phone.forget_player()
+    phone.end_audio(reason)

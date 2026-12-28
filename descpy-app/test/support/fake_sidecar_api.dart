@@ -7,6 +7,8 @@ import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/health_repository.dart';
 import 'package:descpy_app/features/apps/domain/apps_repository.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/audio/domain/audio_repository.dart';
+import 'package:descpy_app/features/audio/domain/sound_status.dart';
 import 'package:descpy_app/features/camera/domain/camera_repository.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
 import 'package:descpy_app/features/dex/domain/dex_repository.dart';
@@ -43,7 +45,8 @@ class FakeSidecarApi
         MirrorRepository,
         DexRepository,
         CameraRepository,
-        AppsRepository {
+        AppsRepository,
+        AudioRepository {
   FakeSidecarApi({
     this.health = const Healthy(),
     this.healthError,
@@ -195,6 +198,69 @@ class FakeSidecarApi
     if (appRunError case final error?) throw error;
   }
 
+  /// The sound per serial, for new streams; others are off.
+  final sounds = <String, SoundStatus>{};
+
+  /// Every sound stream asked for, oldest first.
+  final soundWatches = <FakeSoundWatch>[];
+
+  /// The open sound streams.
+  Iterable<FakeSoundWatch> get openSoundWatches =>
+      soundWatches.where((watch) => !watch.isClosed);
+
+  /// The changes of Audio asked for, in call order, such as `start 1A2B3C4D`.
+  final audioCalls = <String>[];
+  Completer<void>? audioStartGate;
+  Completer<void>? audioStopGate;
+  Completer<void>? audioButtonGate;
+  Exception? audioStartError;
+  Exception? audioStopError;
+  Exception? audioButtonError;
+
+  /// When set, new sound streams fail with it.
+  Exception? soundError;
+
+  /// Changes the sound of a phone, as the sidecar reports it.
+  void pushSound(String serial, SoundStatus sound) {
+    sounds[serial] = sound;
+    for (final watch in openSoundWatches) {
+      if (watch.serial == serial) watch._controller.add(sound);
+    }
+  }
+
+  @override
+  Stream<SoundStatus> watchSound(String serial) {
+    final watch = FakeSoundWatch._(serial);
+    soundWatches.add(watch);
+    if (soundError case final error?) {
+      watch.fail(error);
+    } else {
+      watch._controller.add(sounds[serial] ?? const SoundStatus());
+    }
+    return watch._controller.stream;
+  }
+
+  @override
+  Future<void> startAudio(String serial) async {
+    audioCalls.add('start $serial');
+    await audioStartGate?.future;
+    if (audioStartError case final error?) throw error;
+  }
+
+  @override
+  Future<void> stopAudio(String serial) async {
+    audioCalls.add('stop $serial');
+    await audioStopGate?.future;
+    if (audioStopError case final error?) throw error;
+  }
+
+  @override
+  Future<void> pressMediaButton(String serial, MediaButton button) async {
+    audioCalls.add('${button.name} $serial');
+    await audioButtonGate?.future;
+    if (audioButtonError case final error?) throw error;
+  }
+
   @override
   Future<MirrorSettings> fetchMirrorSettings() async {
     mirrorSettingsCalls++;
@@ -247,6 +313,32 @@ class FakeSidecarApi
     cameraRuns.add((serial: serial, settings: settings));
     await cameraRunGate?.future;
     if (cameraRunError case final error?) throw error;
+  }
+}
+
+/// One sound stream of [FakeSidecarApi].
+class FakeSoundWatch {
+  FakeSoundWatch._(this.serial) {
+    _controller.onCancel = () => _isClosed = true;
+  }
+
+  final String serial;
+  final _controller = StreamController<SoundStatus>();
+  var _isClosed = false;
+
+  /// Whether the app stopped listening or the stream ended.
+  bool get isClosed => _isClosed;
+
+  /// Ends the stream with [error], as the API client does.
+  void fail(Exception error) {
+    _controller.addError(error);
+    end();
+  }
+
+  /// Ends the stream as the sidecar does on shutdown.
+  void end() {
+    _isClosed = true;
+    unawaited(_controller.close());
   }
 }
 

@@ -9,6 +9,10 @@ from fastapi import Depends
 from descpy_api.application.apps.get_app_icons import GetAppIcons
 from descpy_api.application.apps.list_apps import ListApps
 from descpy_api.application.apps.run_app import RunApp
+from descpy_api.application.audio.follow_audio import FollowAudio
+from descpy_api.application.audio.press_media_button import PressMediaButton
+from descpy_api.application.audio.start_audio import StartAudio
+from descpy_api.application.audio.stop_audio import StopAudio
 from descpy_api.application.camera.get_settings import GetCameraSettings
 from descpy_api.application.camera.run_camera import RunCamera
 from descpy_api.application.devices.follow_devices import FollowDevices
@@ -22,6 +26,7 @@ from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
 from descpy_api.config import Settings, get_settings
 from descpy_api.infrastructure.adb.app_icons import AdbAppIcons
 from descpy_api.infrastructure.adb.devices import AdbDevices
+from descpy_api.infrastructure.adb.media_session import AdbMediaControl
 from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.apps.known_apps import InMemoryKnownApps
 from descpy_api.infrastructure.core.process_runner import ProcessRunner
@@ -125,6 +130,33 @@ def provide_run_app(
     scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
 ) -> RunApp:
     return RunApp(list_apps, known, scrcpy)
+
+
+def provide_start_audio(
+    adb_server: Annotated[AdbServer, Depends(get_adb_server)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
+) -> StartAudio:
+    return StartAudio(AdbDevices(adb_server), scrcpy)
+
+
+def provide_stop_audio(sound: Annotated[PhoneSound, Depends(get_phone_sound)]) -> StopAudio:
+    return StopAudio(sound)
+
+
+def provide_press_media_button(
+    sound: Annotated[PhoneSound, Depends(get_phone_sound)],
+    adb_server: Annotated[AdbServer, Depends(get_adb_server)],
+) -> PressMediaButton:
+    return PressMediaButton(sound, AdbMediaControl(adb_server))
+
+
+def provide_follow_audio(
+    sound: Annotated[PhoneSound, Depends(get_phone_sound)],
+    adb_server: Annotated[AdbServer, Depends(get_adb_server)],
+    known: Annotated[InMemoryKnownApps, Depends(get_known_apps)],
+    list_apps: Annotated[ListApps, Depends(provide_list_apps)],
+) -> FollowAudio:
+    return FollowAudio(sound, AdbMediaControl(adb_server), known, list_apps)
 
 
 # One object per folder, so that the database is checked and upgraded only once.

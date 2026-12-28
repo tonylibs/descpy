@@ -32,6 +32,19 @@ Future<void> pumpApp(
   await tester.pumpAndSettle();
 }
 
+/// Lets an event handler that replaces another one run.
+///
+/// It first waits until the stream of the other is cancelled. That ends outside of
+/// the fake clock of a widget test, so it needs a turn of the real event loop.
+Future<void> pumpRestart(WidgetTester tester) async {
+  await tester.pump();
+  // Closing and opening a mode replaces two handlers.
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  }
+}
+
 /// A 240-pixel-wide window with text at twice the normal size.
 void useNarrowWindowWithLargeText(WidgetTester tester) {
   tester.view

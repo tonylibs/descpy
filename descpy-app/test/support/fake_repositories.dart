@@ -12,4 +12,5 @@ List<Override> repositoriesFrom(FakeSidecarApi api) => [
   dexRepositoryProvider.overrideWithValue(api),
   cameraRepositoryProvider.overrideWithValue(api),
   appsRepositoryProvider.overrideWithValue(api),
+  audioRepositoryProvider.overrideWithValue(api),
 ];

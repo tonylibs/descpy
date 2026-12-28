@@ -10,6 +10,9 @@ import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/presentation/apps_section.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
+import 'package:descpy_app/features/audio/presentation/audio_labels.dart';
+import 'package:descpy_app/features/audio/presentation/audio_section.dart';
+import 'package:descpy_app/features/audio/presentation/bloc/audio_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/camera_options_section.dart';
 import 'package:descpy_app/features/camera/presentation/camera_run_section.dart';
@@ -83,6 +86,7 @@ class _ModeOpenerState extends State<_ModeOpener> {
     AppMode.dex => context.read<DexBloc>().add(const DexOpened()),
     AppMode.camera => context.read<CameraBloc>().add(const CameraOpened()),
     AppMode.apps => context.read<AppsBloc>().add(const AppsOpened()),
+    AppMode.audio => context.read<AudioBloc>().add(const AudioOpened()),
   };
 
   void _close(AppMode mode) => switch (mode) {
@@ -90,6 +94,7 @@ class _ModeOpenerState extends State<_ModeOpener> {
     AppMode.dex => context.read<DexBloc>().add(const DexClosed()),
     AppMode.camera => context.read<CameraBloc>().add(const CameraClosed()),
     AppMode.apps => context.read<AppsBloc>().add(const AppsClosed()),
+    AppMode.audio => context.read<AudioBloc>().add(const AudioClosed()),
   };
 
   @override
@@ -126,6 +131,7 @@ class _HomeBody extends StatelessWidget {
                 AppMode.camera => const CameraRunSection(),
                 // Comes below, as a sliver of its own.
                 AppMode.apps => const SizedBox.shrink(),
+                AppMode.audio => const AudioSection(),
               },
             ],
           ),
@@ -155,7 +161,10 @@ class _ModeSection extends StatelessWidget {
         children: [
           _ModeCards(
             selected: mode,
-            cameraUnavailableReason: cameraUnavailableReason(device),
+            unavailableReasons: {
+              AppMode.camera: ?cameraUnavailableReason(device),
+              AppMode.audio: ?audioUnavailableReason(device),
+            },
             onSelect: context.read<AppModeCubit>().select,
           ),
           ...switch (mode) {
@@ -168,8 +177,8 @@ class _ModeSection extends StatelessWidget {
               SizedBox(height: 16),
               CameraOptionsSection(),
             ],
-            // Apps open with fixed settings.
-            AppMode.apps => const <Widget>[],
+            // These have no settings.
+            AppMode.apps || AppMode.audio => const <Widget>[],
           },
         ],
       ),
@@ -195,7 +204,7 @@ int cardColumns({
 class _ModeCards extends StatelessWidget {
   const _ModeCards({
     required this.selected,
-    required this.cameraUnavailableReason,
+    required this.unavailableReasons,
     required this.onSelect,
   });
 
@@ -204,8 +213,8 @@ class _ModeCards extends StatelessWidget {
 
   final AppMode selected;
 
-  /// Null when Camera can be selected.
-  final String? cameraUnavailableReason;
+  /// Why modes can't be selected. Holds only those.
+  final Map<AppMode, String> unavailableReasons;
   final ValueChanged<AppMode> onSelect;
 
   @override
@@ -230,9 +239,9 @@ class _ModeCards extends StatelessWidget {
                 width: (width - (columns - 1) * _spacing) / columns,
                 child: SelectableRow(
                   isSelected: mode == selected,
-                  onSelect: _unavailableReason(mode) == null
-                      ? () => onSelect(mode)
-                      : null,
+                  onSelect: unavailableReasons.containsKey(mode)
+                      ? null
+                      : () => onSelect(mode),
                   child: _content(mode),
                 ),
               ),
@@ -241,9 +250,6 @@ class _ModeCards extends StatelessWidget {
       },
     );
   }
-
-  String? _unavailableReason(AppMode mode) =>
-      mode == AppMode.camera ? cameraUnavailableReason : null;
 
   Widget _content(AppMode mode) {
     return Row(
@@ -257,7 +263,7 @@ class _ModeCards extends StatelessWidget {
                 style: TextStyler().style($titleText.mix()),
               ),
               StyledText(
-                _unavailableReason(mode) ?? mode.description,
+                unavailableReasons[mode] ?? mode.description,
                 style: TextStyler().style($smallText.mix()).color($textMuted()),
               ),
             ],

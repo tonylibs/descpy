@@ -18,3 +18,4 @@
 | [0014](0014-read-launcher-icons-with-an-optional-android-helper.md) | Read launcher icons with an optional Android helper | proposed | 2026-12-23 |
 | [0015](0015-talk-to-the-adb-server-over-its-socket.md) | Talk to the adb server over its socket | accepted | 2026-12-23 |
 | [0016](0016-layer-the-app-around-blocs-and-inject-with-riverpod.md) | Layer the app around blocs, and use Riverpod only for dependency injection | accepted | 2026-12-23 |
+| [0018](0018-play-phone-sound-without-a-window.md) | Play a phone's sound without a window | accepted, changes one rule of ADR-0013 | 2026-12-28 |

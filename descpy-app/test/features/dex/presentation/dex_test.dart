@@ -1,6 +1,7 @@
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/window_mode.dart';
 import 'package:descpy_app/features/dex/domain/dex_settings.dart';
+import 'package:descpy_app/features/dex/presentation/dex_options_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/fake_sidecar_api.dart';
@@ -25,7 +26,12 @@ void main() {
 
     expect(find.text('Resolution'), findsOneWidget);
     expect(find.text('When the window closes'), findsOneWidget);
-    expect(find.text('Audio'), findsOneWidget);
+    // Unlike the card of the mode Audio.
+    final options = find.byType(DexOptionsSection);
+    expect(
+      find.descendant(of: options, matching: find.text('Audio')),
+      findsOneWidget,
+    );
     expect(find.text('Window'), findsOneWidget);
     // Dex never queries device displays.
     expect(api.displaysCalls, isEmpty);

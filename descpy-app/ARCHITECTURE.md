@@ -37,7 +37,7 @@ There are no use case classes that only forward a call: a bloc calls a repositor
 ## Add a feature
 
 1. `domain/`: the entities, extending `Equatable`, and a repository interface. If the user can edit settings, a draft with `applyTo` and `merge`.
-2. `data/`: the JSON and an `Http…Repository` on top of `SidecarClient`. It turns every failure into a `SidecarException`, also a malformed answer.
+2. `data/`: the JSON and an `Http…Repository` on top of `SidecarClient`, and `watchSidecarEvents` for an event stream. It turns every failure into a `SidecarException`, also a malformed answer.
 3. `presentation/bloc/`: the bloc with its events and state, as described below.
 4. `presentation/`: the widgets, and the texts of domain enums as extensions in `<name>_labels.dart`.
 5. Wiring: a repository provider in `di/dependencies.dart` and a `BlocProvider` in `app_blocs.dart`. For a new mode, also a value in `AppMode` and its cases in `app.dart`.
@@ -71,12 +71,15 @@ All blocs live as long as the page, so that edits stay. `app.dart` sends the blo
 | The service restarts | Keeps the settings |
 | Always | Keeps the user's edits, and Apps the last list of each device |
 
+Audio differs, because the sidecar owns the sound and its state. `AudioBloc` shows what the event stream of the phone says, and a failed request only adds a message. Closing the mode ends the stream, not the sound. When the phone is gone, the bloc keeps following it, so that the user learns why the sound ended.
+
 ## Drop outdated results
 
 An answer can arrive after the user has moved on. It must then change nothing, and must not ask for a health check either.
 
 - **Loads** use `restartable()`: a newer event ends the older handler. Check `emit.isDone` after every `await` before doing more than `emit`. The same event also clears: it drops the old value when nothing should be loaded any more.
 - **Launches** must not be cancelled by a second click, and one on the old device must not block one on the new. The handler ignores a click while a launch is running. The bloc counts launches and resets, and drops a result whose number is no longer the newest.
+- **Stops**: `AudioBloc` sends a stop only after a start on the same phone was answered. If it overtook the start, the sound would stay on.
 - **Launcher icons**: `AppsBloc` owns one `AppIconCache` per shown list, and replaces it when the list, the device or readiness changes.
 
 ## Errors
@@ -98,4 +101,5 @@ A handler catches every error. A `SidecarException` has a message for the user. 
 
 - `testSettingsBloc` in `test/support/settings_bloc_cases.dart` holds the cases that Mirror, Dex and Camera share. Run a new bloc with settings and a launch through it.
 - Control time with `fakeAsync`. A `Completer` that a test completes inside it must be created inside it too.
+- In a widget test, call `pumpRestart` after something that replaces a `restartable()` handler with an open `emit.onEach`. Its cancellation ends outside of the fake clock.
 - Call `reportedErrors()` before creating a bloc: it looks up its observer only once.

@@ -10,9 +10,11 @@ from descpy_api.domain.apps.entities import (
     AppKind,
     DeviceApp,
 )
+from descpy_api.domain.audio.entities import EndReason
 from descpy_api.domain.errors import ToolError, ToolExecutionError
 from descpy_api.domain.scrcpy.entities import Display, ScrcpyVersion
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.infrastructure.adb.recordings import records_phone_sound
 from descpy_api.infrastructure.adb.server import AdbServer
 from descpy_api.infrastructure.adb.sleeping_apps import list_sleeping_apps
 from descpy_api.infrastructure.core.process_runner import (
@@ -57,6 +59,27 @@ _LOG_PREFIXES = ("[server] ", "INFO: ", "WARN: ", "ERROR: ")
 
 # What cmd.exe reads as more than text, inside or outside quotes.
 _CMD_SPECIAL = re.compile(r'["%!^&|<>()\r\n]')
+
+
+class _SoundPlayer:
+    """The scrcpy without a window that plays the sound of a phone."""
+
+    def __init__(self, process: OwnedProcess, adb_server: AdbServer, serial: str | None) -> None:
+        self._process = process
+        self._adb_server = adb_server
+        self._serial = serial
+
+    def is_running(self) -> bool:
+        return self._process.is_running()
+
+    def exit_code(self) -> int | None:
+        return self._process.exit_code()
+
+    def stop(self) -> None:
+        self._process.stop()
+
+    async def is_heard(self) -> bool:
+        return await records_phone_sound(self._adb_server, self._serial)
 
 
 class ScrcpyAdapter:
@@ -109,16 +132,28 @@ class ScrcpyAdapter:
         # The app gives up on Mirror and Dex after 10 seconds, so nobody waits for the sound.
         self._sound.play_soon(serial, lambda: self._start_sound(scrcpy, adb, options))
 
+    async def turn_sound_on(self, serial: str, if_it_fails: EndReason) -> None:
+        """Play the sound of a phone until it is turned off, also without a window."""
+        scrcpy, adb = self._resolve_tools()
+        options = ScrcpyOptions(serial=serial)
+        self._sound.turn_on(serial, lambda: self._start_sound(scrcpy, adb, options), if_it_fails)
+
     async def _start_sound(
         self, scrcpy: Path, adb: Path, options: ScrcpyOptions
-    ) -> OwnedProcess | None:
-        await self._wait_for_turn(options.serial)
+    ) -> _SoundPlayer | None:
+        serial = options.serial
+        await self._wait_for_turn(serial)
         # A window that failed has usually ended by now.
-        if not self._sound.is_wanted(options.serial):
+        if not self._sound.is_wanted(serial):
             return None
-        return await self._runner.launch_owned(
-            scrcpy, build_scrcpy_args(sound_only(options)), tool="scrcpy", env=_environment(adb)
+        process = await self._runner.launch_owned(
+            scrcpy,
+            build_scrcpy_args(sound_only(options)),
+            tool="scrcpy",
+            env=_environment(adb),
+            on_exit=lambda _exit_code: self._sound.player_ended(serial),
         )
+        return _SoundPlayer(process, self._adb_server, serial)
 
     async def _list(self, what: str, serial: str, *, timeout: float) -> str:
         scrcpy, adb = self._resolve_tools()
