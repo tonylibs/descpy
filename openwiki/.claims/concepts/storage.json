@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d3adf34ce63019c38833b78e7bd744a234fc568a582cfb48a1b116f3c981ec2a",
+  "pageVersion": "sha256:8b62fe7f9b2104135f965fbf3f150946346f9e44d39e28a86e09a8f12eddafc0",
   "claims": [
     {
       "id": "claim_273eccfe30024568b599259a6f50547e",
@@ -65,28 +65,130 @@
       ]
     },
     {
-      "id": "claim_2a6c0874bd5a41b58943aaedcdb06711",
-      "statement": "From the Alembic command line only the revision command is supported.",
+      "id": "claim_5b38463829cd4ce08eff4ef97539a59e",
+      "statement": "The configured data directory defaults to the platform-specific user data path for descpy, is configurable through the DESCPY_ environment prefix as data_dir, and treats an empty data-dir value as the default rather than the working directory.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/migrations/env.py#L7-L9",
-          "version": "repo-lines-v1:sha256:35bc8fa5450567dda5b3c8bfe95f6dffe152d431c9b170e04f7465e016fc9999:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVkNDIxOGQ2NTQzYmE5MDcyMzQxZTc4ZjVhMjg3MTAyMWQwOTU5NDlhMjM4M2QxMjQ4ZDM3YWQ2ZDMxNzNmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM1MjgwYTkwNzBiY2E5MDlkOWU4MGIxN2E4ZDA1MmJhNThhNjZjY2JlMDU2NzAwY2ExZmRiMjA3NDU4NmU2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmI4OGQ0MDczMWZiMDdjMmIwZmM2MjFmNTg5YjkwY2E0NWM5OTE4ZDZhYzIxMTZiZjAyMTgyY2Y4NzFhYjc2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM3N2FjZmYwYzQ3NmMyMDM5ODMwZjBhYmUyODU2ZDJjN2FlZjQ0NjQ3MzQwNzFkYWU4NzNiMTRkOGEzODAyZCJ9"
+          "resource": "repo://descpy-api/src/descpy_api/config.py#L8-L24",
+          "version": "repo-lines-v1:sha256:91a08df8dfdb2cf4120813bcde825d9c35ef3e6ae4de7beffc307ee074f2af64:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5N2IwN2ZmNWU3OWJiMjVkYzJhYTMzZmUzZDc5ODk5ODAzZmIyOGZiYzAzNjgxMTlkZDdlYjVhYTIwYjQ5YzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiOGNmY2ZlYzdjOTQ1YTU4MzcwODc3ODRiYjQ4NzJiNjY5OTQ0ZDE4ZTUzZjI4MzUxZjQzN2EyOThhYWNhYzAifQ"
         }
       ]
     },
     {
-      "id": "claim_e9f9c216eede459bab151e81d030b9ff",
-      "statement": "A failed save of Mirror settings after a launch is only logged.",
+      "id": "claim_205764e09fc84466b858a68703b4f11e",
+      "statement": "The health endpoint runs the SQLite check with tool checks and reports StorageError as an unhealthy response, while the API-wide StorageError handler logs the exception and returns HTTP 503 with the fixed detail storage unavailable.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/application/mirror/run_mirror.py#L18-L25",
-          "version": "repo-lines-v1:sha256:5088bb6885dfe690f608790aab5b7b85d1c2f999f8eceb8431857984e3a103c6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDExMzllNGUyYWQ2NDQ1NzFkYzc1ZjI2ZDM5MmVhMTgzZDhkMzVjMjkwMmM2ZTU1MWM2MTY3MTIxZTk0ODM2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZlNDE2ODBmMDQ0M2U0MTM5ZTQ5ZGQxMWM5OGRhMjJlYTU4NTAzN2I1ODlkZWE4YTgxOTcxODIzYTBjYTExMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDEyOWZhNDk1MTY1OTU5ZGJmYzAyYzFjNGEzYjZmYzQ0Y2FkODIzOWFkN2ExMDA2YTFiNmIzZWE4MmM1OGQ0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L37-L43",
+          "version": "repo-lines-v1:sha256:895fdedc08dc484d60626492433bc57f708cf87ac8ee2599a209b522f4a113d6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJhYmI3MzgzYWRkMWM2M2QwYmMwYjExNGQ0MzI0Yjc0NDRiODc2MDAyYTQxOTJhZTU2ODM3ZjcxNTc2MTFkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlmOTMwODNjMTk3MTIxYjk4MjcwMGJhOGFmYWJkMTcyMmNmMWQzZTc0MDQ1MDllODBlZmEyNzI0N2Y2MmYwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjRiZjhlYWJkNzY5ZjhmZWRjOWJlNWY4Mjg0MTk2NTU4MmE1YmY2MzQ5YjM5ZjNhMmQ0MmZmNmZhYzU1NDRiMiJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L62-L69",
+          "version": "repo-lines-v1:sha256:02f01b84affb84ca20d3b7251726c739ce121d03989afbf1b891b799a4a178fe:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzkzNDFiZjhmYTk4ODg3OTE0NGE3NzhmMDQ2MGY1MmE5N2JiMGUwYTQ5ZDQ3MmRjY2ZjYmY3YWE0OTA2OTU2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVlMDNkZmRjYTc1ZmYyNTZmYmIzMGFhMzU5YmJmYTVjMzM4NDE2YTI3MmEwZTY1OWRiZmJlOTM4NjRkNmY0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/health.py#L24-L66",
+          "version": "repo-lines-v1:sha256:a34b1bb6eba404739e936fb3a0544ac780dc22311b6da9a46d6fe0d3cce71009:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4NjI4MGMxNjU2NDZlNTY0NjY0YWNkNzVmZTY5NDcwNDVlNzQ4YTJiMjc0NjVkNjI3OTI2YWM2MThkNDQxYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlMDM3MTI1ZjlmOGQ1ZDcxODQyYzYxNWUxMmY5N2JhM2RiOTdiODM4MTM3NTgxYjQ3MzA5YzI5MWM2ZjFlOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiN2E3NTVhNWY0ZDRmODY4YzVkY2RhYTg0YjE4ODAzYTFhNzY3Y2YxZDFmM2M0NmIzY2JmMjI4YWYzN2I1NWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e67d30ea902149d2919f785799ec10e3",
+      "statement": "The persisted settings inventory consists of dedicated mirror, DeX, and camera settings tables, plus app_templates and app_template_selection added by migration 0004.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/migrations/versions/0002_mirror_and_dex_settings.py#L9-L29",
+          "version": "repo-lines-v1:sha256:d7170064d12774a186fc0184698449247023fbfe1d2884eb8ba91b59d24adcdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ZjA4NTAyNGY0NTVmM2Y5ZTNjYjJhMDVjZWQ0MWNhMGM3NjAzMDE4MjEwM2RlOWIxNWI5ODY5YzFjZjA4YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/migrations/versions/0003_camera_settings.py#L8-L19",
+          "version": "repo-lines-v1:sha256:ff3713916cb5a3839e51608dafd242f6b0cf64b7e9e76c4d38ce5451356acdc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxOWFkZmE3ZjNkN2QyNWY0NjAwN2JlYmE0ODk0MjNhMjE2ZTg3NzE0YWNlYTA4ZGEzNzc2ODFiNGUxOTA1NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/migrations/versions/0004_app_templates.py#L8-L38",
+          "version": "repo-lines-v1:sha256:861387bb4d1fa2762c92ce553ab756e820ffa9bcf2aa860c843395193916aefb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2OTE4OWI3NzU3Yzg2YjA5YjU0NzNiNjUwZGRkNzRhNWZhMTI3NDYyZTA3NzYxYjk1NDhiZDg0NzFhYmZmNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_631b0d17b6124adba02a6a350bcc9a8b",
+      "statement": "User templates persist an autoincremented id, a normalized unique name key, and six setting fields; autoincrement prevents reuse of a deleted template id.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/migrations/versions/0004_app_templates.py#L10-L25",
+          "version": "repo-lines-v1:sha256:d60e12ac583b4e15420323268c17e793813ef65feb379e4c9ffac61726c36663:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmODc2NjQ5ODM4M2FmYjA3NjIwYzg3YzAzNjVjYjYwMzEzMjljOGVjMWVhMGYyYTMwYzNlZTk1YzRmYjhiOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNzQ0NzVjODY5ZGIzYzkzNDc2Y2VhMzBjNzAyZDczN2M3MjhlMjIxMTAzY2RjYWQ0NTcwYWZhNmMzYzY3OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0MmUzYzE1NTYyZTVhYTRjNGRlNWUzMjI4OTVlNDIyNmRjMTU2MWUyZjMyZTQ2MTBkNmQ3MmRlM2IxNWUyY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhZmI3MjQ3ZmQ5NzA2Yjc1ZTZkYmM1ZGY5YTAxYTMyNzNmMTRhZTljMTIyOTExMDIyMjM4ODY0OWU0YmU3OGQifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/models.py#L7-L20",
+          "version": "repo-lines-v1:sha256:de4bad179feb01d2bd8df0e5ffbbb35866c0fec4c8d6c12453ebabade3b01a59:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ODE4MDdkYjRiMDczMTMxODIyYTUyN2U2OTU5ZDllYTk3MDI5OTUyZDg4OWZlNjM5YmM3YmU5ZTcyMzQ5NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMWU5OTNhOWIxYmNiNTRiMDI1OGZhY2ExZTgwNWQyNTZkMmUwOTA3MmUxMDA4YWMwZDMwYzAwZWZmNDZiNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3ZWY4YzA1NzY3MWVmNGFlM2JhNGUwMzQ0OTAwMDQ5OGJjMmM4MTAzMjRlZWM5NmJlYjgwOGUyNWY2YjMwODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NzczODE0MDMyMjQwYjkwMTMzMmY4MTdiNDMwZjE0NTc3NmNkZWZmMjRiOGUxNThiNjA4MzMzZTg5M2Y4M2UifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L97-L108",
+          "version": "repo-lines-v1:sha256:b756a03f67706a99926dd71bc50329490590c3f1fe9d2e449ee5803506c65b23:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4ODE3MWExNTUyMmFmMWUxN2M5MjU2MjMwZjg2ZTY0YTg3NmE3NzE5MTgxMjgyMmExNjYxMzg2OTg3YmFiZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxN2E1OWNiNTY2ZTc5OTA0NjYxODg0YzFiMjUxYTBkYzE3YTRiMmU0NGY0YWViZjlhNjVhN2E0N2M3NzkxNDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d524e7c55513405e87bab86367e5ea05",
+      "statement": "The built-in Default template has id 0 and is never stored; selection is represented by the id-1 row whose nullable template_id is NULL for Default and is cleared by the database when its selected user template is deleted.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L140-L150",
+          "version": "repo-lines-v1:sha256:e66037eeb84d1aee73acb7aabea724566f5bf95b54c71d59bbea505cb033a8ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNjFlMGFjYWZkM2Y1ZDliYWYzNDFlNjM0M2U5MmQ4NGE0NDU4Njc2MWIwYTZkZTg2ZWIwNmI0YTkwNjg1NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZjlmMTE3Yjc3MWE2YmZlZDQ1OTk3NGQwYjA0NDZhNjhlZDA2YmE1ZmNjZTNkNzhjYWRjNTNlYzhmOThkOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/migrations/versions/0004_app_templates.py#L26-L38",
+          "version": "repo-lines-v1:sha256:543b3047e5550eebf65031f722e47d9b686eaa2d7bf428775054c9c520de89a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2NGNjNzY5ZWZlYzdjMjlmN2UwODBkMGNiYzZmMWI5MGExOGM5MTQ3MTU4NTYyZWU2OTUxZTQyMzE2ZDNiZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/models.py#L23-L33",
+          "version": "repo-lines-v1:sha256:d903d15d2846f9a7b2c2fc188131f240c14c4da23b8d0b12d8bd7cac5f52134a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4NTllNjA5ZmRlODQ5MGI2YzU1MDcyN2FmMThhNzMxOTg3OTY2ZTk1MjU0YzM5N2MwNzhmMDNmMGRmOTg0YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L26-L35",
+          "version": "repo-lines-v1:sha256:bd491a183250e2833a6e152759286665a43cc949169e7d745ff3cdfa9c1a87a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZDMxNWJlYmE3M2FhZjdmZjE2ODdkODExNTAzMjI3YjRiYjA2ZjE1NDZhM2FhMWViNTQxZjZiZjcyZjU0YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Mzg4NzE4OThmY2M4Yzc1MzFjMzYyOGRlMDFlZDhkOTFiMWEzZDkxZDY3YmYyNzFmYTQ1MTQ4NDJhMWIzMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmN2U1ZWJiZDUzYzMzNDgxZDQ3MmI1ZmQwNGQ4NWFkNDdmOTc0YTQwM2Q1MmZjNjg4Mzk4YzI3ODc4MDI5NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViYzFiNDc1NjNhZWQ5YzdlZWRhOWU0YjJhNzgwNDQ3YTFkMDczOWZiM2ZhMjc1YjBkMDQyZmNjY2M0NTM0MmIifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L57-L66",
+          "version": "repo-lines-v1:sha256:c5fc4b9a08fcfba902c2d212ff5e2131c975b2b929e80611271334b23cb3ff22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYWQwYTNjYTk2Nzg5ZTk3MzgxYjg3YWI2OTAwZmM1ZTQ4NzlmN2ZiODJkZGI5MDgzYTQ5NjA1NDhkZjhiN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZWEyY2RjMDc3OGI1MDBhNzcwYzcyYTAxYTBlZTQ1ZThjNTc1MzBmYzhmZjNjM2U1N2M4Yjk5NjYwYmMwYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxOWYxNGI4OGIwOGJjNDBlMzY3ZTNhMDNlZDM0YTNjMmZjYWY4NmNlYjAyMTBiOTM3MjBmMmFkNWVkNmRhNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNjVlYzk5MWVhMzdjMTYzZWUyZTQ3YWRjNjk4YWM5MThiZTM0MWNmNGE5NDNjMDE5YzU0ZWNlZWM4NDgxYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a21daf9c1364f51a8e7e391e56dc430",
+      "statement": "TemplateRepository orders loaded user templates by id, maps a missing or NULL selection to Default, validates user-template selection, and translates the normalized-name unique-constraint violation into TemplateNameTakenError.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L26-L35",
+          "version": "repo-lines-v1:sha256:bd491a183250e2833a6e152759286665a43cc949169e7d745ff3cdfa9c1a87a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZDMxNWJlYmE3M2FhZjdmZjE2ODdkODExNTAzMjI3YjRiYjA2ZjE1NDZhM2FhMWViNTQxZjZiZjcyZjU0YmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Mzg4NzE4OThmY2M4Yzc1MzFjMzYyOGRlMDFlZDhkOTFiMWEzZDkxZDY3YmYyNzFmYTQ1MTQ4NDJhMWIzMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmN2U1ZWJiZDUzYzMzNDgxZDQ3MmI1ZmQwNGQ4NWFkNDdmOTc0YTQwM2Q1MmZjNjg4Mzk4YzI3ODc4MDI5NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViYzFiNDc1NjNhZWQ5YzdlZWRhOWU0YjJhNzgwNDQ3YTFkMDczOWZiM2ZhMjc1YjBkMDQyZmNjY2M0NTM0MmIifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L57-L75",
+          "version": "repo-lines-v1:sha256:f3ccf3c3c891c3f3e969b4a8794da8200f56659611cb0a2ca3b77a8f1c7e9d55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYWQwYTNjYTk2Nzg5ZTk3MzgxYjg3YWI2OTAwZmM1ZTQ4NzlmN2ZiODJkZGI5MDgzYTQ5NjA1NDhkZjhiN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjljYjA5MjgwZWUwNzgxOTQ1ZTQ4ZDQwNDFiZDJkZmFhZTY5MWFkMmVhYmY1ZDNjYmEwODQ2YzcyMTZjYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIxOWYxNGI4OGIwOGJjNDBlMzY3ZTNhMDNlZDM0YTNjMmZjYWY4NmNlYjAyMTBiOTM3MjBmMmFkNWVkNmRhNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzODI1ZTI2ODJhNThmZjk2OWUzODM0YjQwMTE3YzM1ZTdjOThiMjU3MjM1NGFiZGZhNjE3MmI2ZDM0NjcyMGUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L78-L94",
+          "version": "repo-lines-v1:sha256:4773d2f242fad4c937011b4ae4788ea9a122c55dbbf8257c46459a5029c52de4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNjg4MWVlNDYxNmFiODc1MTBmYTdkZjRjYTFhYzBmYzA5YzZhNTZlNjcxYmE4YzE0MTljZWYxYjg0ZjgyODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NjMxODhkZGY2YzFjMWY3MWQ4OTc5OTU4NDJjYTRhYTYzYzI2OWU4ZjhkZjE5NjMzNWFiYjM5OGNiZTVkODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZjJmNTcwZDgyOWQ0YjJjOTFlNGViYzU3OWViN2I5ODI3NmE0MGMwNjViZjBlOWZjMGJmYWUzYTUzM2I0ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_79719d144362487ea07c5dc1889a24ec",
+      "statement": "When reading a stored template, each invalid enum-like settings field independently falls back to its default while valid fields are preserved.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L104-L122",
+          "version": "repo-lines-v1:sha256:ad926f5c8b42eaad5c3f4d940e188371b0a90d863c5d7122e7b4f83fa4857100:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMGI0NTNmNWUwYzkyZDVmNmMyNTFhNWVhMTk2MGQ3MmYzYmQwNzk1NmFlODU3ZGEyMGUzMWE4OGM1NTk2OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNjgzMzBmNmJjYTgzYzZhMDI2NWQ2Y2IwMTZlZGZhM2QxN2UxZDVhNWViNzJiYTIwNDI0YTU2YzQzNTYyMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxZDkxZmZlMjQyZjZkMzJkOTUwMjlkZWEzOTJhNWNkNTdkZGJkOTc0YjcwNjZlMzMxNjFiMWNlZmJlNmUzZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjYjFmMWEzNWIxMWI3NWQ0ZGMzY2QxM2ViZDhkMjY1YzM1ZDdhYTdhMzZhYTMwMzc2ZjA0MjE0ZDIzMmFhMDgifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L110-L123",
+          "version": "repo-lines-v1:sha256:4e9310096cce087615acd5ce79c0ae73431ecbe561d7589d0dd345b41790fee1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlMjk1YjA5MjU0ODk3NTQ1MzQ4YzE1MGZiZWI1NDMwMTdjYjk5ZGRkMGZjZmE0ZTBjNmI3NjczNTcyZWVhZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T07:31:24.357Z"
+    "at": "2026-12-28T18:08:56.856Z"
   }
 }

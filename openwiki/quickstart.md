@@ -1,83 +1,118 @@
 ---
 type: guide
 title: descpy quickstart
-description: What descpy is, how to run it for development, the rules that matter most, and which wiki page to read for a given task.
-tags: [quickstart, overview, onboarding, routing]
+description: Orient coding agents to descpy’s Flutter desktop client and FastAPI sidecar, local commands, ownership boundaries, and task-specific documentation.
+tags: [quickstart, onboarding, architecture, development]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-28T07:31:24.357Z
+    at: 2026-12-28T18:08:56.856Z
 sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-1ee342b1b298559774691bda
+    resource: repo://descpy-api/ARCHITECTURE.md
   - id: openwiki-source-ecb32b31c2f0b9ad1c9e5623
     resource: repo://descpy-api/README.md
   - id: openwiki-source-ba61f49b8c925e78f5d9e9e6
     resource: repo://descpy-api/src/descpy_api/api/routers/sessions.py
   - id: openwiki-source-2a0fee49f0415892eaf47393
     resource: repo://descpy-app/lib/core/data/app_config.dart
+  - id: openwiki-source-c8e42f29d6c8f0c73547f4a4
+    resource: repo://descpy-app/lib/features/apps/data/http_templates_repository.dart
+  - id: openwiki-source-5d736bef501a800b47ee496e
+    resource: repo://descpy-app/lib/features/apps/presentation/app_grid.dart
+  - id: openwiki-source-fd999b3f6b7d67fe819dfdd4
+    resource: repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "claude-code", at: "2026-12-28T07:31:24.357Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:08:56.856Z" }
 ---
 
 # descpy quickstart
 
-descpy is a desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), which mirrors and controls Android phones. It launches the real scrcpy program, so pictures appear in scrcpy's own windows. It is in early development: Mirror, Dex, Camera and Apps work, but running sessions are not tracked yet.
+descpy is a desktop GUI and local API for [scrcpy](https://github.com/Genymobile/scrcpy). The Flutter app is one client of a local Python FastAPI sidecar; scripts and AI agents can use that API too. The sidecar launches the pinned `scrcpy` CLI, so mirrors and app windows are native scrcpy windows rather than Flutter-rendered video. The project is an early desktop proof of concept, currently exercised on Windows.
 
-## Parts of the repository
+## Mental model
 
-| Folder | Content |
-|---|---|
-| `descpy-api/` | Python FastAPI sidecar. Runs scrcpy and adb, and stores data |
-| `descpy-app/` | Flutter desktop app, a client of the sidecar |
-| `descpy-icon-provider/` | Optional Android helper for launcher icons |
-| `.github/` | CI, and the Windows release with its scripts |
-| `docs/adr/` | Architecture decisions |
-| `openspec/` | Specs of current behavior, and changes in progress |
-
-## Run it
-
-You need [uv](https://docs.astral.sh/uv/), Flutter, and `scrcpy` and `adb` on your `PATH`.
-
-```sh
-cd descpy-api
-uv sync
-uv run fastapi dev src/descpy_api/main.py    # http://127.0.0.1:8000, docs at /docs
+```mermaid
+flowchart LR
+  App["Flutter desktop app"] -->|"local HTTP"| API["FastAPI sidecar"]
+  Clients["Scripts and AI agents"] -->|"local HTTP"| API
+  App -->|"starts/supervises in qualifying release builds"| API
+  API -->|"launches / operates"| Tools["scrcpy and adb"]
+  API -->|"owns"| Data["SQLite app data"]
+  Tools --> Device["Android device"]
 ```
 
-In a second terminal:
+The sidecar is the resource owner: it runs `scrcpy` and `adb` and owns persisted app data. Flutter owns presentation, UI-local OS actions, and—in a Windows release that it owns—the sidecar process. Do not move tool execution or app-data access into the client. [System overview and ownership](architecture/system-overview.md) explains the boundary and release topology.
+
+Running sessions are **not tracked yet**. A successful launch is not proof that a window stayed usable; do not design a feature around session-state APIs that do not exist.
+
+## Run locally
+
+Install [uv](https://docs.astral.sh/uv/), Flutter, and development copies of `scrcpy` and `adb` on `PATH`. A `DESCPY_TOOLS_MANIFEST` may instead identify both bundled tools; when it is set, it is authoritative and there is no `PATH` fallback.
+
+Start the sidecar from `descpy-api/`:
 
 ```sh
-cd descpy-app
+uv sync
+uv run fastapi dev src/descpy_api/main.py
+```
+
+Then start the desktop client from `descpy-app/`:
+
+```sh
 flutter run -d windows
 ```
 
-In development you start the sidecar yourself. Only a Windows release starts its own.
+Development deliberately uses an externally started sidecar, normally at `http://127.0.0.1:8000`. A Windows release starts its bundled sidecar only when it has no `DESCPY_API_URL`; debug and profile builds do not. To check readiness without a device, call `GET /health`; use `GET /scrcpy/version` to diagnose tool resolution. See [the sidecar README](../descpy-api/README.md) and [the Flutter app README](../descpy-app/README.md) for the operational details.
 
-`curl http://127.0.0.1:8000/health` tells whether the sidecar is ready; no phone is needed. To use the app, connect a phone with USB debugging on.
+## Non-negotiable change rules
 
-## Rules that matter most
+1. **Keep one owner.** Only the sidecar may start `scrcpy` or `adb` sessions and access the SQLite data; Flutter must not duplicate those operations.
+2. **Keep the API typed.** Never accept or send raw scrcpy argument strings. Add typed feature or template inputs and compile them inside the sidecar.
+3. **Use the process boundaries.** Start processes through `ProcessRunner`; start device-connected scrcpy through `ScrcpyAdapter`, which serializes starts for a device.
+4. **Respect inward layers.** Sidecar code is `domain → application → infrastructure/api`; Flutter features use their domain, application, data, and presentation layers. Architecture tests enforce the import rules.
+5. **Change both hand-written API sides.** Update Python schemas and the Dart client together; they are not generated from one another or automatically compared.
+6. **Treat migrations as immutable releases.** Add a new hand-written migration; never edit one that has shipped.
 
-1. **Only the sidecar runs scrcpy and adb.** The app never does.
-2. **Clients send typed settings, never scrcpy arguments**, as some options write files.
-3. **Start every scrcpy that connects to a phone through `ScrcpyAdapter`**, and every process through `ProcessRunner`.
-4. **Layers point inward** in both projects, and a test enforces it.
-5. **Change the Dart and Python API models together.** No test compares them.
-6. **Never change a released database migration.**
+Use [AGENTS.md](../AGENTS.md) for the complete conventions and commands, [descpy-api architecture](../descpy-api/ARCHITECTURE.md) when changing sidecar code, and [descpy-app architecture](../descpy-app/ARCHITECTURE.md) when changing client code.
 
-`AGENTS.md` has the full list of conventions, and each project has an `ARCHITECTURE.md`.
+## Checks before a change
 
-## Where to read next
+Run the narrow checks for the area first, then the repository checks required by CI when the change crosses boundaries:
 
-| Task | Page |
-|---|---|
-| Understand the whole system | [System overview and ownership](architecture/system-overview.md) |
-| Add or change an endpoint | [Sidecar layers and HTTP API](architecture/sidecar.md) |
-| Change the UI or a bloc | [Flutter app architecture](architecture/flutter-app.md) |
-| Add a setting or a scrcpy option | [Scrcpy options and the Profiler](concepts/scrcpy-profiler.md) |
-| Store something new | [SQLite storage and migrations](concepts/storage.md) |
-| Change what a launch does, or work on Apps and icons | [Launching sessions](workflows/launching-sessions.md) |
-| Debug a device that is missing or outdated | [Live device tracking](workflows/device-tracking.md) |
-| Debug a sidecar that does not start or stop | [App and sidecar lifecycle](workflows/app-and-sidecar-lifecycle.md) |
-| Debug scrcpy starts or sound | [Running scrcpy processes](integrations/scrcpy-processes.md) |
-| Ask a phone something through adb | [Talking to adb's server](integrations/adb-server.md) |
-| Write tests, or fix CI | [Testing and CI](operations/testing.md) |
-| Publish a release, or upgrade scrcpy | [Windows release pipeline](operations/release.md) |
+```sh
+# descpy-api/
+uv run pytest
+uv run ruff check src tests
+uv run ruff format src tests
+
+# descpy-app/
+flutter analyze
+flutter test
+dart format lib test
+```
+
+Integration-marked sidecar tests require real `scrcpy` and `adb` on `PATH`. The [testing guide](operations/testing.md) maps focused tests and CI expectations; [release](operations/release.md) covers frozen Windows packaging and release-only behavior.
+
+## Route by task
+
+| If you need to… | Read this first | Then |
+|---|---|---|
+| Understand process ownership, release topology, trust boundaries, or the current status of sessions/templates | [System overview and ownership](architecture/system-overview.md) | [Sidecar layers and HTTP API](architecture/sidecar.md) |
+| Add an endpoint, use case, error mapping, or external-tool adapter | [Sidecar layers and HTTP API](architecture/sidecar.md) | [SQLite storage and migrations](concepts/storage.md) when it persists data |
+| Change a widget, bloc, dependency injection, or client-side error handling | [Flutter app architecture](architecture/flutter-app.md) | [Launching Mirror, Dex, Camera and apps](workflows/launching-sessions.md) for a launch flow |
+| Add a Mirror, Dex, Camera, or app-launch setting | [Scrcpy options and the grouped Profiler](concepts/scrcpy-profiler.md) | [Launching Mirror, Dex, Camera and apps](workflows/launching-sessions.md) |
+| Change stored data or an upgrade path | [SQLite storage and migrations](concepts/storage.md) | [Sidecar layers and HTTP API](architecture/sidecar.md) |
+| Change app-template persistence or the remembered default selection | [SQLite storage and migrations](concepts/storage.md) | [Flutter app architecture](architecture/flutter-app.md) |
+| Change template creation, editing, deletion, or selection UI | [Flutter app architecture](architecture/flutter-app.md) | [Launching Mirror, Dex, Camera and apps](workflows/launching-sessions.md) |
+| Change what a normal app-tile click launches | [Launching Mirror, Dex, Camera and apps](workflows/launching-sessions.md) | [Scrcpy options and the grouped Profiler](concepts/scrcpy-profiler.md) |
+| Change the one-off **Open with…** choice for a single app launch | [Launching Mirror, Dex, Camera and apps](workflows/launching-sessions.md) | [Flutter app architecture](architecture/flutter-app.md) |
+| Run or extend tests, CI, packaging, or a release | [Testing and CI](operations/testing.md) | [Windows release pipeline](operations/release.md) |
+
+### Apps/templates: do not conflate these flows
+
+Templates are named, sidecar-persisted app-launch choices; the selected template is a remembered preference. The Apps screen has separate paths to create or edit templates, to save a selected template for subsequent ordinary tile clicks, and to open one tile with a template chosen from **Open with…**. That one-off choice is passed with that launch—it does not change the remembered selection. The built-in Default is launched without a template ID, so it remains usable even when templates cannot be loaded.
+
+Follow the task map rather than broadening a local UI change into a new generic scrcpy-option API. The [launching workflow](workflows/launching-sessions.md) traces the end-to-end behavior, while the [Profiler concept](concepts/scrcpy-profiler.md) documents the safe translation from choices to validated scrcpy options.

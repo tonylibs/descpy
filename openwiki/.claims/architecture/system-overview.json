@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4c1335e062354764bd7e3a6e6d1bc6fb1a31d45733268dee113c459691caef30",
+  "pageVersion": "sha256:965d1faa7ca13bb7d384479bb2c6748875123ac50c4e6f1d581448c010820424",
   "claims": [
     {
       "id": "claim_5213bea854174692a0e3a18ee8a39100",
@@ -69,10 +69,78 @@
           "version": "repo-lines-v1:sha256:335a0cc80be48e23eeeebd5f98ef88980a9a7bdaf46e94caf84d4aeb0eec345f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJlY2ZhMzZkY2ZmZThkYzMyMDA0YjI4MTBlYThlYjU3MjBjNmI4NjZjY2RhNTdlYWM5NDZjODliZmVkNjE2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhkYjg4OTc0NTY5NjQyNDExN2UxMzkwYTllODY5OTU3ZjllNjczYTMwMDA4MjVmYmEyNjljNGFmYTA3OGE1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IxNTdhNmQyNzY3ZmY3ZjQxMzNlZTI3NjUxMzY3YzZmZGZmN2FiNGZkOWJhM2NiNDI2MmUyYWE0NDkwY2NhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQ2NmJiYTZhZGU2NTk4YzFmZWU0N2RkM2FlODEyM2Q2NzE0MGRmNjJlOWU5M2Y1ZDUzMjY2NDU4ZmFlMmM3MiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_e2260bc5b7074fa280864a4c547d8aac",
+      "statement": "In a Windows release without `DESCPY_API_URL`, the Flutter app chooses a loopback port once and starts the bundled `sidecar\\descpy-api.exe`; it waits up to 30 seconds for an answer and, after an unexpected exit, retries up to three times with a one-second delay, resetting the retry count after one minute of uptime.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/app_config.dart#L31-L56",
+          "version": "repo-lines-v1:sha256:aa626499cd4415f4710de9cf774c4c7b36c44eb98b24d660bb49ec59849e0e24:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MjkxODQ3ODM2YjgwNGNmNWZhMjAzZTA3MWVmNzhlMTFlN2FjMzA1OTUwZTg1ZTgzMTlmMjg4MmZjYjRhNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNTJjNTE5NjhkNzMyY2MwNTE1MDg2NzQwNzY1ZDc2NTQzYzVmOWM3OWFlYWI3ZDVhNGFhOTUyNjQ4NDI0MGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3NzAyNjRjNjFmYjE2MDg5MjFjMDA5OTdiNzE3MjBjNjFiMzg0ZjFjNTgzYTE5NmZhN2Q3Y2YxODc0NWI4MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjMmFjMTlkOWI2MjZmM2JjNjBmMjBhMTQyODNkMGIzMmJhOTA5ZDc3M2IzYTM0YzQwMDU5MTFiY2YzMTAwMjAifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_process.dart#L12-L26",
+          "version": "repo-lines-v1:sha256:b77726d1cd52eeaed0a0c5899dea7c38c48cdc1c4b274204a1994194508eb8ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4YTc4NDVmMjVkNTMyM2FkY2JkNzU5NzhmMDc1NWYzMzU0ODlhYmVmNTVkMGZhZWViNWRiZjZkM2RkODA5ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ODkxYjM3YWI4YjNmZjY3ZGQ5NTE0NTkyZDBhNTNmMGU1ODk5ZjM0Njc0MDk3NTJiYzA2MDA0ZjJiMDM4MzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1NGU5MDc3YmE5NGUxMGMxNWRkM2E4NjJkZWY4Y2NmZWQyNTYwMDhlNTAzM2RlYjk4OWY3NGZiOGFjZDBhOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3YzE1ZmViNGU3MmQ2NDNiYzdmYjgyZjhmNzZmNWNkNTFlNDBjODIzNDM5NWNkZjliNzk5NmQ2ZjA4MWViNDcifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_process.dart#L135-L174",
+          "version": "repo-lines-v1:sha256:9fabc498614cfd5ade17853baba6a0c77dbd14efa6ed4ea67ac6f9ef3a714ced:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YWYwMmUwYmZiZDJlYTQ1YjViZWYwMjM5MzYyZWQ2MGEwYmYwMzMzMTFmOTUzYmYzMmU0YjVhNzdhNDQxMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YTM1N2IxNDhiOTRlMzY4YTA2YTllMDA5MWYyYzBmOTQxZjViZWJiZDdmZTgxM2FjZTJkYjQzNDJiMGZmMjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3OTQ3ZmVhYzU0ZDMwNTczYTBkY2I1NTU0MDc1NTgyMjgyMGI0YTlmYjA3MmQ3N2Y4YWNhMDkwNWIxZGVkYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMGYxZTk1YWM3ODU1ZGQ5MGQ1YjhmODA0ZTQwOTRjNmU5OWIxM2FlYzRiNmJkMDYyNDdmYjA4ZDA0YThiNTgifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_process.dart#L80-L114",
+          "version": "repo-lines-v1:sha256:240671de6a541fa74ffd304441d59117379dab59c95dbb83ffabd3506e165195:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxODdhYTBmNTM2NDhkYWEzMWNmZjNhZWRjNDZmNzU5OTVmYWY1NmMzZjEzMTQ1OTcyYWY4YjAyZWJhZDEyZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MzA0MDNhM2M2MjFlNTM3MzFlMGYzM2QyNGY3ZDcyZDU4MzZlYjZiYWE5M2IwNWQwM2E0MjYyMjI4YjU4OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjYzY0ZmM3NWQ2ZThkZjA3YTgwMjQyZWZjZWE2ZTljMGZjYjBkYTcwNGYwYjdhYTcwZTA5NjE2OWYyMDA3YWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1OWNiMjk2YmZhNTdmYTM4NDRjNjk4YzAyNDA2NWU1OWM3NWNhZDU0YTY2MWM0Nzg4YzQyNjMxMzY2YzM5MDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ca726130d63b4e6eb806252d7338e3dd",
+      "statement": "The Docker image bundles the static scrcpy 5.0 release and listens on `0.0.0.0` in the container, while Compose publishes port 8000 only to host loopback; without display and device adb access, the documented functional container check is `/scrcpy/version`.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/Dockerfile#L1-L16",
+          "version": "repo-lines-v1:sha256:534ffff82c164b0577759280196b320f02dcc6996ef03363a2c5622eab226662:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZDc2NDkzNDQ1M2YyODU1ZmIyZWRlYTg5ZDU2MTdhYjQ1NTM2ZTgyOTA5ODJjZWE0NWE3ZTUxMzFmMzBkY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZDFmMzhiYmQ0NjcwNmIyZWIyYzdkZDA0MTI0OTE5ZGIyMWIyYmVkZGM1MjYzNjJjYWY1YzdkMmJlZDkzN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/README.md#L457-L473",
+          "version": "repo-lines-v1:sha256:7baa1e2273381a85dbd28d36a937cd57012156a2eff477cfc4d4160c11d95f22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYzNmODA0MDVmYTEwYzI3ZGJmYTk1N2RlMjMwYjJmMjBmODgyNWU4NzQzMzI5OTg5NDlkYTcwYmZlYmZjNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNmM5YmYxMjc0YWM5NjQ0ZmJkMzg4ZDg1YzAzYzNlMTlhMTgxZDc1MmE5MjU4YTBkYTE5YTdlMWNkNzMyOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYjNhODFiYTk1N2Y3ZjcxYjE0NDUxM2Y5ZDYyYTA1OWE2MDEzNmU5NDc1YjkxN2MwMGFkM2E3MzIwMmI1MGIifQ"
+        },
+        {
+          "resource": "repo://descpy-api/compose.yaml#L1-L5",
+          "version": "repo-lines-v1:sha256:788c8edca609dff4a905e688381855327545d75b880df82fc525463a8761d29d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE3M2ZjY2RjOTllYTgzNTk2N2M3ZGVlN2VmYmVkMWYzY2E4NzI2MGQ5MjkzMTg1MGZkZDY2ZGE4Y2IxMmYxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTkwMzU0YzBjYWM5YjQxMmU2MjhlMmNjOTQ2ZTBhZjQ3Y2M5ZTg3NzY0MTIzYzkzYmJlOTYyY2NjZGRlMGRkOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d5b5ac2ab6647c19358cb005d859481",
+      "statement": "The web-page request guard only accepts `127.0.0.1` or `localhost` and rejects a mismatched `Origin`, mitigating browser cross-site requests and DNS rebinding but not calls from local programs.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/web_pages.py#L7-L28",
+          "version": "repo-lines-v1:sha256:b7cd9888dec809dc66c6fccf8772f2adb43eeb13978d92e90343de28d68e318e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMjE5YTAzMjc1NDNkMWI3MTMzZjhmMjVhNTMxMTExNjVkMGI2MzQ4ZTkyOWUzOWQ3YjYxOTNkZjgxY2JiMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzZhZDQ0NzY1MjA3NGZmMzllNWE0NDM0Y2JiODE0OTY2ZjMzOTAxMDNmZGI0YmVmNjJlZDUxMDI5ZGVhOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZjNhMTU1NTVkZTllZTgwNTE5YjcyMjdjOWRkYTIxNTYwZmViNDRjZTc5Y2RlNThhMzgwNmRmY2M3YjQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a6b0d953fe7f4c239042148ca6f0a021",
+      "statement": "App templates are persisted by the sidecar: `Default` is the unstored built-in template with ID 0, user templates are SQLite rows, and a separate nullable selection row falls back to `Default` when its selected user template is deleted.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L140-L150",
+          "version": "repo-lines-v1:sha256:e66037eeb84d1aee73acb7aabea724566f5bf95b54c71d59bbea505cb033a8ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNjFlMGFjYWZkM2Y1ZDliYWYzNDFlNjM0M2U5MmQ4NGE0NDU4Njc2MWIwYTZkZTg2ZWIwNmI0YTkwNjg1NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZjlmMTE3Yjc3MWE2YmZlZDQ1OTk3NGQwYjA0NDZhNjhlZDA2YmE1ZmNjZTNkNzhjYWRjNTNlYzhmOThkOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/models.py#L6-L33",
+          "version": "repo-lines-v1:sha256:56f496fd45a45acbe54e58c804c4765a6440a7ec33aede1a92ff25d83b4de3e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiODhkNDA3MzFmYjA3YzJiMGZjNjIxZjU4OWI5MGNhNDVjOTkxOGQ2YWMyMTE2YmYwMjE4MmNmODcxYWI3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L20-L71",
+          "version": "repo-lines-v1:sha256:337cfe6d9b0922afbbfa6bcffae632d76f4d4d76b1d9aad49efba0ed11351fb9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NDE5MjA4OTdiYmVkOTExMzVkMmVjMDVjMGY5NGI1ZDNlNGY2MGY5YWI2Yjc4ZGNiYzdiNjVhMjYyNTAyOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZGYzZDQyMjkyNDQxODc0MGE3Nzk2NWRiOGVkMGJiNTk4YzYyOWIzYjkzZTE4MzkyMTc4NzE3MDYyNjRmZTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T07:31:24.357Z"
+    "at": "2026-12-28T18:08:56.856Z"
   }
 }

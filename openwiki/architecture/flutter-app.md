@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: Flutter app architecture
-description: How descpy-app is layered around blocs, how shared monitors feed every feature, how outdated results are dropped, and which UI conventions apply.
-tags: [flutter, bloc, riverpod, architecture, ui]
+description: The Flutter client’s layer boundaries, dependency construction, mode lifecycle, sidecar failure boundary, and Apps/Templates coordination.
+tags: [flutter, bloc, riverpod, architecture, sidecar]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-28T07:31:24.357Z
+    at: 2026-12-28T18:08:56.856Z
 sources:
   - id: openwiki-source-c3934473eb812c1f91b7a5b8
     resource: repo://descpy-app/lib/app_blocs.dart
@@ -21,103 +21,102 @@ sources:
     resource: repo://descpy-app/lib/core/ui/app_button.dart
   - id: openwiki-source-14b255c9b628cf7e485b8c17
     resource: repo://descpy-app/lib/core/ui/click_of_any_length.dart
+  - id: openwiki-source-b4ab117cf3fcd93204d7f37c
+    resource: repo://descpy-app/lib/di/dependencies.dart
+  - id: openwiki-source-fd999b3f6b7d67fe819dfdd4
+    resource: repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart
+  - id: openwiki-source-5c1c423c913e7d5e336a939a
+    resource: repo://descpy-app/lib/features/apps/presentation/bloc/templates_bloc.dart
   - id: openwiki-source-c2ace1ca916aada02462e088
     resource: repo://descpy-app/lib/features/mirror/presentation/bloc/mirror_bloc.dart
+  - id: openwiki-source-54d760c2c0dad089bd6d322a
+    resource: repo://descpy-app/lib/main.dart
+  - id: openwiki-source-a6c9a8dcff9cb32c8134f5fc
+    resource: repo://descpy-app/test/features/apps/presentation/bloc/apps_bloc_test.dart
+  - id: openwiki-source-bf12a88501414c4481c9b450
+    resource: repo://descpy-app/test/features/apps/presentation/bloc/templates_bloc_test.dart
   - id: openwiki-source-2c716955c56efac0461e8e02
     resource: repo://descpy-app/test/support/architecture_rules.dart
-generated: { by: "claude-code", at: "2026-12-28T07:31:24.357Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:08:56.856Z" }
 ---
 
 # Flutter app architecture
 
-`descpy-app` (Dart package `descpy_app`) is one page with four modes: Mirror, Dex, Camera and Apps. It is an HTTP client of the [sidecar](sidecar.md) and never runs scrcpy or adb itself. The hand-written guide is `descpy-app/ARCHITECTURE.md`; the reasons are in ADR-0016.
+`descpy-app` is the Flutter HTTP client for the [sidecar](sidecar.md). It composes independently owned features into one page rather than allowing features to depend on one another. The app does not host scrcpy or adb behavior directly; repositories communicate with the sidecar.
 
-## Layers
+## Boundaries and construction
 
-`lib/core/` and each `lib/features/<name>/` contain the layers they need:
+The project uses `domain`, `application`, `data`, and `presentation` directories under `core` and the features that need them. Domain code is the inward-facing model and repository boundary; application services coordinate domain-facing work; data implements HTTP and process-facing infrastructure; presentation contains widgets and Bloc/Cubit state.
 
-| Layer | Holds |
-|---|---|
-| `domain/` | Entities, repository interfaces, `SidecarException`. Pure Dart and `equatable` only |
-| `application/` | Services shared by blocs, such as `HealthMonitor`, `DeviceMonitor`, `AppIconCache` |
-| `data/` | HTTP repositories, JSON, configuration, the app's own sidecar process |
-| `presentation/`, `core/ui/` | Blocs, widgets, labels, design tokens |
-| Wiring | `main.dart`, `app_blocs.dart`, `di/` |
+Architecture tests enforce the important dependency directions:
 
-`test/architecture_test.dart` applies the rules in `test/support/architecture_rules.dart`. Besides inward imports, they forbid:
+- a feature cannot import another feature;
+- a bloc cannot import another bloc or a widget;
+- a widget talks to its bloc rather than an application service or repository; and
+- Riverpod is restricted to wiring, where stateful provider types are prohibited.
 
-- one feature importing another; `app.dart` joins them instead
-- a bloc importing another bloc or a widget (files ending in `_status.dart` are the shared exception)
-- a widget importing an application service or a repository
-- Riverpod outside the wiring, and Riverpod providers that hold state
+`main.dart` initializes Flutter, installs the Bloc observer, asynchronously loads `AppConfig`, and overrides `appConfigProvider` for the root `ProviderScope`. The providers in `di/dependencies.dart` are constructors and lifetime owners: they assemble the HTTP client, repositories, optional owned sidecar, and health/device monitors, and close disposable resources when their provider scope is disposed. They are not screen state.
 
-If a rule must change, change the rules file and `ARCHITECTURE.md` together.
-
-## Composition
-
-`main` loads `AppConfig`, overrides `appConfigProvider` with it and runs `DescpyApp`. `di/dependencies.dart` builds the HTTP client, repositories, sidecar and monitors as plain `Provider`s. `AppBlocs` hands them to bloc constructors.
-
-`HealthBloc` and `DevicesBloc` are created at once, because reading the health monitor also starts the app's own sidecar. Feature blocs are created when their mode is first opened, then live as long as the page so that edits survive a change of mode.
-
-`_ModeOpener` in `app.dart` sends the current mode's bloc an `...Opened` event when the user sees it and `...Closed` when they leave. The page also counts as closed while the service is down, since another view replaces it.
-
-## Shared state
-
-Blocs do not talk to each other. They listen to services that expose a `CurrentValue`: each listener gets the current value first and then every change.
+`AppBlocs` is the bridge from that construction graph to presentation state. It reads Riverpod dependencies and creates page-lifetime Blocs. `HealthBloc` and `DevicesBloc` are eager and receive their start events immediately. The health monitor depends on `sidecarProvider`, whose first use selects either an external sidecar or starts the configured owned sidecar. Mode-specific Blocs are lazy `BlocProvider`s: Flutter creates one when a descendant first reads it, and it remains available until the page is disposed.
 
 ```mermaid
 flowchart LR
-  Sidecar[Sidecar state] --> HM[HealthMonitor]
-  Health[GET /health] --> HM
-  Events[GET /devices/events] --> DM[DeviceMonitor]
-  HM --> RT[watchRunTarget]
-  DM --> RT
-  RT --> FB[Feature blocs]
+  Config["AppConfig"] --> Providers["Riverpod construction providers"]
+  Providers --> Monitor["Health and device monitors"]
+  Providers --> Repos["HTTP repositories"]
+  Monitor --> CoreBlocs["HealthBloc and DevicesBloc"]
+  Repos --> FeatureBlocs["Mode feature blocs"]
+  CoreBlocs --> App["App mode UI"]
+  FeatureBlocs --> App
 ```
 
-`RunTarget` tells a feature whether something can run now and on which device. Two flags look alike but answer different questions:
+This shows the construction boundary: Riverpod supplies infrastructure, while Blocs own observable presentation state.
 
-- `isHealthy`: the last health check was good. It stays true while the app restarts its sidecar. Use it to decide **what to show**.
-- `canMirror`: healthy and the sidecar is running. Use it to decide **whether an action is enabled**.
+## Mode lifecycle and shared monitor state
 
-When nothing is healthy, `RunTarget` is empty, because the device list is then outdated. See [Live device tracking](../workflows/device-tracking.md) for the device half.
+`DescpyApp` joins the feature sections in `app.dart`, which is the permitted composition point. `_ModeOpener` observes both the selected `AppMode` and `HealthBloc`. It treats the active mode as absent when `isServiceDown` is true, closes the previously open mode before opening the next one, and does nothing when the effective mode did not change. Mirror, Dex, and Camera each receive their respective opened/closed event. Apps mode opens and closes **both** `AppsBloc` and `TemplatesBloc`.
 
-## Dropping outdated results
+Feature Blocs do not call each other. They follow the shared health/device monitor state through `watchRunTarget`; this lets an asynchronous request be invalidated by a changed device or an unavailable sidecar without a cross-feature dependency. Mirror follows the same concurrency discipline: a newer settings load cancels the older handler, while an in-progress launch ignores further clicks and rejects an obsolete result. `isHealthy` describes the last health result and can remain true while an owned sidecar is restarting. `canMirror` is stricter: it also requires the sidecar to be running, so it is appropriate for enabling actions. A `RunTarget` is empty when the service is unhealthy because the device list is stale.
 
-An answer can arrive after the user has switched device or mode. It must then change nothing.
+```mermaid
+flowchart LR
+  Sidecar["Sidecar lifecycle"] --> Health["HealthMonitor"]
+  HealthEndpoint["Health endpoint"] --> Health
+  DeviceEvents["Device events"] --> Devices["DeviceMonitor"]
+  Health --> Target["RunTarget"]
+  Devices --> Target
+  Target --> Apps["AppsBloc"]
+  Health --> Templates["TemplatesBloc"]
+  Mode["AppMode and health state"] --> Opener["Mode opener"]
+  Opener --> Apps
+  Opener --> Templates
+```
 
-- **Loads** use the `restartable()` transformer, so a newer event ends the older handler. Handlers check `emit.isDone` before side effects.
-- **Launches** must not be cancelled by a second click. The handler ignores a click while one is running, and compares an attempt number when the answer arrives. The number also increases when the device or `canMirror` changes.
+This is the current Apps-mode wiring: Apps follows the run target, Templates follows health readiness, and the mode opener controls both lifecycles.
 
-A current failure asks `HealthMonitor` for a check, since the service may have stopped. An outdated failure must not. `MirrorBloc` is the reference implementation; `test/support/settings_bloc_cases.dart` holds the cases shared by the three settings features.
+## Sidecar request failure boundary
 
-User edits are kept as a draft whose null fields mean "unchanged". The draft is applied over the saved settings, so edits survive a reload.
+`SidecarClient` is the common HTTP boundary used by repositories. Its default request timeout is 10 seconds. A client connection failure or timeout becomes `SidecarUnreachableException`; a non-2xx response becomes `SidecarResponseException`, preserving a string `detail` when supplied by the API; and a `FormatException` from a response parser becomes the fixed unexpected-response exception. This gives blocs a common `SidecarException` category for recoverable service failures while allowing unexpected programming errors to be reported separately.
 
-## Talking to the sidecar
+## Apps and Templates: coordinated, separate state
 
-`SidecarClient` turns each failure into a `SidecarException`:
+Apps mode deliberately uses two Blocs because the two concerns have different readiness inputs and mutations:
 
-- no connection, or no answer in time: `SidecarUnreachableException`
-- an error status: `SidecarResponseException` with the API's `detail`
-- an answer that the parser rejects: a fixed "unexpected response" error
+- `AppsBloc` owns the app list, shown device, icons, opening state, and launch failure. When Apps opens it begins following `RunTarget`; a target or device change clears transient launch/icon state, renews the icon cache, and requests the applicable device’s app list. It fetches apps only when an openable target and shown device exist.
+- `TemplatesBloc` owns the template list, selected template, and editor draft. It loads only while Apps is open and health reports `canMirror`; reopening Apps or a restored ready state triggers a refresh. Its monitor subscription remains installed after the first opening, but it does not load while the mode is closed.
 
-The default timeout is 10 seconds, longer than the sidecar's own limits for ordinary calls. Apps use 35 seconds and running Camera 30. When a sidecar limit changes, check the matching client timeout.
+Both blocs make loads restartable and reject stale responses. `AppsBloc` additionally checks that the request’s device is still shown and that opening is still allowed before applying a list or failure; it only asks the health monitor to check after a current `SidecarException`. A failed list leaves its last successful list visible, and the health check does **not** automatically start another list request: a later refresh, applicable target change, or reopening Apps is the retry path. An app launch is not cancelled by a second click: the bloc refuses a launch already marked as opening, maintains a minimum three-second opening indication, and discards its eventual result if a target change invalidated the launch generation.
 
-JSON is written by hand on both sides and no test compares them, so change the Dart and Pydantic models in the same pull request.
+Templates protects a different set of races. A refresh repeats if a template change occurred during its fetch, so it does not overwrite local mutations. Picking takes effect optimistically and serializes persistence so that rapid picks are saved in order and the last pick is persisted last; a failed pick remains visibly selected until a later successful pick or a reload proves its template is gone. Save and delete remember the editor generation, so an answer after that editor has closed cannot alter a subsequently opened editor. Failed save or delete operations retain the draft/editor failure state, request a health check for sidecar failures, and refresh because the server-side mutation may have succeeded even though its response was lost.
 
-## UI conventions
+The template Bloc’s behavior is exercised directly in [its Bloc tests](../../descpy-app/test/features/apps/presentation/bloc/templates_bloc_test.dart); the architecture rules themselves are tested by [the architecture test](../../descpy-app/test/architecture_test.dart). See [Testing and CI](../operations/testing.md) for the broader test workflow.
 
-- Styling uses Mix tokens from `core/ui/tokens.dart`; `AppTheme` supplies light and dark values. Features do not use raw colors.
-- Use `AppButton` and `AppIconButton`, not the Remix buttons. The pinned `naked_ui` ignores a click held for half a second or longer, and `ClickOfAnyLength` works around that.
-- `remix` and `naked_ui` are pinned to exact prereleases. Read their changelogs before updating.
-- The page is built from slivers, so a long app grid builds only visible tiles.
+## UI boundary
 
-## Adding a feature
+Presentation styling is supplied through the app theme and shared UI components rather than being a concern of feature Blocs. Use `AppButton` rather than `RemixButton` directly: the pinned `naked_ui` 2.0.0-rc.4 treats a press held for at least half a second as a long press and otherwise ignores it; `ClickOfAnyLength` supplies the matching long-press callback so releasing inside the control still invokes `onPressed`.
 
-1. Add entities and a repository interface in `domain/`.
-2. Add JSON and an `Http...Repository` in `data/`.
-3. Add the bloc in `presentation/bloc/`, following `watchRunTarget`.
-4. Add widgets and label extensions in `presentation/`.
-5. Add a provider in `di/dependencies.dart` and a `BlocProvider` in `app_blocs.dart`. A new mode also needs an `AppMode` value and its cases in `app.dart`.
+## Safely changing the app layer
 
-Related: [App and sidecar lifecycle](../workflows/app-and-sidecar-lifecycle.md), [Launching sessions](../workflows/launching-sessions.md), [Testing and CI](../operations/testing.md).
+When adding a mode or capability, keep the dependency direction intact: define domain contracts first, implement them in data, use application services for reusable coordination, and put interaction state in a Bloc. Add construction providers in `di/dependencies.dart`, the page-lifetime Bloc in `app_blocs.dart`, and feature composition/mode lifecycle cases in `app.dart`. If a feature must react to service or device changes, consume the monitor-derived state rather than importing another feature’s Bloc.
+
+Related: [App and sidecar lifecycle](../workflows/app-and-sidecar-lifecycle.md), [Launching sessions](../workflows/launching-sessions.md), [Storage](../concepts/storage.md), and [Quickstart](../quickstart.md).
