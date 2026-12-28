@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: System overview and ownership
-description: Process boundaries, resource ownership, trust boundaries, and the release runtime topology of descpy.
+description: Runtime topology, single-owner boundaries, local API trust boundary, and deployment modes for descpy, including shared phone-sound ownership.
 tags: [architecture, ownership, security, scrcpy, sidecar]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-28T18:08:56.856Z
+    at: 2026-12-28T18:33:44.769Z
 sources:
   - id: openwiki-source-136fc3b098262a4a544ee19a
     resource: repo://descpy-api/compose.yaml
@@ -25,6 +25,8 @@ sources:
     resource: repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/models.py
   - id: openwiki-source-294d5ebc0d6f57de6f2d2856
     resource: repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py
+  - id: openwiki-source-bfd857a796c941eb666031b3
+    resource: repo://descpy-api/src/descpy_api/main.py
   - id: openwiki-source-2a0fee49f0415892eaf47393
     resource: repo://descpy-app/lib/core/data/app_config.dart
   - id: openwiki-source-41ca4c3c9e9ea7b2919c3990
@@ -37,73 +39,75 @@ sources:
     resource: repo://docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md
   - id: openwiki-source-a4cc37e576cd151168b09bb6
     resource: repo://docs/adr/0003-scrcpy-exit-hang-on-windows.md
-generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:08:56.856Z" }
+  - id: openwiki-source-f9a2e695e904452009f5e464
+    resource: repo://docs/adr/0013-play-phone-sound-with-one-hidden-scrcpy.md
+  - id: openwiki-source-01b60757a303203ef891634a
+    resource: repo://docs/adr/0018-play-phone-sound-without-a-window.md
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:33:44.769Z" }
 ---
 
 # System overview and ownership
 
-descpy is a desktop GUI and local API for the `scrcpy` Android mirroring tool. It launches the version-pinned `scrcpy` command-line program rather than implementing its wire protocol, so a mirror appears in scrcpy's native window rather than in the Flutter UI. The Python API is also available to scripts and AI agents. See [ADR-0001](../../docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md) and [the project README](../../README.md).
+descpy is a Flutter desktop GUI and a local Python API for the `scrcpy` Android mirroring tool. Rather than implementing scrcpy’s wire protocol, the sidecar launches the version-pinned `scrcpy` CLI; mirrored content therefore appears in scrcpy’s native window, not inside Flutter. The local API is also intended for scripts and AI agents. This is the architectural choice in [ADR-0001](../../docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md) and the project [README](../../README.md).
 
-## Process topology
+## Runtime topology
 
 ```mermaid
 flowchart LR
-  App["Flutter desktop app"] -->|"local HTTP"| API["FastAPI sidecar"]
-  Clients["Scripts and AI agents"] -->|"HTTP"| API
-  App -->|"starts and supervises in releases"| API
-  API -->|"launches"| Scrcpy["scrcpy native windows"]
-  API -->|"uses"| Adb["adb"]
+  Flutter["Flutter desktop app"] -->|"local HTTP"| Sidecar["descpy-api FastAPI sidecar"]
+  Clients["Scripts and AI agents"] -->|"local HTTP"| Sidecar
+  Flutter -->|"starts and supervises in Windows releases"| Sidecar
+  Sidecar -->|"launches"| Scrcpy["scrcpy processes and native windows"]
+  Sidecar -->|"runs operations through"| Adb["adb"]
   Scrcpy -->|"uses"| Adb
   Adb -->|"connects"| Device["Android device"]
-  API -->|"persists app data"| Data["sidecar app data"]
+  Sidecar -->|"persists"| Data["sidecar app data"]
 ```
 
-This shows the runtime control and resource boundaries: the Flutter application is an API client and the sidecar is the only component that operates `scrcpy`, `adb`, and persisted application data.
+This diagram shows the current process boundaries: Flutter is an API client and release supervisor; the FastAPI sidecar is the sole operational boundary for device tooling and persisted app state. `main.py` registers routers for health, devices, apps, `scrcpy`, Mirror, Dex, Camera, Audio, templates, sessions, and events, so these features share one sidecar API surface. See [Sidecar layers and HTTP API](sidecar.md) and [Flutter app architecture](flutter-app.md).
 
-- **Flutter desktop app (`descpy-app`)** owns presentation and UI-local operating-system actions. Its root view opens and closes feature blocs as the chosen mode and sidecar health change; it does not host the mirrored video. See [Flutter app architecture](flutter-app.md).
-- **FastAPI sidecar (`descpy-api`)** exposes the local API and includes routers for health, devices, apps, `scrcpy`, Mirror, Dex, Camera, templates, sessions, and events. It is the execution boundary for external tools. See [Sidecar layers and HTTP API](sidecar.md).
-- **`scrcpy` and `adb`** are programs invoked by the sidecar. A release bundles the required tools; development can resolve them from `PATH`.
-- **Android device** communication is through `adb` and the launched `scrcpy` process. The optional icon-provider Android helper is not installed automatically and is not required to list or launch apps.
+## Single-owner boundaries
 
-## Ownership rule
+Each resource has one owner, rather than being jointly controlled by the two desktop processes:
 
-The architecture assigns each resource to one process boundary:
+| Resource | Owner | Boundary consequence |
+|---|---|---|
+| `scrcpy` sessions and `adb` operations | Sidecar | Flutter must not construct or launch `scrcpy`/`adb` sessions. |
+| Sidecar-owned application data | Sidecar | API clients use the same settings and templates rather than maintaining their own copies. |
+| Sidecar process startup and supervision | Flutter application | A bundled Windows app starts and watches its own sidecar. |
+| UI-local OS helpers | Flutter application | These stay outside the API process boundary. |
+| A phone’s captured sound | `PhoneSound` in the sidecar | Windows and the explicit Audio mode share one hidden `scrcpy` player per phone. |
 
-| Resource | Owner |
-|---|---|
-| `scrcpy` sessions, `adb` operations, and app data | Sidecar |
-| Sidecar startup and supervision | Flutter application |
-| UI-local helpers, such as opening a folder | Flutter application |
+The rule prevents split session registries, duplicated command construction, and conflicting device launches. It also explains why the Flutter app starts the sidecar but never directly starts `scrcpy` or `adb`. [ADR-0001](../../docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md) defines this allocation; [scrcpy processes](../integrations/scrcpy-processes.md) covers the process integration in more detail.
 
-The Flutter application must not start `scrcpy` or `adb` sessions. Keeping process control in the sidecar gives API clients one control plane and prevents duplicate command construction or conflicting launches for a device. The rationale and intended resource split are recorded in [ADR-0001](../../docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md).
+### Shared sound ownership
 
-## Lifetime and release boundary
+Audio is not a second independent player. The sidecar opens Mirror, Dex, and app windows without sound, then uses one hidden `scrcpy` for the phone when an eligible window needs sound or when Audio is explicitly on. `PhoneSound` owns both that player and Audio state, avoiding the echo that two simultaneous players would produce. The Audio router exposes start, stop, media-button, and per-device server-sent-event endpoints, but its request and state behavior belongs in [Phone audio](../workflows/phone-audio.md), not this overview. This ownership model is the combined decision of [ADR-0013](../../docs/adr/0013-play-phone-sound-with-one-hidden-scrcpy.md) and [ADR-0018](../../docs/adr/0018-play-phone-sound-without-a-window.md).
 
-The Windows runner places itself in a Windows Job Object configured with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. The job handle intentionally remains open, so Windows terminates processes in the job when the application process ends. The runner also uses a per-user-session named mutex to enforce one app instance and brings the existing window forward when possible.
+## Deployment and lifetime modes
 
-A Windows release is a portable directory containing the Flutter executable, its data, the sidecar, and tools. In a Windows release without `DESCPY_API_URL`, the app chooses a free `127.0.0.1` port once, starts `sidecar\descpy-api.exe`, and keeps that address when restarting it. It waits up to 30 seconds for an answer, then restarts an unexpectedly stopped sidecar up to three times with a one-second delay; a sidecar that has stayed up for a minute resets that restart count. Development and builds configured with `DESCPY_API_URL` use an externally started sidecar instead. See [App and sidecar lifecycle](../workflows/app-and-sidecar-lifecycle.md) and [Quickstart](../quickstart.md).
+### Bundled Windows application
 
-The Docker image is a separate API deployment mode: it bundles static scrcpy 5.0, listens on `0.0.0.0` inside the container, and Compose publishes port 8000 only on host loopback. It lacks the display and device `adb` access required for mirroring, so its documented useful check is `/scrcpy/version`.
+`main()` loads `AppConfig` before constructing the widget tree. In a Windows release with no `DESCPY_API_URL`, configuration selects a free loopback port and resolves the bundled `sidecar\descpy-api.exe`; development and builds configured with `DESCPY_API_URL` instead use an externally started sidecar. The chosen URL stays fixed for the app run, including sidecar restarts.
 
-## Trust boundaries
+The release supervisor waits up to 30 seconds for the sidecar to answer, restarts an unexpectedly stopped sidecar up to three times with a one-second delay, and resets the consecutive-restart count after a minute of uptime. On Windows, the runner assigns itself to a kill-on-close Job Object before Flutter starts; closing the app consequently ends its job children, including the sidecar and processes it started. A per-session mutex optionally enforces one app instance. See [App and sidecar lifecycle](../workflows/app-and-sidecar-lifecycle.md) and [Quickstart](../quickstart.md).
 
-The sidecar accepts API requests but also starts local processes, making the local HTTP boundary security-sensitive.
+### Development, external clients, and Docker
 
-- The sidecar binds to `127.0.0.1` by default. The release launcher passes its chosen loopback host and port explicitly.
-- The intended client contract is typed API input, not raw `scrcpy` arguments or shell commands.
-- The local API is deliberately reusable by scripts and AI agents as well as the Flutter app.
-- A release keeps tools beside the app rather than requiring a system-wide Python or separate `scrcpy`/`adb` installation.
+During development, a developer starts the API separately (by default at `http://127.0.0.1:8000`) and `flutter run` connects to it. Scripts and AI agents can likewise use the API, but they are API clients—not alternative process owners. A portable Windows release contains the application, sidecar, and tools, so it does not require a separate Python, `scrcpy`, or `adb` installation.
 
-The template router applies a browser-request guard. It accepts only `127.0.0.1` or `localhost` hosts and rejects a request with a mismatched `Origin`, covering browser cross-site requests and DNS rebinding. This is not authentication: local programs are still able to call the API, and ADR-0001 identifies a per-launch token as the intended additional protection.
+Docker is a distinct API-oriented deployment mode: it bundles static scrcpy 5.0 and is useful for the documented `/scrcpy/version` check. The container does not have the display and device `adb` access required for mirroring, so it is not a desktop-mirroring runtime.
 
-## Sessions and templates: current status
+## Local API trust boundary
 
-**Sessions are not tracked yet.** The main FastAPI app registers a sessions router, but that router has no endpoints. A successful asynchronous launch response should therefore not be read as proof that a mirror remains active; likewise, a `scrcpy` process that has not exited alone is not proof of a working mirror. See [Launching sessions](../workflows/launching-sessions.md).
+The API can launch local processes, making its loopback HTTP boundary security-sensitive. Browser-page protection accepts only the `127.0.0.1` and `localhost` host names and rejects requests with a mismatched `Origin`; this mitigates cross-site browser requests and DNS rebinding. It is deliberately not authentication: local programs can still call the API. ADR-0001 identifies a per-launch token as intended additional protection, but the current guard does not implement it.
 
-**App templates are implemented and persisted by the sidecar.** `Default` is a built-in template with ID `0`, has no database row, and cannot be changed or deleted. User templates are stored in the sidecar’s SQLite `app_templates` table. A separate single-row selection table persists the selected template; its nullable foreign key resets the selection to `Default` if the selected user template is deleted. Template endpoints are protected from browser-page requests. See [Storage](../concepts/storage.md).
+The API is designed around typed feature requests, not raw shell commands or arbitrary `scrcpy` arguments. This boundary lets the Flutter application, scripts, and agents reuse the same local control plane while the sidecar retains ownership of executable invocation.
 
-## Decision records and specifications
+## Implemented capabilities and explicit gaps
 
-- [Architecture decisions](../../docs/adr/) record durable technical choices.
-- [Current behavior specifications](../../openspec/specs/) describe accepted behavior.
-- [Changes in progress](../../openspec/changes/) track work before it is archived.
+The sidecar currently exposes implemented operational features including health checks, device discovery, app listing and launching, Mirror, Dex, Camera, templates, and Audio. App templates are persisted by the sidecar; `Default` is the immutable, built-in fallback rather than a user-editable row.
+
+**Session tracking is not implemented.** Although `main.py` registers the sessions router, the router is explicitly reserved and declares no endpoints. Do not interpret an asynchronous launch response as a session record or a guarantee that a mirror remains usable. This is separate from the implemented launch and Audio APIs above. See [Launching sessions](../workflows/launching-sessions.md).
+
+For operational setup and supported checks, use [Quickstart](../quickstart.md). Decision records in [/docs/adr/](../../docs/adr/) explain durable choices; behavior specifications in [/openspec/specs/](../../openspec/specs/) describe the current accepted behavior.

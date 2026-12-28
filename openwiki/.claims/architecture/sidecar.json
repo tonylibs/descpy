@@ -1,36 +1,36 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:05326ff3e244cc33b0524c26cc9d643934bf905451ee23577f757d8efea37928",
+  "pageVersion": "sha256:e94d68269d971eec5d1e625ed3dc3cc36c966f8cc5528571463923949d26d14d",
   "claims": [
     {
       "id": "claim_08b697de9b8a456c97b49cc092617ea2",
       "statement": "The start queue, phone sound, adb server client, known apps and SQLite base are shared across requests by api/deps.py.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L108-L111",
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L113-L116",
           "version": "repo-lines-v1:sha256:ac6818b93b4ee0e7f87cf324ee33ed4adff4135af203b26fa3fb50ce4d83f25d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU5Y2M1ZjhmYWNjZmRlYmVlOThkYTk5ZGUxZjc0N2FkYzU5ZGM4ODczNGYyMTBhYmY0MzAyOWZiYjNjZjM0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU3YjQ3ZDNhOGNhZmRmMTRiNjExMTk4OGY2NzdiZDQ0OGUyNzYxNTZhYThiZGIzNWFmMWE0YjIzMTJjZmY3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjhhYzA5NTk0NGEyMzkwMGEyMjg5Njg1MWNkMTRlYmEzMTdhNDZiMDFiMjQ2NmYyYzczZDM3MTMwN2M5NjI1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdjOGM2ZTc4MzQ3OWM2MGRjZjBlYmUyN2FlZjlmZjNiMDZiZTRjYThhNWVhNzcxNGJhNmQ1OGE1MjBkYWY3OSJ9"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L128-L133",
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L160-L165",
           "version": "repo-lines-v1:sha256:d631aba760ad6b1a7ec621dc78effec99568af62c5cd23df83c05e1c2f3e6596:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk0MGZkMjNhYWI0M2JjNDgyNjQzODcwNjM5YTIzNDEzNDFiNGEyZTMyOThkZjBmOWE0YTk1YmMyNmM0YWQyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q1ZTNmNzU2ODVjYzM0ZTU1ZjAxNzRjYmM2YWMyNTJjOTI0ZjJjNjkzYzg5NTc2YWU3OGY4OWUxZDEzMGE2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWY3MTU2NjQ2YjQ1NmI5M2RiYzEyOTQ3YmM1OTg1ZTk2MTYwZTA2MjJlNmEzZTAxMzk5NDZmYTJjNjAwMmI1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDk2YjdhNWU0MWQxZjk4YTMxMzcyZjczOTkyMzgyNDczNWEwZDZjNTA1YmEwNmQ3NjNkNjVmNTU1MTcxYjFhZiJ9"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L47-L72",
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L52-L77",
           "version": "repo-lines-v1:sha256:010cb6e4bf7675b8ceffa3a22b6333c4ce722e65b714ec5cf7708737c14aaeb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlOWNjNWY4ZmFjY2ZkZWJlZTk4ZGE5OWRlMWY3NDdhZGM1OWRjODg3MzRmMjEwYWJmNDMwMjlmYmIzY2YzNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZDJmZGE1YTgyMzIzOGIxMWY3ZTMyNDlmZmQ3YmJkMzk3ZWEzYzJlYzY0MjFhNTU3NWM5N2NiYjk1MDNkMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMGFlMmY4NjFhNDY2ZGVmYTg4YzQ0Yjg2ODU5NWVjZGUzNGIzOTE0YTNkODkzN2QzMWEyMGZhMzNiZWZlNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MjJlYjZlMGRhMzllMTEwMDU5YWExNGEwNzg5ZDQyODMxNzNjNTM2NzY5NmU4ZjNkZmM1Yzc2ODI5YjVjNTQifQ"
         }
       ]
     },
     {
       "id": "claim_605c12ce05a247039411b9196bc49af5",
-      "statement": "Domain errors map to HTTP statuses: ToolUnavailableError 503, ToolExecutionError 502, AppNotFoundError and TemplateNotFoundError 404, UnsupportedDeviceError and TemplateNameTakenError 409; StorageError is logged server-side and returns 503 with the fixed detail \"storage unavailable\".",
+      "statement": "Domain errors map to HTTP statuses: ToolUnavailableError 503, ToolExecutionError 502, AppNotFoundError and TemplateNotFoundError 404, UnsupportedDeviceError, AudioOffError, and TemplateNameTakenError 409; StorageError is logged server-side and returns 503 with the fixed detail \"storage unavailable\".",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L21-L46",
-          "version": "repo-lines-v1:sha256:b64d045d1a90945f4a24e8a3c9baad658cf0733c3c87b2689c557cad3f761340:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyOTMxNGYwOTQ2YTY1YmQ3ZjAxMzBmNmVhNmQ5NWUwNjMwYzUyMzE4NGI1N2FjZWU1YTc0MzEwNDNiMGI1MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2OTBmNDhiNmZmNTM4OTY1MjY5YmRjNDAxOTU5OGViZjEwMTVjNWVhYzI3YjEzOTUxZjMzYTZiYWNmZDBjNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNDE4NWRhNjY5YWU2ZjYxZDBjOTFhMTk1MTg0ZmI5ZjYxNmVjOWZhM2QwYzQ1ODcwYWE4N2I4OTQ3ZmE4MWQifQ"
+          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L10-L46",
+          "version": "repo-lines-v1:sha256:c30601082447f3e626353a2ea5ecc9352c57342dfa0d2fa44762bcb909d75255:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1MjcxNGI3MDQzM2U1YWZkMGUyNGEzZDllNTBkZTc3MGZjOWJhMjU0OGZiOWIzNDFhYzg0Yjg5YzQwNDcxNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyOTYwNTU4YjMzZTU0YTY0MzU4NzczMjIxYzE1NTJjYmMzNTJkMDBiMDIzYTU1YWRiYmE3MzFhNmIxYmU5ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0OWU3MWJmNzIxNmM0Mjc0MzZhNDNjMmExNGZjMjQzZDQ1MWVhMzU2M2VlMGYzOTQ4NzUxNzdjZDM1MjI1MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhYmQyMjUwMzhmMmEzMmNjNTQ2ZWMxODA3YTQ3NThjN2YyMGM0YjhjYTM0YjM3ZjdhMTgwMDgyNjkxMDNhNTMifQ"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L61-L69",
-          "version": "repo-lines-v1:sha256:749d1954cf6695e7d4e89bfd9f3ec0781e66b7c4b85dabb786572a39d13d663d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzBjMWYxODhmMTQyZWQ3YTgyNDY4MGIyMDcxNzJjNTUxOWJjNjE0YTQ4ZmRhN2NmMTY3ZWRiOGRkZjc5OTU2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzkzNDFiZjhmYTk4ODg3OTE0NGE3NzhmMDQ2MGY1MmE5N2JiMGUwYTQ5ZDQ3MmRjY2ZjYmY3YWE0OTA2OTU2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmE2YmU1MGFlNTA3NGNkZGYyNjhiODY5ZTgyMDljZGFlMDdlMGRkYjNiNDJlNjllNWFmNjg4MTYzZjJjZTc0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L61-L71",
+          "version": "repo-lines-v1:sha256:4f368126ba2e75b6352d60985e6f23724f386c26a816a092040a0f7743934753:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NmMyMGU3NDcyZGJiYWMzZTlmZGNlMmM3MjI4ODU2YWEzY2FkMzJmMjc0MzRkY2U4ODVjMzdlZGExYmMyMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MzQxYmY4ZmE5ODg4NzkxNDRhNzc4ZjA0NjBmNTJhOTdiYjBlMGE0OWQ0NzJkY2NmY2JmN2FhNDkwNjk1NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYjhjNDJiMmU5MzIyY2VmZTBhMWFlOThkYTgwNmIzYzE5NWE2Y2FjMzhiNjJhNjU4YWQyZWZiMTI5N2FjOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -114,11 +114,11 @@
     },
     {
       "id": "claim_0c1423bd733941768efc434d47c2f0d6",
-      "statement": "The FastAPI application installs error handlers and includes active routers as well as the empty sessions and events routers; /sessions and /events therefore return 404 until endpoints are implemented.",
+      "statement": "The FastAPI application installs error handlers and includes active health, devices, apps, scrcpy, mirror, dex, camera, audio, and templates routers, as well as the empty reserved sessions and events routers; /sessions and /events therefore return 404 until endpoints are implemented.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/main.py#L15-L32",
-          "version": "repo-lines-v1:sha256:94a6f05eb59b94f114ff1c02719fbb08b2a136af0474afd72c67de250efd7eca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZGI1ODFjNWVjNTYzMTYwNzM1N2FiMmUwODZhOTk2YTc5NmU1ZjNiYmIxZjk0ZGE0YTJhZDEzNTE4OGY0MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiODUxNWE5MzFkMTE2YjdjZTk2NDZkMWM0MzRlMDU1NTYyZGRmZmE0MDRmN2JmOGM3MmYwNDBhZDA0OGU4NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxNWI0M2FiZjM1ZGY1M2JmZWZiYjU3YTZjOTJhNGM1NjNkYmYwOTgzNjYzMjQ2NzUxODQ1YWFhNmIzNmZkZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://descpy-api/src/descpy_api/main.py#L3-L34",
+          "version": "repo-lines-v1:sha256:efe64b288819ef2dfae0022d3ec56e57526bc0fdd5d7396345f61052bac28a6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzExMjM3NzA4NjQ1Mjc5MGUyMTExOGRmYjUzMTBiYzY1OGJkNzFlZGU1YTk3YzNhZWU5ODJmMDAwNmY2MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiODUxNWE5MzFkMTE2YjdjZTk2NDZkMWM0MzRlMDU1NTYyZGRmZmE0MDRmN2JmOGM3MmYwNDBhZDA0OGU4NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MDA2ZTg1YWVlZTU4ODQ4Y2QyNjQyNGRiODljMGFkM2U5ZmFmOTE0NzhlMzg2Njk3NDE2NmU0ZDUwZTdkM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://descpy-api/tests/test_router.py#L34-L39",
@@ -131,7 +131,7 @@
       "statement": "Request validation errors use a custom 422 response serializer so malformed JSON strings containing an unpaired surrogate do not cause an encoding failure, and the templates API tests that case.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L48-L59",
+          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L50-L61",
           "version": "repo-lines-v1:sha256:e61a907dfbbbfb3d215d3e3cdf3b909b3cedf70c35d55dca3395e8027afbed52:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NmMyMGU3NDcyZGJiYWMzZTlmZGNlMmM3MjI4ODU2YWEzY2FkMzJmMjc0MzRkY2U4ODVjMzdlZGExYmMyMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhYmQyMjUwMzhmMmEzMmNjNTQ2ZWMxODA3YTQ3NThjN2YyMGM0YjhjYTM0YjM3ZjdhMTgwMDgyNjkxMDNhNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmN2NlYTgwN2FmMTcyZWM5YWRjZTU1NjcyODkyYTkxZTUzMDc2ZmMxMjhjNjAxYTI1MDRmMWExNWZkZmVhM2MifQ"
         },
         {
@@ -139,10 +139,78 @@
           "version": "repo-lines-v1:sha256:6c857376f174dc7fe314656a3a0232f9a3d1c74f754328d41579dec702a7543c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDczYmRiZGQwYjQ1ZjNjYmIwMzAwM2U3YjI1ZjdkYzYyYTY5ZmZiZTRiMzBlYWI0NmU1MTYwYjg5NGUzNzBjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2U3YzI1ZWVkM2VlMzQyMWJiZDIwMzNlMGIyOGQ2MTg3MjhiMWI3NGZlZDkwMDcyZjkxZDIxMTU5ODc2MmYxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjExMjJhZWQ4NWI0ODczNzI0Y2Q4ZTJjZWQ4YThmOGZiMTBkNTc1NTk1OGM1NDM4YjcwYjI5Yzk3MGViOTM3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI0Y2Q1YTZhZDc1ZTI5ZTJhYmVjZjJhMzUwZDhkMjZlOGY5OGE4NGVmMDBkMTgyNjgzNGE2NTA5MjQ2NjQ0MyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_b907ae43609043afadf49ed24d7f5afa",
+      "statement": "The sidecar’s architecture has inward import boundaries: domain contains entities, errors, and ports; application use cases depend on domain; infrastructure implements ports; and the API layer can compose every layer. Providers use ordinary constructors rather than a DI container, constructing most request dependencies so settings overrides apply.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/ARCHITECTURE.md#L1-L18",
+          "version": "repo-lines-v1:sha256:993172833925d40b0655f5bf68ffe0a374cbbd4ec9e04a3fca9e97e7e5230b0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlN2NiMzgyMjlmNzg3N2U1NjljYzA1ZGQ5YzhmYjcxYjMwOTU0YWQyYzk5NzgzMjhkNjlmNWQzNzdmODE1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MDViYWY0MTAwYzNhMjRiOGJmNjg2ZjVhNGEyNzdjN2E2OTgyOGM4MzhhZTNmYmM1MTc2YjlmZWY3N2RiMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNjNkNWU4OTkyZmU0ZmVlMTY5YjRhYjAwZjZjOWMxMTE1OWFiZjgyNzkwMjFiY2RhNWMxMmFmZjg2NmJmN2YifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L1-L8",
+          "version": "repo-lines-v1:sha256:4711dad6fee9ec3e1fc4d47cb7ffa1a5e1c19fce6dd53cee1384fb338cfe560d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzI2YWMzNzY0NDY1ZTBlODYzYTY1MTI1ZDY3MmFlNWUxODU2NzQ3ZGMwN2E0NDE1ZDk0ZWMwYTMyMGMyZmUwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJkNTQ1ZmUyMzYyOTg5NmIxMTBhODE3YjY4ZmY3YWUxY2ZlYTAzYjNmMmFjYjE2ZmQ1NDczMWJmNGQzMDUwMyJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L74-L100",
+          "version": "repo-lines-v1:sha256:5bb213a246c8fcde7a5f4382bfdb859c3b023ea4b4aa116d6c500d43265b7b7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1MmJhMGU0MmI2ODM5OTgwNTEwNDYwNTQzNmM2ZjY3MzViMThmMDk0OTZkYjAwYzliOWIxNDJiNjE4ODRmMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxZjE1ZjJhNzNhNjM1OWRjNmRiMGM1ZjAwNTRkZWQ4MTMxNDlmM2UzM2M4MjBkZGY2MTQxMzQzZjg3NWE3OGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c178493501c45e3907bb396b0bea080",
+      "statement": "The Audio API has start, stop, media-button, and SSE event endpoints. Audio start returns 202 before playback is proven, stop and a successful media action return 204, and the event feed emits audio changes until the client leaves or the sidecar stops.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/audio.py#L21-L112",
+          "version": "repo-lines-v1:sha256:93943c94e52d1b22caa7f4755222b3d76f1ae45bc5f2759df94d47ba30fadaf5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMTIzZTRlYjhlOTZlMzc3MDNjOWM1NTMxNGI5ZTRjMDgzZWU0ZDUyMDAwNTQxMTBiZjFjMTQ3MjhjYzE0NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTcxNTI1NzJlZTg0ZjEwOTA2Yzc0YjlmMmE5MjQzNGRkYWIwZTNjNDI4MTNiMDRlNTk3ZWZjZWM5NTFiMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1YTc1NDMzYmNmNDVlNGJkOGIxZGQ4YWQ4MTAzNzU2MTMwM2JlZjVlZDlmYzk5OTRlYzUwMWZlMWM4Y2YzZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3YWZlZTJkZDk3YzdkMTA4ZmQ2NmQzNjkxMDc2ODAwNzUxY2E2MTZhMzQ0OTg5MWRhZGYyNmRjYzkyNjc5ZDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_70ac33a9bf5944b4be03d77ebe7507e9",
+      "statement": "Audio endpoints use the browser-page rejection dependency; invalid audio requests are rejected with 422 before spawning scrcpy or making adb requests, and repeated starts for a playing phone share one windowless scrcpy audio process.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/audio.py#L21-L23",
+          "version": "repo-lines-v1:sha256:8202463a7ebe6262113c800e3791ce0dc227d488c6f1b31a6a61ad9095762c40:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYxMjNlNGViOGU5NmUzNzcwM2M5YzU1MzE0YjllNGMwODNlZTRkNTIwMDA1NDExMGJmMWMxNDcyOGNjMTQ1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVhNzU0MzNiY2Y0NWU0YmQ4YjFkZDhhZDgxMDM3NTYxMzAzYmVmNWVkOWZjOTk5NGVjNTAxZmUxYzhjZjNmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTUxOTIxMjRlNjY4NDk5MDgzY2VjZWI2ZjM0NGYxNmIxMTU2MTFkZTBhZmFmMzc0MjQwMjEyMDI2ZmM0MWM4MiJ9"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_audio_api.py#L149-L182",
+          "version": "repo-lines-v1:sha256:c6f04c16b5c357745051a68a438387d3881a4459428e89ad12e662a90141a1ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiODVmOGMxNWIzODU1YjJiOGJiMjljMTExOGJmODNmOGViNWI0OWMzNzM1OGFhZWQyNzY1N2I1YTEyZDM5MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZWIwMmM5NzQwMGE2NTc4NWE2MTIyNGFhZGVjNmNiY2ZkZTNlMmM1OWMxMjlmMWIwZWQ1MDBhNTVhYzk2M2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0NzJlNDA3MjIyMDE1ZTAzN2JiYTdhMzc3YTc4MWMwMzU0NzA3ZDIxNTU1MzE0NmVjZWRiNTQ1YThkMzU5Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_audio_api.py#L65-L80",
+          "version": "repo-lines-v1:sha256:4f783453a834408682c17e353a4116a1e93da8d9dde4cf5e39ae177306aaf782:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNzI2ODZkMzUxNzMxM2M5NjAwNDU0MjhlODQ4NDExMjAzZDU3ZDY1MTdhNzlkMDBjYjJhODkxNTI5MzNiZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNWVhMmQ1NTU4Mjg0ZTg5OTNlNmVjOThjNjI2YWY2NjljNDA0NTdlY2QzNDI0YjBiOWZkNTMwNmQzZmJlODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYWNhZTIwYWE2NDJlODU4NDBhMDM0MTllZmNmN2I0Mjc5OTc5NWNiYzQ4MjVmOThkMWZkNDJkYWJmNGJjM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhZmFmYWIyYzBlYmQ2OWM1MTE1MTQ4NmE2NzFkZDNkNWZiNjJmM2M4ODk0OTZlNTdjNjhlMGRlMzQ5MGU3YTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_77534b35124d48578f7ee65cce570d38",
+      "statement": "Audio SSE registers its feed closer for shutdown. The lifespan activates stream shutdown handling before closing PhoneSound, and tests show that a shutdown signal invokes open-stream enders after delegating to the server handler, while closed streams are not ended again.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/lifespan.py#L10-L17",
+          "version": "repo-lines-v1:sha256:1e8b5c704f4678bdee28bf3f9e80079da5c8519d5d0879df921c4ccbdaede8a2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdjZmYzZjE3ODQyZGVjNmU3ZTkxYzNlM2I4ZmNlMGE4MjJmYzMxMTI3MzgxYjAwZjQ0YTlmMTMzMzMwM2EyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWMzMGM2NjdiODFmMzEwODRmMWZiYTQ2NTg4YmFhMjE2YWUzMTYwZjlmZWQ1N2Y2ZmE2OGQ5MjkzNTkwOGUyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg5NzI0NGE0OTc4NjdkMjIwZjEwNGM1ZmQ2YmU4MmEwODg3YTBhNDk4OGRmY2RjNTQwNDc2OTI3NWEwNWZmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/audio.py#L98-L115",
+          "version": "repo-lines-v1:sha256:9e3c83006438c016f25fd03eff6c54c3d2eaca68e3c8deb53eae67ed3ddebb3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTVjNjZlMTdiMTQ1Mzk3ODM0YjhjODU0ZGM0MTkzZTIxMjUxODBhODk5NmExNGMzMTg4MzMyNmIyZWZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1YmJmNWNmYzRiZTE3ZDY2NmM4MzRiYTg1ZjJjMTUwZTM5MWYzYzY2ZWM3YTkyYzY4NWYzMWE1ODUzMmE1NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0ODM3NDg1OWM5YTUzZmMzNmIzMzY3NmMyYTVmMDcyZTAyZDlmOWViZWIzOGM3ODAyNDZlODljOWI2YjIxN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_shutdown.py#L230-L255",
+          "version": "repo-lines-v1:sha256:32b7a89209121bd6c538d9faf7da5c5380a1ffd5bf1a9e2c1400bf6a500f7df4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyNWVkMjg2OGU1ZDRhYTUzOGEyNjk0MWUwNTI5MGYwOWQyNGNmZDBlODk0NmFjNDI5MGIyN2EyODc0NzE2ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNDYyZTM5OGQzMWNhMmMwZWFiNTkwNTE4MGIzOTliNWZmZTQ1OGViYmRkYTJlNjYwYmY5ODdiZjdiNDA2ZjEifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_shutdown.py#L37-L59",
+          "version": "repo-lines-v1:sha256:f07320bf7ffe823b6d1cf723b388ec4a94c7cafaedb42d8a64558b9d39d2111f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2I1ZGMwMDY1MjhiYzM2NGNiNTEwYWEyNmNkZmYyMDZlOTM0NmRkODYxNzQwMDIzNjk4YTJhMzg5YTVlZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NjJjNTA5NjQ3ZDM0YjFmNWM0N2YzYWU1N2E5MjIxMzEwY2M0MmE0NGNjNDcyMmFmMzM4NmVjMTczNTIxMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxYzE0MjZiZWE3ZmFiYTA1YTEyYzFlMWM4NjBkYTY3YzYxNzM4ZmZjY2NjYTRmNjc2ZTRiOTI2ZGVhNjZlMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxYmM5NTU1ZTRhMTc5N2EzYzViMzA2MzMyMWI3NThhYWQ5ZTc3YTRjYmFlZWI2MzE1MjYxZmQzYmM1YzhiZTAifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:08:56.856Z"
+    "at": "2026-12-28T18:33:44.769Z"
   }
 }

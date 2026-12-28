@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b76084b46eb1ee8ec26df089ad3c60141604f865b7bcdf2f9b56fd1aec7d6913",
+  "pageVersion": "sha256:1bb6da14c94e9abcd6b816674facb42e7d21b2ae3193cc13a50030518b89ebf4",
   "claims": [
     {
       "id": "claim_c2f1888a66774a4e87cd858e5e871b81",
@@ -14,15 +14,19 @@
     },
     {
       "id": "claim_87fe5611759a4a3688b22b93c56cee6e",
-      "statement": "Camera refuses devices below API level 31 with UnsupportedDeviceError before launching.",
+      "statement": "Camera reads a device's Android version and refuses an API level below 31 by raising UnsupportedDeviceError before launching scrcpy.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/application/camera/run_camera.py#L44-L54",
-          "version": "repo-lines-v1:sha256:8dd15ca322645824deab0e14cbd72bd83ff12f32a9694ec2b70b51056d0faa7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNTkyNjM4OTJiNWVkN2M1ODAyMmI1ZWE2ZGZkOGI4YzFlYmZmNGI1NWYxMDFmZmY2M2NjMDdlMTMyOWJkODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MDMyZTk2NGQwOTMyMzUxZTVkMTg1MjY5MjgxYjE3MWEzYTA5YjA4YjI4NmU2NjFlYTQ3MDMyM2M4MmViNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4ZDZhMDY0NDY0YWM2MDQzMDQxOTY0ODVjMGVkMjFjNTkwMzUzYzZlYzFiOTk0YjI3MWFhYmQyZTQ4ZTJjMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://descpy-api/src/descpy_api/application/camera/run_camera.py#L31-L41",
+          "version": "repo-lines-v1:sha256:d53a921ad4458656da508dd5d64808420011ef258f3acd7e5eb9a63a847c0c4c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZGMzNGIzOTAxOTk4Y2Y4NDc4NjQ4MGU1Zjg3OWQ2NjgwNDZkMjk5NTBjMzI4MWNhNzExNTU2ZmIxZDY2NjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwZWViMDI1NTkzMGIwNTg4MDI0OWM3YjIwOTVhMzRhMzNjYjExMmNmNDU3ZGRkZjk5OTE5MjdiMjFmYmFhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzNGJjYTQ2OTE5ZmY5YTI0Y2EwZWRjYWNhNTY4YjBmZDBjY2E2MmI4MDE1NjY2ZDJlZGQxMTU0MGViNjg1NzEifQ"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/camera/entities.py#L9-L10",
-          "version": "repo-lines-v1:sha256:6a308daeec2155e3458f422af7acd1d1acf5eb42a7ab4f2a83cabaf4bbb6c92b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiNjVhNzRkMDVmODFkN2EwYjFhMWI0ZjE5M2FlZGYxNzIyMTY0YjU3ZmMxZTkzZmFkN2U0MmM4NWIwYjlmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk0NDBlM2EyZWZkNTU4ZjMwOWRkNTA1NWQ5YWFlYTAyZjc5ZmU5NmVkMjZiYzViZWU4M2E5Njc2ZjM3NDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNmZmVjNDExZWU1NmJlNWE4NGJhNmI3OThlMDA1OWNkOGUyZGI2N2RlMWEzNjAzOTk5YmM3ZWI4ODhlMWU1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNhMzBhNTA3MWRmYjc1YzllNTM0MTExZmNlZDMzZjFkMTRlNzQ1ZDg0OThlNzVkMDc0YzExMzk3YjUxNmZlZiJ9"
+          "resource": "repo://descpy-api/src/descpy_api/application/devices/require_android.py#L15-L25",
+          "version": "repo-lines-v1:sha256:ef89925452383c684c41e3b497d3833fcd9fe9812ebce283a35dd0af7fe2cc87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMjNjMWFhMDgxZDZlZGNiNjFlMzkzZTM2MDUwYTkyZDZkNzc0ZjI1NzA2ZDQyYjdhMDA2ZTNmMWI0OTEyZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NmY1YzliMjM0ODcyZGFhODkyNTNmMDI5NjE0NThiZTkzMjBkMDVkOTEwNDNkMzg5ZmRjYWVjMDNmOWEyNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiM2Y1ZGU2MmE0YzM5NTc4ZmJkOGNkODRhODRkZjBjYTZhYTdmZjIwMjk3MTgwNGIzMjljZTgwYjIxY2MwYzEifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/camera/entities.py#L7-L10",
+          "version": "repo-lines-v1:sha256:536163fe768f19f6d715918ec892f9784c1da9c04ca1b5db90636cc3d6b2b144:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWIwZGFkZTkwMzg1OTVhNTk0ZGNlZjVhYjMwMzk2MGU1MTFjMWNjYzFhMGFjNjM1ZGQyYTE5MjZlYzJkZjg1NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk0NDBlM2EyZWZkNTU4ZjMwOWRkNTA1NWQ5YWFlYTAyZjc5ZmU5NmVkMjZiYzViZWU4M2E5Njc2ZjM3NDRlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGI2Nzk1ZTMzNmZiZDJlZjAyMGJiM2U1ZGVlMDVmZWVmYTdhNWMzMjFlMzRlZjg2OWM3NjMzOGJjZDJhNzE4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWNhMzBhNTA3MWRmYjc1YzllNTM0MTExZmNlZDMzZjFkMTRlNzQ1ZDg0OThlNzVkMDc0YzExMzk3YjUxNmZlZiJ9"
         }
       ]
     },
@@ -61,38 +65,6 @@
       ]
     },
     {
-      "id": "claim_c5674009cd5b40dc9b609b00ca20f92a",
-      "statement": "Sleeping apps are added to scrcpy's list, and a failure to find them leaves the other apps in the result.",
-      "evidence": [
-        {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L150-L156",
-          "version": "repo-lines-v1:sha256:d7cb718c13f559bd15dd08a5dbda9679e371d97a632ab187533e860d0538f078:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBlOGUzNTViMDgwMzdhMjk4MTBhOWY0YTc2MWNlYWI1NDk3NDQwY2E5YjA0YmI4OTU1ZDE5MzdjMDVjMDAyNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBmMTBmNzk0MjI3MTY3MmY3ZjM5YmY4ZmE4Njk3NWZmMWIzZjNjMjRhNGYxNjFlMTdjNjYxNGFiYWU3NzY1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmVjZTcyYTQ1NWFkZGQ2ODI3NDI4ODJlNTIwZTkwYWNjMTA0ODY3YTI2NmJjNjk2Mjk4YTU3Y2Q0ZGMzNDExZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNkYTNjOWM4ODljZmQ0OTZlYjI0NTQ2YTc1OWU1Njk4NmI2ZTJiMzk3YmQxYzU4MTkxNjg4Yjk5NjZlZWJlNiJ9"
-        },
-        {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L83-L88",
-          "version": "repo-lines-v1:sha256:687908d680a139e0bc559bc362c9880a38548d53e788fa17c66ee23db175b7d9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE2MWVlMzc5NTdmOWQyYTMwNWM1YTcxM2RkNDkzOGRlOTZhOTlkNDJmOTI4NDg1OWQ4YzdiZjI5N2RjMGFhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUxMDE2YjgxMTBhMjE1MmQ0ZGQ4MmViMjE0YTY2ODc3ZTFmMjcwMjAwZTJkN2E1NDIwMmIxZDdhYmVmYTNiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdiNjc5N2IwZWVkOWJhMGY0MTM5MDg1OTNjODcyNGI3MzkwNTNmMjI5ZGY1MDU2MGY1YmZkNmEwOGEzMmJhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDZmYTUzNzViODMxN2M3ZThlZmY2ZjdhYjMzZDYwNjhjNzA1MjYxMzk5ODQwMGI3ZDNlZmJkZjhkMDVjODFkMSJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_dac494e314ef47eaa52443bbac016eeb",
-      "statement": "Icon reads run at most two at a time, accept only 64x64 PNG images of up to 20 KiB, and turn tool failures into missing icons.",
-      "evidence": [
-        {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/app_icons.py#L14-L22",
-          "version": "repo-lines-v1:sha256:9a8f95ed8d9efa3e485776c736a543c71b913c32a12e214ed4dbfe4629e35563:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjVhNGUzMjk0ZTNmYzZiYzEyNWQ0NWYxOTJlMzE3MzdjZjU3M2NjM2Y4YzM4MDRhZjhkNTNmMmIzY2Q0MDUwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRlYzRmYjE0YzE1ZGRkODZiMTA1ZGExZDhiMzFmZDhmOGQ2MjI2NjM5ZWNjMWY2MTM2NjUzZmZiYThjZDkzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FiMzJkMTliNzRlYjU4MzZjZWFiNjI2MDA3YjU2YzlkNDJhZDQyMWUzNTZiODBhZTVhOGIxZWYzODRjOWU2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTcwYzJkNmVjYTc2MDI4ZGMxNGM5ZDZiNjAyNDJmMDZkYzc5ZTJhMDdlNjc0YTQ1YmZkM2I3Y2RhMzhhY2Q2NCJ9"
-        },
-        {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/app_icons.py#L35-L68",
-          "version": "repo-lines-v1:sha256:6a325c05cc3a70da307869a69edce12555550e224b693b154e40e1262da03263:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NjljYjA5MjgwZWUwNzgxOTQ1ZTQ4ZDQwNDFiZDJkZmFhZTY5MWFkMmVhYmY1ZDNjYmEwODQ2YzcyMTZjYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhODgyZjYzNTNiNzg5YmVmODUyNWRmOTI1NzY1YmYwNjlkOTcwNDljZjRlODY0MzllOWQwNjVjYjU0Y2YxMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MzQ4YTY4MDJkMjY1ZTQ4NzdjYzg0ZjFiZjhkNTgxMDQwYjFlODZlYTEyOThiMTg0NTg2ZmFkY2YwZDUwYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNDhhNWUzZTQxZjYxMWFiYzJiZjEyMmU4ZmUxOTIyM2JjYWJhOWJiOGVlNTJiYTE1YWI1MmYzNWNhYThmYjgifQ"
-        },
-        {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/app_icons.py#L83-L98",
-          "version": "repo-lines-v1:sha256:02efaca1a58c28191625150abb9636be404082aec49beb6298c651a2fda69eed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYWY4ZjRhYzU4N2RhMWNkZGFiMTA2ODg4YjQ1YWYzMDAxZmNmYTAxMGFmOWQ5MTdhMDgwMzI4ZTc0ZjYyMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkYTZkOTc2NjVlYWNmMTUxNTc5ZThkMGI1NjY5YmY3ZTc5YjYyYmYxNDIwYWU3YTI0MjBhYjZlZmQ4OWViNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczN2Y5NjkzMzkwYTVhODA2NjgwNjY0OGRiODk3YzYzYTk5NDI0ZGQ4ZmNkYWVlNWU3MmVjMWNjODg1M2JjYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_659dd2c2a3594634a519453a37c72648",
       "statement": "The app shows an app as opening for at least 3 seconds because the sidecar answers before the window appears.",
       "evidence": [
@@ -103,16 +75,6 @@
         {
           "resource": "repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart#L20-L23",
           "version": "repo-lines-v1:sha256:61fb6e3d40a490f683cac271b73503138fe2c912e213667694b8ee071d8a9d38:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTZkNDgwZWYzZTgzZmZmMjUwYmQzZjhiZjc0YjAzZDk5NGZiYmJlYzAwMDlkMDVmMTE2NTE4M2M4OWU2NjA4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmMxMDA0NjYzZmFmMjE0OTgwYTJlMTRhNzk5NTlhODUxZTIzYTRlOWMyNmY3MTBjZjNkNjgxNzRmZTJiMGE5NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM1ODk1ZWQ1YjdiMjI4YjE4NmI3NjlkNDc5YmY5NmEzNDU5OTgyMWFjZTI1YzNlYjFkNDExZTAxZDYyZGFjNiJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_cb66d68cabb745e29dd42753492abcd3",
-      "statement": "The Android icon helper answers only the debugging shell.",
-      "evidence": [
-        {
-          "resource": "repo://descpy-icon-provider/src/app/descpy/iconprovider/IconProvider.java#L32-L40",
-          "version": "repo-lines-v1:sha256:bdf6537ed3c6396ec12fd3c00d537fc19796e7eaa947e2df367ebcddc6809053:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRjMmIzMTFhYmU4NzU3MmU4YTdjYzBkOTk2YTY1ODQ0MDc2ZTUyMzJkMjFiN2E4NTQ3NWY5YjQwNTViNzQ5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDgwZWFhNjZlNWUzMWM2MTU4MDI3ZDc2NDBjN2RhNGEyM2M0OGI0MzU0ZDUxYzVkOTVjMTEwN2Q0MGFhNTZjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDc1YzhjNjc2ZTU1OGY3NWY4YjdmNjk2ODljZDU4MDM0OGVhZTkxMzlmMjQ1MDk2YzU3MDU0YWNiOTdkMDRiZiJ9"
         }
       ]
     },
@@ -193,22 +155,60 @@
       ]
     },
     {
-      "id": "claim_bd40046707db4feda17478987b735150",
-      "statement": "When an app launch fails, the Flutter Apps UI presents a generic retryable failure for that app, refreshes templates because the chosen template may have been deleted, and the Apps bloc requests a health check for sidecar exceptions.",
+      "id": "claim_25147f18c75b4b3d9b16893d50f9d507",
+      "statement": "Dex compiles its typed settings through a Profiler, launches scrcpy, and logs rather than propagates a settings-storage failure after launch.",
       "evidence": [
         {
-          "resource": "repo://descpy-app/lib/features/apps/presentation/apps_section.dart#L213-L261",
-          "version": "repo-lines-v1:sha256:82b7579277d20b7a8b91f280df65f8bc04a36f28e4e2d3999f90605a44fd2479:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ODc5YjU5MWRjY2RlNTczNjRmYTNlZTdhYTNhYzI3N2ZlNGMyZDI5NjMwOGRiMzMzNzJmYzM4ZWMxNjI4ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMDVjMzY1MmY5MzgwZWZlMjM2NjNiY2RiN2JlZDZhODI2MzVlNjI1YzFhNDZhMzNkN2IyMmU1NDEwNWNmMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://descpy-api/src/descpy_api/application/dex/run_dex.py#L16-L25",
+          "version": "repo-lines-v1:sha256:a8414e76a03e0cc427029b0758eeb4d893edea17cb62223df548db944c6ffd6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNGZmZTQ2NmE5Y2JiOGU2M2EzNTVjM2I4NDNmYTc1MDNjMjQ0NWZiNGJmNWMzY2JjNzdlZWUyZjljODUzZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZWRhMWE4YzNmMjQ2NTk3ZThjZDFiOGZlNzJhYjk4OTBjNzI0Mzg5MmUxZjkzNGM3ODhlZjA3NmQxYzFjOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZmMxYjdhNWQzZTExZDM1ZmVhN2UxMzQ0ZjIwNTRkYjYxMzg2YjQxZWE5OThmYTU3Y2QzMjMyNDE0Nzk1M2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4db57f1a1945433d8f537d265ebf0195",
+      "statement": "Camera watches scrcpy during startup; an early nonzero exit becomes a user-facing ToolExecutionError, and Camera saves settings only after that watched launch succeeds, ignoring a later storage failure.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/camera/run_camera.py#L37-L49",
+          "version": "repo-lines-v1:sha256:d08e2dfedc03cbb2164bc37964415d1c1aaa7232d2d88455f932aa7e79af2981:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMWY0M2I1NTUwMDIwNmMzMTg1MWQ0ZTMyNTk3OGU3MTljNzNjMTdiM2NhMjZhOTA0MjdkYjUwMjE3ZGRlYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwODU5MDFkMzNkYzQ2NTczODZhNzZiNjZiOTEwOWMxZTUwMTEwOWIyZjA3NDA1MmVmMTFmZGEzMTEyODNjZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkMDliODk5OTAzNDgxOGRmOTQ0MDZjNmUzMDNmMDI2MjUxYWNhMDVjMzZlMzcxMTAwMGQzNjViYzRhMjRiOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart#L158-L190",
-          "version": "repo-lines-v1:sha256:7e452e5807f9b58a6f0f1af3e952a851339c427b547051d92bd94570e771e0e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYzE3YjY3YTUxMTM4YWNiMTQ3MDI2MTRkNzdkOWU4MmFiZGFiZDEyZGY3OWI5YmZjYTFmNzAyYzYyZmI2MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjYzY3MGYxOTY3NGE0MDc0MjE2MWVkOTQ4MjFkNTMxM2ZiMDE0ODIyNzg3Y2I2OTc0NDdjMWMwNDA1YjU3M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMDYzYWI3MjQyNDJlZDUwODhmN2NhZjZlYTg3ZWNhNzVkMTRiODllNTI4YmJiMTc4MDM2M2E4MWUxYzQ5MDQifQ"
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L170-L184",
+          "version": "repo-lines-v1:sha256:9ee1e8202a5343f7a4041506b8679b3893eae80b81ed5e33a45656a78134af0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNDkxNzc3MzJiNDQ5ODE5Mzg3NmMwOTU4MzlhMjNmYjdkNGZhN2Y3YjI3ZDhjZDYyYzc4YzIwODdkNTc4Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YmUzMzNmNGU4NzYxYjAxYzQ0MzU2MWY0NTIyMzQ0YjA5YTdlMzlhYTBmMTgwOGZkNTNhMDViOWE5MzZjZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhZmUxNGRjNDcxNjJiMTU1YzgzY2U5OTczMmNkNTljMDA4YWYyOTc3YTQyZGIyOWZkMzY3ZWVjNGExMTBjN2MifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/application/test_camera_use_cases.py#L69-L133",
+          "version": "repo-lines-v1:sha256:ca54ed4d999251736ec33d04446c0fd7c5b937820453a673e50c3e5009b7695b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiYzE5ZjJiZmI1ZGM2OWE4OWIzZTRiMDI2NjQ2Y2M4OThkOWJmNTkyMDEzOWNkMTE5Y2E3NTA5OTljYWMzMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNTg5MzA2OGY3NTljNzIxYWRiYjBlMjI3M2QxZGJlYWM4NGFiZGJiYzFmZDM1ZmRkYWNmY2UzODkzOGQwYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiYTk2NzBlZWY0ZDg4ZDFlYTEyZGFmYTJkNTQ2MTgyZTJkMzQ3YWYzYjAzZTk5MGY0YjFhMjIwNDY3ZjIwMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NTY4YzIzM2VhZDNkZmQ1ODc0ZTlmZThmN2Y2NzgzMmQ4ZDkxZWMzZjM0M2NjNzgwYTQ1ZGNkYzdmZDAwYTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d12d726acd7f482180aab741e051f2ee",
+      "statement": "Camera maps UnsupportedDeviceError to HTTP 409, ToolExecutionError to 502, and ToolUnavailableError to 503; its run route returns 202 only after the use case completes.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L24-L43",
+          "version": "repo-lines-v1:sha256:bc0144fa35d43e7a4f2d353261a25cfa9178e94703343521800c04b474f9791c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMDg3NDI1ZmYzYWNiOTNkNzQwZTViNmQ3MmYwNTE4ZGE4ZTA4MTExZjEzYzE0MTc4YWZhMDlhMDhmODMxMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MDYzNzllODFkMzc1ZGM5NWRiMjAxNjFlMjQ3ZDBiZjM2NzZjYjA5ZGE1MDEwMzY3MTFhNGRjNmRhZWI1YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyMDA5N2U0YWE1MDA2OGJhMTU3ZjlhMjczOWZhZDg2OTk1ZTFlMGNkY2NkYWRjNTg5N2MyMDM0Yzc0ZDNlZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NDUwYzBiOTliOThmZTBmZmE0OTBkZDIwOGRlNmE1ZGExZWY3MjYwYmU1YzBlMWJlNzI4YjNmYTA3YWYyNDMifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/camera.py#L32-L65",
+          "version": "repo-lines-v1:sha256:0a117a11d6d9f0afd76776380f039f7c9478f2fb3f830f820ce1e598c5d58598:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZTIxODQwNjFhOTU2ZGYwYzlmMzUxMDViNDY0NmYxNTUyMzFjYTk3NTQyY2QxYjc5OTc5NWJlMGQzMGNlMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzNkYzRhM2VkMTUxMTg3NzUwMDcwMGUyZDlkNzZiMjcyMmIxYTgxM2I3M2U4NDc4ZGIyM2E1MDdkNDhiNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0Yjg1NjJhYmVlYTk2N2Y4NDdmMWJmM2UxMWFmNzc0MTczYjUxN2VkOWM2MWQ2MzFlOTU2Mzg5MzhiNDdlYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_62b36ed0773b4860a573ac06fc3e1a49",
+      "statement": "AppsBloc discards an app-launch result after its target becomes stale and requests a health check when a sidecar exception occurs, while retaining failed launch information with the supplied template for retry.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart#L143-L178",
+          "version": "repo-lines-v1:sha256:9f0811c11020b1ce07951e297baf2a9d1c7069406e7df4642ef63ba9576841d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMDliMjYxNDlhNzI0Y2E5ZGQ0ODJkOGZhMTc4YThiOGZhMDA0NzAzMjBhOGVlY2Y0YzRlZDU4Njk5ZTExNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDBjMDE0MzQzMjk4MmZhNmNmZDM0NmE1OWJjN2UxZWZlOGVkODEyNWE5MDkyNmU2NDk0ZGJmNzRmOGYwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1OWU1ZWIyYjcyYmUwYTRhYjhlZjFkYmY2NzEyN2EzY2FiNjg0NzJhYmQyNzVhZGJhMDRhMjc3NmVjYzYyM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwZDJjZjY2NGJmNjc1NTUzYTczNTBlODViNjhjNGY2MjY3OGQyZDdhOGY4YmVmNzg5NWEzOWFjNDRmZTIzOWIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:08:56.856Z"
+    "at": "2026-12-28T18:33:44.769Z"
   }
 }

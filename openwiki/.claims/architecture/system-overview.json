@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:965d1faa7ca13bb7d384479bb2c6748875123ac50c4e6f1d581448c010820424",
+  "pageVersion": "sha256:dc7400362a29d31de9c06dae3a0f9c5bf4239ff81982b2a906b15010682411d1",
   "claims": [
     {
       "id": "claim_5213bea854174692a0e3a18ee8a39100",
@@ -101,7 +101,7 @@
           "version": "repo-lines-v1:sha256:534ffff82c164b0577759280196b320f02dcc6996ef03363a2c5622eab226662:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZDc2NDkzNDQ1M2YyODU1ZmIyZWRlYTg5ZDU2MTdhYjQ1NTM2ZTgyOTA5ODJjZWE0NWE3ZTUxMzFmMzBkY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZDFmMzhiYmQ0NjcwNmIyZWIyYzdkZDA0MTI0OTE5ZGIyMWIyYmVkZGM1MjYzNjJjYWY1YzdkMmJlZDkzN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://descpy-api/README.md#L457-L473",
+          "resource": "repo://descpy-api/README.md#L508-L524",
           "version": "repo-lines-v1:sha256:7baa1e2273381a85dbd28d36a937cd57012156a2eff477cfc4d4160c11d95f22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYzNmODA0MDVmYTEwYzI3ZGJmYTk1N2RlMjMwYjJmMjBmODgyNWU4NzQzMzI5OTg5NDlkYTcwYmZlYmZjNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNmM5YmYxMjc0YWM5NjQ0ZmJkMzg4ZDg1YzAzYzNlMTlhMTgxZDc1MmE5MjU4YTBkYTE5YTdlMWNkNzMyOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYjNhODFiYTk1N2Y3ZjcxYjE0NDUxM2Y5ZDYyYTA1OWE2MDEzNmU5NDc1YjkxN2MwMGFkM2E3MzIwMmI1MGIifQ"
         },
         {
@@ -137,10 +137,44 @@
           "version": "repo-lines-v1:sha256:337cfe6d9b0922afbbfa6bcffae632d76f4d4d76b1d9aad49efba0ed11351fb9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NDE5MjA4OTdiYmVkOTExMzVkMmVjMDVjMGY5NGI1ZDNlNGY2MGY5YWI2Yjc4ZGNiYzdiNjVhMjYyNTAyOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZGYzZDQyMjkyNDQxODc0MGE3Nzk2NWRiOGVkMGJiNTk4YzYyOWIzYjkzZTE4MzkyMTc4NzE3MDYyNjRmZTQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e77d72ba16654825911a6886e9e4fda2",
+      "statement": "descpy uses a Flutter desktop frontend with a local Python FastAPI sidecar; the sidecar launches the bundled, version-pinned `scrcpy` CLI and `adb`, while mirroring remains in scrcpy's native SDL window rather than Flutter.",
+      "evidence": [
+        {
+          "resource": "repo://docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md#L17-L28",
+          "version": "repo-lines-v1:sha256:9b3dcba20fe11b25a827480cb2f74b636fb3e1bfcd7e3146103d486f626409dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMjY4OTk0NmVhZjc4ZTMyZmRmZmZiOGU3NTUwZTc1OGQ3NGUxY2Y2OGNlMDgzZDFjYTU2ZjJkNDRiMjgwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNDE2Y2RlMzBhZmU3ZmM0NDc3Y2MyYTc2MTcxZjc4MmE5YzM1ZjdlNDU4ZTg4ZGVhOWFkM2JhZmU0NzY3MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5NDA3Mzk5NzM4MDI5Njg3ZDk5YWJkMDFkYTU0YjYyMjc2MjIxMzVlM2FlZDY5YzM2Mzg5MGZhODgyZWE5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0NjZiYmE2YWRlNjU5OGMxZmVlNDdkZDNhZTgxMjNkNjcxNDBkZjYyZTllOTNmNWQ1MzI2NjQ1OGZhZTJjNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_05f8e2b02a3542f0a1e4e3190e38f1d0",
+      "statement": "The FastAPI application registers routers for health, devices, apps, scrcpy, Mirror, Dex, Camera, Audio, templates, sessions, and events, giving those features one local API application boundary.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/main.py#L3-L34",
+          "version": "repo-lines-v1:sha256:efe64b288819ef2dfae0022d3ec56e57526bc0fdd5d7396345f61052bac28a6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkYzExMjM3NzA4NjQ1Mjc5MGUyMTExOGRmYjUzMTBiYzY1OGJkNzFlZGU1YTk3YzNhZWU5ODJmMDAwNmY2MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiODUxNWE5MzFkMTE2YjdjZTk2NDZkMWM0MzRlMDU1NTYyZGRmZmE0MDRmN2JmOGM3MmYwNDBhZDA0OGU4NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MDA2ZTg1YWVlZTU4ODQ4Y2QyNjQyNGRiODljMGFkM2U5ZmFmOTE0NzhlMzg2Njk3NDE2NmU0ZDUwZTdkM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a01334a619a34204ab6119604a5494fa",
+      "statement": "`PhoneSound` is the sole owner of a phone's hidden scrcpy audio player and Audio state: it runs when a sound-enabled window is open or explicit Audio is on, preventing a second player from echoing the same phone sound.",
+      "evidence": [
+        {
+          "resource": "repo://docs/adr/0013-play-phone-sound-with-one-hidden-scrcpy.md#L13-L17",
+          "version": "repo-lines-v1:sha256:19a9b57747309edda8742ce53db944ea3b070cf60d659d4e624dc31d1a871ae7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJhNzhjMzEyZDczMjllNGViYTZhZWZjYTJmNWJjNDA3OTI0OGQyYjBkOTEzZDljNGMzOWNjNDJiYTMxNzE2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmEwZjQ5MmEyNTI5YTNjYzBjOTBhOGYwYTVkMDNlZjM3YWYwZjAwYzBhYzcxNDk2MTcwNTY2NzM1MTFiMzc5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IxNTdhNmQyNzY3ZmY3ZjQxMzNlZTI3NjUxMzY3YzZmZGZmN2FiNGZkOWJhM2NiNDI2MmUyYWE0NDkwY2NhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2E3YWJiMzg1ZDEzM2FjZTE3YzVmOGE3Njc0ZTgyMGIyYWVhM2ZhMDA5MTRmY2Q3NDA0ZGIzMTg2YzZiYjllMCJ9"
+        },
+        {
+          "resource": "repo://docs/adr/0018-play-phone-sound-without-a-window.md#L13-L21",
+          "version": "repo-lines-v1:sha256:99dcb8195ab58719035523863b8f143432067ef2c5d4ddcef55b13bc0df8c7c4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNlNzdiMTlhYWRiZDU3Y2Q5NDMwYTQ4YzRlOWVlZTI0YTBlNTlhMjI5Nzk4NmI2ZDE3M2FlYzZhMzBhM2E3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMwMTIyNDkzNjE4YWRlMDM5MjVjMzUyOWNhY2U5OGM3NTYxYWQ4ZDNmOTBkYjExODMxZGZhZWJiM2IxNjFiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IxNTdhNmQyNzY3ZmY3ZjQxMzNlZTI3NjUxMzY3YzZmZGZmN2FiNGZkOWJhM2NiNDI2MmUyYWE0NDkwY2NhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ2Y2JlOGQ5MmQxNTVlNGY4NTZkOTkxNmE1NWNhYjNiNjk1MTljNWI1MjcxNjMwNGU2YjA2ZGE2MTRmZTIzYiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:08:56.856Z"
+    "at": "2026-12-28T18:33:44.769Z"
   }
 }
