@@ -4,7 +4,7 @@ okf_version: "0.3"
 
 # Files
 
-- [descpy quickstart](quickstart.md) - What descpy is, how to run it for development, the rules that matter most, and which wiki page to read for a given task.
+- [descpy quickstart](quickstart.md) - Orient coding agents to descpy’s Flutter desktop client and FastAPI sidecar, local commands, ownership boundaries, and task-specific documentation.
 
 # Directories
 

@@ -1,5 +1,5 @@
 # Files
 
-- [Flutter app architecture](flutter-app.md) - How descpy-app is layered around blocs, how shared monitors feed every feature, how outdated results are dropped, and which UI conventions apply.
-- [Sidecar layers and HTTP API](sidecar.md) - How descpy-api is layered, composed and exposed over HTTP, how errors map to statuses, how it shuts down, and how to add an action.
-- [System overview and ownership](system-overview.md) - The processes that make up descpy, which one owns which resource, where the trust boundaries are, and what is planned but not built.
+- [Flutter app architecture](flutter-app.md) - The Flutter client’s layer boundaries, dependency construction, mode lifecycle, sidecar failure boundary, and Apps/Templates coordination.
+- [Sidecar layers and HTTP API](sidecar.md) - FastAPI composition for the descpy sidecar, including typed app and template endpoints, dependency ownership, error responses, and shutdown behavior.
+- [System overview and ownership](system-overview.md) - Process boundaries, resource ownership, trust boundaries, and the release runtime topology of descpy.

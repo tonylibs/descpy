@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: Sidecar layers and HTTP API
-description: How descpy-api is layered, composed and exposed over HTTP, how errors map to statuses, how it shuts down, and how to add an action.
+description: FastAPI composition for the descpy sidecar, including typed app and template endpoints, dependency ownership, error responses, and shutdown behavior.
 tags: [python, fastapi, sidecar, api, architecture]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-28T07:31:24.357Z
+    at: 2026-12-28T18:08:56.856Z
 sources:
   - id: openwiki-source-4ffddcc97ea5da7fa1c1032c
     resource: repo://descpy-api/src/descpy_api/api/deps.py
@@ -13,114 +13,109 @@ sources:
     resource: repo://descpy-api/src/descpy_api/api/errors.py
   - id: openwiki-source-4a3d45690a21402fbfefea2a
     resource: repo://descpy-api/src/descpy_api/api/lifespan.py
-  - id: openwiki-source-e869e72a1310a056d3098507
-    resource: repo://descpy-api/src/descpy_api/api/routers/health.py
-  - id: openwiki-source-9ec31ecb2b00751b33f04a2b
-    resource: repo://descpy-api/src/descpy_api/api/routers/scrcpy.py
+  - id: openwiki-source-e2cf5c417ab031e5ccd82351
+    resource: repo://descpy-api/src/descpy_api/api/routers/apps.py
+  - id: openwiki-source-70d59b5c5c429707d742e224
+    resource: repo://descpy-api/src/descpy_api/api/routers/templates.py
+  - id: openwiki-source-f6022f8a0f489c0fa0e67f19
+    resource: repo://descpy-api/src/descpy_api/api/schemas/apps.py
+  - id: openwiki-source-52abc21d97fa5faea07f5f0e
+    resource: repo://descpy-api/src/descpy_api/api/schemas/templates.py
   - id: openwiki-source-9c95fc3c38e881c96bc49d73
     resource: repo://descpy-api/src/descpy_api/api/shutdown.py
   - id: openwiki-source-bceb4acb48e22d2c7ac148e1
     resource: repo://descpy-api/src/descpy_api/api/web_pages.py
-  - id: openwiki-source-aefc0f71aebfecada1515010
-    resource: repo://descpy-api/src/descpy_api/entrypoint.py
-  - id: openwiki-source-376567c54e7e186690f9c3d0
-    resource: repo://descpy-api/tests/test_architecture.py
-  - id: openwiki-source-baeff69d64ec9050169bf82a
-    resource: repo://descpy-api/tests/test_composition.py
-generated: { by: "claude-code", at: "2026-12-28T07:31:24.357Z" }
+  - id: openwiki-source-bfd857a796c941eb666031b3
+    resource: repo://descpy-api/src/descpy_api/main.py
+  - id: openwiki-source-c9140ff5bc1bedae53be83ad
+    resource: repo://descpy-api/tests/test_router.py
+  - id: openwiki-source-f4b7b5f624376818db714e02
+    resource: repo://descpy-api/tests/test_templates_api.py
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:08:56.856Z" }
 ---
 
 # Sidecar layers and HTTP API
 
-`descpy-api` is a FastAPI service that owns all scrcpy, adb and app-data work. It serves the Flutter app, scripts and agents alike. The hand-written guide is `descpy-api/ARCHITECTURE.md`; the reasons are in ADR-0006.
+`descpy-api` is the HTTP boundary around application use cases and infrastructure adapters. The FastAPI application in [main.py](../../descpy-api/src/descpy_api/main.py) installs shared error handlers and includes the active routers. Its handlers accept typed request data, obtain a use case through FastAPI dependencies, execute it, and translate the result into a typed response or an intentionally sparse error response.
 
-## Layers
+## Composition and ownership
 
-Imports point inward only, and `tests/test_architecture.py` checks every file.
+[deps.py](../../descpy-api/src/descpy_api/api/deps.py) is the composition root for request handlers. It constructs short-lived runners, adapters, repositories, and application use cases through `Depends`, which keeps handlers focused on HTTP translation and makes providers the extension point for wiring a new use case.
 
-| Layer | Holds | May import |
-|---|---|---|
-| `domain/` | Entities, errors, ports (`Protocol`s) | Standard library, Pydantic |
-| `application/` | One class per action, with `execute()` | `domain`, standard library |
-| `infrastructure/` | Adapters for tools, files and storage | `domain`, any library |
-| `api/` | Routers, schemas, error mapping, providers | Every layer, but no storage library |
+Some state must be shared rather than rebuilt per request:
 
-The two inner layers may not import standard library modules that start processes or open databases. `tools/` only keeps import paths documented for outside callers; the sidecar itself may not use it.
+- `AdbServer` is cached per tools-manifest path so concurrent requests use one server owner.
+- `StartQueue` and `PhoneSound` are process-wide instances: starts serialize and each phone is heard once.
+- `InMemoryKnownApps` is cached so app-icon and app-run operations can use the remembered app list.
+- `SqliteBase` is cached per data directory, allowing database checking and upgrades once per folder; template, mirror, dex, and camera repositories receive that base.
 
-## Composition
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Router
+    participant Providers
+    participant UseCase as Application use case
+    participant Adapter
+    Client->>Router: typed HTTP request
+    Router->>Providers: resolve dependencies
+    Providers->>UseCase: construct with adapters
+    Router->>UseCase: execute
+    UseCase->>Adapter: port operation
+    Adapter-->>UseCase: result or domain error
+    UseCase-->>Router: result
+    Router-->>Client: typed response or mapped error
+```
 
-`main.py` creates the app and adds the routers. `api/deps.py` builds use cases and adapters per request with ordinary constructors, so a test can override settings. Importing or composing the app starts no process and touches no storage, which `tests/test_composition.py` verifies with audit events.
+This shows the handler-to-use-case dependency composition used by the active routers.
 
-Some objects must be shared by the whole process, and `api/deps.py` keeps one of each:
+## Typed public API
 
-- `StartQueue`: scrcpy starts on one device must wait for each other
-- `PhoneSound`: each phone is heard once
-- `AdbServer`, one per tools manifest: adb's server is started once
-- `InMemoryKnownApps`: the last app list of each device
-- `SqliteBase`, one per data folder: the database is upgraded once
+### Apps
 
-Creating a second one in a new code path would break the guarantee it exists for.
+The [apps router](../../descpy-api/src/descpy_api/api/routers/apps.py) exposes the device-app workflow:
 
-## Configuration
-
-`Settings` reads the `DESCPY_` environment prefix:
-
-- `DESCPY_TOOLS_MANIFEST`: path of a `tools.json` that names the scrcpy and adb binaries
-- `DESCPY_DATA_DIR`: folder of the database; an empty value means the default folder
-
-A frozen build without a manifest setting looks for `../tools/tools.json` next to its own folder.
-
-## Endpoints
-
-| Endpoint | Purpose |
+| Endpoint | Behavior |
 |---|---|
-| `GET /health` | Readiness. Unhealthy is also a `200`, with a reason and hint for users |
-| `GET /scrcpy/version` | Version and path of scrcpy |
-| `GET /devices`, `GET /devices/events` | Attached devices, once or as an event stream |
-| `GET /devices/{serial}/displays` | Active displays |
-| `GET /devices/{serial}/apps` | Apps that can be opened; up to 30 seconds |
-| `POST /devices/{serial}/apps/icons` | Launcher icons of up to 12 listed apps |
-| `POST /apps/run` | Open an app in its own window |
-| `GET /mirror/settings`, `POST /mirror/run` | Mirror; `/dex` and `/camera` have the same pair |
+| `GET /devices/{serial}/apps` | Lists apps on a device that can be opened. |
+| `POST /devices/{serial}/apps/icons` | Returns icons for up to twelve apps already listed for that device. It requires `x-descpy-app-icons: 1` and marks the response `no-store`. |
+| `POST /apps/run` | Starts an app window and returns `202 Accepted`; that means the launch was started, not that a window is running. |
 
-Routers for sessions, events and templates exist but are empty.
+The router applies `reject_web_pages` to all of these routes. It returns `403` for a non-local host or a foreign `Origin`, but does not stop other local programs; that would require the separate per-launch token. The icon endpoint adds its explicit request header because ordinary web forms and resource tags cannot set it; this is a browser-request safeguard, not authentication.
 
-Run endpoints answer `202`, which means started, not visible. See [Launching sessions](../workflows/launching-sessions.md).
+### Templates
 
-### Input rules
+The [templates router](../../descpy-api/src/descpy_api/api/routers/templates.py) is the persisted configuration API. Every route has the same web-page rejection dependency.
 
-Clients never send raw scrcpy arguments, because options such as `--record=<path>` write files. Run requests are typed models with `extra="forbid"` that compile through the [Profiler](../concepts/scrcpy-profiler.md).
+| Endpoint | Success | Meaning |
+|---|---:|---|
+| `GET /templates` | 200 | Lists templates, with built-in `Default` first, and the selected template ID. |
+| `POST /templates` | 201 | Creates a user template without selecting it. |
+| `PUT /templates/selected` | 204 | Selects a template; this selection does not affect `POST /apps/run`, which names its template explicitly. |
+| `PUT /templates/{template_id}` | 200 | Replaces a user template’s name and settings. |
+| `DELETE /templates/{template_id}` | 204 | Deletes a user template; deleting the selected template reselects `Default`. |
 
-`reject_web_pages` protects the device, app, Mirror, Dex and Camera routers. It refuses a non-local `Host` and a foreign `Origin` with `403`. It does not stop other local programs: the per-launch token planned in ADR-0001 is not built. `GET /health` and `GET /scrcpy/version` do not use the check.
+User template path IDs start at `1`; consequently the built-in `Default` template (ID `0`) cannot be updated or deleted. Create requests require a name but can use default settings; updates require every setting. The API tests exercise the real SQLite implementation, including first use, selection reset, validation, and its OpenAPI response declarations ([test_templates_api.py](../../descpy-api/tests/test_templates_api.py)).
 
-## Errors
+`/sessions` and `/events` are included as reserved routers but currently expose no endpoints; requests to either path return FastAPI’s 404 ([test_router.py](../../descpy-api/tests/test_router.py)).
 
-Infrastructure raises domain errors and knows nothing about HTTP. `api/errors.py` maps them:
+## Errors, validation, and client safety
 
-| Error | Status |
-|---|---|
-| `ToolUnavailableError` | 503 |
-| `ToolExecutionError` | 502 |
-| `AppNotFoundError` | 404 |
-| `UnsupportedDeviceError` | 409 |
-| `StorageError` | 503 with a fixed text |
+[errors.py](../../descpy-api/src/descpy_api/api/errors.py) centralizes exception handling. Tool availability maps to `503`, tool execution to `502`, missing apps or templates to `404`, and unsupported devices or duplicate template names to `409`. A `StorageError` is logged server-side but responds only with `503` and `{"detail": "storage unavailable"}`. This keeps raw tool output, SQL, and database details out of client-facing errors.
 
-A new error type needs an entry in `_STATUS_BY_ERROR`. A `detail` must never contain tool output, since that can hold a serial.
+FastAPI request-validation failures return `422`. The custom validation handler serializes Pydantic’s error structure safely even when an input JSON string contains an unpaired surrogate. The template API confirms that invalid requests do not change stored state, and that its database failures remain the fixed, detail-free `503` response.
 
-## Shutdown
+## Shutdown behavior
 
-uvicorn waits for open responses before it runs shutdown code, so an endless stream would block stopping and `fastapi dev` reloads. The lifespan therefore wraps uvicorn's signal handlers and ends registered streams first. Every streaming endpoint must wrap its loop in `end_on_shutdown(...)`. The lifespan then stops the phone sound; mirror windows stay open when only the sidecar stops.
+The app uses [lifespan.py](../../descpy-api/src/descpy_api/api/lifespan.py). During shutdown it enters `end_streams_on_shutdown`, then closes the shared `PhoneSound` in a `finally` block. The helper wraps Uvicorn’s installed signal handlers and invokes registered stream enders before the server waits for open responses; streaming endpoints must register their loop with `end_on_shutdown(...)`. Phone windows themselves remain open when only the sidecar stops.
 
-`entrypoint.py` uses the selector event loop on Windows, because the default loop can hang on stopping after a client resets its connection.
+## Safe extension points
 
-## Add an action
+To add an HTTP action, keep protocol and business behavior outside the router, then:
 
-1. Describe what it needs as a port in `domain/<feature>/ports.py`.
-2. Add a use case class in `application/<feature>/`.
-3. Implement the port in `infrastructure/`.
-4. Add schemas, a handler and a provider in `api/`.
-5. Test the use case with an in-memory fake, and the adapter with a fake executable.
+1. Add or reuse an application use case and its infrastructure adapter.
+2. Wire the adapter and use case in [deps.py](../../descpy-api/src/descpy_api/api/deps.py), preserving the existing lifetime rules for shared resources.
+3. Define strict request/response schemas and add a small router handler that depends on the provider.
+4. Declare meaningful documented error responses and map any new domain error in [errors.py](../../descpy-api/src/descpy_api/api/errors.py). Never place raw tool, SQL, or database output in `detail`.
+5. Add API tests for success, validation, authorization-like web-page rejection where applicable, and sanitized failure responses.
 
-`GET /scrcpy/version` is the example to follow. `GET /health` calls infrastructure directly and is a known exception, not a pattern.
-
-Related: [Running scrcpy processes](../integrations/scrcpy-processes.md), [Storage](../concepts/storage.md), [Testing and CI](../operations/testing.md).
+Related: [Flutter app](flutter-app.md), [System overview](system-overview.md), [Storage](../concepts/storage.md), [scrcpy profiler](../concepts/scrcpy-profiler.md), and [Launching sessions](../workflows/launching-sessions.md).
