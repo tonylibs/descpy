@@ -4,7 +4,7 @@ A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for m
 
 descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
 
-> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, runs Mirror, Dex (your phone as a desktop) or Camera (your phone's camera in a window) on one of them, and opens its apps in windows of their own, all through the Python API (`descpy-api`). Session tracking is not built yet.
+> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, runs Mirror, Dex (your phone as a desktop) or Camera (your phone's camera in a window) on one of them, and opens its apps in windows of their own, with templates for their size, sound and more, all through the Python API (`descpy-api`). Session tracking is not built yet.
 
 ## How it works
 
@@ -140,7 +140,12 @@ version changes to `main`.
 | `GET` | `/camera/settings` | Returns the last-used typed Camera settings (`facing`, `quality`, `rotation`, `microphone`), or defaults on first use. Responds `503` if app data can't be read, and `403` to requests from web pages. |
 | `POST` | `/camera/run` | Opens a camera of the device with the given `serial` and remembers the resolved settings. Responds `202` once scrcpy has run for 10 s without failing, `409` if the device has an Android version older than 12, `422` for invalid fields, `502` if the device doesn't answer or the camera can't be opened, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
 | `POST` | `/devices/{serial}/apps/icons` | Reads available icons for 1–12 packages from the latest app list of this device. Send `{"packages":["com.example.app"]}` with `X-Descpy-App-Icons: 1`. Returns `{"icons":{}}` when none are available; values are base64 64×64 PNGs. Local only, no caching by browsers. |
-| `POST` | `/apps/run` | Opens the app with the given `package` on the device with the given `serial`, in a window of its own. Responds `202` without waiting for scrcpy, `404` if the device doesn't have the app, `422` for invalid fields, `502` if the device's apps had to be listed first and that failed, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
+| `POST` | `/apps/run` | Opens the app with the given `package` on the device with the given `serial`, in a window of its own, with the template `template_id` or else Default. Responds `202` without waiting for scrcpy, `404` if the device doesn't have the app or there is no such template, `422` for invalid fields, `502` if the device's apps had to be listed first and that failed, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
+| `GET` | `/templates` | Lists the templates for opening apps, the built-in Default first, and the `selected_id` of the picked one. Responds `503` if app data can't be read. This and the other `/templates` endpoints respond `403` to requests from web pages. |
+| `POST` | `/templates` | Creates a template from a `name` and any of `starting_size`, `on_close`, `on_open`, `keyboard`, `audio` and `quality`; the others are as in Default. Responds `201` with it, `409` if the name is taken, and `422` for invalid fields. |
+| `PUT` | `/templates/{id}` | Replaces the name and all settings of a template. Responds `200` with it, `404` if there is no such template, `409` if the name is taken, and `422` for missing or invalid fields, or for Default. |
+| `DELETE` | `/templates/{id}` | Deletes a template, and picks Default if it was the picked one. Responds `204`, `404` if there is no such template, and `422` for Default. |
+| `PUT` | `/templates/selected` | Remembers the template with the given `id` as the picked one. Responds `204`, or `404` if there is no such template. |
 
 Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).
 

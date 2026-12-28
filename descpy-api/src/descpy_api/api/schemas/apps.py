@@ -3,12 +3,14 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from descpy_api.api.schemas.devices import DeviceSerial
+from descpy_api.api.schemas.templates import TemplateId
 from descpy_api.domain.apps.entities import (
     MAX_PACKAGE_LENGTH,
     PACKAGE_PATTERN,
     AppKind,
     DeviceApp,
 )
+from descpy_api.domain.templates.entities import DEFAULT_TEMPLATE_ID
 
 PackageName = Annotated[str, Field(pattern=PACKAGE_PATTERN, max_length=MAX_PACKAGE_LENGTH)]
 
@@ -45,9 +47,10 @@ class AppIconsResponse(BaseModel):
 
 
 class AppRunRequest(BaseModel):
-    """The app to open, and the device that has it."""
+    """The app to open, the device that has it, and the template; without one, it is Default."""
 
     model_config = ConfigDict(extra="forbid")
 
     serial: DeviceSerial
     package: PackageName
+    template_id: TemplateId = DEFAULT_TEMPLATE_ID

@@ -6,6 +6,7 @@ import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/sidecar_state.dart';
 import 'package:descpy_app/core/presentation/load_status.dart';
+import 'package:descpy_app/features/apps/domain/app_template.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:descpy_app/features/apps/presentation/apps_blocked_reason.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
@@ -66,7 +67,8 @@ class _Apps {
     async.flushMicrotasks();
   }
 
-  void open(DeviceApp app) => send(AppOpenRequested(app));
+  void open(DeviceApp app, [AppTemplate template = AppTemplate.builtIn]) =>
+      send(AppOpenRequested(app, template));
 
   void select(Device device) {
     monitors.devices.select(device);
@@ -304,7 +306,7 @@ void main() {
         it.open(chrome);
         expect(it.state.opening, {chrome});
         expect(it.api.appRuns, [
-          (serial: pixel.serial, package: chrome.package),
+          (serial: pixel.serial, package: chrome.package, templateId: null),
         ]);
 
         it.async.elapse(const Duration(milliseconds: 200));
@@ -352,13 +354,32 @@ void main() {
         expect(it.api.healthCalls, 2);
         it.async.elapse(const Duration(seconds: 3));
         expect(it.state.opening, isEmpty);
-        expect(it.state.failed, chrome);
+        expect(it.state.failed, const AppLaunch(chrome, AppTemplate.builtIn));
 
         it.api.appRunError = null;
         it.open(chrome);
         expect(it.state.failed, isNull);
         it.async.elapse(const Duration(seconds: 4));
         expect(it.state.failed, isNull);
+      });
+    });
+
+    test('uses the template, and keeps it with the app that failed', () {
+      const video = AppTemplate(
+        id: 3,
+        name: 'Video',
+        settings: TemplateSettings(),
+      );
+      withApps(apiWith()..appRunError = failure, (it) {
+        it
+          ..open(chrome, video)
+          // Once is enough, whatever the template.
+          ..open(chrome);
+        expect(it.api.appRuns, [
+          (serial: pixel.serial, package: chrome.package, templateId: 3),
+        ]);
+        it.async.elapse(const Duration(seconds: 4));
+        expect(it.state.failed, const AppLaunch(chrome, video));
       });
     });
 
@@ -415,7 +436,7 @@ void main() {
       withApps(api, (it) {
         it.open(chrome);
         it.async.elapse(const Duration(seconds: 4));
-        expect(it.state.failed, chrome);
+        expect(it.state.failed?.app, chrome);
         expect(errors, [api.appRunError]);
         expect(api.healthCalls, 2);
       });

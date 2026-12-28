@@ -1,20 +1,22 @@
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/presentation/load_status.dart';
-import 'package:descpy_app/core/ui/app_button.dart';
 import 'package:descpy_app/core/ui/app_icon_button.dart';
 import 'package:descpy_app/core/ui/app_text_field.dart';
-import 'package:descpy_app/core/ui/button_styles.dart';
 import 'package:descpy_app/core/ui/choice_group.dart';
 import 'package:descpy_app/core/ui/labeled_field.dart';
 import 'package:descpy_app/core/ui/message_box.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/domain/app_filter.dart';
+import 'package:descpy_app/features/apps/domain/app_template.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:descpy_app/features/apps/presentation/app_filter_labels.dart';
 import 'package:descpy_app/features/apps/presentation/app_grid.dart';
 import 'package:descpy_app/features/apps/presentation/apps_blocked_reason.dart';
+import 'package:descpy_app/features/apps/presentation/apps_messages.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/app_filter_cubit.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/templates_bloc.dart';
+import 'package:descpy_app/features/apps/presentation/template_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mix/mix.dart';
@@ -70,11 +72,11 @@ class _AppsSectionState extends State<AppsSection> {
                 if (device == null)
                   MessageBox(blockedReason ?? '')
                 else ...[
-                  if (blockedReason != null) _Status(blockedReason),
+                  if (blockedReason != null) AppsStatus(blockedReason),
                   _controls(filter),
                   _statusLine(filter, apps, isLoading: isLoading),
                   if (apps?.any((app) => app.isAsleep) ?? false)
-                    StyledText(AppsSection._sleepNote, style: _Status._style),
+                    StyledText(AppsSection._sleepNote, style: AppsStatus.style),
                   _Failures(
                     hasListFailed: listStatus == LoadStatus.failed,
                     onRefresh: _refresh,
@@ -122,13 +124,14 @@ class _AppsSectionState extends State<AppsSection> {
 
   void _refresh() => context.read<AppsBloc>().add(const AppsRefreshRequested());
 
-  void _open(DeviceApp app) =>
-      context.read<AppsBloc>().add(AppOpenRequested(app));
+  void _open(DeviceApp app, AppTemplate template) =>
+      context.read<AppsBloc>().add(AppOpenRequested(app, template));
 
   Widget _controls(AppFilter filter) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const TemplatePicker(),
         const SizedBox(height: 8),
         AppTextField(
           label: 'Search apps',
@@ -169,7 +172,7 @@ class _AppsSectionState extends State<AppsSection> {
               style: TextStyler().style($labelText.mix()),
             ),
           ),
-        if (isLoading) const _Status('Loading apps…'),
+        if (isLoading) const AppsStatus('Loading apps…'),
         const _Opening(),
       ],
     );
@@ -213,7 +216,7 @@ class _Opening extends StatelessWidget {
   Widget build(BuildContext context) {
     final opening = context.select((AppsBloc bloc) => bloc.state.opening);
     if (opening.isEmpty) return const SizedBox.shrink();
-    return _Status('Opening ${opening.map((app) => app.name).join(', ')}…');
+    return AppsStatus('Opening ${opening.map((app) => app.name).join(', ')}…');
   }
 }
 
@@ -227,68 +230,33 @@ class _Failures extends StatelessWidget {
 
   final bool hasListFailed;
   final VoidCallback onRefresh;
-  final ValueChanged<DeviceApp> onOpen;
+  final void Function(DeviceApp app, AppTemplate template) onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final failed = context.select((AppsBloc bloc) => bloc.state.failed);
+    return BlocConsumer<AppsBloc, AppsState>(
+      listenWhen: (previous, current) => previous.failed != current.failed,
+      listener: (context, state) {
+        // The template may have been deleted elsewhere.
+        if (state.failed == null) return;
+        context.read<TemplatesBloc>().add(const TemplatesRefreshRequested());
+      },
+      buildWhen: (previous, current) => previous.failed != current.failed,
+      builder: (_, state) => _failures(state.failed),
+    );
+  }
+
+  Widget _failures(AppLaunch? failed) {
     return Column(
       children: [
         if (hasListFailed)
-          _Failure("Couldn't load the apps.", onRetry: onRefresh),
+          AppsFailure("Couldn't load the apps.", onRetry: onRefresh),
         if (failed != null)
-          _Failure(
-            "Couldn't open ${failed.name}.",
-            onRetry: () => onOpen(failed),
+          AppsFailure(
+            "Couldn't open ${failed.app.name}.",
+            onRetry: () => onOpen(failed.app, failed.template),
           ),
       ],
-    );
-  }
-}
-
-/// A short text that screen readers announce when it appears or changes.
-class _Status extends StatelessWidget {
-  const _Status(this.text);
-
-  static final _style = TextStyler().style($bodyText.mix()).color($textMuted());
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      Semantics(liveRegion: true, child: StyledText(text, style: _style));
-}
-
-/// What went wrong, with a way to try again.
-class _Failure extends StatelessWidget {
-  const _Failure(this.text, {required this.onRetry});
-
-  static final _style = TextStyler().style($bodyText.mix()).color($danger());
-
-  final String text;
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 16,
-          runSpacing: 8,
-          children: [
-            Semantics(liveRegion: true, child: StyledText(text, style: _style)),
-            AppButton(
-              label: 'Retry',
-              style: outlinedButtonStyle($accent),
-              onPressed: onRetry,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

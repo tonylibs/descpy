@@ -15,6 +15,7 @@ class SelectableRow extends StatefulWidget {
     required this.isSelected,
     required this.onSelect,
     required this.child,
+    this.focusNode,
     super.key,
   });
 
@@ -69,16 +70,21 @@ class SelectableRow extends StatefulWidget {
 
   final Widget child;
 
+  /// Gives the row the focus from outside.
+  final FocusNode? focusNode;
+
   @override
   State<SelectableRow> createState() => _SelectableRowState();
 }
 
 class _SelectableRowState extends State<SelectableRow> {
-  final _focusNode = FocusNode(debugLabel: 'SelectableRow');
+  final _ownFocusNode = FocusNode(debugLabel: 'SelectableRow');
+
+  FocusNode get _focusNode => widget.focusNode ?? _ownFocusNode;
 
   @override
   void dispose() {
-    _focusNode.dispose();
+    _ownFocusNode.dispose();
     super.dispose();
   }
 

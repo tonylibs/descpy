@@ -67,6 +67,62 @@ void main() {
     );
   });
 
+  test('reports the status code of an error, and none for an odd answer', () {
+    expect(
+      runOn(clientWith((_) async => http.Response('{"detail":"no"}', 409))),
+      throwsA(const SidecarResponseException('no', statusCode: 409)),
+    );
+    expect(SidecarClient.unexpectedResponse.statusCode, isNull);
+  });
+
+  group('put and delete', () {
+    final calls = <(String, Future<void> Function(SidecarClient))>[
+      (
+        'PUT',
+        (client) => client.put(const ['templates', '1'], body: const {'a': 1}),
+      ),
+      ('DELETE', (client) => client.delete(const ['templates', '1'])),
+    ];
+    for (final (method, call) in calls) {
+      test('$method is sent, and an empty answer is fine', () async {
+        late http.Request sent;
+        await call(
+          clientWith((request) async {
+            sent = request;
+            return http.Response('', 204);
+          }),
+        );
+        expect(sent.method, method);
+        expect(sent.url.path, '/templates/1');
+        expect(sent.body, method == 'PUT' ? '{"a":1}' : isEmpty);
+      });
+
+      test('$method reports every kind of failure', () async {
+        await expectLater(
+          call(clientWith((_) async => http.Response('{"detail":"no"}', 503))),
+          throwsResponseError('no'),
+        );
+        await expectLater(
+          call(clientWith((_) async => http.Response('', 500))),
+          throwsResponseError('sidecar returned HTTP 500'),
+        );
+        await expectLater(
+          call(clientWith((_) async => throw http.ClientException('refused'))),
+          throwsA(isA<SidecarUnreachableException>()),
+        );
+        await expectLater(
+          call(
+            clientWith(
+              (_) => Completer<http.Response>().future,
+              timeout: const Duration(milliseconds: 10),
+            ),
+          ),
+          throwsA(isA<SidecarUnreachableException>()),
+        );
+      });
+    }
+  });
+
   for (final body in [
     '<html>',
     '[]',

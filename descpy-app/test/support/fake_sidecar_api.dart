@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:descpy_app/core/domain/device.dart';
 import 'package:descpy_app/core/domain/devices_repository.dart';
 import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/health_repository.dart';
+import 'package:descpy_app/features/apps/domain/app_template.dart';
 import 'package:descpy_app/features/apps/domain/apps_repository.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
+import 'package:descpy_app/features/apps/domain/template_draft.dart';
+import 'package:descpy_app/features/apps/domain/template_list.dart';
+import 'package:descpy_app/features/apps/domain/templates_repository.dart';
 import 'package:descpy_app/features/camera/domain/camera_repository.dart';
 import 'package:descpy_app/features/camera/domain/camera_settings.dart';
 import 'package:descpy_app/features/dex/domain/dex_repository.dart';
@@ -30,7 +35,8 @@ const galaxy = Device(
 const mainDisplay = DeviceDisplay(id: 0, size: '1080x2400');
 const secondDisplay = DeviceDisplay(id: 2, size: '1280x720');
 
-typedef FakeAppRun = ({String serial, String package});
+typedef FakeAppRun = ({String serial, String package, int? templateId});
+typedef FakeTemplateSave = ({int? id, TemplateDraft draft});
 typedef FakeMirrorRun = ({String serial, MirrorSettings settings});
 typedef FakeDexRun = ({String serial, DexSettings settings});
 typedef FakeCameraRun = ({String serial, CameraSettings settings});
@@ -43,7 +49,8 @@ class FakeSidecarApi
         MirrorRepository,
         DexRepository,
         CameraRepository,
-        AppsRepository {
+        AppsRepository,
+        TemplatesRepository {
   FakeSidecarApi({
     this.health = const Healthy(),
     this.healthError,
@@ -63,6 +70,8 @@ class FakeSidecarApi
     this.apps = const {},
     this.appsError,
     this.appRunError,
+    this.templates = const TemplateList(),
+    this.templatesError,
   });
 
   HealthReport health;
@@ -90,6 +99,13 @@ class FakeSidecarApi
   Exception? appsError;
   Exception? appRunError;
 
+  /// What the sidecar has stored. Saving, deleting and picking change it.
+  TemplateList templates;
+  Exception? templatesError;
+  Exception? templateSaveError;
+  Exception? templateDeleteError;
+  Exception? templateSelectError;
+
   /// When set, the matching call waits until it completes.
   Completer<void>? healthGate;
   Completer<void>? devicesGate;
@@ -103,6 +119,10 @@ class FakeSidecarApi
   Completer<void>? dexRunGate;
   Completer<void>? cameraRunGate;
   Completer<void>? appsGate;
+  Completer<void>? templatesGate;
+  Completer<void>? templateSaveGate;
+  Completer<void>? templateDeleteGate;
+  Completer<void>? templateSelectGate;
 
   /// App launch gates by package.
   Map<String, Completer<void>> appRunGates = {};
@@ -112,6 +132,7 @@ class FakeSidecarApi
   int mirrorSettingsCalls = 0;
   int dexSettingsCalls = 0;
   int cameraSettingsCalls = 0;
+  int templatesCalls = 0;
 
   /// Serials requested for display listing, in call order.
   final displaysCalls = <String>[];
@@ -125,6 +146,9 @@ class FakeSidecarApi
   Completer<void>? appIconsGate;
   Exception? appIconsError;
   final appRuns = <FakeAppRun>[];
+  final templateSaves = <FakeTemplateSave>[];
+  final templateDeletes = <int>[];
+  final templateSelects = <int>[];
   final mirrorRuns = <FakeMirrorRun>[];
   final dexRuns = <FakeDexRun>[];
   final cameraRuns = <FakeCameraRun>[];
@@ -189,10 +213,64 @@ class FakeSidecarApi
   }
 
   @override
-  Future<void> runApp({required String serial, required String package}) async {
-    appRuns.add((serial: serial, package: package));
+  Future<void> runApp({
+    required String serial,
+    required String package,
+    int? templateId,
+  }) async {
+    appRuns.add((serial: serial, package: package, templateId: templateId));
     await appRunGates[package]?.future;
     if (appRunError case final error?) throw error;
+  }
+
+  @override
+  Future<TemplateList> fetchTemplates() async {
+    templatesCalls++;
+    // As the sidecar would answer: with what was stored when it was asked.
+    final answer = templates;
+    await templatesGate?.future;
+    if (templatesError case final error?) throw error;
+    return answer;
+  }
+
+  @override
+  Future<TemplateSaveResult> saveTemplate(
+    TemplateDraft draft, {
+    int? id,
+  }) async {
+    templateSaves.add((id: id, draft: draft));
+    await templateSaveGate?.future;
+    if (templateSaveError case final error?) throw error;
+    final name = draft.name.trim();
+    final isTaken = templates.templates.any(
+      (other) =>
+          other.id != id && other.name.toLowerCase() == name.toLowerCase(),
+    );
+    if (isTaken) return const TemplateNameTaken();
+    final ids = templates.templates.map((template) => template.id);
+    final saved = AppTemplate(
+      id: id ?? ids.reduce(max) + 1,
+      name: name,
+      settings: draft.settings,
+    );
+    templates = templates.withSaved(saved);
+    return TemplateSaved(saved);
+  }
+
+  @override
+  Future<void> deleteTemplate(int id) async {
+    templateDeletes.add(id);
+    await templateDeleteGate?.future;
+    if (templateDeleteError case final error?) throw error;
+    templates = templates.without(id);
+  }
+
+  @override
+  Future<void> selectTemplate(int id) async {
+    templateSelects.add(id);
+    await templateSelectGate?.future;
+    if (templateSelectError case final error?) throw error;
+    templates = templates.withSelected(id);
   }
 
   @override

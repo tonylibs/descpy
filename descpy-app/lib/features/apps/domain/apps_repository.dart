@@ -16,6 +16,11 @@ abstract interface class AppsRepository {
     List<String> packages,
   );
 
-  /// Opens an app of [serial] in a window of its own. Completes once started.
-  Future<void> runApp({required String serial, required String package});
+  /// Opens an app of [serial] in a window of its own, with a user template or, if
+  /// [templateId] is null, with Default. Completes once started.
+  Future<void> runApp({
+    required String serial,
+    required String package,
+    int? templateId,
+  });
 }

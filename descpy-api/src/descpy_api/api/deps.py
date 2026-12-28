@@ -19,6 +19,11 @@ from descpy_api.application.dex.run_dex import RunDex
 from descpy_api.application.mirror.get_settings import GetMirrorSettings
 from descpy_api.application.mirror.run_mirror import RunMirror
 from descpy_api.application.scrcpy.get_version import GetScrcpyVersion
+from descpy_api.application.templates.create_template import CreateTemplate
+from descpy_api.application.templates.delete_template import DeleteTemplate
+from descpy_api.application.templates.list_templates import ListTemplates
+from descpy_api.application.templates.select_template import SelectTemplate
+from descpy_api.application.templates.update_template import UpdateTemplate
 from descpy_api.config import Settings, get_settings
 from descpy_api.infrastructure.adb.app_icons import AdbAppIcons
 from descpy_api.infrastructure.adb.devices import AdbDevices
@@ -29,6 +34,7 @@ from descpy_api.infrastructure.core.sqlite_base import SqliteBase
 from descpy_api.infrastructure.repositories.camera.repository import CameraSettingsRepository
 from descpy_api.infrastructure.repositories.dex.repository import DexSettingsRepository
 from descpy_api.infrastructure.repositories.mirror.repository import MirrorSettingsRepository
+from descpy_api.infrastructure.repositories.templates.repository import TemplateRepository
 from descpy_api.infrastructure.scrcpy.adapter import ScrcpyAdapter
 from descpy_api.infrastructure.scrcpy.phone_sound import PhoneSound
 from descpy_api.infrastructure.scrcpy.start_queue import StartQueue
@@ -119,20 +125,57 @@ def provide_get_app_icons(
     return GetAppIcons(AdbAppIcons(runner), known)
 
 
-def provide_run_app(
-    list_apps: Annotated[ListApps, Depends(provide_list_apps)],
-    known: Annotated[InMemoryKnownApps, Depends(get_known_apps)],
-    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
-) -> RunApp:
-    return RunApp(list_apps, known, scrcpy)
-
-
 # One object per folder, so that the database is checked and upgraded only once.
 _sqlite_base = lru_cache(SqliteBase)
 
 
 def get_sqlite_base(settings: Annotated[Settings, Depends(get_settings)]) -> SqliteBase:
     return _sqlite_base(settings.data_dir)
+
+
+def get_template_repository(
+    storage: Annotated[SqliteBase, Depends(get_sqlite_base)],
+) -> TemplateRepository:
+    return TemplateRepository(storage)
+
+
+def provide_run_app(
+    list_apps: Annotated[ListApps, Depends(provide_list_apps)],
+    known: Annotated[InMemoryKnownApps, Depends(get_known_apps)],
+    templates: Annotated[TemplateRepository, Depends(get_template_repository)],
+    scrcpy: Annotated[ScrcpyAdapter, Depends(get_scrcpy_adapter)],
+) -> RunApp:
+    return RunApp(list_apps, known, templates, scrcpy)
+
+
+def provide_list_templates(
+    templates: Annotated[TemplateRepository, Depends(get_template_repository)],
+) -> ListTemplates:
+    return ListTemplates(templates)
+
+
+def provide_create_template(
+    templates: Annotated[TemplateRepository, Depends(get_template_repository)],
+) -> CreateTemplate:
+    return CreateTemplate(templates)
+
+
+def provide_update_template(
+    templates: Annotated[TemplateRepository, Depends(get_template_repository)],
+) -> UpdateTemplate:
+    return UpdateTemplate(templates)
+
+
+def provide_delete_template(
+    templates: Annotated[TemplateRepository, Depends(get_template_repository)],
+) -> DeleteTemplate:
+    return DeleteTemplate(templates)
+
+
+def provide_select_template(
+    templates: Annotated[TemplateRepository, Depends(get_template_repository)],
+) -> SelectTemplate:
+    return SelectTemplate(templates)
 
 
 def provide_get_mirror_settings(

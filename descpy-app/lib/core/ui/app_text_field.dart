@@ -9,7 +9,11 @@ class AppTextField extends StatelessWidget {
     required this.label,
     required this.onChanged,
     this.controller,
+    this.focusNode,
+    this.placeholder,
     this.icon,
+    this.errorText,
+    this.onSubmitted,
     super.key,
   });
 
@@ -31,6 +35,11 @@ class AppTextField extends StatelessWidget {
       )
       .hintText(TextStyler().style($bodyText.mix()).color($textMuted()))
       .cursorColor($accent())
+      .helperText(TextStyler().style($smallText.mix()).color($danger()))
+      .variant(
+        ContextVariant.widgetState(.error),
+        TextFieldStyler().border(.all(.color($danger()).width(2))),
+      )
       .onHovered(TextFieldStyler().color($text().withValues(alpha: 0.06)))
       // Also after a click: unlike a button, a field keeps taking the keys.
       .onFocused(
@@ -45,13 +54,24 @@ class AppTextField extends StatelessWidget {
             .hintText(TextStyler().color($text().withValues(alpha: 0.38))),
       );
 
-  /// The name for screen readers, also shown while the field is empty.
+  /// The name for screen readers.
   final String label;
+
+  /// Shown while the field is empty. The [label] if it is null.
+  final String? placeholder;
 
   /// Null disables the field.
   final ValueChanged<String>? onChanged;
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
+
+  /// What is wrong with the text. Shown below the field, and announced to screen
+  /// readers.
+  final String? errorText;
+
+  /// Called when the user presses Enter.
+  final VoidCallback? onSubmitted;
 
   /// Shown before the text.
   final IconData? icon;
@@ -60,9 +80,16 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return RemixTextField(
       controller: controller,
+      focusNode: focusNode,
+      error: errorText != null,
+      helperText: errorText,
+      onSubmitted: switch (onSubmitted) {
+        final onSubmitted? => (_) => onSubmitted(),
+        null => null,
+      },
       enabled: onChanged != null,
       onChanged: onChanged,
-      hintText: label,
+      hintText: placeholder ?? label,
       semanticLabel: label,
       // Otherwise the hint text, which would be read as well.
       semanticHint: '',

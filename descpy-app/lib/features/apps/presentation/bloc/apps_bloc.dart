@@ -9,6 +9,7 @@ import 'package:descpy_app/core/domain/run_target.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/presentation/load_status.dart';
 import 'package:descpy_app/features/apps/application/app_icon_cache.dart';
+import 'package:descpy_app/features/apps/domain/app_template.dart';
 import 'package:descpy_app/features/apps/domain/apps_repository.dart';
 import 'package:descpy_app/features/apps/domain/device_app.dart';
 import 'package:equatable/equatable.dart';
@@ -159,7 +160,12 @@ class AppsBloc extends Bloc<AppsEvent, AppsState> {
     final minimum = Future<void>.delayed(minOpeningTime);
     var hasFailed = false;
     try {
-      await _repository.runApp(serial: device.serial, package: app.package);
+      await _repository.runApp(
+        serial: device.serial,
+        package: app.package,
+        // Default needs none, and so works even if no templates can be loaded.
+        templateId: event.template.isBuiltIn ? null : event.template.id,
+      );
     } on Object catch (error, stackTrace) {
       if (isOutdated()) return;
       hasFailed = true;
@@ -174,7 +180,7 @@ class AppsBloc extends Bloc<AppsEvent, AppsState> {
           for (final other in state.opening)
             if (other.package != app.package) other,
         },
-        failed: hasFailed ? () => app : null,
+        failed: hasFailed ? () => AppLaunch(app, event.template) : null,
       ),
     );
   }

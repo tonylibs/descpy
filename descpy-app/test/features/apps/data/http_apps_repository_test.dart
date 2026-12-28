@@ -226,6 +226,26 @@ void main() {
       });
     });
 
+    test('names the template, if there is one', () async {
+      late http.Request sent;
+      final api = apiFor((request) async {
+        sent = request;
+        return http.Response('', 202);
+      });
+
+      await api.runApp(
+        serial: '1A2B3C4D',
+        package: 'com.android.chrome',
+        templateId: 3,
+      );
+
+      expect(jsonDecode(sent.body), {
+        'serial': '1A2B3C4D',
+        'package': 'com.android.chrome',
+        'template_id': 3,
+      });
+    });
+
     test('fails when the device has no such app', () {
       final api = apiFor(
         (_) async => http.Response('{"detail": "no such app"}', 404),

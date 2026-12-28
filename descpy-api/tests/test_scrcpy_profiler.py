@@ -70,6 +70,7 @@ def test_supported_profiler_and_group_fields_are_explicit():
         "width",
         "height",
         "dpi",
+        "flex",
         "destroy_content_on_close",
         "system_decorations",
         "ime_policy",
@@ -105,6 +106,7 @@ def test_supported_profiler_and_group_fields_are_explicit():
     }
     assert set(DeviceConfig.model_fields) == {
         "stay_awake",
+        "keep_active",
         "turn_screen_off",
         "power_off_on_close",
         "show_touches",
@@ -505,6 +507,10 @@ def test_display_decorator_isolation_and_explicit_zero():
                 f"--serial={SERIAL}",
             ],
         ),
+        (
+            VirtualDisplayConfig(flex=True),
+            ["--flex-display", "--new-display", "--render-fit=letterbox", f"--serial={SERIAL}"],
+        ),
     ],
 )
 def test_virtual_display_decorator_isolation(config, expected_args):
@@ -781,6 +787,23 @@ def test_device_decorator_policies_and_zero_timeout():
         "--stay-awake",
         "--turn-screen-off",
     ]
+
+
+def test_keep_active_is_off_until_it_is_asked_for():
+    assert DeviceConfig().keep_active is False
+    profiler = Profiler.builder().device(lambda d: d.keep_active()).build()
+    args = build_scrcpy_args(profiler.to_scrcpy_options(SERIAL))
+    assert args == ["--keep-active", f"--serial={SERIAL}"]
+
+
+@pytest.mark.parametrize("size", [{"width": 800, "height": 600}, {"width": 800}, {"height": 600}])
+def test_a_flexible_display_refuses_a_window_size(size):
+    # scrcpy would end at once: its window and the display would each want to set the size.
+    flexible = VirtualDisplayConfig(flex=True)
+    with pytest.raises(ValidationError, match="window size"):
+        Profiler(virtual_display=flexible, window=WindowConfig(**size))
+    Profiler(virtual_display=flexible, window=WindowConfig(title="Chrome"))
+    Profiler(virtual_display=VirtualDisplayConfig(), window=WindowConfig(**size))
 
 
 def test_default_compiler_and_custom_compiler_injection():
