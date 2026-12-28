@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d7b0da48dbea6773c47681fba9b5bae2d74d7106fc58ee1a99dda2eb9a78f5ec",
+  "claims": [
+    {
+      "id": "claim_a8982567d9ab4f06b64d26d730164157",
+      "statement": "PhoneSound is the sidecar owner of one shared hidden scrcpy audio player per device: silent windows and Audio keep the same player wanted, so stopping Audio leaves it running for open windows and avoids duplicate full-device capture/echo.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L1-L68",
+          "version": "repo-lines-v1:sha256:0e53e17cbc044dcf5c5eb9e6f4259a8a0e5a61c97b90d28bbc63fbd4282d64e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyODc1ZjIzNWU3YTAzMGI2OGIwMGE0NjA1ZDg4YTQyMWIwODQwYTExYjNiN2I5Y2FiNjdiNDY0OTkxOWYzOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2NzkzODE1MGMxMTA2NWJlYmQ4ZTIwYWFjZjRjNWMwOTdkMmU3MjM2N2JkZWU5NjJjMWEzOGFkYmQ2MTY3Y2YifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L98-L195",
+          "version": "repo-lines-v1:sha256:758a41bbc45b58710fac3a04d40cdd1532dcd260f68d017f10effd168361dbb3:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZTU5ZTZlNWM0Zjc4NDU5Yzg3MjdlMzZkNjIzNjZlNjg3NmJhOWJkZTYyMWQzMDI0MzUxNDUzMTg3OWU1NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NTBlOTU1MDQzYWFhM2RiY2MwNjIzZDI1Y2RkMmNjMThkN2QwOTU0NTI0MjVlNGUyNDYxNGY2NDEzZTYwMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3MWU5NzdhOTFlMDk4NTE3M2U3NjZjMTQ0MjUxZjBiYmE4YjhhYmJlN2M3NDA1MTg5OThiZDFjMzBjYzFjOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhZjJjOWI0OTQzNzNkZjA1ZTQ4MjVmODZmNWY2YjJmMTQwMWFjOTdlYTliNTIyNWIyMmQ2Y2ZlMzY1MzcyNmMifQ"
+        },
+        {
+          "resource": "repo://docs/adr/0018-play-phone-sound-without-a-window.md#L8-L31",
+          "version": "repo-lines-v1:sha256:3a1e7e7b605a5936da33eefb708174b8e863031b5168fa12a7409dee562c3680:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkYzVjYzM3MWVhMTk3ODc2MmU2ZmE2ZmZhNTkwZTM4NGI4YzE0YjQ2ODM0OTMyNzVmNDNhNDJjNGE5ZGMyY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OWQ5MjY2MGEyMmVhZjVmN2E5ZTFiMTVkYmNmN2VmOTNjNDdjZWU4NGZlMTU2NTI3OGI3MGIxYWUzYzA1MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5OTkyMDk3NGVmMTliMTg2M2Y1ODkzOTVjNmE3MTY5Yjk1YmI3NGJmMzFlNWNmYzZmNTJhOGNkZWZlMWYxYTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_77006472c18e452a83489f4d76b91d06",
+      "statement": "The Flutter AudioBloc does not own sound lifetime: closing Audio clears its displayed target and cancels the sound follow without posting stop, while the sidecar retains Audio state and player ownership.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L136-L166",
+          "version": "repo-lines-v1:sha256:4bc1c1e6fc8e9729af1d871ba28a84185b250135a0ed63ce78bcde0dafaad9f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNmM4NGMxNDc5OGQ4NzYxMzI5MWU0ZTQ2ZTQ0YjM3NTNkZmJhNmI4NDg4NmVkNzVmZWY2YzI3NGY2NzljMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMjJmY2UxMjUwYzM5ODAyMDMyMTVjNWFkNzA0MTg1MzExOGE3NjFhYTZiMWI0NDg0YzIwNzIyYmQ1Zjg5NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMDY5NTliYTIyNGMyNjVlZjY2YmVkODAzNmVkY2Q3NjI1OGU2OTJlYjJhZmQ4Y2JjMmU4MDQ3Y2M3YjI2NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzN2IyNjM0NDIyYmY1ZTNiZWQzNmYwODRmMjk0MDYwYWUwYTJkYzQxYTZlMjJiZGMxNzRmNWUxZWQyMjM1M2UifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L16-L39",
+          "version": "repo-lines-v1:sha256:2395bb2d96f97253587dcfc5e6f214ffb5e7e1bf8460b993c5a535dc1f9b427e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzZjJlN2MwZjIzNTcwNDM2MjhjOGY3MzhmMDQ4NjVmZjY2N2MzODc5ZDAyNDYzODlhY2EyOGY0YTUzNDJlOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNDJmNDJhYzA5MDQ2ZjBjODc0YzkwOGNmNWE5ZDZkM2RlZGRhMTY3ZTZlYTM0NjI2NzFhYTRkYWUwYWFkNzQifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L52-L70",
+          "version": "repo-lines-v1:sha256:a6079ad5d35af3db6afb10e8cd1c924de8c6b4377253cba7a41b5756e74fc98e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNjQyZTkzMzM2OGVmMzgzNDFhZWQ5NzI2MzFlYmFkNGY3ZTFiZTgwYWE3MTZhZDEzZWRjNTJiMjI3NWZiNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNGFmOTI4YzI2OWM1NDJhYWQzZGM2YTZlN2Y3MDNhNTcwNTQwYjYyM2U1OTA0N2M3OGJlZTU0OTEwNWQzZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmY2ZlZDM5NDNhNTM0NDZmZDU4MzkzNjBlNGU0NmY1YTk3NjJiYWYwMWE5N2JmYWZjOGJmZmE5NTk4NjhhMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2MWU0NGQ5YzU2MTQ2ZDRhZDA1NzczOTQwNzU4NGQwNTU5MTg4MTJjYjk4YjE4ZWNkNWI4NmZjOTk3YjE4ZmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4eb31aee4cd545c4a90b2ec7ff7c3a24",
+      "statement": "Audio start is asynchronous: the API returns 202 after requesting a start, StartAudio requires Android API 30/Android 11 or later and assigns the Android-11 unlock failure reason, while the event feed is the mechanism that reports actual progress or outcome.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/audio.py#L25-L51",
+          "version": "repo-lines-v1:sha256:4e2251612a27a90354f8912d90205f87ac47707de81b898e10fe7637460e6aff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OWJlZjE1YmRkN2M3OWVmZTg1YmQ3N2ViMjNhMjViNmRhNmMwN2M0MDE0OGUxNmU4OWI0MDFlM2ZjN2YxOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3YWFlNWE3MTdlMGU5MTRmOTEwOWFkMzgyNjZkNjVlMzE3NmYzMWVkYjFiMzg3ZTlhZDYzNTdmZGQ4ZjI1MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5MGYwM2IwODRhOTc3NTU0ZTIyMTk3ZmViMGVlMDYxZDM3MTY2ZGM4NGY1ZDQ0MGFjZjc3MDYxNTZkOTIwMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NDE0Y2Y0NDYxNDJlNTg4ZDVlMmU5ZmFkZDNkMTMwNGMwZTI2M2ZhOWY4Njc4MTYzZjljMGUxM2QwMmNjNDgifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/audio/start_audio.py#L1-L25",
+          "version": "repo-lines-v1:sha256:89ec01288f02f1ac3dedb019cf03dd7d3131e5d582349a7a02a6514370c794d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNWRmNjdkODA3MjRlYTBjMzJjYTM0MWU0YjcyM2JmNWQ2ZmRlM2NhNDFkM2Y2ZjEwZDgxYTkwMjcwYTc1OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/audio/entities.py#L1-L21",
+          "version": "repo-lines-v1:sha256:b05fc44bcab0b80e2035db4036d711e75abbe8b5a95390aaa0ee2b29d149cacb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYzBjZWQ2NGFkMmJlOGI3MmRlNTUxMDIxNjliZmU3YWFjZTc4ZDJlN2Y2NTVmN2M2NDVmMGMxMGY4ODY1YWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMjRjYmYwMjYyY2JiZWExYjM4N2EyNDNiNzQ1NDBmYTgyYTY2OGQyOTdiNDc2ZDc1YjM1ZDk2MTkwMzA5ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MWJkZmExYmMyMGE5MjBmOWZiMjM4OWUzZGYyYjExOWE1YWE2MzI4ZmMxYjk4MjNjMTBkOGQ3NjUzZGE2NTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ff4997e6f1e4ff696a3dd63dfe33bd7",
+      "statement": "The typed SSE feed sends the current changed Audio update until client disconnect or sidecar shutdown; it follows PhoneSound state and, only while playing, polls now-playing metadata about once per second, stopping that work when the feed closes.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/audio.py#L75-L115",
+          "version": "repo-lines-v1:sha256:321227a50bed835d16df7cfc0d0481582ad11fa17bd79403f1110f2e8e4ef38e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTViYTVkOTBmODllMzdjZDE1ZWEyODUwNDRjNTE3OWI2MmZlZmExNjJhOTI3ZGUzMDgzNjUxNWI1YmMxMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1YmJmNWNmYzRiZTE3ZDY2NmM4MzRiYTg1ZjJjMTUwZTM5MWYzYzY2ZWM3YTkyYzY4NWYzMWE1ODUzMmE1NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkN2E5ZjE2OTM1NTZjNWNlNmZiNjZhYzM0ZGQ0ZjdlZjI5MTNkZTdhMGRmMTBlMjlkMDdiMjQ0YWI0NzQ5Y2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/schemas/audio.py#L25-L62",
+          "version": "repo-lines-v1:sha256:6089a0fd2e9e2e73ebd8e7517703b5ed4007570fa2ee6d143f33a874d90ed324:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4Njg2OTNmNjY2MDViZjI0MGIyMzJkOTQ5MWZlM2EwMjMzYjc3NWFjZGNmODhiNTQ2ZGY2ZTdkYzc4ZDY1ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMTliMDFkMDFmYWMxZmRkZWM0OGM3MzgwNWUzYjc2ZmY4N2MxMWIxMDI1NTI3N2I2MGE3MjM4MjJkMjBmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/audio/follow_audio.py#L11-L20",
+          "version": "repo-lines-v1:sha256:d6db7bd6ab3be9a0d8f007bd09b748e47905dd4570121bb0636c66e694070c5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZmZlY2IwMGQwMTYwMWUxOGRjOGU5YTU0M2QyZDVhODY1ZWQ5Y2RjZjlkNDVhN2FmZjdjYTU0ZjhmMTQ0ZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNDc0YjRhYjJhMGYwOWQ3NDRkMWVlYWI1MjFhMjk1M2U0MjcxNzE0NjZlMzBiYjVmNDhkMDhmNDYzMDg0ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhY2QwYWVkM2E0OWIzYjIyNDE0OTE3MDBjOTQxYjI1OWNlYWFmODNjMzM0OGFiZDFiMGViYjQ4ZDA0ZTRmNWMifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/audio/follow_audio.py#L39-L67",
+          "version": "repo-lines-v1:sha256:4a7f68e29e8666c2fb21461215c217bb2511ce4ae21a72c0988a7ba5854a5a0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDgzYTlkYzhhOWRhZWFmMzRlZWQ0NmFlMWRhYTEyZmZlZjdiYmU0ODRjNTc1ZjYxNmJmZWFiNTczNzNiMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNzc3NTA5N2I4ZDg1YjI2ODYyZGFlNjBhY2QyZDFlOTQ5YWE3YzgwZDM3Njk3ZjZmZmYwZmNiY2RjN2I1MjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzYWNlNTc2YzdlZWE2MDI5YmRjZDBkOWIwMmM2ZDY2NWExMzg5Mjk0YzdlZmUyYjViN2E0NzJhZjE3NjVkODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ZTJhZDJkY2IxMGZhYjg2MGFjMDE5ODYxYWMwODc4NGU0YmY5Mzk4OGU0MzFiMjY2ZmQxZGFiZDNiYTA0NTcifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/audio/follow_audio.py#L99-L131",
+          "version": "repo-lines-v1:sha256:712d30302cce72a2c04b6b4d424687b8dfaa8888df9b705e9a22f1eeec99e8a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMTAwYWVhMjkzZmU5ZjY5NGZlMjUyMjMwMjQ5YzRjMWEwNDI4ZTM4NWNkYjNkMjY2NjhlNDQ0YzVlZTliMmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExZTdjNjI3M2RmNjY5YWFjYTI0MzM4ODhhOWMxMGU2Y2YwYWNjYmUwMTNjZTIzZWM4Y2NiNDRmN2I0YTk1NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4YmQzZDMxMTdkNGEzYjM3OWIwMDVlODVkMDIyY2M0MjVkMWY3N2Y2NmNiZGI5NmVmNTlhZjkzNjQwZjAwZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_edcddbb98e354172aca815e834fbc1d1",
+      "statement": "On an Audio event-stream interruption or normal end, AudioBloc preserves the last state, asks for one health check per interruption, and retries the stream after one second; a subsequent event clears an interruption error.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L15-L16",
+          "version": "repo-lines-v1:sha256:2a1213c3ee92887e0b01ad92d281b4b148e9567e3b5a84d6f3c17f12d26357a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzIyZjMxMTUxZDA0OGEwMGFjM2E2MTUwZjM5NGM0MzM0NTE0NzdkOTk2NTgzYTQwNmRjMjUyZGI1NTkzOWM3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWIxZTQ5OTlkZjM4MTliOGY4YmY5YmEwOTFlYTZiY2JhN2ZhYzMzYWFmYzBjZjU2MWI2Nzk3M2FlMTc4YjlmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODFjYjI3YThmZjc5NjlhNzdiNDUwMTA1NjZlNWE5YmIzNjFiYjc4N2JiM2YxZmE2ZjMxMWY1NGNkNDNmNjgwNyJ9"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L77-L117",
+          "version": "repo-lines-v1:sha256:5ef353e2d11e8d98bf0fd02138186b6b33e93e458310297866acc1d339d02b4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMzMxMGJhZDRjZTE3MjU5M2NlY2U4MGRhYmU3YWRkYzk1NmI5MTNiY2M2YTY4MGY3YjllZWU1ZjAzOWE5ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjY5MDA3YTdlNzVjY2RiMmMxOWVmYTlkOTVjNDNiZjc4N2YzM2EyYjljODI2NWM0YTVjZTY0MmZlNmRiZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5OGZiMzZhZmM2NzYxNjU0OTFmZWQyNjM1MjZhYmRhZjc3OGNhYThhODk0ZDYyY2E2NmY4YTM5MTA1YmI3M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2NWNiMGQyOGFlNjlhZDE5ZGE3M2M1YWJkYzAyYjU5Y2Y4ZTkxNzM1MDVhNWE0YWI0YWZhZmE4NGI0MDdjYTMifQ"
+        },
+        {
+          "resource": "repo://descpy-app/test/features/audio/presentation/bloc/audio_bloc_test.dart#L199-L235",
+          "version": "repo-lines-v1:sha256:7556c493b0136deef92b9413f80096855ece32ce710995c13bd87b0b7a79aa39:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxYTdjNWE3OTQzMWIyNDMwZGQ4ZWE0YTFhOGM5ODhiMzRhMTc2N2Y1MDQxMzBjMDZhNDViZmE1YmI0MGJlMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5N2I0NzFmMWYyZTdkNGExYWI0ZTNmOTE2ODdlNDQ1NjBlMzE1NmE5OGZlMDI4YjdmNzY0ZDA0MzExZjM3MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNjhiMWM0YjY5ZWVlNzYzY2M1NTMwZjM5NzQzM2I5YTI4NjhiNGU5MzA2NzcwMmI4OTA0ZTU0YTU4N2M2MzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkYjIwODQyOGVmNGI3NWU2YmNjNmRmMzU2NjhhMzNkZmUwMTAyZGE4YzQ0ZjYyMGY2NDNlMjI5MGMwYzE5NTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e0a0ee1c89b24cdaabb8f615fec4f6fc",
+      "statement": "Media buttons are available only when sound is playing and are sent through adb media_session exactly once: dispatch failure is surfaced as possibly not delivered rather than retried because a duplicate may advance playback twice.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/audio.py#L59-L73",
+          "version": "repo-lines-v1:sha256:42b56750fcf9a6e2cf5a19b2ce20eb640c8800656ca15188691244b7ec739ab9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NWNhMTlhYmYyYjU4MjI3MDcyMjdkYjA3ZTg3NTk4YjkxYzEyY2UwZmIzMWQ4YmFiYzI4YWEwZmNlMWUwZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllODBlODE1MTBjNWU1NGYzZjQyZTM1MWJkZDhmM2ZhMTMwYjYzY2UxN2NjM2QzNTMyNzRmODUwNzdkYTAxODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzZTcxNWI1NWJjOTkzNmM2ZTY5NDc5MjQ1YzU5ZTJlNmI1YjUzZTIyYzM0MWI2NTU4Y2Q1ZDU0YTk2NWQyYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNDVkMTg4NmM5ZGExMTIwNTdmMjgzOTRjNmM0YmFlYzlkM2E0ZDk5NTg2ZDNjYzM1ZDllMDJmZmY2Y2EwZjUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/audio/press_media_button.py#L8-L29",
+          "version": "repo-lines-v1:sha256:6e88ba7581c14b29d948b5cb36832302d00dff941d3ab65505945b769202e4bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZGJhMjhkY2E1NWIzOGE1YTc1MGJjZjAyZWYwOWMwYzM0YTU1MzFiYzJlMTRkNjgxYjEwYmQ2YjZhZjBiZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjMGVlMjBkYmFlYWJmOWU4ODVkNzgwZmFkNDNhMmVlNWQ5NTA1ZDkyM2YzYTdjNTljMWE5NWNlMTRiYWRkMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/media_session.py#L51-L77",
+          "version": "repo-lines-v1:sha256:86c9dc4180ebcb5125a27950b8580e28cc9c7c7d161c9682b2cc9473f4f6c07b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMDFiOGU4MzVlM2EyZDE4ODUzZGVmMWM0ODJlOWVmMTgyOGFmM2FiYTFmM2E2NmQwZDdiOWFjMGQyMzlkZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MzYyOWM4YmNhMzI0OTNhOWUxOTkxODBkNDc5NjhiZWI0NTkwYTllYTZiNTNkMjg2OWJlYTZjMDE0OGZmOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZGFjZTFmN2QyZDc3MTFjNWNiN2NiZDVlZjg5NGU0Yzg0MGU2M2ZhYzYzMTQ0NTUxODQyNDNmMzNhYjk1MjIifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L174-L197",
+          "version": "repo-lines-v1:sha256:272935ffca1b582a4f803116ba0127123c74bb27f95167208927b96dc9fb35d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NjczNzBmMmQ1NWI3NzVhOTMyODEwZWI1NmFmNDY5YTEzNGM5MmZlNDgxNjA3OTUxOWU4OWJhNTQ1MWYxOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L44-L45",
+          "version": "repo-lines-v1:sha256:30c9558c15be5d2e9d955cafbf14852b25f3b8c4d4a8d0c7e3cd7730995d2f00:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDRjNjkxYmU3NjFlNmYyZDgzMTgxY2Q5ZDc2NmI4MTRkZDE4ZDNiYjc4NDVmZTgzMjI1NGY1MWRiODZkNGY2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWYxZGU4ZDg4ZDNmMmU5NzU5MTA1MzA1ZTNhNDM0ZDJkN2U3ZGI4MzVlYjgwMjNmMGFjMWIwZWYxNTkzOTA0YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTY1ZjdkNmRiOWM2ZjRmYmY4MmJjMjUxNjk4NTM2ZGQ4N2FkZTVjMWE0YTk2MWM0YTU5MGE0YjEzODBlMmYwZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6826099a13214353910aeded3eb3e03e",
+      "statement": "PhoneSound reports off, connecting, playing, or ended; it promotes connecting only after recorded-output evidence or a ten-second fallback while the player remains running, maps player exit to disconnected, configured start failure, or stopped, and never automatically restarts an ended player.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/audio/entities.py#L8-L35",
+          "version": "repo-lines-v1:sha256:1c4748f6593c38cdf86fcb179d82b34835f0c27d1d193a49f69b6cea44a6bc2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2ZTM0OWI4MzIyYTQyODEzOGYzOWE5NjQwZTg3NDY2M2UzNGVmNDgwNTUyNTBkOTBjYmIxMjRlZmNjZjg5OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzYzY2YjlkMGNkZjQ2MmE5ZWNjZTM4ODMzMGM5ZmY1Zjg2YTZiZDY5NTgyMDRmMGFjYTI2MWVlMmU0YzNiMDcifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/recordings.py#L13-L35",
+          "version": "repo-lines-v1:sha256:209fe13f4076cddb99286adda1b5fb9266663eac34504311e1c7773c98137a61:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1YTA5NjFlMTBkM2Q2Njk2OTU3OGQ5NzYxY2ZjNzI2ZGQ4MDFjY2M1YzA0ODE3OWNjYjAxMjkyZGUwYjQwMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4N2FmODk1NjQzOTYyMzFiM2NkN2YwM2JmZGE3MDU0MzUxMjRjYzY0ZjA4ZjU5NTNhNmI1NzQ5MjU2YjY5MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L209-L273",
+          "version": "repo-lines-v1:sha256:eea62d02eb3584b1f9ae05515ea63ac73426baef3e7628e78ffc3bd7f631b723:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YzU2ODQ4MjRlNTkwZGJmZjYyZDVmODljMGEwM2I0NTQ4MjEwMzg4OTljNjJjMjBlMzViNzQ1NGJjNWQyOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZjRkZTljNjE5ODAxMTI3MmNmMjU0NzI5YzRjM2RiOTAwYjcyMTZjNjgxNjYwOGRhZWY0NTY0MDM5YTYyZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmZjg0NjNiYmY3YjM3NzdmN2Y0MGU2MDc4MTk3OWFhZDM1NDg4MjRkNWJhYTE4OGQzZGIzNmZkNTE0Zjc5M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1NTAwMDU1ZDczOWRjZDJkZmFlNDVhODNkZmQxZGE5YTg1YjA5ZGY0OTIzM2YyOGZkMzgyYWY4OWZjOWFlZTQifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L295-L303",
+          "version": "repo-lines-v1:sha256:cf4288d3c4e2d5c786cb992494352e70a3b06183793b4c1b16824386638f8b9d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5Mjg2OWM3NDU3Mjg2YzI0YWNlMjkzOGQ5MzQ3ODFhYmI4NTVjN2ViNjhlZjRkYmM5YWJkMTI0ODUxMTQ4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NjNzEwMDcxMjQzMDA2ODZiYmFlOTUzMDdhZTI5OGM2ZTMyOTgzMjc3ZjM1ZTZlM2ViZGZjNjg0MmNkNmY1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTc5YWJhM2VmOWQwZDM4MWRjNzdkNWJhYmJkMGRkMjk1YTJlYmE4N2JkMzlkYWE0YWZjZjg0ZDVlYWM5OGJkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c28e2f0fd8184a6dbca9ec82294b0b85",
+      "statement": "Now-playing track metadata is intentionally protected from logs and errors: the parser returns generic parse errors rather than adb output, the track is excluded from Python and Flutter object stringification, and the API exposes it only as the typed now-playing display field.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/schemas/audio.py#L25-L62",
+          "version": "repo-lines-v1:sha256:6089a0fd2e9e2e73ebd8e7517703b5ed4007570fa2ee6d143f33a874d90ed324:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4Njg2OTNmNjY2MDViZjI0MGIyMzJkOTQ5MWZlM2EwMjMzYjc3NWFjZGNmODhiNTQ2ZGY2ZTdkYzc4ZDY1ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyMTliMDFkMDFmYWMxZmRkZWM0OGM3MzgwNWUzYjc2ZmY4N2MxMWIxMDI1NTI3N2I2MGE3MjM4MjJkMjBmZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/audio/entities.py#L42-L57",
+          "version": "repo-lines-v1:sha256:b074a1cd27aae5544d9263e585e127ee9c44fd5e5b4f06824479acb3088ce320:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwODQ1N2VlM2VjNmZjN2MyZDBjNzViNWU4M2U0OGNjNDhlNWUxODc0NjE3NWU2NTkzZTJiNjlhZDNhNWE4NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlNzllNGE0MWI1YWFlZmU0NDdjMDI2MDRhNzNjODk0MzRhYTVhOWUxNTE3OWJkYjU5ZGRmM2U0ZmU3OTg4MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZDJlOWU4ZDk1YjlmMmRmNGNmMDA2NDYzMzlhM2E0ZmM4ZTExMDdjMmY2YzFlMWE0NTM5MDY2NWE0ZmQxOTAifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/media_session.py#L1-L3",
+          "version": "repo-lines-v1:sha256:27184d0e61a5b7100cc70a8b5cbdaffa3f99979970d51f40fa30a0c811bb24ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJmNmE2ZjZhYzA4NGNmZTRmNGNkZmE3NDg5YWNiZjY3YWYxZTQ5NTg5YWZkN2UzZDY0Y2YwOGM3ZDU3YzM3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTM2ZGRjMjgzNjYyMmY1NTExZTQzNzA3OTIxZWQyYzJhOTU4OThhMmM5NWE2YzZlY2FmYTg5NWM0YzExZTI1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWE2NDE4ZDFhNTcxZWRlZDE4YWFlOWQyZmQ5ZGZlZWQzOGJjODkyZTYzNjNkOGVlODBmOTQ4ZjQ5MjNjMGMyZiJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/media_session.py#L113-L122",
+          "version": "repo-lines-v1:sha256:da7421e619ad979c6d6becd05ead6750814d2acd5c982cd778ceff7a32a09537:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMzM1MmM5MDNhNjcwYWFjZjAzZWJlOTkxYzcwMjg1NTJkNWIxNTZkMjc5NWU5NDRjNDhjOGYzYjY2NmZhN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMGM5MjgyZTk2MjM2OTU1MmFiOTU4MmExOGNiNzdlZjA4OTY4OTU4ZjE1MDQ3MmIzNDk5MTU0NjM2ZDAzZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkNjlmMTE3MGFjMTk2OGEyMmQwOGJiNjAyZDY5YzhhOWFlZGIwYWY5M2QxMmQzNjE4YjUzZDg1YzA1YzQ4YjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/domain/sound_status.dart#L26-L50",
+          "version": "repo-lines-v1:sha256:83f2211c2e94e5fab638d39530e3b8cd8e4dabe302caff459ada0e9c53bf04ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NDExZWRjYjRkYWUxZmM5YTczODRjNjNlZGZmODA4NWM4ZTFlNzc3YWY3ZmZiNzg5ZTZlOWRhMGJhMGJiNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNjY0ODc3MDg0YmQzNDAxNmExOWY5ODBkNGM0YjA1YzgwODBkNGRlMGI1ZTk1OTBjZWFjNjI3MmM2N2RjMGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzODcxOGQzMmY1ZjI5YmQwMjIzYTE0Nzc2M2NhMTk0MzZjNzcyZWZlNjMzYTU0YzA1NmJmZmNiMDQzYWNmYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MzJmYWE1MGE1YTM4NmM3ZGRiOTAzZTgxMDQwMDZhYmIwZDE0YTQzYTZiZDZjMGY0MjIzNjYzZjFjYjUwZDAifQ"
+        },
+        {
+          "resource": "repo://descpy-app/test/features/audio/presentation/bloc/audio_bloc_test.dart#L363-L372",
+          "version": "repo-lines-v1:sha256:62ea1196308949f3093fe8ed9123cee00ac07fd128d0c9ada52df98f80b82b56:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwOGNjMDRkOGI1NzJlMjlhN2VhMTNmMzU5YjBmOGIyMTAzMjVkMTI2MjFhMjFmZjk2NWM4MzZmODRjNDQzNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T18:33:44.769Z"
+  }
+}

@@ -1,5 +1,5 @@
 # Files
 
-- [Flutter app architecture](flutter-app.md) - The Flutter client’s layer boundaries, dependency construction, mode lifecycle, sidecar failure boundary, and Apps/Templates coordination.
-- [Sidecar layers and HTTP API](sidecar.md) - FastAPI composition for the descpy sidecar, including typed app and template endpoints, dependency ownership, error responses, and shutdown behavior.
-- [System overview and ownership](system-overview.md) - Process boundaries, resource ownership, trust boundaries, and the release runtime topology of descpy.
+- [Flutter app architecture](flutter-app.md) - Clean-layer boundaries and page-lifetime Bloc coordination in the Flutter client, including Riverpod construction, monitor-derived readiness, mode lifecycles, and sidecar failure handling.
+- [Sidecar layers and HTTP API](sidecar.md)
+- [System overview and ownership](system-overview.md) - Runtime topology, single-owner boundaries, local API trust boundary, and deployment modes for descpy, including shared phone-sound ownership.

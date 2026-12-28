@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9fdd1292f14fe3ef0c4b8a6674d1278027a35cdd90fc5fd05b94c8890d0388f6",
+  "pageVersion": "sha256:fe5d46ee4f093e0a2a89dff68b11c23ddc7e04eb63275a19b4d624837d0100d9",
   "claims": [
     {
       "id": "claim_c3326cb18d15435aa7123ab57a74fae6",
@@ -32,7 +32,7 @@
       "evidence": [
         {
           "resource": "repo://README.md#L7-L7",
-          "version": "repo-lines-v1:sha256:913fd89d44e74158c84a82a21e146d89b786622692f1b78970efd4ed52ca2737:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEzZmQ4OWQ0NGU3NDE1OGM4NGE4MmEyMWUxNDZkODliNzg2NjIyNjkyZjFiNzg5NzBlZmQ0ZWQ1MmNhMjczNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEzZmQ4OWQ0NGU3NDE1OGM4NGE4MmEyMWUxNDZkODliNzg2NjIyNjkyZjFiNzg5NzBlZmQ0ZWQ1MmNhMjczNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQ1Y2VjNGM3ZjM4OWFhYjAyMWEyNWEzNDYyZTQ1ZGRhZDM4MjA1NGQ5ZDY5NmRmZTU2NDExMjU2YzI0MWUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI1NDNlMDJhMjhmMzI4YmEwYjgwMzBlYjBmYzEyNjI4MTIyYzVmODM4Njk3NTNiZmE0MzQ4NjM0ZmZkMjJkNSJ9"
+          "version": "repo-lines-v1:sha256:a764e16c8bc4d2b2557d5f15069f74fc2c14d00d069c18b716def85c56178b4d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc2NGUxNmM4YmM0ZDJiMjU1N2Q1ZjE1MDY5Zjc0ZmMyYzE0ZDAwZDA2OWMxOGI3MTZkZWY4NWM1NjE3OGI0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc2NGUxNmM4YmM0ZDJiMjU1N2Q1ZjE1MDY5Zjc0ZmMyYzE0ZDAwZDA2OWMxOGI3MTZkZWY4NWM1NjE3OGI0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQ1Y2VjNGM3ZjM4OWFhYjAyMWEyNWEzNDYyZTQ1ZGRhZDM4MjA1NGQ5ZDY5NmRmZTU2NDExMjU2YzI0MWUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI1NDNlMDJhMjhmMzI4YmEwYjgwMzBlYjBmYzEyNjI4MTIyYzVmODM4Njk3NTNiZmE0MzQ4NjM0ZmZkMjJkNSJ9"
         },
         {
           "resource": "repo://descpy-api/src/descpy_api/api/routers/sessions.py#L1-L5",
@@ -55,7 +55,7 @@
       "statement": "The sidecar is the exclusive owner of scrcpy sessions, adb operations, and application data; Flutter owns sidecar startup/supervision and UI-local helpers but must not spawn scrcpy or adb sessions.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L121-L125",
+          "resource": "repo://AGENTS.md#L123-L127",
           "version": "repo-lines-v1:sha256:74148b0734d8c89d0a361dea40303663c37ccc5ff6cb434e934a454201a5a9a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRiNDYwNjYwZjRkNTBhMjVhY2E3Nzk2MTAwMmQzOTcwNWM2NDZkYzI2YThiZmE2NmFlNmY2OTA5NTljNjk1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUxNGJmZGNmMzdhOWE0MGQ0ZWNjMWIwNWQwNzhmN2M1ZjFmMDNmZWZkYjllMjVlNTAzOTlkZWE2ZTUwYjQxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWFmYjk2MDZmNWIwZDhmNjM0YjI2MDM3OGQ2ZWNlMjUzYjVjMTQ0N2E5YmYxZDA0OTM0OTQ0MGE4YjVlYmYwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGM1MGE4NzVkYzkwNzM3NGE3NzBmNjI0ZDgwOWM2NDlhZTU2NWNlZjI1NDA3OTMzMmEwMjRkNGVmNTFjM2Q1NCJ9"
         }
       ]
@@ -81,38 +81,6 @@
       ]
     },
     {
-      "id": "claim_895f5f450e6f4059969319b42814be5e",
-      "statement": "The Apps UI distinguishes saved selection from a one-off launch: a normal tile click uses the selected template, the Open with menu supplies a chosen template to that launch, and AppsBloc omits the template ID for built-in Default while sending a user template ID otherwise.",
-      "evidence": [
-        {
-          "resource": "repo://descpy-app/lib/features/apps/presentation/app_grid.dart#L128-L151",
-          "version": "repo-lines-v1:sha256:6724887ebebf410230df26a22ca7fe4aee49c917440a05be0054917c4b036061:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYWVkZjZhNmI5M2VhZjE2NzgwODUxNzU4ZmUzM2IzNWRlZGZmZDA4N2JjMDllZjA3ZDg4ODM1N2E4M2FiMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkYTgzN2U1YWM3MzkzY2I5ODY1N2I1MDg5ZTVjMTY0MWNmNGM1YjFmY2I1OGNhOGUzYjJiNzlhYjhlNTc2MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzOGI1N2JmNmI5ZjE3YTFkMjAxZmIwYmQ0NWI3N2M3YzViMzM2MDhhMzlhOTViMmE5ZWMyNGVmZTExMTRiNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MmRlODVjMTQwNTk5YzlkNWU3ZmU4MjI1NDA4ZTQ5NmI1ZWY1MDhkMzU5NDFmZGU5ZGZmYjNiNzhkZjQyMzIifQ"
-        },
-        {
-          "resource": "repo://descpy-app/lib/features/apps/presentation/app_grid.dart#L163-L192",
-          "version": "repo-lines-v1:sha256:73326a4d75c25d6bbdabb3eb42156d43a7a6c23efd6957c0169f6b9cf04b696a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2MDhmZTdiMjU3NGU3ZWNlYTU5NjNiNTEwMTQxNmI3YWZlNDlhNWI3YWE3Nzg3Y2IxNDkwNDdmNWI5YTkyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkOWQxZjkzNjE4YTcyYWVkMDk0Nzc2OGE0YjAxOWU3YTVlMzUyY2NmNTU5YWU3M2VjZjE2ZjI3YTliMTA3YmMifQ"
-        },
-        {
-          "resource": "repo://descpy-app/lib/features/apps/presentation/bloc/apps_bloc.dart#L160-L168",
-          "version": "repo-lines-v1:sha256:a3af78c25beac36f3e9e5650de1b22b065ff4e449e14425e1f6b74f0197e6036:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDE2NjIzNDNlYzhmMzNjYzcxYzBjNzY5YzU5MGFmNGEwNGIyOWIyNGUzOTViYTVjNjk1MGViYmRlOWMyYWI3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmVmNjkwMDdhN2U3NWNjZGIyYzE5ZWZhOWQ5NWM0M2JmNzg3ZjMzYTJiOWM4MjY1YzRhNWNlNjQyZmU2ZGJlYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjA0NTg0NDg0ZmQ0Mjk3NjE0MGMyODkyNTNlODFkNGM3MTA3ZGY3ZjVhMTk3MGI3YTY1OTE4YjA1MDQzNjc0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWExZmFiYzM2NDdmMDU0MzY0Y2E3YzRjYTgyMDczMjFlNDM5Yjc0MDY3Y2YzYmM2ZWU0NmY5M2QxZGNhODZiOCJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_939c1c1de6504cc4a737fd1ebb687869",
-      "statement": "Template selection is persisted through PUT /templates/selected, while saving a template uses POST for a new draft and PUT for an existing template.",
-      "evidence": [
-        {
-          "resource": "repo://descpy-app/lib/features/apps/data/http_templates_repository.dart#L18-L36",
-          "version": "repo-lines-v1:sha256:0e000acc6d993a44b3a046be2c734a5b6bab293deb0acc9f68dd6204e0f661cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzEyNzUwZjQxMzczMTIzNDk5MGJiYTcyZmUxN2YzMjYyZDM3NDNhMmUxZWU5Yjc1MmY5NzZjYmM4ZmU1MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNTQxNDM3MmZlYWM3NGE1MmY0YTBiYTg5NTU3NDA3MmQ0OGY5MDYzZTc3MTZlYjY3ZjQwM2RjMTY1NGU2ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0YmY2YjgxMzBlNDAyMzlkZWE5MDZiNzQ2NzRlMTJjMjM0OWJjYzc2MTUxYTZhYWY4ZTFjNzQ5OWNlMTM2ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxNjZkOTM2ZmVjMmQ0NTZjYjAwNTY2MGI0OTliNGMxYzcxMjliOTczMDRmZTllZTBiN2ZiMjlhZmI0Yzc3NTUifQ"
-        },
-        {
-          "resource": "repo://descpy-app/lib/features/apps/data/http_templates_repository.dart#L54-L57",
-          "version": "repo-lines-v1:sha256:382632a356dc5d4942420cabd4a838c0164d7459487eef0b38f047e2b2a0aed6:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDZlOWQ0NjAxNGExMWRhZGUxZjRhZTE1Zjk1NDY3MjZlNjQzODI2YWVkMjQzZjkyMzFiMzA4YmM5M2JhMmM5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTdkODYzMmU1NGU5Mjk4YWJiOTU4NzI3ZTJkNTE0MDhhYmFmMTM2NjAzNTM3OTEwMTQwYWJmNjViMzBhYjYxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        }
-      ]
-    },
-    {
       "id": "claim_bf8929113437458f83c4e4c0e3a5a98f",
       "statement": "The sidecar architecture enforces inward-only layer imports, requires ProcessRunner for process execution, and uses ScrcpyAdapter's per-device start queue to prevent concurrent starts from interfering.",
       "evidence": [
@@ -125,10 +93,42 @@
           "version": "repo-lines-v1:sha256:9bea18216422beacc2e4fc8d9d1cbec61453631a41333de86402262b4ec1684c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmMyZjNiZjcxYzRlN2Q2MjhlOWNjNjc4MDFiMzZiZGE3OTVmN2U1MWYzMDM5NTNhYWViZTg5ZWVlZTMxM2QzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzI0MjEwODViMWU5MmRjNzY5ZjI2OWQxODg2NTc5MmQxMGQ4ODc2MWM5ZmM0YTIzZTRhZTZlMmQxYzI4ODI0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTg5MmY3MWIzMjkzMjM2ZDYzYzE4MjgzOGI0YWFlMWU1OGVlZGY1NzliNGU0ZmYwYTZmNTY4MWFkNDU0MmViMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhkZWQ3ZmYxMTJhMDNlMzkzZWQ5ZWVhODE0NTU4OGJhM2VkMjI3NTEwMDRlNTA0M2IzZjc0ODk0NDk0MzRkNSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_8c8cfde889f64497a2b31d5b7e249a37",
+      "statement": "PhoneSound is sidecar-owned shared state: it keeps one sound player per phone while either a window wants sound or explicit Audio is on, and stopping Audio leaves the player running when a window still wants it.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L1-L5",
+          "version": "repo-lines-v1:sha256:62eb0791b4cfefb5f7849e692e5cbb0b9bc0d41c4aa2100af6e57db1733caa44:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzI4NzVmMjM1ZTdhMDMwYjY4YjAwYTQ2MDVkODhhNDIxYjA4NDBhMTFiM2I3YjljYWI2N2I0NjQ5OTE5ZjM4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJhZTU4ZTBiY2Q4NTIyM2RiZGQzZjRkZGI1MjYxMDRmOTE5NTVjY2ZhYWM2ODExZGFjYzJlNzlkYTg3NDZkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWE2N2ZiOTJmN2ZmNWFjNzlmZTUxNzlhNjAzOTVkOThiOGQ2Mjg4ZWQ4ZmI2YmUwZTczMDhmYjM1OTdiNjNhMCJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L111-L124",
+          "version": "repo-lines-v1:sha256:eb877b5a27bc65ba0fb23dc4777a7d7b2528112830ea3b196ba2a4b6f7e69793:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYTczNjQ1MWRmYWY0Y2MxODk3Y2EzN2E1YzNjM2ViNDE3OGRjM2IwM2ZmOWVjMjc3ZTVlNWM1ZDgyZmM0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NjU3OTA4YjFmMTk2MTI4MmFmYmM2NTZkM2NmODk5Yzg3OWU0MjYzNDI1NjdiOTc2MmNjZmRmMGIyNzJhOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMmRjNzA2M2E3ZjE5NjFlODk3ZDE4MjZkMDU1ZmQyOGFiMDEwN2ExODkzYWE0NjAzODIxNWNmMGYwNmQ5ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwMTQxMjA2NzY2MGZjYTE5YTk4Mzc2YjJiZTJkMzIxYzU3MjI4ZTdkZmZkNjVjM2MwMWU1OWM4NzFlNzE0ZjkifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L149-L160",
+          "version": "repo-lines-v1:sha256:da75b5080e8cefa5e51099d16815be56f874e3b379e60468789e9e36f482898b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhMjJmY2UxMjUwYzM5ODAyMDMyMTVjNWFkNzA0MTg1MzExOGE3NjFhYTZiMWI0NDg0YzIwNzIyYmQ1Zjg5NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNTA4NGRmNWYyMjgyNDNiOTQ0MzE1YWE5Y2E4YWRlMmI1MGY5ZDA0ZGZlMDI0Mzc1ODIxYjA0YTMxMWJkZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwNDNlYzA0MmJhMGM5M2U5YTg5YzRjZDA5Y2NhOTRjNmIyNzYyZmE2ZGE4NjI1MDUyOGFhM2IzYjZjMTk1MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0ZjZhMGEzMmY4MjE3NGE0Yjk3MjMzZmM0MWUyNDkwNmVlZGFjNjJkMTQzMWQ3ZjczYWVhMTk5MmVjNDI0MGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8673ee44e93b4dbd9d3a231b8bf8432d",
+      "statement": "Mirror, Dex, and app-launch endpoints return 202 without waiting for scrcpy, so acceptance does not establish that a usable window is present.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L137-L143",
+          "version": "repo-lines-v1:sha256:d615ee56ba8bd70ef352f5e4ba6edbbf5b5d5fc51e087127bd7f3a57942085de:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDk1MDRjZDk3ZjkyYjIwZTU0NzU1YmFkNTM4Njc4ZGI0NzczZGM2OWI4NmIxMDllODZiMTgzZGE1YTBiM2U5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODFiYWQ0M2ViOWQ0ZDZjYzIzZjA0ZmMwY2UyNGUwZjlhYTJiOTExYTBjZTY4Yjc5OWRjOTFhYzQyNDQ0NDc5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGNlZGYwNjAyOWFmNTdmM2QyOTZiYTU3ZDFmZDFkZjFkZDA3ZTI5NjcyNzEwNDkxNjIyNjA4NDhhZjAzY2I5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzM3M2U4NmE3Yzc2MWU1MDU1OGI4YTRhNjdmZmZlMzA4ZjNlMzlhNWJlOTczZjI5ODEwYzNhYjgzNjNlYjFlYiJ9"
+        },
+        {
+          "resource": "repo://README.md#L151-L151",
+          "version": "repo-lines-v1:sha256:a97eea828c49bbab3a3896444076ff1f7966d9e5d91fbd548835cdea9b6d687e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk3ZWVhODI4YzQ5YmJhYjNhMzg5NjQ0NDA3NmZmMWY3OTY2ZDllNWQ5MWZiZDU0ODgzNWNkZWE5YjZkNjg3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTk3ZWVhODI4YzQ5YmJhYjNhMzg5NjQ0NDA3NmZmMWY3OTY2ZDllNWQ5MWZiZDU0ODgzNWNkZWE5YjZkNjg3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZThkYzhhZGIzYWRiZDk1YWNhNzRkMjg3MGExYjAxZTViYTI0MWIxOTRhMTk4YWQ5YTZkMzM3MzkwYTlmZTcwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzFjZDUzNDE1YTEyNGRiZTAyYWY1OGRhMzFiYjA3MmIwNzY2Nzc3NTBmMzBmZmNlNTJlN2Q0YTJlYzQxNmY5NCJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:08:56.856Z"
+    "at": "2026-12-28T18:33:44.769Z"
   }
 }

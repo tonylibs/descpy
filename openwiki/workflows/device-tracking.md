@@ -1,11 +1,11 @@
 ---
 type: workflow
 title: Live device tracking
-description: How a plugged-in phone reaches the app, from adb's server through the sidecar's event stream to the device that features run on, including failures and reconnects.
-tags: [devices, adb, sse, streaming, workflow]
+description: Traces attached-device state from adb tracking through the sidecar SSE endpoint to Flutter monitoring, target selection, reconnection, and feature readiness.
+tags: [devices, adb, sse, flutter, workflow]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-28T07:31:24.357Z
+    at: 2026-12-28T18:33:44.769Z
 sources:
   - id: openwiki-source-ec358c4ce6937a1f4a9ed870
     resource: repo://descpy-api/src/descpy_api/api/routers/devices.py
@@ -17,77 +17,82 @@ sources:
     resource: repo://descpy-app/lib/core/application/device_monitor.dart
   - id: openwiki-source-47784f92107ec4467cb13917
     resource: repo://descpy-app/lib/core/data/http_devices_repository.dart
+  - id: openwiki-source-d4fc2119fc8037d8a1c148b2
+    resource: repo://descpy-app/lib/core/data/sidecar_events.dart
   - id: openwiki-source-290ae0ba26349187c1a4ed0e
     resource: repo://descpy-app/lib/core/domain/devices_state.dart
   - id: openwiki-source-ca10bfdbc2f5b5c4e42e9501
     resource: repo://descpy-app/lib/core/presentation/bloc/devices_bloc.dart
-generated: { by: "claude-code", at: "2026-12-28T07:31:24.357Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:33:44.769Z" }
 ---
 
 # Live device tracking
 
-The app never polls for devices. A change travels as a push from adb's server to the page.
+Device state is push-driven rather than polled by the app. The sidecar follows adb, publishes complete device lists on an SSE endpoint, and the Flutter monitor owns the current list, selection, and recovery state.
 
 ```mermaid
 sequenceDiagram
-  participant ADB as adb server
-  participant F as DeviceFeed
-  participant R as GET /devices/events
-  participant M as DeviceMonitor
-  participant B as Feature blocs
-  ADB->>F: whole device list after a change
-  F->>F: wait 0.2 s, add names and versions
-  F->>R: list, if it differs from the last
-  R->>M: server-sent event
-  M->>B: new DevicesState
+  participant Adb as adb server
+  participant Feed as DeviceFeed
+  participant Api as GET devices events
+  participant Repo as HttpDevicesRepository
+  participant Monitor as DeviceMonitor
+  participant Bloc as DevicesBloc
+  Adb->>Feed: tracked device list
+  Feed->>Feed: settle and enrich list
+  Feed->>Api: changed full list
+  Api->>Repo: SSE data event or ping
+  Repo->>Monitor: parsed device list
+  Monitor->>Bloc: DevicesState
+  Monitor->>Repo: reconnect after failure
 ```
 
-## In the sidecar
+This sequence shows the normal adb-to-SSE-to-monitor path. Each data event is a complete replacement list, not a delta.
 
-`DeviceTracker` follows adb's `host:track-devices-l` service, which sends the whole list after every change. `DeviceFeed` turns that into useful updates:
+## Sidecar: tracking and publishing
 
-- **It settles.** After a change it waits 0.2 seconds and uses the newest list, because a connecting phone is briefly reported as offline. The wait starts with the first change, so constant changes cannot hold updates back.
-- **It adds details.** Names and Android versions of ready devices are read once and remembered while the device stays ready. A detail that could not be read is tried again with the next change.
-- **It skips repeats.** Only a list that differs from the last one is sent.
+`AdbDevices.follow_devices` opens a `DeviceFeed`, whose underlying `DeviceTracker` follows adb's `host:track-devices-l` service. adb provides a complete list after each change. The feed waits for its **first** list before the HTTP response begins: an unavailable adb, an immediate end, malformed tracker output, or a first-list timeout can therefore become an HTTP error rather than a stream that fails after status `200`.
 
-`GET /devices` returns the same data once, for clients that do not want a stream.
+Once tracking has started, `DeviceFeed` has deliberately different failure semantics. It settles a changed list for 0.2 seconds and consumes immediately available later lists, using the newest one; the timer begins at the first change, so continuing changes do not postpone publication indefinitely. It enriches attached devices through `describe_devices`, retains details for devices that remain present, and yields only lists different from the previous emitted list. A `ToolError` after the initial list is logged, closes the feed, and ends the SSE response rather than changing an already-started HTTP status.
 
-### The stream
+`GET /devices/events` opens that feed as a dependency and closes it when the HTTP client leaves. It serializes each yielded list using the same `DevicesResponse` representation as one-shot `GET /devices`. The response sends an SSE keepalive comment after 15 seconds with no event; the endpoint’s stream loop is also registered with `end_on_shutdown`, so shutdown closes the tracker and active client stream. `GET /devices` remains the one-shot alternative and includes attached devices even when they are not ready to mirror.
 
-Each event holds the full list, so a client needs no history. A comment is sent after 15 quiet seconds.
+## Flutter: framing, validation, and silence detection
 
-The feed is opened in a dependency, before the response starts. A missing adb therefore gives a normal `503` or `502` instead of a broken stream. After the first list, a failure ends the stream and is only logged.
+`HttpDevicesRepository.watchDevices` connects to `/devices/events` with `Accept: text/event-stream` and delegates generic framing to `watchSidecarEvents`.
 
-The endpoint wraps its loop in `end_on_shutdown`, as every endless stream must. See [Sidecar layers and HTTP API](../architecture/sidecar.md).
+- The parser decodes UTF-8 incrementally, accepts either line ending, collects the contents of one or more `data:` lines until a blank line, joins them with a newline, and JSON-decodes that event.
+- SSE comments and fields other than `data:` are ignored for payload construction, but **any received response chunk** resets the silence timer. Thus sidecar ping comments keep a quiet but healthy connection alive.
+- The default silence limit is 45 seconds—three times the sidecar's 15-second keepalive. Silence, connection/open failures, a broken response, or stream completion is surfaced as `SidecarUnreachableException`; a non-success HTTP response is parsed as a sidecar response error where possible.
+- A valid device event must contain a `devices` list. Each row needs string `name`, `serial`, and recognized `state`; Android version and API level are optional and must be correctly typed when present. Duplicate serials are rejected, because rows are keyed by serial in the UI.
 
-## In the app
+Focused repository tests exercise fragmented chunks and CRLF, a multi-byte UTF-8 character split across chunks, multi-line data events, ignored ping/other fields, malformed payloads and duplicate serials, HTTP errors, connection loss, cancellation, and the distinction between periodic comments and actual silence.
 
-`HttpDevicesRepository` reads the stream line by line. It fails if nothing arrives for 45 seconds, three times the keepalive, and rejects a list that names a serial twice.
+## Monitor and reconnection lifecycle
 
-`DevicesBloc` starts following when descpy becomes healthy, and stops when it is not. `DeviceMonitor` holds the state and connects again 1 second after a stream ends:
+`DevicesBloc` follows devices only while `HealthMonitor` reports the sidecar healthy; a health transition starts `DeviceMonitor.follow` or stops it. A manual refresh is ignored while unhealthy. The monitor replaces its state with each complete list and starts a new subscription one second after any stream failure or completion.
 
-| What happened | State |
+Failure handling depends on whether the current connection delivered its first list:
+
+| Failure point | Result |
 |---|---|
-| Connection lost, a list is known | The list stays, marked as reconnecting |
-| The sidecar reported an error, or no list is known | An error; the list is gone |
+| Before a list arrives | The monitor publishes an error and clears known devices for that connection, then retries. |
+| After a list arrives, and the error is `SidecarUnreachableException` | The known list and current selection remain visible, marked `isReconnecting`, then the monitor retries. |
+| After a list arrives, but the sidecar reported another error | The monitor publishes that error rather than retaining the list, then retries. |
 
-The first failure of a series also asks for a health check, as the service may have stopped.
+The bloc treats the first error in a failure series as a reason to invoke a health check; non-sidecar exceptions are additionally reported through the bloc error channel. This prevents repeated retry errors from repeatedly initiating the same health-check transition.
 
-## Which device is used
+## Target selection and downstream readiness
 
-The target is the device that the user selected, or else the only ready one. With several ready devices and no selection, the user has to choose.
+A user can select only a device that is currently ready. On every incoming full list, the monitor retains the selected serial only if that serial is still ready. If the selected device departs or becomes non-ready, selection is cleared permanently: if the same serial later returns, it is **not** silently selected again. This stale-state protection prevents a downstream action from running on a reattached device without a new user choice.
 
-A selection is dropped for good once its device is not ready any more. If the phone comes back, it is not selected again, so an action cannot run on it by surprise.
+The target is consequently the explicitly selected ready device, or, when there is no selection, the only ready device; multiple ready devices require a choice. Downstream features should obtain the run target through the app’s readiness-aware target watcher rather than treating a cached serial as actionable. See [Flutter app architecture](../architecture/flutter-app.md) and [Launching sessions](launching-sessions.md).
 
-Features read the target through `watchRunTarget`, which joins it with health. See [Flutter app architecture](../architecture/flutter-app.md).
+## Operational boundaries and safe changes
 
-## Extending
+- Keep stream startup failures separate from failures after the first tracked list. Moving the initial tracker read into the streaming loop would turn diagnosable `502`/`503` responses into opaque disconnected streams.
+- Preserve full-list semantics when adding a device field or consumer: they allow a reconnecting client to converge without replaying event history.
+- Treat device names and serials as private. The devices router rejects web-page requests before exposing either one.
+- When adding a live endpoint, use the same lifecycle pattern: acquire/start the source before response start when status errors matter, close it on client departure, and register its long-running loop for shutdown.
 
-- **A new device detail:** add it to `DeviceDetails` and `Device`, the response schema, and the Dart parser. Treat it as optional, since a phone may not answer.
-- **Another live value:** push it as events with the full state each time, open its source in a dependency, and wrap the loop in `end_on_shutdown`.
-
-## Tests
-
-Sidecar: `test_adb_tracker.py`, `test_devices.py` and `test_shutdown.py`. App: `device_monitor_test.dart`, `devices_bloc_test.dart` and `http_devices_repository_test.dart`, which reads raw bytes from a fake event server.
-
-Related: [Talking to adb's server](../integrations/adb-server.md).
+Related: [Sidecar architecture](../architecture/sidecar.md), [Talking to adb's server](../integrations/adb-server.md), and [Phone audio](phone-audio.md).

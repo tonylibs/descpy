@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:238e62c8829ad255d969522c404b302efab4d733fc3efd9c7ec54a7e4d132e2d",
+  "pageVersion": "sha256:941fa00bc06d5a566e57152a3a9b27a53c141ea536d18e5ed78934d8dca2abff",
   "claims": [
     {
       "id": "claim_af5cae9391bd47ee80afe7199659c3ab",
@@ -21,8 +21,8 @@
       "statement": "HealthBloc and DevicesBloc are created eagerly, which also starts the app's own sidecar, while feature blocs are created once their mode is opened.",
       "evidence": [
         {
-          "resource": "repo://descpy-app/lib/app_blocs.dart#L24-L77",
-          "version": "repo-lines-v1:sha256:c8f8d035b9c687e0cc5dcc7970fee1373dd182bddcb4d45bff4051c37b3c68e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YTE1MDEzM2MyNzI5M2VjMzZlNGNmYmE1MTFjMmZlYTEyZTNjYmYzNDlkYWUxZjRjZjkzY2NjNDRlZmFhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwMzYwYWEwMWYxYTk5NDVkNTJiYjQ1ZjhlNDIxNmU5NzNmOWRjNTRkYTM5ODQwZjhhNjM1MWQ3NWM1MDAyZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMTRiZjMzYzljNmYzMmE2ZDYxNGNiZjQ4YjEyOTY3ZDg2ZmMxYzA2MmM5MGMyNDY1ZjgxNDA4ZWYyNWIzYzUifQ"
+          "resource": "repo://descpy-app/lib/app_blocs.dart#L25-L85",
+          "version": "repo-lines-v1:sha256:2d3e28fdfe22c019b7648f7fea4f506d91269099090e8868901d9fc742a615c0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YTE1MDEzM2MyNzI5M2VjMzZlNGNmYmE1MTFjMmZlYTEyZTNjYmYzNDlkYWUxZjRjZjkzY2NjNDRlZmFhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwMzYwYWEwMWYxYTk5NDVkNTJiYjQ1ZjhlNDIxNmU5NzNmOWRjNTRkYTM5ODQwZjhhNjM1MWQ3NWM1MDAyZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjMTRiZjMzYzljNmYzMmE2ZDYxNGNiZjQ4YjEyOTY3ZDg2ZmMxYzA2MmM5MGMyNDY1ZjgxNDA4ZWYyNWIzYzUifQ"
         }
       ]
     },
@@ -97,8 +97,8 @@
       "statement": "The mode opener observes the selected mode and health state, closes the prior effective mode before opening the next, considers no mode open while the service is down, and sends Apps opened/closed events to both `AppsBloc` and `TemplatesBloc`.",
       "evidence": [
         {
-          "resource": "repo://descpy-app/lib/app.dart#L57-L111",
-          "version": "repo-lines-v1:sha256:99679c015f400397f92a80702366085f6eadc247aa226b06816dbfa7729d4c65:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3YmVkYTViMzk2NWJmNDNkNDEwYjhmM2ExYTBmMjM0MDM1NGY1YjNlNDAyYTA5ZjQzM2M0NTI1MDFjM2ZiMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYjgwNGEzMzgyZDVkMjZmNDhlZWYzMmQyN2RlYzVlOGRmYWIyYmE2MmJjMWIzY2QxZDA4MDEzNjAxY2I3YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1NTM3Nzc4MmZhNTIyZGU0ZDBiMjg5NWUzZTRkMjRlZTY0ZjAzNjRkYzQ2M2YwODc3ODQ5ODY2ODU4YjU3NmQifQ"
+          "resource": "repo://descpy-app/lib/app.dart#L60-L118",
+          "version": "repo-lines-v1:sha256:1e251101ca1c48aa37210dc20f6c76917a26405b18ca0ca2f0da9cd102dc05ee:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3YmVkYTViMzk2NWJmNDNkNDEwYjhmM2ExYTBmMjM0MDM1NGY1YjNlNDAyYTA5ZjQzM2M0NTI1MDFjM2ZiMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYjgwNGEzMzgyZDVkMjZmNDhlZWYzMmQyN2RlYzVlOGRmYWIyYmE2MmJjMWIzY2QxZDA4MDEzNjAxY2I3YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1NTM3Nzc4MmZhNTIyZGU0ZDBiMjg5NWUzZTRkMjRlZTY0ZjAzNjRkYzQ2M2YwODc3ODQ5ODY2ODU4YjU3NmQifQ"
         }
       ]
     },
@@ -107,12 +107,12 @@
       "statement": "`main` loads `AppConfig` and supplies it through a `ProviderScope`; Riverpod wiring constructs the HTTP client, repositories, sidecar, and monitors, while `AppBlocs` turns those dependencies into page-lifetime Bloc state.",
       "evidence": [
         {
-          "resource": "repo://descpy-app/lib/app_blocs.dart#L17-L81",
-          "version": "repo-lines-v1:sha256:c75033143992a8be4ccdef10d0c7e6e7d7d6485667108edf3c8da4287482f39a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NWIyYzViNDNmZjAwMzcyYmY2OGE0NmMzMzA2OTk2NmE2NjljMzcyMjlkMDQwMGE1ZjFiYmQ4MjhjYjVkYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOGQ0NDA3MDk5OWRjODkxYTk4Nzk4YmI0ZTJjYTI2YmQxNDdhNmVjZWRmZTI2OWY3YWQ2ZTdjMzBkNTg5ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://descpy-app/lib/app_blocs.dart#L18-L89",
+          "version": "repo-lines-v1:sha256:f9b36e908ef186a1a4f591138fa4b1b1abb1653bcc93de1a9025a846173c7467:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2NWIyYzViNDNmZjAwMzcyYmY2OGE0NmMzMzA2OTk2NmE2NjljMzcyMjlkMDQwMGE1ZjFiYmQ4MjhjYjVkYzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOGQ0NDA3MDk5OWRjODkxYTk4Nzk4YmI0ZTJjYTI2YmQxNDdhNmVjZWRmZTI2OWY3YWQ2ZTdjMzBkNTg5ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://descpy-app/lib/di/dependencies.dart#L26-L94",
-          "version": "repo-lines-v1:sha256:f5a62c92a880844c644d413443f3fa28b2ffe1ef7cc74594d2ab6adb6ad5f96a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YTNmNGZmNTRlYmFlYzhkODU0MzlmY2MyMjM5ZDAyYTgzODRmNjY4NzNhMDU5MGQxMWRlNmM4ZDU0NGRmYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMDczZDZiYWZiZmExOWYzOWZmODE4ODY4MzEyMjgyMTg5NGRjMWNkYjBjMzczMDMyNTBmMTNmZDA4MWQ0NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://descpy-app/lib/di/dependencies.dart#L28-L100",
+          "version": "repo-lines-v1:sha256:30229f8309a12a9e6c5becb16b7f50686de17a12032914d84025eb9c5c9dfec8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YTNmNGZmNTRlYmFlYzhkODU0MzlmY2MyMjM5ZDAyYTgzODRmNjY4NzNhMDU5MGQxMWRlNmM4ZDU0NGRmYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMDczZDZiYWZiZmExOWYzOWZmODE4ODY4MzEyMjgyMTg5NGRjMWNkYjBjMzczMDMyNTBmMTNmZDA4MWQ0NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://descpy-app/lib/main.dart#L10-L19",
@@ -179,10 +179,58 @@
           "version": "repo-lines-v1:sha256:8d6ccbd5022d49e04220dcfddd99ab2ea6b9c541c429b3ba2ad0b455a5b77353:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3M2IwNTFmZGUwMmQzOWI4MTEwNWNkZmRiNTQ2NmY3ZGUxOGM0YWJmNjcxZDU4MmRmZmJmYzU0Mjk2NGRlMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MTlmZjI3OTJiZjI0MWRiNWY3NWMwMTI1NjQ4MDAwNzUyOGEzMGVlZjg3NGVmM2U0ZDIyZDg2OTUzOTQzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2OWYyOTRkMDhjMDkxZjM0NjVmM2MyYzU4N2Q3YWZlNDlmMmI5MzI1YzdmZWE5ZWM2MmY2OGU5MDk1YmI2ZTcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_d0b53e964adf4e01a93e4c71df6aac8f",
+      "statement": "Audio is a lazy, page-lifetime mode Bloc: opening it starts following the current run target, while closing it clears the visible target and cancels its sound-stream work without sending a stop request, because the sidecar owns the sound.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/app.dart#L88-L110",
+          "version": "repo-lines-v1:sha256:293d79908f2942339dc22f9e654a4d3cee25d827b6e83910f6d30a8e93ebb028:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4NGQyNDhjMGYwMWNkODZhNmU4YmIyY2E2ZTA4YTMyY2Y2NWYwYTJjNGY2MmE0ZmZlZmFmMmQ5ODk1ZDZhNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4YmNiZDRhNzgzNmE1ZmQ4N2ZjNjI0MjA5NzNlYjBhODQ3MDhjZjIzYjc3ZDA4NWFkODBiMmI4MzI2ZjI1ZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkY2RlMzUzOGY1MzczYTJjZGVjMzQ4NzlhMGZmMjMzNjdlNDg1MmFjMGRiMTNiNmJiYmI4MzYwNzkyMzdjNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhZjAzMGRmYThlM2ZiZmNlMjMwNDBjMTE3MjZlMWFlNTU1NmFkYTY2MzIzNTk3NzEyNmYwMDM3OWM4MWJhZmIifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/app_blocs.dart#L66-L82",
+          "version": "repo-lines-v1:sha256:d8929337f33e7ffbc9b621c6a9b9c7f37b57a954408bc6514b2e03f34abe3ab3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1M2EwOWRkNTNlZDdjYzk3NGYyYjFmZDFlMWQ0MTQ1MzYyMjY0YmZjOTQwYTUyZmNmNzhhZjBlYzQyNzE5MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MzNkMGVhOWVjZjJmMzljOWE1MDQwNzM5NWVlNDExNzJmZTY4MmM5Yzg4NWEzNTA4Zjc1YmRlZTE1MWVmZmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMjRhZDQzMjJkZTU0YTU0MjZlMmNkZmM1OWJmMTFmOTM1MzFhNDkyNzI2MjkyMDhhOGE4YzBlMGE5MDQ5MzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMWQ1NjMxNmI2OGExY2QwMTlhMTcyZTk2ZDMwNTg0OTA3YWM1YmY2NzZkNWIwYWFiOTM3OGIwYmY4MmEwMDQifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L18-L66",
+          "version": "repo-lines-v1:sha256:c0371e9b21ba902a56e39cdbca58c0f4baa88c494f5dffbd8e1a57304544c489:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiYmI2NzgwNGE5MmEyYTYwNTRkODc1Y2UzZTFkNjdhOWEwMmMyZTk3YzVlNmYwOGE1MTc2NTA4YWNiYjk3MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzMTEzNzhlZGQ3MjZlZjJjZWI3MzI0MTI3NTJjN2Q4ZjZjMDU2NWU1M2U5YjFlZWJmM2UzNDhjNGY5MWZkMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYifQ"
+        },
+        {
+          "resource": "repo://descpy-app/test/features/audio/presentation/bloc/audio_bloc_test.dart#L48-L70",
+          "version": "repo-lines-v1:sha256:e0898a98833a95032c7d4f8f374688204d7bdfb61186340a7f9bdaf61c78c379:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3OWI4Y2VmMzQwODU3OTg2NGIzYTM0NzY5MWVhZjM1ZjkyYzNlN2FlOTY1MmI1MGZjZGFlMThlYjYwZDk2MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMWI0ZGE4OGUwY2Q0NmI1MDE5ZDI4MGE5OTQ5YzBmNDg3MjBhOTY5NDIzODU4MGIxNjRhYTJjNzc4OTkwNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNGUzZmMyZTAzZDVjZWFhMjMwOGI5Nzc1OThiMjE3NmRmMDgyMmM2OGIzZDY5NzA5Yjg3ZTdjM2ZjZWZmM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzMTAwYTExNjFmZTUwMzI2YTYwYjg5MzhhNGYwZjNiM2NjMjBjMDlkMDllYTI2ZDY5ODYxMGVlMTJhYTdkMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_788f99a0d477420fb47072132078524e",
+      "statement": "For Audio, sound-stream interruptions retain the last known sound, request one health check per interruption, and reconnect after one second; start/stop failures show an error and check health, while a stop waits for an outstanding start on the same device so it cannot overtake that start.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L121-L181",
+          "version": "repo-lines-v1:sha256:3e55a46316cc0a73e71cca4e3e5204d859c7456dc2412d5b732c3b1201b785b7:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMGQ0ZmY2ZDM1OTdhZTlkOGFkZWVkYzE4ZGQ3ODc0YzQ2MWYzN2Q3NGM2YmFhZjM5YmE5NGUwNWZiMjFjNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZWEzNGZmN2VlMjFlZmUzNzQzYzMzMTM3OWMzMTU5ZTA3NDQ3MWZhNDNmMmE2YzFlNWIyYTE2ODU1NmM1ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NWNiMGQyOGFlNjlhZDE5ZGE3M2M1YWJkYzAyYjU5Y2Y4ZTkxNzM1MDVhNWE0YWI0YWZhZmE4NGI0MDdjYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjYzYyYWRiZjBlNzMxMTYzNjY4ZmYyNTY2ZTc4YTI1ODQwZjY3NzE3YTFiZmY4ZDlmNWQ0MTljMDQ0OWJjODkifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L16-L16",
+          "version": "repo-lines-v1:sha256:01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNmMmU3YzBmMjM1NzA0MzYyOGM4ZjczOGYwNDg2NWZmNjY3YzM4NzlkMDI0NjM4OWFjYTI4ZjRhNTM0MmU5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODFjYjI3YThmZjc5NjlhNzdiNDUwMTA1NjZlNWE5YmIzNjFiYjc4N2JiM2YxZmE2ZjMxMWY1NGNkNDNmNjgwNyJ9"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/audio/presentation/bloc/audio_bloc.dart#L75-L119",
+          "version": "repo-lines-v1:sha256:e73be89f3ea3f0e9ed1fa8bd08f42bab30418210726cf2d438b1c727235c7910:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YTZkZTAyMzI2MzhiYzRkNWM3ZWE3ZTk2OWZiYjM2MDA1NWYzNmVkOWQyZWY0ODA2MTY0YTUzMGVjYTFlMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNGRiMzZhODNkNmRkYmNhYzFkZDkxMjQ4NDYxY2FlOTQyNzk1MmQxMzJiMjgwNWUxOTNkNTU0YmFjYzRmZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NDBhMmJlYTYyOWEwMjM0ZGY5ZmFjMTZlZGUwMTMzMWMwOTQ0NDI3NTM5ZTZmMTA5ODkwZGZiN2M1MDU5N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4ZDJiZTg0YjBiNTdhMDYwZjE1MmIwNzg2ODE1MDY0NjY4ZjExNjAzNzYwODVjMTMxZDU0YjFhODlhNzM5ZTkifQ"
+        },
+        {
+          "resource": "repo://descpy-app/test/features/audio/presentation/bloc/audio_bloc_test.dart#L104-L156",
+          "version": "repo-lines-v1:sha256:4a025341503c02a21b404d07664a82f474ea08b43e246335a0ef47bf394f5b72:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5N2I0NzFmMWYyZTdkNGExYWI0ZTNmOTE2ODdlNDQ1NjBlMzE1NmE5OGZlMDI4YjdmNzY0ZDA0MzExZjM3MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4Y2VlNzNkNmNmYjY4YWE0YzgxYzVmMTA1MThkMzhhNDc3ZDgxMTdhODNjNjU3ZGJiY2Y3MWIzN2ZhZTE4NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1MTgwYzdkMzQ5ZGI1MmY4NDc0YzIyNDBhNjBjNjZlNTNkNzU3ODlhZjgyMzAwMjdmOWNlMDkxMzQxYzcxYjUifQ"
+        },
+        {
+          "resource": "repo://descpy-app/test/features/audio/presentation/bloc/audio_bloc_test.dart#L209-L239",
+          "version": "repo-lines-v1:sha256:e4b67c2c18fbd11eb0c8b8f71e18506230cf54d4348cea780b04c298f1172362:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZDc5OWUxMzgyMmUzMDAzZDViZTg1ZWEzOGJkZjZhZjU0N2ZlODUwMzM0ZGY2ZjcwNTgwOWU2ODdkMTQyODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjZTIxNGE2ODE1OWQzMzY0M2UxZjcwNzQzM2ZhYTQyNTY0ZWFiNzc2MjhiOWEzOWQzYmM3NGM1ZWViMDljNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkMDM4ZGZmYWZlZGQ5NzdiNjJlZGU2ZmM0NTViZjNlNjc2Y2FjOWM4MTdiMmEyYzA0YWJkNDEyMWM4YzBiYmUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:08:56.856Z"
+    "at": "2026-12-28T18:33:44.769Z"
   }
 }
