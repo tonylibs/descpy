@@ -10,12 +10,16 @@ class AppButton extends StatelessWidget {
     required this.style,
     required this.onPressed,
     this.leadingIcon,
+    this.focusNode,
     super.key,
   });
 
   final String label;
   final ButtonStyler style;
   final IconData? leadingIcon;
+
+  /// Gives the button the focus from outside.
+  final FocusNode? focusNode;
 
   /// Null disables the button.
   final VoidCallback? onPressed;
@@ -28,6 +32,7 @@ class AppButton extends StatelessWidget {
         label: label,
         leadingIcon: leadingIcon,
         style: style,
+        focusNode: focusNode,
         onPressed: onPressed,
         onLongPress: onLongPress,
       ),

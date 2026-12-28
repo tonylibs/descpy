@@ -24,3 +24,11 @@ class StorageError(Exception):
 
 class AppNotFoundError(Exception):
     """The device doesn't have the app that should be opened."""
+
+
+class TemplateNotFoundError(Exception):
+    """There is no template with this id."""
+
+
+class TemplateNameTakenError(Exception):
+    """Another template already has this name."""

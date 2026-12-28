@@ -4,6 +4,7 @@ import 'package:descpy_app/core/presentation/bloc/health_bloc.dart';
 import 'package:descpy_app/di/dependencies.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/app_filter_cubit.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/templates_bloc.dart';
 import 'package:descpy_app/features/audio/presentation/bloc/audio_bloc.dart';
 import 'package:descpy_app/features/camera/presentation/bloc/camera_bloc.dart';
 import 'package:descpy_app/features/dex/presentation/bloc/dex_bloc.dart';
@@ -64,6 +65,12 @@ class AppBlocs extends ConsumerWidget {
             repository: ref.read(appsRepositoryProvider),
             health: ref.read(healthMonitorProvider),
             devices: ref.read(deviceMonitorProvider),
+          ),
+        ),
+        BlocProvider(
+          create: (_) => TemplatesBloc(
+            repository: ref.read(templatesRepositoryProvider),
+            health: ref.read(healthMonitorProvider),
           ),
         ),
         BlocProvider(

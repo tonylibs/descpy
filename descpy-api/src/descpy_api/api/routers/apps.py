@@ -28,7 +28,7 @@ router = APIRouter(
         },
         status.HTTP_503_SERVICE_UNAVAILABLE: {
             "model": ToolErrorResponse,
-            "description": "scrcpy or adb is unavailable",
+            "description": "scrcpy or adb is unavailable, or a saved template can't be read",
         },
     },
 )
@@ -68,7 +68,7 @@ async def get_device_app_icons(
     responses={
         status.HTTP_404_NOT_FOUND: {
             "model": ToolErrorResponse,
-            "description": "The device doesn't have the app",
+            "description": "The device doesn't have the app, or there is no such template",
         }
     },
 )
@@ -80,5 +80,5 @@ async def run_app(
 
     The apps of the device are listed first if the app wasn't in the last list.
     """
-    await run.execute(request.serial, request.package)
+    await run.execute(request.serial, request.package, request.template_id)
     return Response(status_code=status.HTTP_202_ACCEPTED)

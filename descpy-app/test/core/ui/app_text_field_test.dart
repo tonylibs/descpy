@@ -4,7 +4,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/contrast.dart';
 import '../../support/look.dart';
+import '../../support/pump_app.dart';
+import '../../support/pump_control.dart';
 
 void main() {
   late List<String> changes;
@@ -85,6 +88,75 @@ void main() {
     expect(data.hint, isEmpty);
     expect(data.flagsCollection.isTextField, isTrue);
     expect(data.flagsCollection.isEnabled.toBoolOrNull(), isTrue);
+  });
+
+  group('an error', () {
+    Future<void> pumpError(WidgetTester tester, String? text) async {
+      await pumpControl(
+        tester,
+        SizedBox(
+          width: 220,
+          child: AppTextField(
+            label: 'Name',
+            placeholder: '',
+            errorText: text,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+    }
+
+    testWidgets('is shown, and announced with the field', (tester) async {
+      await pumpError(tester, null);
+      final normal = lookOf(tester, field);
+
+      await pumpError(tester, 'Enter a name.');
+      expect(find.text('Enter a name.'), findsOneWidget);
+      expect(find.text('Name'), findsNothing);
+      expect(lookOf(tester, field), differsFrom(normal));
+      final data = tester
+          .getSemantics(find.byType(EditableText))
+          .getSemanticsData();
+      expect(data.label, 'Name');
+      expect(data.hint, 'Enter a name.');
+      expect(data.flagsCollection.isLiveRegion, isTrue);
+
+      await pumpError(tester, null);
+      expect(find.text('Enter a name.'), findsNothing);
+      expect(lookOf(tester, field), looksLike(normal));
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('is readable in ${brightness.name} mode with large text', (
+        tester,
+      ) async {
+        useSystemBrightness(tester, brightness);
+        useNarrowWindowWithLargeText(tester);
+        const text = 'A template with this name exists.';
+        await pumpError(tester, text);
+
+        // An overflow would already have failed the test.
+        expect(
+          contrastRatio(textColorOf(tester, text), surfaceOf(brightness)),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+    }
+  });
+
+  testWidgets('reports Enter', (tester) async {
+    var submits = 0;
+    await pumpControl(
+      tester,
+      AppTextField(
+        label: 'Name',
+        onChanged: (_) {},
+        onSubmitted: () => submits++,
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'Video');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(submits, 1);
   });
 
   testWidgets('cannot be used while disabled', (tester) async {

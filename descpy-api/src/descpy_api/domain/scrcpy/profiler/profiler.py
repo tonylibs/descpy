@@ -94,6 +94,16 @@ class Profiler(BaseModel):
             raise ValueError(f"{' and '.join(sources)} cannot be set together")
         return self
 
+    @model_validator(mode="after")
+    def _check_window_leaves_the_size_to_a_flexible_display(self) -> Self:
+        # scrcpy refuses both together, but only once it runs.
+        is_flexible = self.virtual_display is not None and self.virtual_display.flex
+        window = self.window
+        has_size = window is not None and (window.width, window.height) != (None, None)
+        if is_flexible and has_size:
+            raise ValueError("a flexible display cannot have a window size")
+        return self
+
     @classmethod
     def builder(cls) -> ProfilerBuilder:
         return ProfilerBuilder()

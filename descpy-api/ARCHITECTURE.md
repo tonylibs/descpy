@@ -119,9 +119,11 @@ Any app of a device can be opened in a window of its own (`GET /devices/{serial}
   list into the `KnownApps` port, and `RunApp` lists again only for a package that isn't
   there. `InMemoryKnownApps` keeps the apps per serial until the sidecar stops.
   `api/deps.py` holds one for the process, and tests get a fresh one from `conftest.py`.
-- **Default template**: `DEFAULT_TEMPLATE` in `domain/templates/entities.py` is a `Profiler`
-  defined in code. `app_options` adds the package with `StartAppDecorator` around
-  `build_options_compiler()`, so a `Profiler` names no app, as it names no serial.
+- **Template**: `RunApp` gets the settings of the given template, or `DEFAULT_TEMPLATE` without
+  the database, so that apps still open when that is broken. `app_options` adds the package
+  with `StartAppDecorator` around `build_options_compiler()`, so a `Profiler` names no app, as
+  it names no serial. The decorator also adds the `+` that restarts the app, because scrcpy
+  takes it together with the package.
 - **Window title**: `app_options` sets the title to the app's name from `KnownApps`, never
   from the request. A sleeping app has its package as name, so its window shows that. The name
   comes from the phone and can hold anything: it stays inside the one `--window-title=`
@@ -133,6 +135,31 @@ Any app of a device can be opened in a window of its own (`GET /devices/{serial}
   a changed serial could name another device.
 - **Package names** must match `PACKAGE_PATTERN`: `--start-app` gives a leading `+` or `?`
   a meaning of its own.
+
+## Templates
+
+A template is a named set of choices for opening apps (`/templates` in
+`api/routers/templates.py`). It is stored as these choices, not as a `Profiler` or scrcpy
+options, so that what a choice means can change later
+([ADR-0017](../docs/adr/0017-store-templates-as-named-choices.md)):
+
+- **Settings**: `TemplateSettings` in `domain/templates/entities.py` has one enum per choice,
+  and `to_profiler()` gives them their meaning. Every template sets `flex`, so that the display
+  follows the window, and `keep_active`. `flex` also sets `--render-fit=letterbox`, or a window
+  that starts smaller than its display would show only a part of the app. No quality sets a
+  size, because that would shrink the display and change the app's layout. System decorations
+  are off, or the phone would show its taskbar in every window.
+- **Default** has the `id` 0, is defined in code and is never stored.
+- **Names**: `domain/templates/names.py` cleans a name and derives the key by which names
+  count as the same. The key is `UNIQUE` in the database, so two requests at once can't store
+  a name twice. The repository turns that `IntegrityError` into `TemplateNameTakenError`
+  (`409`).
+- **Storage**: `app_templates` and the single-row table for the picked template (migration
+  `0004`), with a repository in `infrastructure/repositories/templates/`. An `id` is never
+  used again, and deleting the picked template picks Default. `from_stored` replaces a value
+  that this version doesn't know by Default's.
+- **A new setting** needs the domain class, the schemas, the ORM model with a migration, and
+  the template in the Flutter app.
 
 ## Audio
 
@@ -161,7 +188,7 @@ nothing is stored.
 
 ## Grouped scrcpy Profiler
 
-`domain/scrcpy/profiler/` sits between feature settings (and future templates) and the flat
+`domain/scrcpy/profiler/` sits between feature settings (and templates) and the flat
 112-flag `ScrcpyOptions` model ([ADR-0010](../docs/adr/0010-introduce-grouped-scrcpy-profiler-layer.md)):
 
 - **Seven explicit groups**: `display`, `virtual_display`, `camera`, `video`, `audio`,
@@ -189,8 +216,8 @@ nothing is stored.
   as `ScrcpyOptions`.
 - **JSON round-trips**: `profiler.to_json()` emits compact JSON omitting absent (`None`)
   fields and device serials; `Profiler.from_json(raw)` restores strict models and enums
-  and compiles through the exact same decorator chain, keeping `Profiler` ready for future
-  template storage without coupling it to SQLite. The full 112-option `ScrcpyOptions` model
+  and compiles through the exact same decorator chain. Templates don't use it: they are stored
+  as choices ([ADR-0017](../docs/adr/0017-store-templates-as-named-choices.md)). The full 112-option `ScrcpyOptions` model
   and command helpers remain independently available.
 
 ## Store data
@@ -203,7 +230,7 @@ for a feature:
 1. **Port**: describe the repository in `domain/<feature>/ports.py`, with domain entities.
 2. **Tables**: add models based on `OrmBase` (`infrastructure/core/orm.py`) to
    `infrastructure/repositories/<feature>/models.py`. Give the folder an `__init__.py`.
-3. **Migration**: run `uv run alembic revision --rev-id 0004 -m "add templates"` with the
+3. **Migration**: run `uv run alembic revision --rev-id 0005 -m "add sessions"` with the
    next free number, and write its `upgrade()` by hand. The file goes to
    `infrastructure/migrations/versions/`. Never change a migration that was released.
    Change an existing table with `op.batch_alter_table`. There are no downgrades.
@@ -230,5 +257,4 @@ sidecar itself doesn't use it.
 
 ## Reserved places
 
-Sessions and events have empty packages in each layer and empty routers. So do templates,
-except for the built-in one in `domain/templates/entities.py`.
+Sessions and events have empty packages in each layer and empty routers.

@@ -209,7 +209,9 @@ void main() {
           status = 502;
           await expectLater(
             call(api),
-            throwsA(const SidecarResponseException('Try again.')),
+            throwsA(
+              const SidecarResponseException('Try again.', statusCode: 502),
+            ),
           );
           expect(sent, hasLength(2), reason: 'a failure is not repeated');
         },

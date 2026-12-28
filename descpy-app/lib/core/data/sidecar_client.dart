@@ -50,21 +50,38 @@ class SidecarClient {
   Future<T> postForAnswer<T>(
     List<String> path, {
     required Object body,
-    required Map<String, String> headers,
-    required int maxBytes,
+    Map<String, String> headers = const {},
+    int? maxBytes,
     required T Function(Object? body) parse,
   }) async {
     final response = await _post(path, body: body, headers: headers);
-    if (response.bodyBytes.length > maxBytes) throw unexpectedResponse;
+    if (maxBytes != null && response.bodyBytes.length > maxBytes) {
+      throw unexpectedResponse;
+    }
     return _parse(response, parse);
   }
+
+  /// Like [post], to replace something.
+  Future<void> put(List<String> path, {required Object body}) =>
+      _put(path, body: body);
+
+  /// Like [put], and returns the answer.
+  Future<T> putForAnswer<T>(
+    List<String> path, {
+    required Object body,
+    required T Function(Object? body) parse,
+  }) async => _parse(await _put(path, body: body), parse);
+
+  /// Ignores what a successful answer contains.
+  Future<void> delete(List<String> path) =>
+      _send(client.delete(url(path)), null);
 
   /// What [response], which isn't successful, says about the failure.
   SidecarResponseException errorOf(http.Response response) =>
       SidecarResponseException(switch (_decodeObject(response)) {
         {'detail': final String detail} => detail,
         _ => 'sidecar returned HTTP ${response.statusCode}',
-      });
+      }, statusCode: response.statusCode);
 
   static bool isSuccess(int statusCode) =>
       statusCode >= 200 && statusCode < 300;
@@ -82,6 +99,16 @@ class SidecarClient {
     ),
     timeout,
   );
+
+  Future<http.Response> _put(List<String> path, {required Object body}) =>
+      _send(
+        client.put(
+          url(path),
+          headers: const {'content-type': 'application/json'},
+          body: jsonEncode(body),
+        ),
+        null,
+      );
 
   Future<http.Response> _send(
     Future<http.Response> request,

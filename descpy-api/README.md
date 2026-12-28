@@ -246,10 +246,14 @@ curl -X POST http://127.0.0.1:8000/apps/run -H "Content-Type: application/json" 
 ```
 
 The response is `202` without waiting for scrcpy, so it means that scrcpy was started, not
-that the app is open. Each request opens another window, on a new virtual display with
-scrcpy's default size, with sound, and with the keyboard on the phone. The window's title is
-the app's name from the last list, which for a sleeping app is its package. The app ends when
-its window closes.
+that the app is open. Each request opens another window, on a new virtual display that takes
+the size of the window when the user resizes it. The window's title is the app's name from the
+last list, which for a sleeping app is its package. Without a template, the window starts with
+the size of a phone (412x915), has sound and the best quality, shows the keyboard on the
+phone, and ends the app when it closes. Add `"template_id": 1` to open the app with a
+[template](#save-templates-for-opening-apps) instead. The window shows only the app, without the
+phone's taskbar. A right-click goes back, and going back from the first page of the app leaves
+the window black until it is closed.
 
 The sound of a phone is always that of the whole phone, so the sidecar plays it once per
 device, with an additional scrcpy that has no window
@@ -270,10 +274,50 @@ answers, which takes as long as the request above.
 | Status | Cause |
 |---|---|
 | `403` | A web page of another origin, or a host other than `127.0.0.1` or `localhost` |
-| `404` | The device doesn't have the app |
-| `422` | Unknown field, or an invalid or missing serial or package |
+| `404` | The device doesn't have the app, or there is no such template |
+| `422` | Unknown field, an invalid or missing serial or package, or an invalid `template_id` |
 | `502` | Listing the apps failed or took more than 30 seconds |
-| `503` | scrcpy or adb can't be found or started |
+| `503` | scrcpy or adb can't be found or started, or the template can't be read |
+
+## Save templates for opening apps
+
+A template is a name with settings for opening any app on any device. The sidecar stores the
+templates and which one is picked. The picked one is only what a client should offer first:
+`POST /apps/run` uses the `template_id` that it gets, and Default without one.
+
+```sh
+curl http://127.0.0.1:8000/templates
+# {"templates":[{"id":0,"name":"Default","built_in":true,"starting_size":"phone",
+#   "on_close":"close","on_open":"resume","keyboard":"phone","audio":true,"quality":"best"}],
+#  "selected_id":0}
+curl -X POST http://127.0.0.1:8000/templates -H "Content-Type: application/json" \
+  -d '{"name":"Big browser","starting_size":"1440p","audio":false}'
+curl -X PUT http://127.0.0.1:8000/templates/selected -H "Content-Type: application/json" \
+  -d '{"id":1}'
+curl -X DELETE http://127.0.0.1:8000/templates/1
+```
+
+| Setting | Values, Default's first | Effect |
+|---|---|---|
+| `starting_size` | `phone`, `tablet`, `1080p`, `1440p` | 412x915, 1280x800, 1920x1080 or 2560x1440, until the window is resized. On a smaller screen, the window starts smaller and shows the whole app scaled down |
+| `on_close` | `close`, `move` | Closing the window ends the app, or moves it to the phone, where it is among the recent apps |
+| `on_open` | `resume`, `restart` | The app goes on where it was, or is stopped first, also in its other windows |
+| `keyboard` | `phone`, `window` | Where the on-screen keyboard shows |
+| `audio` | `true`, `false` | Whether the window wants the phone's sound |
+| `quality` | `best`, `balanced`, `low` | 16 Mbit/s, 8 Mbit/s with 60 fps, or 2 Mbit/s with 30 fps |
+
+`POST` needs only a `name`, and `PUT /templates/{id}` everything. A name has 1 to 40
+characters, without spaces around it. Names that differ only in case count as the same, and
+"Default" is taken. Default has the `id` 0 and can't be changed or deleted. Changing or
+deleting a template doesn't affect open windows.
+
+| Status | Cause |
+|---|---|
+| `403` | A web page of another origin, or a host other than `127.0.0.1` or `localhost` |
+| `404` | No template has this `id` |
+| `409` | Another template has this name |
+| `422` | Unknown field, invalid or missing value, or an attempt to change Default |
+| `503` | App data can't be read or written |
 
 ## Play only the sound
 
@@ -386,8 +430,9 @@ cmd.exe or PowerShell escaping. Execute argument lists directly with
 This model is not exposed by HTTP and is not an HTTP authorization policy.
 Recording, adb, and device-setting options still require authorization when
 executed. Over HTTP, clients can only send the typed settings accepted by
-`/mirror/run`, `/dex/run` and `/camera/run`, a serial and a package to `/apps/run`, and a
-serial and one of three named buttons to `/audio/*`.
+`/mirror/run`, `/dex/run`, `/camera/run` and `/templates`, a serial, a package and the
+`id` of a template to `/apps/run`, and a serial and one of three named buttons to
+`/audio/*`.
 
 The tests record upstream option names and argument modes in
 `tests/fixtures/scrcpy-5.0-options.json`, with the source tag and blob SHA.

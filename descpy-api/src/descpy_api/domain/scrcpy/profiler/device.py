@@ -16,6 +16,7 @@ class DeviceConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     stay_awake: bool = False
+    keep_active: bool = False
     turn_screen_off: bool = False
     power_off_on_close: bool = False
     show_touches: bool = False
@@ -28,6 +29,11 @@ class DeviceBuilder(_GroupBuilder[DeviceConfig]):
 
     def stay_awake(self, value: bool = True) -> Self:
         self._update(stay_awake=value)
+        return self
+
+    def keep_active(self, value: bool = True) -> Self:
+        """Keep the screen on as if somebody used the phone, also when it isn't plugged in."""
+        self._update(keep_active=value)
         return self
 
     def turn_screen_off(self, value: bool = True) -> Self:
@@ -53,6 +59,8 @@ class DeviceOptionsDecorator(GroupOptionsDecorator[DeviceConfig]):
     def _apply_group(self, config: DeviceConfig, options: dict[str, Any]) -> None:
         if config.stay_awake:
             options["stay_awake"] = True
+        if config.keep_active:
+            options["keep_active"] = True
         if config.turn_screen_off:
             options["turn_screen_off"] = True
         if config.power_off_on_close:

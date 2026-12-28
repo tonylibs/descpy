@@ -10,6 +10,7 @@ import 'package:descpy_app/core/ui/selectable_row.dart';
 import 'package:descpy_app/core/ui/tokens.dart';
 import 'package:descpy_app/features/apps/presentation/apps_section.dart';
 import 'package:descpy_app/features/apps/presentation/bloc/apps_bloc.dart';
+import 'package:descpy_app/features/apps/presentation/bloc/templates_bloc.dart';
 import 'package:descpy_app/features/audio/presentation/audio_labels.dart';
 import 'package:descpy_app/features/audio/presentation/audio_section.dart';
 import 'package:descpy_app/features/audio/presentation/bloc/audio_bloc.dart';
@@ -81,21 +82,37 @@ class _ModeOpenerState extends State<_ModeOpener> {
     if (next != null) _open(next);
   }
 
-  void _open(AppMode mode) => switch (mode) {
-    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorOpened()),
-    AppMode.dex => context.read<DexBloc>().add(const DexOpened()),
-    AppMode.camera => context.read<CameraBloc>().add(const CameraOpened()),
-    AppMode.apps => context.read<AppsBloc>().add(const AppsOpened()),
-    AppMode.audio => context.read<AudioBloc>().add(const AudioOpened()),
-  };
+  void _open(AppMode mode) {
+    switch (mode) {
+      case AppMode.mirror:
+        context.read<MirrorBloc>().add(const MirrorOpened());
+      case AppMode.dex:
+        context.read<DexBloc>().add(const DexOpened());
+      case AppMode.camera:
+        context.read<CameraBloc>().add(const CameraOpened());
+      case AppMode.apps:
+        context.read<AppsBloc>().add(const AppsOpened());
+        context.read<TemplatesBloc>().add(const TemplatesOpened());
+      case AppMode.audio:
+        context.read<AudioBloc>().add(const AudioOpened());
+    }
+  }
 
-  void _close(AppMode mode) => switch (mode) {
-    AppMode.mirror => context.read<MirrorBloc>().add(const MirrorClosed()),
-    AppMode.dex => context.read<DexBloc>().add(const DexClosed()),
-    AppMode.camera => context.read<CameraBloc>().add(const CameraClosed()),
-    AppMode.apps => context.read<AppsBloc>().add(const AppsClosed()),
-    AppMode.audio => context.read<AudioBloc>().add(const AudioClosed()),
-  };
+  void _close(AppMode mode) {
+    switch (mode) {
+      case AppMode.mirror:
+        context.read<MirrorBloc>().add(const MirrorClosed());
+      case AppMode.dex:
+        context.read<DexBloc>().add(const DexClosed());
+      case AppMode.camera:
+        context.read<CameraBloc>().add(const CameraClosed());
+      case AppMode.apps:
+        context.read<AppsBloc>().add(const AppsClosed());
+        context.read<TemplatesBloc>().add(const TemplatesClosed());
+      case AppMode.audio:
+        context.read<AudioBloc>().add(const AudioClosed());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +194,7 @@ class _ModeSection extends StatelessWidget {
               SizedBox(height: 16),
               CameraOptionsSection(),
             ],
-            // These have no settings.
+            // The templates of Apps are part of its section. Audio has no settings.
             AppMode.apps || AppMode.audio => const <Widget>[],
           },
         ],

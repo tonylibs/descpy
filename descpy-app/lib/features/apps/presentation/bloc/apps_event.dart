@@ -19,11 +19,12 @@ class AppsRefreshRequested extends AppsEvent {
   const AppsRefreshRequested();
 }
 
-/// Opens [app] on the shown device, unless it is opening already.
+/// Opens [app] with [template] on the shown device, unless it is opening already.
 class AppOpenRequested extends AppsEvent {
-  const AppOpenRequested(this.app);
+  const AppOpenRequested(this.app, this.template);
 
   final DeviceApp app;
+  final AppTemplate template;
 }
 
 /// The tile of [app] is about to be visible.
