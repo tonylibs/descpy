@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b46dd5e668e8f9c3956d8b6fdccf4dde2303bc00556b23ce7c6841a949d4f4b0",
+  "pageVersion": "sha256:f52634158ab513b8732dfaf8af8d5413e0e5539ff99d56fede683b1039b71b9f",
   "claims": [
     {
       "id": "claim_24741c5cda3f44bcb49ced32d390467e",
@@ -37,18 +37,22 @@
       "statement": "CI runs the sidecar checks on Ubuntu and Windows but installs the pinned scrcpy only on Linux.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L30-L68",
+          "resource": "repo://.github/workflows/ci.yml#L40-L78",
           "version": "repo-lines-v1:sha256:9aab6d03f2d456c13f40439d6f0749512579c6e54e54556a2dec1e698ea5df37:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYThjNzAyN2I5MTI4ODZkOGJiNmRkNzg1ZGVmNGY4ZWVlYTk2ZWUyY2I2YTFkMzkwM2ViNTdhNzVhZGQyM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNGEyZDZhYmZmODNmNTk2YzRjODZlOWY5M2ZkOTFmYTU2NGI1NTM4ZGU1NDJjZjgzZjM2YTM2MTFhNzc5NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczZmU1ZGQ1ZTAxZWFiZGE2YTRlNGViNjIwN2U1OGE3MTgzZjg2ODFlOGFjMTIzM2FjNDMzMTc3YTMyMjlmNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxN2JhOTMyOTIyYmUxMGE4ZWM5M2M0MjBkZmZlZGExMzQ0OTE1OWRkMDg4NWYzMWRmZmFjNDAxZWQzOGM5OGEifQ"
         }
       ]
     },
     {
       "id": "claim_ec7d2a6ef7174e97a03a984c8de697da",
-      "statement": "CI runs for pull requests, pushes to main and when the release workflow calls it.",
+      "statement": "CI is invoked by workflow_call and by pull requests and pushes to main, but pull-request and main-push runs are skipped only when every changed path is among the configured OpenWiki-maintained paths; workflow_call is not path-filtered, so the release workflow's verify job calls the full CI workflow.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L4-L8",
-          "version": "repo-lines-v1:sha256:6ba625f83ea9479e7428f2d76bb8190eeabcea260606158a1730fc50eaaeb4e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk2ZGM0ODE0OWY1YTgzZDFlZDZkYmIzOWJiYzdlMmI5MDJhYTNkMzRkNmJkNWFlNGIyOTFiNjhkZjBjYTc5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAxOGZiYzc4YjI2OTQyNTRjMzA2ZGM3ZDdlMTI1OTNmYjYxNzUwYzljNDRhOTAxNzRjMDAwYTlhYmYxMjk2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA1ZDY4N2EyMTRmYTEyZWYxNmNlMGZhMjkyYmE0NjA5YTk2OTUyNjhlMGIxNDQ3ZmYwY2ZlMjU1YTNhYmYyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2UyNzQyMjRlOTgyODgxZDk4MWI4YWRkZmRkYzk4ODBiMmYxZDA3ODAzMTVkNzBkNWQ1MTkxYzc1Zjk1YTViMiJ9"
+          "resource": "repo://.github/workflows/ci.yml#L4-L17",
+          "version": "repo-lines-v1:sha256:f005431a80b6d4c6327c77c22014a40c899892c6530f95bac365e110d879e6bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMThmYmM3OGIyNjk0MjU0YzMwNmRjN2Q3ZTEyNTkzZmI2MTc1MGM5YzQ0YTkwMTc0YzAwMGE5YWJmMTI5NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNWQ2ODdhMjE0ZmExMmVmMTZjZTBmYTI5MmJhNDYwOWE5Njk1MjY4ZTBiMTQ0N2ZmMGNmZTI1NWEzYWJmMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5NzMzZjk3MDU2YzcwMDA1YTRmYjVjOWNkMGMzMmYwZmI3ODcwY2Y0NGQxMDkxMzcwYTliMzM1MzAxMWU5ZjMifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L71-L73",
+          "version": "repo-lines-v1:sha256:7d7fd11cff4fc29d6bc9f3a821ad62d745d7b24e12d9b3cfd3a175d769efe4a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2UwZTkxYTgwYjFhODEwYzI4MDRhZTgxYzEwZjliODlmMzQ1MDIwYTE5NWU5N2U1MjQ5MTZiZWQ3MzZhNTJmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGU2M2RkZjU0NGRjYmQ0NWU0ODhlMTc1NTg1YWNjNjg3NmQ1M2Q2MDcxNmRmMmMxYzNhMWI5ZTFmOGZmYjgxZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc2ZjJkZWExZjE5YmUwMTE4ODQxMDVhOGM5NDlkYzhkMmU4NzUzM2E1YTI4ZmRhYjI3MTQ1Y2U0OWFkZjhhMSJ9"
         }
       ]
     },
@@ -71,10 +75,62 @@
           "version": "repo-lines-v1:sha256:72adcd9a964e27be800e79e3fbda63425d374174ee485dae67484a1cd4cd4e52:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYzg5MjAzNzc1NjVjZmRmZDU0NWQ0YjgxODlmNjJjNDkxMmQ3MjY2ZmFjMWYwMDczYjljYjg5ODE5MDJkYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5Y2JmMzcwMGEwOTE5MjQyMmJmYjAxMTI5ZTQwMjljY2IxYjIzMmM0NDQwYWVlM2I5MmEwODdhZmJkYTEzNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMGRlMDdlYjQxZDFiZjQxNmM3MzdkOWI1ZDQ5YTZhMWRjMmQyYzNiOWUzZDFmYzk0MGMzMmYxODVmMDg2YWEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_4f59ed39c6094028a965bfba30ec3059",
+      "statement": "CI runs release-version tests on Ubuntu, sidecar lint/format/pytest on Ubuntu and Windows, and Flutter format/analyze/test plus a Windows debug build on Windows; only the Linux sidecar runner installs the Dockerfile-pinned scrcpy before pytest.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L29-L37",
+          "version": "repo-lines-v1:sha256:6c35164fc03d57d72586e9d375a73225f76e1c8082d39c4543424e82d124dacf:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZhN2FlMTQ0ZTA5MjEyNmE3YWIxOTY5NGE4OGJlMWRkOGY2MDAyYTVkZDdiZWQzNmZlMjU4YTkzYmU1ODM5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk3YWRjNzg2ZTljNzNhMTViODhmNjVkMDUwMzNhZWFlNTBjOTRlMzljNDExNzBlMGM5ZTg1ODU4ZTJiYzJhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTczYTIyYWZiNWI4ODcyM2Y2NTBkMTdhYWM1NzUxNDY2ZmY5M2ZjZDcwMWFkOGU5MGI4YTViNzdjNDI3YjdkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDA2NzFjZjZlMzczM2RiNTJlYzE5ZDRjNmRkMTRhODlkYzg4YjAzYTEzMWZkYjRmMzA5YTg1MTljZDQyYTBjMyJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L39-L76",
+          "version": "repo-lines-v1:sha256:32fb5c474c072f3a9c1146c4c595ff237aed0cb0d4522a994476b82d4fa84a5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZTUwNWE5YTVjYjljZWM3NjY5ZDNiOTBiZmNiMGYxYTcxZDU4MWM2YjFjNWY0M2JiNzJiMmE0MmM3YjI3YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwOTk3ZjFlNmJjMTFkYmQ0MDA4ZDI5YjI0YzFlZWI1MWQyZGE2ODQyMTYzMGFlZmUzY2JkOGM0Nzc4Mzg2ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4MDA3YTE4NTMwNDUzY2QwMjUxYjhlYjc5NGE4ZTQzMTkzNWFkMWJhMjgwNGVhNjE0NzI5Mzc4ZmM3MGZlN2MifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L78-L103",
+          "version": "repo-lines-v1:sha256:0149519e4e8b7ecc309aea03873bfacbb72c906f178703ad380b1924c75091f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNGEyZDZhYmZmODNmNTk2YzRjODZlOWY5M2ZkOTFmYTU2NGI1NTM4ZGU1NDJjZjgzZjM2YTM2MTFhNzc5NTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MWQzYjhiMjgyN2Q5ZjEzNGVkMzQ2M2RlYTRjYWMzZTVjMDQxODVkNzkyOTFiNDlkMDQwNjNjMmFiNjRjNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0YjlkNGViZTYyMzEyOGNiNzQwMmQxZmYxMzQ5YWI3NWJmMGJmNjk5ZGYwNDdkZmZmOWQ0YTI2ODc2MzQ3YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8e28e6f880de4f8491c2a9d96b446ac5",
+      "statement": "Integration tests use real scrcpy and adb resolved from PATH and skip when a required tool is unavailable, while phone-inspection tests additionally require DESCPY_TEST_SERIAL and skip without it.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/test_integration.py#L16-L45",
+          "version": "repo-lines-v1:sha256:ec2c85a02b5b720594f0dd720c77ab076c51d5f1daa18be6ba6dd509eab002d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMTdlMTE4NmI4ODU4MjliMTQ0ZDI4ODFiMjdiNDE5YWZiNmQ4YzE2MjhiODE1NjE1MzhlYTQ0MDQ5ZjcwYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MjE5MGRiMmI5ZDA1NDc5NThiNzllZTJlNjY0M2M3MWViNjI4MjkxMzZlNTBmNTM1OWIxOWY2ODJiMWY2YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlMWY2MzM3OWM2ZDcyMDQ4YzAwYmU2ZWY2MDU5NmMxYzY2NjNmYjQ1NzNkNTFiOWE3OGI0M2FjMWVhY2Y4YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlOWFkMTY5MjRjNjYyNWEzZTBmNTU0OWNkNDg4MTUzNWY5OGU5NWNiYmI5MjI0NzM0MjJmODVkYjVmYTVjYTkifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_integration.py#L48-L78",
+          "version": "repo-lines-v1:sha256:ec093c5980ab41bbd1a2c6169d2bd9b77580ab371f61ac03e462a9c17998f813:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNjhmOTUwYTRlYTk4NTQxYTRjNTBmMTBkMTYxNGJkY2I1ZjA4ZTg2OGUwMTY0MTNjNDlhODAyNjRjOTk3ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZTU3MTY4ZDEzYWJkNWU2ZDI4YWU5NzEwM2M3MTEzYjBhYzY3ZGFmNTgyNjA5MWZjMGFlYzYwMzRmMzA4MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhNDQ2NjQ0Y2ZjYzdlODdjMGNlYjkwNDE5ZDQ3NmQxYWNiZThhMTgxYmZkYjA3NGI4ZDljZDQyYTkwYmU3ZjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0692bb26e3e24214a7871db9e9903658",
+      "statement": "The Flutter architecture test scans every Dart file under lib and fails when its import-rule checks report violations; it also verifies the checks using valid and invalid import examples.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/test/architecture_test.dart#L140-L217",
+          "version": "repo-lines-v1:sha256:715603a1c03f1caeeda3eafadfcd2a38db2c825a016c0467e5cc9be5463b6d92:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmYzZjZkYzY0ZTAyMzg0OGJhYTIyNDRjYTFlZTc5YjI2OWMxYzYwNjM1ODQxNDQ2MmFkMDViMTdlNDA3NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhM2U0NmY5NDI3NmI2ZjZmNGVkMWYwMmFmNzhiZWY2YTJlZTFjNDM5ZGQ1NTg0Yjk3Mzk0ODMxMzIxNGQyYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4OWMwYTA2NjQ3ZWEyN2RlMjM5ZDZiMjU1ZWYwZTg5MmMxYTBiYzhlM2E0NGQ3MWM1ODdjNThjMzcwYTZkMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e7ba6ccbb2934ce3b0d4128c3119c75e",
+      "statement": "Automated tests do not run a real mirror; repository practice requires each user-facing feature to be tried once with a real device and once without one, with both recorded in the pull-request test plan.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L102-L105",
+          "version": "repo-lines-v1:sha256:fe18f4b5abbbb43fb21c1e206f9ed7717f710b3423236060974d2e684b12bb43:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk0YzgxMDg1YjdjZTMzNGU3NGE3MWVlZTNmYjM2NjBkMDY2Zjg1NjRhYmY1MTIxYzY1NWUyOTg0YjRlOWRhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTY1MjkxMmE1ODNlOGQwYjBmODZhMzE4NmE2MGJkZjk3YjlkYjE4OWViZjg5OWJmNTc0OTgzZDQwOWM2ZjMwYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmU2NGUyM2I2NTIxNzhkNTYzMzQ0NTcwZjM3YjljNjU2ZTBmNDA3MzBlMzNjMmUxZTFiZmI2ZTUwNWViZDViMSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T07:31:24.357Z"
+    "at": "2026-12-28T19:00:37.209Z"
   }
 }

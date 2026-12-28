@@ -1,109 +1,106 @@
 ---
 type: testing
 title: Testing and CI
-description: Commands, fixtures and fakes for testing the sidecar and the Flutter app, what integration tests need, and what CI does and does not cover.
-tags: [testing, pytest, flutter, ci, fixtures]
+description: How to run and scope the sidecar, Flutter, integration, and CI checks, including the boundary between fake-backed coverage and manual device validation.
+tags: [testing, pytest, flutter, ci, integration]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-28T07:31:24.357Z
+    at: 2026-12-28T19:00:37.209Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-4d1d392666be6dfdd7a91a2e
+    resource: repo://.github/workflows/release.yml
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
   - id: openwiki-source-96253360e05379030986abe7
     resource: repo://descpy-api/tests/conftest.py
   - id: openwiki-source-f690ef630eefdd618766cd6c
     resource: repo://descpy-api/tests/fake_adb_server.py
   - id: openwiki-source-f30805bb4474ea2efe74b997
     resource: repo://descpy-api/tests/test_integration.py
+  - id: openwiki-source-1a559bec6454ba65f789f489
+    resource: repo://descpy-app/test/architecture_test.dart
   - id: openwiki-source-ca64efee81a0a7c6a59b5676
     resource: repo://descpy-app/test/support/fake_sidecar_exe.dart
-generated: { by: "claude-code", at: "2026-12-28T07:31:24.357Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T19:00:37.209Z" }
 ---
 
 # Testing and CI
 
-Tests of both projects need no Android device. They prefer real processes, sockets and databases with fake counterparts over mocks, because most bugs here come from process and connection behavior.
+The automated suite does not require an Android device. Most tests exercise real process, socket, and database behavior through controlled fakes rather than mocked subprocesses. Integration tests are a separate opt-in layer for installed `scrcpy` and `adb`; a real mirror remains a manual validation responsibility.
 
-## Commands
+## Run the relevant checks
+
+Run commands from the indicated project directory. The CI equivalents use frozen dependency resolution and check formatting without rewriting files.
 
 ```sh
 # descpy-api/
+uv sync
+uv run pytest                                      # all tests
+uv run pytest tests/test_router.py::test_missing_binary_returns_503
+uv run pytest -m integration                       # real scrcpy and adb on PATH; otherwise skipped
 uv run ruff check src tests
-uv run ruff format --check src tests
-uv run pytest
-uv run pytest tests/test_router.py            # one file
+uv run ruff format src tests
 
 # descpy-app/
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
+flutter pub get
 flutter test
+flutter analyze
+dart format lib test
 
 # repository root
 python -m unittest discover -s .github/scripts
 ```
 
-## Sidecar
+For the exact CI sequence, use the commands in [AGENTS.md](../../AGENTS.md#L23-L53). In particular, before a sidecar CI-style run use `uv sync --frozen`, and use `uv run ruff format --check src tests`; the Flutter CI run also builds a Windows debug application.
 
-Some fixtures in `tests/conftest.py` apply to every test by themselves:
+## Sidecar tests: isolated by default
 
-| Fixture | Protects |
-|---|---|
-| `data_dir` | The user's database: each test gets its own folder |
-| `adb_server` | The user's adb server: each test gets a fake one on its own port |
-| `start_at_once` | Test speed: starts do not wait for each other |
-| `phone_sound`, `forget_known_apps` | Tests from each other's shared state |
+[`descpy-api/tests/conftest.py`](../../descpy-api/tests/conftest.py) provides automatic isolation for ordinary tests:
 
-Others are building blocks:
+- `data_dir` redirects `DESCPY_DATA_DIR` to a fresh temporary folder, protecting user data.
+- Unless a test is marked `integration`, `adb_server` starts a fake adb server on a unique port and redirects the app to it. It listens on IPv6 loopback (`::1`), avoiding known localhost-filter connection resets on `127.0.0.1`.
+- `start_at_once`, `forget_known_apps`, and `phone_sound` reset shared start, cache, and sound state; the sound fixture also stops remaining playback at teardown.
 
-- `fake_executable` writes a real script with a chosen output, exit code and delay, also per list of arguments. Use it instead of mocking `subprocess`.
-- `fake_adb` prepares the devices, names and Android versions that the fake server reports.
-- `use_manifest` points the app at a `tools.json` with fake tools. `use_settings` overrides settings through dependency overrides, not environment variables.
-- `spawned` records started processes, and `steps` lists what happened in order.
+Use `fake_executable` when a test invokes a program. It writes an actual platform script and can select output, exit status, delay, or an executed command by the exact argument list. `fake_adb` builds on that executable and configures the fake server's devices and replies. This keeps subprocess and HTTP behavior under test instead of replacing it with a mock.
 
-FastAPI's `TestClient` cannot read an endless stream, so `tests/test_shutdown.py` runs a real uvicorn server.
-
-The fake adb server listens on `::1`. On `127.0.0.1`, AdGuard's "Filter localhost" setting resets such connections. If local requests fail with WinError 10054, look there first.
+`use_manifest` writes a test `tools.json`, while `use_settings` overrides the FastAPI settings dependency for a test. `spawned` records real `Popen` calls, and `steps` combines process launches with fake-adb shell requests in execution order. For cases that need an endless stream, [`tests/test_shutdown.py`](../../descpy-api/tests/test_shutdown.py) runs a real uvicorn server because FastAPI's `TestClient` cannot consume one.
 
 ### Integration tests
 
-Tests marked `integration` use the real `scrcpy` and `adb` from `PATH`, and are skipped if these are missing. A test that needs a phone only uses the one named in `DESCPY_TEST_SERIAL`. `tests/test_real_adb_server.py` attaches a fake phone to a real adb server.
+[`tests/test_integration.py`](../../descpy-api/tests/test_integration.py) marks real-tool checks with `integration`. They use `scrcpy` and/or `adb` found on `PATH` and skip when their required tool is absent. They verify version and health behavior, device listing, device tracking, and a Windows-only failed-connection exit case.
 
-## Flutter app
+Tests that inspect a phone require `DESCPY_TEST_SERIAL`; without it they skip. They use only that named device and do not open a window when checking displays or installed apps. Keep ordinary fake-backed tests separate from these environment-dependent checks.
 
-| Part | How to test it |
-|---|---|
-| Repositories | `MockClient`; device streams with `fake_event_server.dart` |
-| Own sidecar | `fake_sidecar.dart`, compiled to a real program by `fake_sidecar_exe.dart` |
-| Blocs | `FakeSidecarApi` for every repository, `FakeSidecar` for the process state |
-| Settings features | The shared cases in `settings_bloc_cases.dart` |
-| Widgets | `pumpApp`, which shows the whole page with the same fakes |
+## Flutter tests and focused infrastructure
 
-Give each screen a test in a narrow window with 2x text. Controls built on a naked_ui button need a test that holds a click for two seconds.
+Run the Flutter suite with `flutter test`. [`test/architecture_test.dart`](../../descpy-app/test/architecture_test.dart) scans `lib/` and fails on prohibited layer, feature, bloc/widget, or Riverpod-state imports; it also tests that those rules recognize deliberately invalid examples.
 
-## Structure tests
+The support helpers make focused tests realistic without a real sidecar or device:
 
-Both projects check their layer rules in a test: `tests/test_architecture.py` and `test/architecture_test.dart`. Other tests keep facts in step:
+- `FakeSidecarApi` implements the app's repositories and lets a test set replies, failures, state, and waiting gates. `pumpApp` injects it through Riverpod overrides for whole-app widget tests.
+- `FakeEventServer` is a raw IPv6-loopback HTTP server. Tests can observe request and connection closure and send, end, or break chunked event streams byte-by-byte.
+- `FakeSidecarExe.compile()` compiles `fake_sidecar.dart` with Flutter's bundled Dart SDK to a real executable. Use it when testing the app-owned sidecar lifecycle rather than only bloc or widget state.
 
-- scrcpy options against the inventory, and its version against both pins
-- database migrations against the table models
-- importing the sidecar starts no process and opens no file for writing
+For screens, use the shared helpers to test a narrow 240-pixel window at 2× text scale. New controls built on a naked_ui button need a test that holds a click for two seconds. The app's architecture and UI guidance is in [Flutter app](../architecture/flutter-app.md).
 
-Nothing compares the Dart JSON code with the Pydantic models, so a mismatch shows up only when the app runs against the real sidecar.
+## CI coverage and trigger boundary
 
-## CI
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs three jobs:
 
-`.github/workflows/ci.yml` runs on pull requests, on pushes to `main` and as the first check of a release.
-
-| Job | System | Covers |
+| Job | Runner | Coverage |
 |---|---|---|
-| Release scripts | Ubuntu | Unit tests of `.github/scripts` |
-| Sidecar | Ubuntu and Windows | Lint, format, pytest |
-| App | Windows | Format, analyze, tests, debug build |
+| Release version tests | Ubuntu | `python3 -m unittest discover -s .github/scripts` |
+| Sidecar | Ubuntu and Windows | frozen `uv` sync, Ruff lint and format check, then pytest |
+| App | Windows | dependency fetch, Dart format check, analysis, tests, and a Windows debug build |
 
-Only the Ubuntu sidecar job installs scrcpy, so only there do the integration tests that need it run.
+The Ubuntu sidecar runner downloads the `scrcpy` version pinned by the Dockerfile and adds it to `PATH`; therefore its complete pytest run can execute `scrcpy` integration checks. The Windows sidecar job does not install that binary.
 
-**Not covered:** a real mirror. Try a user-facing change once with a device and once without, and list both in the pull request.
+Pull-request and `main`-push CI is skipped **only when every changed path** is among `openwiki/**`, `AGENTS.md`, `CLAUDE.md`, and `.github/workflows/openwiki-update.yml`. A change outside that set runs CI. `workflow_call` has no path filter: the manual release workflow calls CI's full job set before its build, even if a release verification concerns only an otherwise ignored path. Keep the command list in [AGENTS.md](../../AGENTS.md#L23-L53) and the workflow synchronized when changing checks.
 
-When commands change, update `ci.yml` and the list in `AGENTS.md` together.
+## What automation does not prove
 
-Related: [Windows release pipeline](release.md), [Sidecar](../architecture/sidecar.md), [Flutter app](../architecture/flutter-app.md).
+No automated test runs a real mirror. For every user-facing change, validate it once with a real device and once without one, then record both outcomes in the pull request. The hand-written Dart client and Pydantic models also have no contract test, so changes crossing that boundary should be exercised against the real sidecar.
+
+Related: [Sidecar](../architecture/sidecar.md), [Flutter app](../architecture/flutter-app.md), [Windows release pipeline](release.md), and [Quickstart](../quickstart.md).
