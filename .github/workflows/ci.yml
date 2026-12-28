@@ -4,8 +4,18 @@ name: CI
 on:
   workflow_call:
   pull_request:
+    # Skips a run only if every changed file is listed here, as in OpenWiki's own PR. These are
+    # the paths that openwiki-update.yml commits, and no check reads them. Before making a check
+    # of this workflow required, move the filter to the jobs: a PR that skips the whole workflow
+    # leaves its required checks pending.
+    paths-ignore: &openwiki-paths
+      - openwiki/**
+      - AGENTS.md
+      - CLAUDE.md
+      - .github/workflows/openwiki-update.yml
   push:
     branches: [main]
+    paths-ignore: *openwiki-paths
 
 permissions:
   contents: read
