@@ -61,7 +61,7 @@ jobs:
         id: paths
         if: ${{ !cancelled() }}
         # CLAUDE.md is listed only when present: git add fails on a missing path
-        # and then stages nothing.
+        # and then stages nothing. Keep these paths in sync with paths-ignore in ci.yml.
         run: |
           delimiter="openwiki_paths_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
           {

@@ -33,7 +33,7 @@ flutter analyze                                    # includes riverpod_lint
 dart format lib test
 ```
 
-CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`. The manual `.github/workflows/release.yml` calls that same CI workflow before building a portable Windows release. Keep the Flutter version (`3.50.3`), `subosito/flutter-action` SHA, and `astral-sh/setup-uv` SHA in sync in both workflows. Run these checks before pushing, and keep this list and the workflows in sync:
+CI (`.github/workflows/ci.yml`) runs these checks on every PR and on pushes to `main`, unless they change only files that the OpenWiki workflow commits: `openwiki/`, `AGENTS.md`, `CLAUDE.md` and `.github/workflows/openwiki-update.yml` (`paths-ignore`, keep both workflows in sync). The manual `.github/workflows/release.yml` calls that same CI workflow, always with every check, before building a portable Windows release. Keep the Flutter version (`3.50.3`), `subosito/flutter-action` SHA, and `astral-sh/setup-uv` SHA in sync in both workflows. Run these checks before pushing, and keep this list and the workflows in sync:
 
 ```sh
 # Repository root (CI: Ubuntu; release scripts use only the Python standard library)
