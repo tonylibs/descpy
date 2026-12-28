@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:330e23373a0eb9e39128020dd91b43b3f6a48a03562f0fcb6677a8dca1566b76",
+  "claims": [
+    {
+      "id": "claim_050832406a944a89ac1ae8d034e5bb25",
+      "statement": "A configured tools manifest is authoritative with no PATH fallback, and its relative paths resolve against the manifest's folder.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/resolver.py#L8-L44",
+          "version": "repo-lines-v1:sha256:b8d8e1e5de6ba1049db4a6096eaafcefc4ae73bf214559407ac3e293b1b18e34:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNTU3YmUyYjYxYzUzNDM5MTBkYjFhOWZkYzRmZjI0YmZiMDQwZWNjNmM1OWZhNTc3NzYwMGY3MGYxMjExOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4ZmNlMTFjOTcyNTlhNzA5OTk4OTQzYmI1YWM1ZTQ1YzM3Nzk1NDBhYTRlZDNmOTM0NzkyZjEyOTE5ZjM2NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0Njg4Yjc3ZTA4ZmQ3MmFlZWI0NDBlMTU4NjRkYjdmZTEyODdmZDYyNGZkMGQyY2I0MDFiZjgwZmQwZWVhMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cd27922b320347adb2eb399664bb767f",
+      "statement": "ProcessRunner refuses arguments with cmd.exe special characters when the tool is a batch file, while a window title has such characters replaced by spaces.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/process_runner.py#L344-L359",
+          "version": "repo-lines-v1:sha256:69a1eba27de68916c5cc8524c35cbc19bdbf0e46ee94477a10dbbca8414a6a67:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNThmOTlmODU0MjM5MjU1MTIxYjEzNGQ1ZjQ3N2JmNDlhYjE3ZDlmMmUzMzg0OTAyMDQ3M2NlMmM5NjMyNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZDA4YjEyZjBmZmVhOTUyNjdjZDZjNGE0MWIyODZiMDUwMWY0ZmIzYTE3NTUzOTU1N2FhMWY5ZmU5NjM1MDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwNzQ1ZTQ3N2JiZGNmMzVjNGVjZTE1ZTdjODQwZDQzNzA4ZTJkODZkMTFkYjNjNTQyM2FjY2VmZGM2NjQ0OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5NDVlNTc1YTMxMDRjNWI5NzkxYTI2OTYwYTZhNjIzNzc0OGIyMzBiOTU5N2NjOTgwMmVjMzhhY2M0YzJkOTcifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L203-L212",
+          "version": "repo-lines-v1:sha256:3f400d40f4fe7ff0a672eee3fb2d9b7621f79cad0d72667481d005a94f146225:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZjRlZWY4NTZhNDE3MzQ5NjQ1N2UzYmFlZjNlOTMzOTgxMjFkNTU5ZjdjNjBhODI5MjdjNTBiYWIxOWExOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZTdjYjlhYWZkYmM2NDQwZjg1ZmFjYTk3NDk0MjFmOTRlOTFiMGRjNjMwOTEyMjAwZjAwMTE0OTk2OTNmMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ZThmNjY0NWQ1ODhlNDA2YzcyZjBjOTBhNTViYThlOWNiMGU0YTk1MjQwMjU5YWM3ZWM2MjMxM2EzNjFhM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZDkxOWJlOWI0OWUzOTQwMjEyYzdkNzBkN2NmNjFhMDg2NmQ1NjE1YTE2ZGQ5NGVjYzdmYzFjZGM0NTI3MDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a7ea387986247e988f53a5e4f5d6500",
+      "statement": "Every scrcpy that connects to a device gets the sidecar's adb in ADB and SDL_WINDOWS_DETECT_DEVICE_HOTPLUG set to 0.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L215-L221",
+          "version": "repo-lines-v1:sha256:4316ba5ef35a34dcc8bcc017a4be9d157faec62e72825a9a8dede97a9b9090fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjI5ODA4OGFiZmU0OGRlNDRmOTFhZDMwOGRjN2ZkODQwOTU0NWNjYTEwMzFkYzUxZjMxYmEzMTNhNWJiMGZiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI0ODQ0ZjA1ODVjZjI2YTY2ZDJmNDdiYjdhYTQxOGRlOWRlNDNkY2MxOGRhYmZjMjUwOTc5YTMxNGE5M2NiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDU0YmRiZjkwMmIzNTBmOTI5ZmY0NDUwNjdmMTdhZTE0MTcwNmZmZDc0NjM4NDliNjZiYjFjYzhlMWQyMTcyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmE2ODVlZGMzMGVmOTU5MzkxMjU3OWJkOGQ2ZjhhMGEyYWM3MDMyYzg0ODAxMTk1Nzg5MjM5ZWNlNGQ2Yjc3YSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L41-L43",
+          "version": "repo-lines-v1:sha256:d01e5fde4a3bbf8cc0d3dbd29612de366e6eef385cfd94e910af26f6136a38e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3OWNiZDRiY2NmYTI4MWQyNWQ1NTgzYjdiNGIzNDZjM2M5MDk5NzY2OTg1YzFlYzI2OTZiMTMxZTFjYWZjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTVjMTIxNGIyMjRmMmRkMjE5MmRmYWQ5MjhhOGRmNDg4MWYzYTA5ZDQ2NzRkZTc5OTgzODgzNjYzYjgyZDQxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmFhM2RmMDA1ZjgxZjRkY2I0OWFjN2I3MGJlZjU0NjgxMzRiYjkwNjc3ZTY0NGUwNzU5Zjc5YmI4MDNjMWRmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2I1YWI2MTcwYzYyYzM3ZWVlNGRlOGExNDI2M2NhNTE5NWFiMzI0YzY0MDI0NDJjMjc1NDVkZGI3MjAxMmNkZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c671dfea3cd6419bb88d5adc63ba467a",
+      "statement": "StartQueue serializes scrcpy starts per device because each one copies and deletes the same server file on the phone, and waits for that file only within 6 seconds of the last start.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/start_queue.py#L7-L40",
+          "version": "repo-lines-v1:sha256:1ac16207e2c8e2dd891b21784dfbbc889471a630314276b02b4903515525d216:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZjZiZTE4MTViY2FiZjU4YzE1MzgxMWE1YTBiZjIzZTgwNGI2NGMyOWRmY2Q0ZTQyZjFiNjZhZDM5MWU2NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNzRjOWJmZjkyODA2M2RlNWFmMTRhYmNlMTBjZGJmNTdmYTFmYjk5NzYzYTYzMTFkOWY0MmM0MWYzNTViZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZWNjNjljMmZiZmMwMDQ0ZGM4MzExYmIyNGQ3YzUyMTZhMTM2ZDZlNWRiYjhhMDc0YTI2MTVlZTFjNTFhOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b646b29955b4ada8e83dc54bc1bc15f",
+      "statement": "Windows that want phone sound are opened silently, and one hidden scrcpy per phone plays the sound while such a window is open.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L90-L121",
+          "version": "repo-lines-v1:sha256:f281a056c4405c4289e0891ecfaf5eebb70c474dafd98d9c237c5e8bd3f0a1a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1YTE0YzlhMTlkNTViMjdhN2JlOGFlNGJhY2ZkN2FiNWY2NjY1NDQxOGNhNDI2MDY4NTExYzcxOWFmZmJiNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4NDY5MGJmYmJjNDg3ODM5ZTg0ZjliMmYzZjQwYWY5ZDUzNjk1Yzc3NThiNTg5ZTRmODM1ZDVmYmIwYTE0NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZWE3MzIyYWY1NDQ1MWNkMzgzOWQzYTEzODgzODhhMTMxYzg5NDUwZWRmN2MzNGRhNzVkMjA0MjNjMDQ4NTAifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/phone_sound.py#L80-L137",
+          "version": "repo-lines-v1:sha256:34ccc2d77a8831bb6a2f10e0d4cbab160728860d96805fd6084abc49ac48550b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YmEyYzI2MTM1MGM2NjU4Yjg4MDllNThmM2EzMzc5ZDM1NzBlMzU0Y2FiYzE4NGJjZjNiZWE4Y2Q5OGE4YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MDNhZGY5MDJhNjIzMDIxODg1YjIxZDBkN2Q4YzhiMmQ4YTQ2MzZmY2VmY2U1M2QzN2IzNmVkMTU4Y2VmMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4MTMwZGU2ODJkYmVlMmQ5MGQ3ODQ0NTJjOWI1NTE2NzA5ZWE5ODNkNmU2MjIyZWU0YjRhZDM3MGNkNDNlY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlMGVlYzlmZmRhZjY4MzAwOThlZDI4MzY2M2Q2NDg1Y2RjYjgzMDRjODY5ZDgyN2IyNmQ2MTM4NGZjYzIzZjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d03777d3bfdf4088a69f62a4e1ef821b",
+      "statement": "On Windows an owned process is placed in a job object that ends it with the sidecar but leaves its children out.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/ending_with_sidecar.py#L11-L15",
+          "version": "repo-lines-v1:sha256:d45c222e743aead7637741d4b559c57d5fa73c780984089a493a8d85d663591c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDI0YTI2YWJhOGM2YTA4ZjJjN2IzNDYzM2E2NzQyZmM0NDUxNGNhZTdiMDQxNzU1YjFiMGQ4ZTg1MzE4MGZhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRjOGZmMjM0OTFkNDM1NjAyMjM1ZjhjN2ZhZWY2NTQxZDNhOGQyYjk3YzQ1Zjc0NzJhOTg0MjM0NmRkMTUyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjc2NDE4NTg3YzI5NzhiMTZjNzM0NjVkNjQwMmZiNTdjODI4YmIzYzQ2Yjc5YTY4YjAyODNmN2M0M2MwOWVlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2VkODhlZTg3ZTM5MzQ3MDI2Y2Y5ODhlN2NlOTdiYWU1OWFhNTAxNzU0NjQ5MjI1NDZiNDU5N2ZjZDcwNjI4MiJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/ending_with_sidecar.py#L52-L75",
+          "version": "repo-lines-v1:sha256:50236cfea0278a2d9febed1a326d6f8d7cf4188536b3fec6014d1b01643f9e3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmMzVjYTEwYWJiMjlmZThkZjk5NjRhODZlODM5MmQ4YWMzZTE4ZmRhYjFhMjUwNDFhMzllZGY2YjFmMWJiYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljMjMxNzk5ZTU5NzU0MWVkNjRkNjliMmVkNzlmZTdkYmU1NTM5NWNkYTdkZjVlMmRlMGM5YmUzYTgzZWJiN2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ZWUyMDc5NTM4MmZmOGIzOTBhOTdkMWEyNTc4ZWFhZjE4MzdmOTgzMTc0ZWQ0Zjg5NmVkMzM1MGQxOWRjZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMDRhZTRlNjQyZmQzZTY2YmE1ODAwNzgyNDE0OGMzNWZlZWRmNjAzZWVhZjdmYzNiNmMyZmZhMjk5ODRlZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_07ea79380a7b43728bd61c9c593649b5",
+      "statement": "A watched launch waits up to 10 seconds and reports an early non-zero exit as a ToolExecutionError.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L135-L148",
+          "version": "repo-lines-v1:sha256:444770be3414a035fec3714f40f29f99361be1c47f5639ce6a2e31158f969bf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNDkxNzc3MzJiNDQ5ODE5Mzg3NmMwOTU4MzlhMjNmYjdkNGZhN2Y3YjI3ZDhjZDYyYzc4YzIwODdkNTc4Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZGJmNjg1MjdmMmY0NDkwMzNmMThlZGY0ZTE4NGUyOWMwZTgyZTRmYTY0NjQ1OTFlYzI0MTQwMDIxMTVlN2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YmUzMzNmNGU4NzYxYjAxYzQ0MzU2MWY0NTIyMzQ0YjA5YTdlMzlhYTBmMTgwOGZkNTNhMDViOWE5MzZjZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1MmEzMmUzZjY0Zjg3MTRlMzNjNDVmYjVlZDZkZTA0OTU0ODM2Njg4N2FhZmU1OTNjMDcxNWEyODY2ODRlNmYifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L39-L40",
+          "version": "repo-lines-v1:sha256:9929ce396ee2571c9e5d9eec15e03a21303276ec54a2bac304d4536010330832:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDBiZmY1YmIzODY5NjhlMDJiNGIwNWY5N2IyZTAwOTgzMDE4MjQzZjljN2YzOWRkMTlmZDFiZjZiOWUyZTczNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODI2MTdhMjc1ZjFkNTEwODA3YjU3MTkwYjE5ZGRkNzhiYjBjYzg2NTA3ZGQ2NzlmOTRjZTU5Y2NmNGVlNTdiMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGQ5NTRiZDIyY2YxZmFhOTA2ZTFjZWFmNjY1M2U5NTc0YzdjNmI5MmE4M2E1Y2NmNzY2N2U2YmYzODY0ZTYyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDAxZTVmZGU0YTNiYmY4Y2MwZDNkYmQyOTYxMmRlMzY2ZTZlZWYzODVjZmQ5NGU5MTBhZjI2ZjYxMzZhMzhlNiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b46dd5e668e8f9c3956d8b6fdccf4dde2303bc00556b23ce7c6841a949d4f4b0",
+  "claims": [
+    {
+      "id": "claim_24741c5cda3f44bcb49ced32d390467e",
+      "statement": "Automatic fixtures give every sidecar test its own data folder and, unless it is an integration test, a fake adb server on its own port.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/conftest.py#L27-L47",
+          "version": "repo-lines-v1:sha256:af2f7526e9870b17c66515b8d110d674adc0359a51ca4bfd778237b6d321cfd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMDg2NmY0MDExZTU4NWZmYzA5MDkyZWRmMDgzMmUxN2I1MmY0YzkwYzRjYTBiNDJkY2ZhMDUwZmEzNzViNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlMTU4NDJiMDc4MDBjMmFiZTQ1NmVmMTYxMWFhMWQ5ZjAxYTM2YTY0ZTczZDk0ODI4NjY2MGNkZTA4MGI3MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwYzcwYjU0ZDQwNzJmYzYzYmM2MWI1MThmOTlkZDBjYzQ2MmQ4ZjRlYWM2ZTk2MmRkYTJmMGY4NGZmMWJmNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlZjExYzliNzE2N2MwYWRjNDJmZWE4NTRhYjYzNDk5NzcwODE0YjBlNzE4MTAzYTllYzBmOWJlN2FmNjk5NzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a7fb5d385e5946a89abb9c8d61958ca8",
+      "statement": "fake_executable writes real scripts whose output, exit code and delay can differ per argument list.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/conftest.py#L145-L164",
+          "version": "repo-lines-v1:sha256:338f0066d68f98156890c07b0d84db02cd157238cb8c2c64c8f72bb7d9207454:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzZjM2NmI5YmQ5YThkMGYzNDBhMmJjMGJlMWUyMmVlYTIwNTY4ZGQ3OGE0NTI4MWI3MjFiMzBmMjJkMDg3ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNDY0NDM0MzM4YjdlNGJiMGQ0Yzc0ODE3OWVkNWMyMzRjYjE4MDkwMTQ5ODAwN2UzZjhmYWM4ZDFiNGM3YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0NDY0MzI0YjA1ZGFlYTg3MDY5OWVlY2ZhMmVjNWFiY2ZiMGNmNzVhNDgxMTZlMDFhY2QzNjAzZDA3MmZkMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxYzE0MjZiZWE3ZmFiYTA1YTEyYzFlMWM4NjBkYTY3YzYxNzM4ZmZjY2NjYTRmNjc2ZTRiOTI2ZGVhNjZlMDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_adc7b484713c4139ae022d55576ad87b",
+      "statement": "The fake adb server listens on ::1 because AdGuard's localhost filter resets connections to such a server on 127.0.0.1.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/fake_adb_server.py#L17-L20",
+          "version": "repo-lines-v1:sha256:a13e14d869d4ffb64ea626881f33f9ce1d3a38e7740b1a6384803c6c987fbbeb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU2YmY4NmM3NzcyZjRkZmIxZDg1YTEyMzM5MWI1N2RhYjBjZGEzODQ1ZTU0YzNhNTkyZWZlMzM0NDZlZjE2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgyZDM5ZDU3NzI2MzNkNGZiZTA1YTQ1NDRkODQxZWU5YTA2NGI3ZmEzNjU4OGY2Y2RlNDJhYzM3NmU5YzJkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDA5ZjBhZDY5MmFiMzczMThkYzY4Yjk4NTY5MzVlMTc1YjUxN2ZkNjhkZTM2YjgxNjZlNzFlMTFhNjc3NTk0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDUxZDc5YmYxNWU4OWY2YzdiNjFmY2E2Y2EwYTE2MWM3MDAyNDQ3NWIzYTAwNzkyNTIwMDA3MGI1ZmVlZTc2MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_981a7e9d4319401892c6bb311e677059",
+      "statement": "CI runs the sidecar checks on Ubuntu and Windows but installs the pinned scrcpy only on Linux.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L30-L68",
+          "version": "repo-lines-v1:sha256:9aab6d03f2d456c13f40439d6f0749512579c6e54e54556a2dec1e698ea5df37:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYThjNzAyN2I5MTI4ODZkOGJiNmRkNzg1ZGVmNGY4ZWVlYTk2ZWUyY2I2YTFkMzkwM2ViNTdhNzVhZGQyM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNGEyZDZhYmZmODNmNTk2YzRjODZlOWY5M2ZkOTFmYTU2NGI1NTM4ZGU1NDJjZjgzZjM2YTM2MTFhNzc5NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczZmU1ZGQ1ZTAxZWFiZGE2YTRlNGViNjIwN2U1OGE3MTgzZjg2ODFlOGFjMTIzM2FjNDMzMTc3YTMyMjlmNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxN2JhOTMyOTIyYmUxMGE4ZWM5M2M0MjBkZmZlZGExMzQ0OTE1OWRkMDg4NWYzMWRmZmFjNDAxZWQzOGM5OGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec7d2a6ef7174e97a03a984c8de697da",
+      "statement": "CI runs for pull requests, pushes to main and when the release workflow calls it.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L4-L8",
+          "version": "repo-lines-v1:sha256:6ba625f83ea9479e7428f2d76bb8190eeabcea260606158a1730fc50eaaeb4e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk2ZGM0ODE0OWY1YTgzZDFlZDZkYmIzOWJiYzdlMmI5MDJhYTNkMzRkNmJkNWFlNGIyOTFiNjhkZjBjYTc5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAxOGZiYzc4YjI2OTQyNTRjMzA2ZGM3ZDdlMTI1OTNmYjYxNzUwYzljNDRhOTAxNzRjMDAwYTlhYmYxMjk2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA1ZDY4N2EyMTRmYTEyZWYxNmNlMGZhMjkyYmE0NjA5YTk2OTUyNjhlMGIxNDQ3ZmYwY2ZlMjU1YTNhYmYyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2UyNzQyMjRlOTgyODgxZDk4MWI4YWRkZmRkYzk4ODBiMmYxZDA3ODAzMTVkNzBkNWQ1MTkxYzc1Zjk1YTViMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3df09631279e4709868a0e7ad55f6e66",
+      "statement": "Integration tests that need a phone use only the device named in DESCPY_TEST_SERIAL and are skipped without it.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/test_integration.py#L50-L63",
+          "version": "repo-lines-v1:sha256:f32576ccb3bcb9c7d82b9384fb4f5a1261dfa1af2bc587ab3f42e6308e3a3d31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ODg2YTFjNjI0MTVlZGNjMjkzN2E3ZWZjMTVlMjJmNTk3NTM2ZDY4NTgxMzA0MTVhMmFmY2YxMDdlMmQ4NWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzYzY5ZWRiYTI4OWQ4N2NmYjg2NGM1N2IwOTgxOGYwZmUxNmNmOTc5YjFkNjRmYTlkYjNjZTQ1OWZmNDkxOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2MDNiNzFjYzljNzBmZTJiMTQyNzM3NTcwZjE4ZWEyN2NjODZmOTkzOGEyNWM1N2EwNzEyMDI2MjE2YTdkNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZTBlNTU1ZjRjZDkwYjI0MGU2MTg5ZTk3NTllZDM2Mjg0MTZjNDBhM2FhYzM1Y2IzMmE0ZWE4YmEyMmU3MWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e265938e08af423898616f304a2df79a",
+      "statement": "Tests of the app's own sidecar compile a fake sidecar into a real executable.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/test/support/fake_sidecar_exe.dart#L4-L27",
+          "version": "repo-lines-v1:sha256:72adcd9a964e27be800e79e3fbda63425d374174ee485dae67484a1cd4cd4e52:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYzg5MjAzNzc1NjVjZmRmZDU0NWQ0YjgxODlmNjJjNDkxMmQ3MjY2ZmFjMWYwMDczYjljYjg5ODE5MDJkYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5Y2JmMzcwMGEwOTE5MjQyMmJmYjAxMTI5ZTQwMjljY2IxYjIzMmM0NDQwYWVlM2I5MmEwODdhZmJkYTEzNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwMGRlMDdlYjQxZDFiZjQxNmM3MzdkOWI1ZDQ5YTZhMWRjMmQyYzNiOWUzZDFmYzk0MGMzMmYxODVmMDg2YWEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

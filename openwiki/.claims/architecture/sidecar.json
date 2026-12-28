@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:c324a30beb1499b7b665bd915440d3268c187534a9ebc85e8e7bed49bc3ee46f",
+  "claims": [
+    {
+      "id": "claim_2bc400eda66e4f7488a1bb5a172b4607",
+      "statement": "An architecture test checks that sidecar imports point inward, bans process and database modules from domain and application, and restricts storage libraries to infrastructure.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/test_architecture.py#L14-L52",
+          "version": "repo-lines-v1:sha256:084a2013201490572885702640f801ee3d552cc2486e9fd6a22f94096ac2a84a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjOGVjMWYyNzJmY2MzNDRiNDJhYmZiMWY4ZjEyYzJjZDMyNTA4MDBiOGM0OGEzMmY3YmIyMmNmOWFiNDJmMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlM2JhMGU5ODk0ZTk3OWM4ZGUwMWUxZjliNGViY2MyZjJkYzVmYjExY2NiZjgzODRlNTk1ZTY0YmZkNDIyNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMTQ2NGNiZDU3ZjBkMDViNjUwY2RkOGVkY2Y2MmYwYWY2YWFmZDQ2MTk2ZjFkMTcyMWNmNGNiNDhiZjYwMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2Yjk2OTUzNzAxNDA2NzhiZGI0ZTE2MWFmYjU0ZTlhYTk3OGY4ODc1YTZlYWI3YTc1MDM4ZDg3YmUwOWMyZWYifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_architecture.py#L68-L83",
+          "version": "repo-lines-v1:sha256:e863649f41849ad3d3be60f21ea1b620a13be7e1135fe4f05e5eca24b85e013c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiNmI5YjdiMTc3NDQzNDRkOTc5MjM0OTkzMWFkZWE4ZGIwNGM2NGJiNDY0MzY1ZTk1ZTgzMzY3OWUzNTA3ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0OGNlODBiNjgyZmQzMzcwNmU1ZjkzMjlmNjA3ODBmM2VjOTQ2NDg5YTRlYTI2NjZmMmUzOGZhODYxNmRkYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhZTQzMmEzY2U2NjA1OTFjZDIzMjM1ZjZhNTJjNGUxMjdmNzRlOWJlYjdlZWM1NzNmM2Y5YzliMzU3YTQyYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkNjJiYTJlOTlmMWY3NzY0ODIwNTA1ZGJkY2RlNDcwY2QzZDE4YjgyZjE5ODM2NDJlZWY4ZWVhZTMwNDYxZTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_08b697de9b8a456c97b49cc092617ea2",
+      "statement": "The start queue, phone sound, adb server client, known apps and SQLite base are shared across requests by api/deps.py.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L102-L105",
+          "version": "repo-lines-v1:sha256:ac6818b93b4ee0e7f87cf324ee33ed4adff4135af203b26fa3fb50ce4d83f25d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU5Y2M1ZjhmYWNjZmRlYmVlOThkYTk5ZGUxZjc0N2FkYzU5ZGM4ODczNGYyMTBhYmY0MzAyOWZiYjNjZjM0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU3YjQ3ZDNhOGNhZmRmMTRiNjExMTk4OGY2NzdiZDQ0OGUyNzYxNTZhYThiZGIzNWFmMWE0YjIzMTJjZmY3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjhhYzA5NTk0NGEyMzkwMGEyMjg5Njg1MWNkMTRlYmEzMTdhNDZiMDFiMjQ2NmYyYzczZDM3MTMwN2M5NjI1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdjOGM2ZTc4MzQ3OWM2MGRjZjBlYmUyN2FlZjlmZjNiMDZiZTRjYThhNWVhNzcxNGJhNmQ1OGE1MjBkYWY3OSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L130-L135",
+          "version": "repo-lines-v1:sha256:d631aba760ad6b1a7ec621dc78effec99568af62c5cd23df83c05e1c2f3e6596:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk0MGZkMjNhYWI0M2JjNDgyNjQzODcwNjM5YTIzNDEzNDFiNGEyZTMyOThkZjBmOWE0YTk1YmMyNmM0YWQyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q1ZTNmNzU2ODVjYzM0ZTU1ZjAxNzRjYmM2YWMyNTJjOTI0ZjJjNjkzYzg5NTc2YWU3OGY4OWUxZDEzMGE2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWY3MTU2NjQ2YjQ1NmI5M2RiYzEyOTQ3YmM1OTg1ZTk2MTYwZTA2MjJlNmEzZTAxMzk5NDZmYTJjNjAwMmI1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDk2YjdhNWU0MWQxZjk4YTMxMzcyZjczOTkyMzgyNDczNWEwZDZjNTA1YmEwNmQ3NjNkNjVmNTU1MTcxYjFhZiJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/deps.py#L41-L66",
+          "version": "repo-lines-v1:sha256:010cb6e4bf7675b8ceffa3a22b6333c4ce722e65b714ec5cf7708737c14aaeb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlOWNjNWY4ZmFjY2ZkZWJlZTk4ZGE5OWRlMWY3NDdhZGM1OWRjODg3MzRmMjEwYWJmNDMwMjlmYmIzY2YzNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2ZDJmZGE1YTgyMzIzOGIxMWY3ZTMyNDlmZmQ3YmJkMzk3ZWEzYzJlYzY0MjFhNTU3NWM5N2NiYjk1MDNkMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMGFlMmY4NjFhNDY2ZGVmYTg4YzQ0Yjg2ODU5NWVjZGUzNGIzOTE0YTNkODkzN2QzMWEyMGZhMzNiZWZlNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MjJlYjZlMGRhMzllMTEwMDU5YWExNGEwNzg5ZDQyODMxNzNjNTM2NzY5NmU4ZjNkZmM1Yzc2ODI5YjVjNTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_605c12ce05a247039411b9196bc49af5",
+      "statement": "Domain errors map to HTTP statuses: ToolUnavailableError 503, ToolExecutionError 502, AppNotFoundError 404, UnsupportedDeviceError 409, and StorageError 503 with a fixed detail.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/errors.py#L22-L48",
+          "version": "repo-lines-v1:sha256:925cee4c5ada8211df779a6dfd567d0d388c44c9bad1daa2f90a4a2d8c139325:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwZGM0Yzc5Y2MzMmNhNjY2MmViNTA2ZDA2YzZkMzAxMWIwYWU2ZTc3YTRmMWU2ZGJkODE1OGMxM2FmMmZmOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZDU1YmZhM2FlYTkyYWIzZjRkMzg0YzMxNjVmOTYwZjlhOGVkYTVkMzUyNmE4OWU5NGU5NmE0YjI4MmViNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MmE1ODRjMzhhODBhMTE3NDIzZmVjMGU1OTMwNGY5NjhmMjI2MDEyMjQwYzU2N2VlZmE0NmQ1M2FiZWZkNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c4d0e7e32624d509a01e10b609b0f60",
+      "statement": "reject_web_pages refuses non-local hosts and foreign origins with 403 but does not stop local programs, which would need the per-launch token.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/web_pages.py#L7-L28",
+          "version": "repo-lines-v1:sha256:b7cd9888dec809dc66c6fccf8772f2adb43eeb13978d92e90343de28d68e318e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMjE5YTAzMjc1NDNkMWI3MTMzZjhmMjVhNTMxMTExNjVkMGI2MzQ4ZTkyOWUzOWQ3YjYxOTNkZjgxY2JiMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzZhZDQ0NzY1MjA3NGZmMzllNWE0NDM0Y2JiODE0OTY2ZjMzOTAxMDNmZGI0YmVmNjJlZDUxMDI5ZGVhOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZjNhMTU1NTVkZTllZTgwNTE5YjcyMjdjOWRkYTIxNTYwZmViNDRjZTc5Y2RlNThhMzgwNmRmY2M3YjQ0NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_08f8f962eb07419aab48a1a082f3deca",
+      "statement": "The health and scrcpy version routers do not apply the web page check.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/health.py#L18-L49",
+          "version": "repo-lines-v1:sha256:b8a3cf4eadd6f06829145dc4c417c9c4cce83fc63ed01f5ce0cd9fcaaeb6f66a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYzRmNWVkMTY4NDg4OWU4Mjk4ZGUzMWQ4OTRhNTJjNWFmYTM3YzhiOWIzYTE0YjUzODliYTM1MmVlOTFiNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMDMyZjE2NmU2Yjk1ZjFjNjdiZjMyZTRhNjExMTdmYzIwNjYzNWI2NWMyYWNjZmQwN2YyYTY0NzgwYzBlNGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1YzFjNDYyZTJhMzlkNzQ3NTlmNWUxYjEyNmY3NjgzYTJiNzMwMTE4ZTE4ZjUxMjJiMDhjZWRlZWI2NTBlMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZjZlYTBjYTkwYTdkNTQ5YTQ2ZGYxNWJjZDJhYWQ2ZTJmZTc2NDFhMjY0NWEyZDAyZmExMzk5MmI2ZjkzNGQifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/scrcpy.py#L10-L30",
+          "version": "repo-lines-v1:sha256:95c912e96cb35fe3c2217b80308f1d76c210d08cde934912f650018085a460ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYTY0MTY0MmZiOWIyYjhiM2RkMmQzMWEzOGIxZWJlMTdkOTdmZmNhYWQ5NDg2NDQ1OWU5YTdmYmQxMGY5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNGQxOWNjZGVlYzM4N2E5MjI3MjEzNGM2YjQ4ZGY5M2UyMmEwNmRjYmMzZjEyNTE5NzMwZmViZGMwMGY2ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzODAxM2MyZjA0ZGEwNGIyOWVkNGVjNDFkYTAyYmIxYmVjOGNlY2FiZTUwNTIzYTdmYjA2MWZiOTRlMDMzZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e5e42723f1040ffa33680b05e18e4c5",
+      "statement": "The lifespan ends open streams before uvicorn waits for them by wrapping its signal handlers, then stops the phone sound while windows stay open.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/lifespan.py#L10-L17",
+          "version": "repo-lines-v1:sha256:1e8b5c704f4678bdee28bf3f9e80079da5c8519d5d0879df921c4ccbdaede8a2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdjZmYzZjE3ODQyZGVjNmU3ZTkxYzNlM2I4ZmNlMGE4MjJmYzMxMTI3MzgxYjAwZjQ0YTlmMTMzMzMwM2EyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWMzMGM2NjdiODFmMzEwODRmMWZiYTQ2NTg4YmFhMjE2YWUzMTYwZjlmZWQ1N2Y2ZmE2OGQ5MjkzNTkwOGUyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg5NzI0NGE0OTc4NjdkMjIwZjEwNGM1ZmQ2YmU4MmEwODg3YTBhNDk4OGRmY2RjNTQwNDc2OTI3NWEwNWZmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/shutdown.py#L1-L6",
+          "version": "repo-lines-v1:sha256:b69ea5bb38d1de25f0f071abbf9f3ce550d91693c395f65758b2ef9ea059bc36:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjc5NzIyYTY2YWIwZmFkZThjMzg2ZmU2MzlkNmY0ZGU2NmM2NTU0ODk1ZTJhZDYxYTA3N2FmNmIwYmE0Y2Q0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTMwM2VjZGQ0YTRkMTBmMTljNzNmZDQyZmQxMjQzN2ZkMzM1NGE4MjY4MTYwNWRhNTI1NWE5N2EzOTA2OGRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWYwOTA2MGVhNzExZjBiN2RiNjEyMDM5YmQ4NGMxOTljOWRjMTMwOTY1ZGE3OThhM2ZhNjBlNWJiZWYyZDljOCJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/shutdown.py#L56-L81",
+          "version": "repo-lines-v1:sha256:7632f549e4bc472aabb374e8acff1e1d60e42a5059315389a96f738e7bf5c130:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3Y2ZmM2YxNzg0MmRlYzZlN2U5MWMzZTNiOGZjZTBhODIyZmMzMTEyNzM4MWIwMGY0NGE5ZjEzMzMzMDNhMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViODk2MmE1MDc3MDFlZWI3YzdkMTY2YTE0N2FlNjUyZDYwYjIxN2Q2ZWYwYmQ0MjlkM2M2ZWI2YWYwNjgxYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyZmE0Yjg4MDlmY2FlZDZmMGYwOGRmMzk2ZTNiNzRkYTI2NjM1NzgzZmUyODZjMmQyYTRmNWM2YjM1OTFmMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6871270f0dc4ea9aa09a78061db62bb",
+      "statement": "On Windows the sidecar entrypoint uses the selector event loop because the default loop can fail to stop after a client resets its connection.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/entrypoint.py#L16-L19",
+          "version": "repo-lines-v1:sha256:4738a8ad324c04cb0cb67f110b797027c1fd659339951196ad614976075afeaf:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg4NjU4MWQwYzVmZDg2YmIzNjY0NjYxMDBhNTNlZTRjNDMxZjZhN2JjNzRhYmRlNDlhMjViMWVkOWQ3NjAwZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGUxNDQwMDZhZmE3NzFjZjVmYWE5MWFlODI3M2MyM2VmY2FlNzMxZTIyMzEzNWM0NTlmNGZiYjg1ZjUzMjBkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjRhMGE3OTI1NGMxZmEwYjMxZjcyMTI0YmRiN2YwYzIyM2M2YmM1NzI5N2VjZmQyNzg1NTNkYmE4YTc3NjdjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzk5NzQ2ZGI0ZDZkMzg0MGM1MGMxNzhhYmI0ZWQ0M2QzZmJiYjg2YmViMTFmY2ZlNTk2MDU0Y2Q0YTExYWMyMiJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/entrypoint.py#L52-L55",
+          "version": "repo-lines-v1:sha256:79e3b324640f8e5884ea62af5de2e054fa468adb40456bdc7d12d4662d09c67d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UxNjE3NDJkNzRhNmQ2MzkxNWYwOGIwOWI2ODE2NDZiMDA4YzUyNWNkMTkwZDdmNmFhYTdiY2Y5YWIyNjNiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NlZmJiMGY0ODllNTU1MGQ5NjMxZWJhMDRlNzAzN2IyYmIwZmExYWNhZTA2NDlkMWQ2OGQ2NWI2NjFlMTYzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzkzNjliYWUyOTNjM2IwZjZhZjM4MThjMmQzOGQxNjA3Nzk1MmY3YjZhZDQwNGFkNDVkMWUzNTk3NDViYjVjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Q0MTM0MGNjMjM5YTE1OWNlOWI2MDIyZTlmNjMyMjgzMmUyZWFkNzZjYWU5ZTQ3NTRkMjEwZWI4ZmI2ZDVlOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_58f6be8480f3423c914d1a77128ed577",
+      "statement": "GET /health answers 200 even when unhealthy, with a user-facing reason and hint, and reports a tool problem before a storage problem.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/health.py#L26-L72",
+          "version": "repo-lines-v1:sha256:39e87b5477d4b89a366f5fe770e674f2a3a13463e2d7ef34f0e7795d1df9f509:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZjg2ZGIyYTEyOTI4MTE4ZTdkOGFhZDRiYzQ1ZTRiNmQ0ODY3M2U4NWE5MDI3ZWYxMTBjN2IzZDMwN2M1MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyNzA0NmM2ZjJlZDRkZDhjNDEzOTY4NDA3NmYxZmQwOWUyOGM1YWFkNjhiNWEzMGYxOWIyZGNjZTIxMjZhYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0MzgyM2MzNzZkNjZlZjM1MmVkNDY2ODA0NzIwN2U2YWY3YzhkZjI4NzcyZDBiMjYyYTZiNDM4ZjEyZjkxMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3Y2MyZWRhMjMwNWQyOWM3MDg2OGNjNjI3ZDE3YjRmMGZmMGRjY2E2YTA2NzM1NzVhNzgwMjI0MDc5NmJlNTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e2f7121bda246e1b1d924a63289b299",
+      "statement": "Composing the app starts no process and touches no storage, which a test checks through Python audit events.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/tests/test_composition.py#L9-L47",
+          "version": "repo-lines-v1:sha256:736ed9fb531e19caf62b1b7b2a3ad76e20e8296732bcb414a37ceb4b03ca2d6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyY2YyNmFjODM0OGVmY2FkYzczZWNkMWQxN2I4ZjA2NDQ1NTRiNzNiNzliZGEyZGQwNzRjYWY4NGZlYWE4N2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YTYwMGQ1ZDc1NjJjMjMwMzhhMzUxMTYwMjg4NDliNzA3ODc5MzZlYWY1ZWRjZWZkZjVmZDI0MjVhNTA1ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNjljNDA0MGQ4NDZhZWEzODhlYTU2NGIzYjI3NTAzMGU1OTg3MTMwMDE1YzUzOTg5MDM4MGNjNDNjODI0YmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ODBiMGYyOTI4YWMwZGJmM2RkNGEzMWQ1YzE2ZTkxOThhMjlhNjA4NmQzOWNmYjU3YzIwZjYwYmUzM2E2NWQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

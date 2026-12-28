@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f22a6618a431ce4931775417f2be5e9bec8e784072700f6eecb8b6d99f780c77",
+  "claims": [
+    {
+      "id": "claim_e93a59cd72904ba4a4089849cc312701",
+      "statement": "AdbServer connects to 127.0.0.1 on port 5037 or the port in ANDROID_ADB_SERVER_PORT.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L23-L24",
+          "version": "repo-lines-v1:sha256:d9d8c634495b23405b8c3b6492f992bad07af96fae7a2f4cb1bbccc853d5f8e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWI0MmExMThjMGIxYjE3MDU3Y2UxYTFkNjI0ZDkxMzQ2MjE3MTVlN2VlMGMxOTJhYmFjYzg5ZTBiZWE1NDg5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRjYjViYzgxYmNiMDQyZmNlYWZkNTJhMzA4NGQ1NGRkOWM5OTdkMDlkNTIxM2M4MmE1OWQ1NGQzMzIzOTYyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVjMWM0NjJlMmEzOWQ3NDc1OWY1ZTFiMTI2Zjc2ODNhMmI3MzAxMThlMThmNTEyMmIwOGNlZGVlYjY1MGUyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjlkMDhlZjBiZDE0NDZkNjc5YzM1ZGM1MTJjZWVlNmRhYzJiODY5MGU2YmRkZWNjMTg5YTM1NDUyNDM3ZWUxZCJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L310-L315",
+          "version": "repo-lines-v1:sha256:aead0bc0fd2a70f2ab921decac54d659bc854b678145bb7b140d3e5f5987c03f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY5YWY1YjJlYWU4MGZhMTg1ODI4MWVlNzA1NjY4Zjg4N2Y4ZDQ2ZTkxYmUyNmIzMTRhYjJjZGQyMGFjZGFkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU2NGNhNzcxMGM5NDM5ZWYyZmFhNGEyNDkwYzI2MWRjYzQwZTFlZTljYmI0MGVhODMzNzJmY2JjMjIyMjgyZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTY4OGQ1YmQxM2EzODUzOThkOGVmOWRjNjI3MmVhZmUwM2JmNGM0ZTY2YjQ3YTQ3NjE5NGMyYTExZWU5ZWQ3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWY2ZjIzMDc4Y2I1YTAyNjE2MzE3ZjZmZDMxMzcyMzY2MGQxYTc3YWEwMzM2Mzg3ZDUzZWMyYjI4NjUwNDQ2OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d1b757eefa84180a801ed769975e49b",
+      "statement": "A request that loses its connection is repeated once within the same time limit unless repeat is False.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L252-L269",
+          "version": "repo-lines-v1:sha256:25db1d58bfd57c8be43cce5f931019c8e9b0f2c9660d70f5ddaf7bb98786df1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhNzFjM2NiN2EwYjY1Y2FhMDZiMTFlNzY3MGIyYmMxZjViM2E1NjhlNDYyNTEwNWM5ODNlODBkYzI5Yzk4ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2MTY0N2VjNGY3MDlmZTkxNmRmZDU5MDU3OGM0M2U5ZDE2MjMxZTYxY2ZhMjVlZmE0YzQ3ZjhiNTIzMmEzOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkYmE0MWMzYzdjZWE1YjY1NjQ0OGM2MTg2MjI0M2ZkMTYxM2IyNWYzZTZlNWJlOTQyMzRjMmMzNWVlODU1MWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiOTYzM2M1Y2UxODVmMjZkMGMxMDVlY2E1MTAyOWNiZDkzZDg2YTE2NGE5OTRlNjMxZGIyN2EwMDc3MDM3NzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_02dcef84a2ec4974bcbe9a3e7b246cc8",
+      "statement": "Shell requests select the phone with host:transport:<serial> because with host-serial a serial could name another service.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L211-L231",
+          "version": "repo-lines-v1:sha256:1f25ed8d67cacbf6c49b31c799e51b6908643f6f7978c39c2ac9ba543bfde3f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MzkzY2VkNjA4OGYwNzkwYjA3OTNlMTg2OTI1N2I2M2RjOWFlMWZjYTU1NDM5MGFhOWM2OWZiMGIxM2M1NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiOGQ0MTg3YTg2YmEwNjdiNDM4ZDQ2ZTAzNzRmYmNkZDlhNjBlMDA3ZTEwMDMxZGY4ZTA3ODMyN2U1OTZhNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MjAwNWYzNzcwNmQ1YzViYmI5ZDI0YTE4NTkwOWNiMmMwNzMwMWZiMWE2ZDllNTk1ZWJhZWIxMjMwOGEyOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwYzRkNGEwNGE0YjQyYjEwYjgzNTg0MTRjMjFmMDllZDE1ODc2Yjk4YzAxMDAyOWE0YmVlOTRjM2M5ODg5ZWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31bf87f01e1145418ed9a5a1fed170e1",
+      "statement": "follow always runs adb start-server, which replaces a server of another version, while other requests start it only when connecting fails.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L235-L250",
+          "version": "repo-lines-v1:sha256:f05c5fe30459dd18a9fda31b338d9f920e5bce7b4d5af2c4f8e7fc53e9217480:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMDY0NDNhYWViYTA2ODg4YzIyN2FlMjJlOWU0YTkzNGYyZWU4NTUxZGI5YjVlY2VjYTc1YjQ1OTA5MDRhODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MDZlMmJjZGZlMGUzZGI4N2Q0YjUwNjE4ZWY5YTM1ZTYxZWVlOWFiMjQ5Zjg5MDQxMDUyYzhiZDA3MDU2YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYzRkNGEwNGE0YjQyYjEwYjgzNTg0MTRjMjFmMDllZDE1ODc2Yjk4YzAxMDAyOWE0YmVlOTRjM2M5ODg5ZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmNmMxNTVlZWMyZDZhMTc5YTU4ZWNmZjRiNDRiYjg4ZTNmMTg3ODczZmJmZWVjOTZlZDUyNGJmMzcyZTFiOTEifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L279-L290",
+          "version": "repo-lines-v1:sha256:46a53755ce81b4bc9e98016929ce0ec546121b3d5bbe1f19087e86abb3bd09d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZDY4NzZhMjg2MWU0NGM5OGVkMTQxZTExNGM4MjJjMTFiMjUzMzJmOTI5M2FiMGI4MDYyMjQ1ODUwZTY2NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0YTE3Y2MxYjhjZjY0YTIyODMyNjUzZTdiMDczMDdjYThmZjk0ZjRlYTZlNmZkZjExZTQ3MmJmZjQ1M2Y3MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxNzhmMWE3YjYxMDk4MzdmODg5MjI3ZTUyZDU5MWUwM2JiZjMxODg2OWU3MTI3NzU5MjlhODA2YjQzZTZjMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZjY4YTVjNzQ1YThkZjNkMTZjYmE1YmRmYjVmNTQwM2QxYzE0MTRmNWExNjFiNGNmMjU2NGM3YzNjY2ZjOGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c94a693fffc344bbb062be723deafca7",
+      "statement": "Concurrent requests share one start of the adb server, and cancelling one of them does not stop it.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L292-L307",
+          "version": "repo-lines-v1:sha256:dd615e2268a9e91b9f7debe8df8efaad41e1e2e32ec1fe923783cfc57886ef99:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhN2NkZDQ1YTFmZTQ5MjI0MDNkMTY2NzUyZWNkMzk1MWQ0ZWNhY2E1MWU1NzNmNTUxMDljNzRiNmU4NTY3ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZjE2ZTY1MTllNmU5OTg5NTQyZTgwOTI1NzAyMjY3MjQxNTU3MTU5MjdiZDFmOTJiZDQxMWE4ZTNmYTcyNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NjYxNTYyNGEzZDE0ZTg4ODg2NzIyYzQ5MjhiMjFmOTQyOTVlMmIwMGUyYWE0OTE5OGNjMjhlMGI4MDQxNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzNmZkZGI0Yjc4MThmZjY0ZjExMmE0ZTc3NTRlNGI0MzVkZDgyMWNiNmI1ODliYTJmOTIzZjg3MDY0ZTkyMGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf0ab0d94e864e05abdd57cb27f9d6b7",
+      "statement": "Error messages do not repeat the server's reason, which is only logged because it can contain a serial.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L318-L328",
+          "version": "repo-lines-v1:sha256:4ae1a1645f06c62197953127cd77c0dee8341c39953973895e87edb558762058:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNzI5ZWU3MjczMDVjMTI1NjAzOWZkNWRlYjc4Zjc3ZTE5N2FiNGE0ODA2MTVmMWYwNmI3YjM3ZTVhNTQ1OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOWUyMDM0NzEwYzQxMDhhMjczNDg3YmNjNjA4ZGFmOTg2YjU5YTM4NzdkYjM0NWI1ZTk0ODhkMzA0NGZkOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4MTA2NmZiZDJmYWZhYmVjMDBkMDBkZTVlNWJjMmY3YmM5ZWFkYTIzMGVhMGRlMjUxNDUxNGI2ZWZhMmZkOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYzlhY2FjY2QzZTNhNTNmMTUyYTQyNTMyYzg0ODM4NDdjZjAyNzRjMjU0MWRkOGJhMjJiMzM1NGY2ZjU0MGIifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/server.py#L39-L40",
+          "version": "repo-lines-v1:sha256:c93d26bde03b4d4a3ec38a0371bedbae517264b57364f27bfb00a471a12eb5db:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2MWMzMjcwZWE3ZDYyM2UwMzY4ZTVjOGZkYjg5NjZlZDc2YTBkZGNkOGYwMzRhNzJkNzMzMDZiNDdkODg4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ2YjBmMzkzOWVkMjg1ZjEyZWQ5OWFiZDk3ODIxYWEzMDJmYmZmN2FlZTc2MjVmZmVkYTkwNTU1NjVlMmNkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTg4NTUwNjA4MGUwNDM2MDM5ZjZjOGU5YWZjMWUxMjhjYTRjZDRmNTk3NTZiNTFiYzk4NDA3NzEzN2U1ZjBlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmJjOTk4NmNhNTE0ZmMzNDVmYjMzZjYyMzhlZjBjZjA5OTI0NjFhMGFhM2UxNTRhZWQyOGI4ZDdlNjQxNWExYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1aa0efc588545d79091e323b8965dd0",
+      "statement": "A ready device's name and Android version are read side by side with 2 second limits, and a failure leaves the detail out instead of failing the list.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/adapter.py#L146-L182",
+          "version": "repo-lines-v1:sha256:eb19f1c145e2eae50c5437a1e1489bfc340c8bd4435841721622fd5c570c2636:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MDc1Njg0ZTQ0Y2VjZmQzNWM1OGMyOGM5ODI2ZWRjOWViZjA1YWM1NTYzOGRkYWZjNzQzOTE0ZjAyNGU3NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlN2M5NTdiY2I0NGZiNjczYzk4YjAwNTBhNzVkMzgwODJkYjgxZDkxOGRlMzEzYTNmMDdjMTIzNTMwNmQ3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/adb/adapter.py#L18-L19",
+          "version": "repo-lines-v1:sha256:26618fadd977a308682fb6c9184d4aba4634485d112f4768e4181eed979799f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2NmYmNhMjhhYzdmY2I5MjI2YzNlMmNhMDY2MDM5MTQ2Zjk3Y2Y2MDM0N2I1MDM2NWFiZmIyNDkzMTBlN2Q3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ3NjczNDFmMTVjNTVlMTQxMjBhYTBiYzM5YTdkZjMxZmVkYjRlYmE4ZDk0Y2I5MGRiNWM0NjNlMTI0NmQ2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTJjZjA5YzhmY2Q2ZTg0YWM5M2E3MGE4NWVkNmNlNGYyZWRmZWU2ZGUxYjAzZTk3MTFlZTY4NTNiMWZkYjkzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjczZDgwN2JjNDk0MDMyNGNmMTVjOWVkZTk3YTQ3MGIyZjM1ZjcwMzMwZDRmY2IzOGQzMjFlY2QxOWY2ODQ4ZCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d3adf34ce63019c38833b78e7bd744a234fc568a582cfb48a1b116f3c981ec2a",
+  "claims": [
+    {
+      "id": "claim_273eccfe30024568b599259a6f50547e",
+      "statement": "Creating SqliteBase touches no file; the database is created and upgraded on first use or by a health check, and preparation ends with a real write.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/sqlite_base.py#L18-L23",
+          "version": "repo-lines-v1:sha256:0f95335c6bd13e2faa699e4d728ec9bc8176362363ba6013414237d638689249:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDljZDUxNGFiOGZmYjNjMjFmYmE1OTUyNDBmYmY3YjA4MTllOTQ4YmRiOTAyNmZiNjZjMDNmYTRkMDZiMmUzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNzE1MjU3MmVlODRmMTA5MDZjNzRiOWYyYTkyNDM0ZGRhYjBlM2M0MjgxM2IwNGU1OTdlZmNlYzk1MWIyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWZiZjA2Nzc1YmE0YzVjNmIwNTg1NDA2MWMzODBmZDFkZGRkOGQ3YmYxZjI0ZjExYThmOWQ0ZDhjZmIyMDdhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDMzMTA5NWQ1ZmQ5NDk3ZjQzZGQ2OTAxYTkzZjc0M2JiNjU1NTA2YTA1MGUxNWMyODE1YmYxYzlkNGYxMzI5OCJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/sqlite_base.py#L51-L81",
+          "version": "repo-lines-v1:sha256:0a19fce23084d015411e5911fa223d3c398392ff3675b2fbbfd965be4d3f1fb8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZDczNjdmNDNmZTBjODExYWY2ZWY1ZGZjOTUxNDhkNjNhNDBhNGNhM2QxNzIxMGVlNDQ4YjczNzdlMWZiNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NDk2MDZhMzIwNjA5ZTEzOWU5OGRlY2E5MTFlZjVjMWU0ZTEwNWJhY2U5ZWY4ZDhhZmEzNWI0ZmE3ZjRlZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyOTYxODhhNjkwYzAwZjg5MzE4NjMzZmM2ODQwOTg1MTc2NTJmMTU4ZjU3ZjA2NGMzN2U2ZThhYWE5YTM2Y2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZDI3ZWRkYTEzMWNiYzdjNmVlMDhjMDNiODg1MzFjM2E5MjVlZjg0Mzg1NDJkYzYwMmFkNzZhNGEzYWYwZmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b4c100358a2a4fab9bcbfda87fe9ddb1",
+      "statement": "SqliteBase.run executes work in one transaction in a worker thread, and cancelling the call does not stop that thread.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/sqlite_base.py#L41-L49",
+          "version": "repo-lines-v1:sha256:ba2fa818aa4a89251542df7e08706be29996942a9350e09c89088e83b214c0c5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU2MTdiNGY5MjFiNmQ1NWVkZmU1YTcyNGU0NmRmMDkyMTYyNzhhMzIyODhlMTkwZjk4YmVhMmYyNmJlOTRhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Y3MjgwMTBmODQxNGFlY2VmNmQ1ZGJiZmExZWI5N2RjOGYwODBjMTZmMTRhMDRkMmQyZmRlMmE3YjQwZWIyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBlOTQ0MWI0YWE3Mzk5OTExYmVmODQyYTkxODg3NDViNDNjYTUxMDM4ZTIwMGY3ZWQxNjg3OThkOGNlODVjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjcxMTM5NmYzYjk1Nzg3ZDA2NGI4OTk3MjIyNWYzOWIyZWNjZGJhNDk0ZDM2NjkyMWU4MTJjOTczOWM1ZTlkNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6c4be0e16ee54adcbdcbf64468a4b7b0",
+      "statement": "Transactions start with BEGIN IMMEDIATE, connections use WAL mode with a 5 second busy timeout, and no file stays open between uses.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/sqlite_base.py#L13-L15",
+          "version": "repo-lines-v1:sha256:58eb5cac07d933ace11e90104fa59f8bf0f08c23fec5da93d238c53c4961f956:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTRmMDgzN2M3ZmU4NzI0YTkwMzMwYjE2NTU4YzhiOWQ2OWVkOTk4MzIwYmE3NDhhZmRlOGEwZjIxNjJjM2RmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjMyZjk1ZGM5Yzg4Yjc0NDk5NWEyNDVkODUzM2JlMzQwMzA1YmE4ZWFjODAyNjkxYmIwYjIzZmM5NDg1YWY5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTQxZGNmMjNhNGVjYzMwOTM1ODMxY2U2ZDVhZWM4N2Q5MDFjNmQ4MzdlMzZiNmIyNjU3MGY2MzVjYmUwZTM0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmIxNTU3MzdiZTc0MTA5ZTg2MWFjZGNjMWNiZmYwMjE5N2NiMDdmZGQ3MjcyM2IxMzI2MThlZWYwYzk4OGFhYyJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/sqlite_base.py#L84-L107",
+          "version": "repo-lines-v1:sha256:4ff08754ff44dce09b43eaf042ce41d09538e73a548725019d4849e4f24dc79f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZDMwYzVmM2U4MjlhYzU2MzNlODA5Y2YxZTdlM2MzYTZmNjhhOWEwOGQyZjhjOWRhMzBlN2ZkODhhN2EzOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZjE3NjhmNjljMzg1ZTYyNGI5OWZlZmFhZDI2MDI5ZDI3OTI1NDZiY2U1ZTFjYjE1MDBlYTk2NGZmM2MyODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMmFkZjBhNjY3NzJlYTE5MGI4NDE0M2FhZjIyNDk0NThlODYwZTVkOGFiMzU3ZWYwODU0ZTA2MzFlODEzZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NWY3Y2YzYWU2MTlhNzRjZGUyMzAzMTM0MjliMDU1NmU2ZWY1MjU4MDA5N2RiZTljZDY1ODVkZjgzYmZmZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9740f0aac7364ef188fc4e0a02b55a1d",
+      "statement": "A database failure during work raises StorageError and makes the next call prepare the database again, while IntegrityError is passed on.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/sqlite_base.py#L55-L66",
+          "version": "repo-lines-v1:sha256:53246dcc673cf02eff3d12a31b545c3db9e033894460c9cfa63a4200247c8c6a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYjA4ZGJhNDE2MTU4MmRmZmM1ZTExZjg1NTc1OTZkMzZjNzkzZTViZWY5OTlhODc3NTc3MTYwNjc1ZTI4YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjNmEwMzkxZmEzNDI1YWQzOGNmMGZiMzhlNzFiMjgzZGFlMzUwNDU4YjRkYjY1OGIxNmU1YTMzYTg2YjliZjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmMTYyNWFmMmFkMjQ2Y2JjYzhhYzE0Nzc0MDY3OTQ0M2QzMWRiZjExYzBlY2EwMDEyMmFhNWI1MTZjZTU0ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0YTFlNmU2ZjFhMzNiMmEzOWNhYzJlZDc4MDQwNjRiMmQ4MGQwZDkwNTBjYjgxMTZkNGE2NGM3NGU3ZDliNDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_acd30126de854327b26760f2c42ae7ef",
+      "statement": "Each migration step runs in its own locked transaction that rereads the current revision, with foreign keys unenforced and references checked afterwards.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/migrator.py#L18-L36",
+          "version": "repo-lines-v1:sha256:c59bfd1335de8b627a809b326516b1c133d52b71ea4edd36057503fcc5bee90e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYjQ5NTM2NzdkMWRhYmFjZjE1N2IxOTVmZjI2ZThhMjgxM2YyNmNhYTAwYjhiMmJhMzg3ZjMyMDA4ZTMzNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNGQ4NGVkYjJmOGJjMWQ3MjA4NTJhY2YyZGU4ZDlhMDRiM2M1ZmU0NTc4MmE4NTllOWI3ZjkzMGJmZTE5Y2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZjllNzJiNDQwNzk5ZGUwZjdhN2VlODlhOGQ2ZGYwOWE0NmI4ODllYWNjNDYyNDhhZDU5M2QwNjc3MDBiMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhOGEzNzk0MTEwZmU5NzA1YTc4MTYxOTNjZGVlMWUwNTkwOTM2ODU4ODM5NDE1Mzg4ZjA1ZmJhMTU1MDY0OTYifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/core/migrator.py#L51-L55",
+          "version": "repo-lines-v1:sha256:c6401a0facdb6438333abaf1cc4cbea7ea53e5181ca6841573b2ac8f13860977:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGFiNTNjYjFmODBiNTdhM2E4MWVlMzY4ZmRkMTUxYjYyMGE2ZDIzNzQxMTM2YjlkZTQ4NWE5NjhhODE2ZDM0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQ0NDdkNjQzNzE3MzFhNjM3ODdiYjAyNGI4MGYwNzQwMzYyZTdhMTM4MDlhNjZiNmUwMzFhNjk3MjIwNWU0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWQ1Mzg2ODkwYjFkNzdhYzM2MjlmNzg1ZjRhODA0NjU2MDg4ODJjNjczYTY1NWRmNmI0NDNhOGZiOWI4MjhhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2a6c0874bd5a41b58943aaedcdb06711",
+      "statement": "From the Alembic command line only the revision command is supported.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/migrations/env.py#L7-L9",
+          "version": "repo-lines-v1:sha256:35bc8fa5450567dda5b3c8bfe95f6dffe152d431c9b170e04f7465e016fc9999:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVkNDIxOGQ2NTQzYmE5MDcyMzQxZTc4ZjVhMjg3MTAyMWQwOTU5NDlhMjM4M2QxMjQ4ZDM3YWQ2ZDMxNzNmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTM1MjgwYTkwNzBiY2E5MDlkOWU4MGIxN2E4ZDA1MmJhNThhNjZjY2JlMDU2NzAwY2ExZmRiMjA3NDU4NmU2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmI4OGQ0MDczMWZiMDdjMmIwZmM2MjFmNTg5YjkwY2E0NWM5OTE4ZDZhYzIxMTZiZjAyMTgyY2Y4NzFhYjc2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM3N2FjZmYwYzQ3NmMyMDM5ODMwZjBhYmUyODU2ZDJjN2FlZjQ0NjQ3MzQwNzFkYWU4NzNiMTRkOGEzODAyZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9f9c216eede459bab151e81d030b9ff",
+      "statement": "A failed save of Mirror settings after a launch is only logged.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/application/mirror/run_mirror.py#L18-L25",
+          "version": "repo-lines-v1:sha256:5088bb6885dfe690f608790aab5b7b85d1c2f999f8eceb8431857984e3a103c6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDExMzllNGUyYWQ2NDQ1NzFkYzc1ZjI2ZDM5MmVhMTgzZDhkMzVjMjkwMmM2ZTU1MWM2MTY3MTIxZTk0ODM2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZlNDE2ODBmMDQ0M2U0MTM5ZTQ5ZGQxMWM5OGRhMjJlYTU4NTAzN2I1ODlkZWE4YTgxOTcxODIzYTBjYTExMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDEyOWZhNDk1MTY1OTU5ZGJmYzAyYzFjNGEzYjZmYzQ0Y2FkODIzOWFkN2ExMDA2YTFiNmIzZWE4MmM1OGQ0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

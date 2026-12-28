@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:da2d49ec3e5e67efd0f87a30f0906fc49b6cabc970f8c0e727e9fed7e77d2a40",
+  "claims": [
+    {
+      "id": "claim_4704ec1d9379417896b57d4446b62102",
+      "statement": "Only a Windows release built without DESCPY_API_URL starts its own sidecar, on a free port that never changes while the app runs.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/app_config.dart#L47-L75",
+          "version": "repo-lines-v1:sha256:7a1f3a27b77d3916f7dd99f27030d2f617cff5d75f0c42c35eec0d35b5f7b0bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTk5MDEyNmQ1MzNlMjQ2MDQ0ZmEyOTlkMTM0MWZkZDg2YjEyMWZjY2M1ZmNhZThjOWFiODNhZGFkN2JkMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZDljODc0YzgzMGU4YjE2YjQyNTNiNDZiOWIwZWUzNGRmZjMzZmM3ZTY1MjBhODlkOTFlOWJkZTQ1MjVhZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNlN2NkMGMzYTYyMzA0NzY2ODE2MWQxMDRlOTlkODYyMDljYTNlNzc1NGEyNWIxMTlhNDkwNzg3ODA0MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMTQxM2VlNmFhYmIyNWIwZWVmZGY5ODczOTAzMTRhMWNmNGNiYzYxNzZhYmRmZjk0NDY0OTFiZDhkZmUyYWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f09640a2ec5046ae8c8afb0731c12630",
+      "statement": "A start may take 30 seconds, up to 3 restarts in a row follow with 1 second delays, and the count resets after a minute of running.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_process.dart#L13-L35",
+          "version": "repo-lines-v1:sha256:f57a171defe8c8db39c1355e90842babe570b4df0d0c778b1117483b65b5864e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2Yjk3MmM4NGM4ODEyNjJlOTFiNmIxODczYTkxODJjYjQzNjFmMmMxNmFjODU5ZThiYTk1YTIwMmZmZDI1MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4NGIyMTJlN2JhNWQ4MmMyMDUwYmI1ZGVmMGFlZTQ5YjFkMmE2NDA5ZTYxMWFiNWJlZTViMDk4NzFlOTRkNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4ZWIzNzRhNTBlNDI5YzQ2ODRhNTk0NWVlNTI4OTkxOGI0MWQwNzk1Y2JjOTRmYjc1MTgzYTYyOWY1MDI1NTQifQ"
+        },
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_process.dart#L89-L130",
+          "version": "repo-lines-v1:sha256:d3f4529720f247253a21155d1256f75679c4edd95422b2ed239e51bb5ad0f32a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhOTUzNTdhOTllNDQ5N2NjYmNlNTU4NWU2YTg2NWE3YTZjNGFhOGFhOTUzYTZiNTRiMTM2NTFhYmEyMzNhNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3MmIzYzMzOWIzNTAyNzkxZGIwN2YwYTZlYzYyNTg0ZmM5M2U2ODRjMjdlOTBjM2I3ODBhOTc5YWQ1YTkzNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MWUzYzQ1NjQ5MjcxOTU5NzhmYTgyODM4ODgxMjlhYTE4ZDE5YzA3NGNhMzU0ODgwNTlmYjM1NDExYjIxYzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_918c6e6346eb420ab3f3ab47ea88caa8",
+      "statement": "Any answer, including an error, counts as the sidecar having started; judging health is left to HealthMonitor.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_process.dart#L206-L217",
+          "version": "repo-lines-v1:sha256:773897ac1e951d294321c545f4bfea9cb25daf8246168f8e327517f0290483f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNDdiZTY0MTZkMmQ1YTYxZDg1NmY4YjI3NTdmYTE0ZWY2OGYzNzUyMDQ5ZDQwZDA1YjJmNGM0ZjdmOWI3YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlYzU1YjQxYzAyNzA4YTgwZmU3NmVhNjI1ZmI3MGNkNTcxYjU3YjQ4YzhlYjQzNWUwMDk5YjgyNWJmNzJkNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkZDg2MmViNDhjN2MwZGM1ZDg1Y2E1Zjc2OGRhZWFhMTZiYTZlMDI4NzA2NzJkNWY0NmM0ZWJmZDVlNTY4NzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_18102d12ed4149e28ff7f5e20b8906ce",
+      "statement": "A release build allows one running app per Windows session, and a second start shows the first window.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/windows/runner/CMakeLists.txt#L32-L32",
+          "version": "repo-lines-v1:sha256:5a663c36a426d0fec403fa4640fd0c4aab769b187a94985e867be617ec118c4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE2NjNjMzZhNDI2ZDBmZWM0MDNmYTQ2NDBmZDBjNGFhYjc2OWIxODdhOTQ5ODVlODY3YmU2MTdlYzExOGM0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE2NjNjMzZhNDI2ZDBmZWM0MDNmYTQ2NDBmZDBjNGFhYjc2OWIxODdhOTQ5ODVlODY3YmU2MTdlYzExOGM0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM5NjI2NjhiOTkwNWM0OWRhOTlhN2M2Nzc2MjljZWVjMzE1ZThkY2QxYzI0OTg3MjllZjdjOTVkYzEyNjc5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI4MGRlMTNkNjgzZjE3NDJmNTUyZThlZTUzMTcwYzZkMDI1YmMxNTlkNmNmZjY2ZjkwZjE5NThiODMzYjA1YyJ9"
+        },
+        {
+          "resource": "repo://descpy-app/windows/runner/app_lifetime.cpp#L36-L54",
+          "version": "repo-lines-v1:sha256:232138f9056da95c1695b5644419de56c891d98bab636fb9d2866157d742d534:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MWM1YjQwMmRmODNiYTZmYTdjMWMyODE2YTYxNDQ5YTI1ODg2NmYwMmY1OWY4NWYyNDRmOTNkMmZmNDU0M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NTUwZDlhYWFlY2EwYmQwYmNiYzRmZDkzZDI3NzU5MjE0OGVmNDFlY2E4MDc2MDZiNzk3MDVjNTI2NDUyZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-app/windows/runner/main.cpp#L17-L22",
+          "version": "repo-lines-v1:sha256:617381f6fc878d7c8655844c38d94ab9212e3ec84eb0a9d9c28613dfcb769109:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY5YjZlMjk2ODIzZWNhNDIzMjkxOTc0NzhiNDBkMzYzYzdjZjFmMTY3MzQ3ODg1NmQxZjI5YjRlYzlmNGRkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODIxMzVkYmIxZmFmYWU0ODYyZjE3MzRmZDdiYjMwZDZlMzVjMjJiNzBmMWY3ODU1MDk5MTNkODIzOWExNDM1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQ3ZTdlZDI4N2RlZDVmZDE1MGVkOWM1NGJmNzY4YTNiYTliM2RhNzY2OTVlMGI5YzUyMzAxMTZlMzI0ZWExMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE5MDNmNTVmNWQwMDRmMTdkMGRhN2IwZWQyODk4MGM2OGJjYzVjNWEyYzM1ODMzMWJkMTU4Y2FjOTYxMTZkYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_f765cea7501542ff8982b72f2d17a64f",
+      "statement": "HealthMonitor keeps the last report during a restart and checks again once the sidecar runs.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/application/health_monitor.dart#L63-L81",
+          "version": "repo-lines-v1:sha256:a5f8cd766c64d4435df9224ba4cac4b5769fa5c15dfa76b2b6b5b04cb4d4e258:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MmQxZjgzNTVmOWY2YWRkNzY4MTViNWUzYWQ2M2Q3Y2QzNTZlOWEwMmZmNjliODFkZThhMGI2OTAzYTQ2YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNmJlZGQxMWM0NjU1ZDUwNjQwYThmMGRlNGVhY2Q2YzJhNTZkMjc4OWJkN2ZjOTJkNDNkM2RkODZkMTM4YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxNTE2YTFiZjg1Yjc3ZDdmOTRmM2NhODUxZTAwOWE0OTRjNTliZGJlNGIzOTI4Y2I2YzUwYjZkMjkxNWU1YjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8758f91dc0954508b687194e40847ee6",
+      "statement": "The service-down view replaces the page only when the service gives no answer and is not starting or restarting.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/domain/health_state.dart#L41-L47",
+          "version": "repo-lines-v1:sha256:98c1235ba533b58e95cac6defcb297da590af7076de67bd118918bdd9902cd2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTE3N2ZjMDNiZTc1YmNlZDlkMzE4YjE3ZTBmYzZjZGRiOTk5ZmUwZGM5NjhkMTk2MjM0NTEzYjZhMzk3MDU0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmUzM2RjNzMxZTdkMDdiMWYwYzA1Y2ZlYmQ3ZTE5MjIwMjNlNjA3N2JjMGFlN2JhMzAxNDhmNTA4MzNhMjVhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDJkNTdjNjMyNmE3NTQ1ZjM5NGZiNDViNDQ5ZmE5Zjk5NmYyMmI4MzAzNmE0NzgyNGZkNDQ0MmViM2M4MjY5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWFmY2Y2YmZlY2M0YmRjMjdkNGY0Y2I2NDA2NzQ4ODI4YmYyZTA0YmI2YTgwNzNlOWZjZTQ5ZTBiNDVkZWMyMiJ9"
+        },
+        {
+          "resource": "repo://descpy-app/lib/features/health/presentation/health_shell.dart#L35-L60",
+          "version": "repo-lines-v1:sha256:c63ce414e3f3c2a5ab4bfeb2aceafbb7d54eb1645ceb08a119f9ddfc4b4b3daf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1NTk1NmMxZTJmZDdiNTQ3NTZkYTE5M2NhMjYxYTIyZDEwODVkZGRjZTRiMmY3NDVjNWM4OWMwMWIwYTUyNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNDhhZGY0ODRlNjcyZDIwYTdhMjM5NzIyNjk5OTg0NjdmZTI5ZGIyZmRlYzc0MzJiNTc1ZDFjNzZiNzJmZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4NzllODAzZWRiMzcxYjkzNjBmMzEwOGE5ZWI4ODY3ZjhhMGFkZjg2ZTcxZGRkMzI5NmQwZTI1ZTBkN2Q5M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiMTUyMzE3NTFiZDEwOTZjYTA4MTNkMmVlZDUzODVkNGY0OTg2Yjc2N2YwYTAzYzlhMTJmMThjOTJkMmZlYjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d90f870c759439fad68ec536e7464d4",
+      "statement": "The sidecar's output is kept in sidecar.log with the previous run in sidecar.previous.log, and a failure to write is ignored.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/lib/core/data/sidecar/sidecar_log.dart#L4-L42",
+          "version": "repo-lines-v1:sha256:1dc917121a277e3952942199de2dcd0c9575a53602293ba1f282a5c4cb6bc78e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNjNiMTUxNzliYjk4NmZjZGJlN2JiMDQ1NzRhM2M3YWI0ZGI5YTM1MGY1YjBjYzJkMDBlY2M1YTc2YmY1MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwYmFjYjQ1OGY4Y2VlMWI1NmNiNjY0MmYxYjk2N2Y0YWNjNzI2MDMwY2IyNTY4NjI1OWNmMmJhYzdlMTFjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkMDlmNTVjZGZlYzU1OWIzZWI0NDdjZTMxY2Y0Mjk0M2U1ZWZhYjUxZDI4N2FjMzQ1MTUwZWNlMzYwOTdiNDQifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}

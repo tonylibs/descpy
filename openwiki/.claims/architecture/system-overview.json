@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:4c1335e062354764bd7e3a6e6d1bc6fb1a31d45733268dee113c459691caef30",
+  "claims": [
+    {
+      "id": "claim_5213bea854174692a0e3a18ee8a39100",
+      "statement": "Every resource has one owner: the sidecar owns scrcpy sessions, adb operations and app data, and the Flutter app owns the sidecar process and UI-local helpers.",
+      "evidence": [
+        {
+          "resource": "repo://docs/adr/0001-scrcpy-cli-launcher-with-flutter-and-python-sidecar.md#L17-L28",
+          "version": "repo-lines-v1:sha256:9b3dcba20fe11b25a827480cb2f74b636fb3e1bfcd7e3146103d486f626409dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMjY4OTk0NmVhZjc4ZTMyZmRmZmZiOGU3NTUwZTc1OGQ3NGUxY2Y2OGNlMDgzZDFjYTU2ZjJkNDRiMjgwMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNDE2Y2RlMzBhZmU3ZmM0NDc3Y2MyYTc2MTcxZjc4MmE5YzM1ZjdlNDU4ZTg4ZGVhOWFkM2JhZmU0NzY3MDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5NDA3Mzk5NzM4MDI5Njg3ZDk5YWJkMDFkYTU0YjYyMjc2MjIxMzVlM2FlZDY5YzM2Mzg5MGZhODgyZWE5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0NjZiYmE2YWRlNjU5OGMxZmVlNDdkZDNhZTgxMjNkNjcxNDBkZjYyZTllOTNmNWQ1MzI2NjQ1OGZhZTJjNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ce1e1407673d4e858f94ec54d91e0e05",
+      "statement": "On Windows the app's process is placed in a kill-on-close job object before anything else starts, so Windows ends its child processes when it ends.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-app/windows/runner/app_lifetime.cpp#L15-L34",
+          "version": "repo-lines-v1:sha256:b5f35a31ecc206cf5b93549f1426579327434fa6a2d170fd0f8337bdd747001e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOWRmYjBlNzExZDI2ZTg4ODU4MDViZjFkNzJiNmZkMGIwMDc0ODdiNzZhNTdmYzdmMTA3OTM4NGI4YWQwNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMzc1YTNjYjNhMmNiZTJmOWRlZDljODI5NmE2YWI2Njg0OGNjODI2ZmQ3MWY5MTkyNDZhY2IxN2UwYmQ0NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZlZGNmM2MzMjRlOTllYzE4Njg4YjQ5OTg4M2RjMDEwMGQ1ZjM1ZWYwOGU0NTZjOGQ4YTg4YjMyMzY0ODhjNzgifQ"
+        },
+        {
+          "resource": "repo://descpy-app/windows/runner/main.cpp#L15-L22",
+          "version": "repo-lines-v1:sha256:9a149ea0385fa591bcbb164043d640af4f3941420377e023b3aeed42fb6ca5f6:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFhMTEzYmRhZjgyMTMwODQwMmUyOTAyMzZkYzBkOWM2ODU2YTgzNDg4Y2YxNWViMjQ4YzFlYjY4ZDk2OTgyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODIxMzVkYmIxZmFmYWU0ODYyZjE3MzRmZDdiYjMwZDZlMzVjMjJiNzBmMWY3ODU1MDk5MTNkODIzOWExNDM1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWUzNzVhM2NiM2EyY2JlMmY5ZGVkOWM4Mjk2YTZhYjY2ODQ4Y2M4MjZmZDcxZjkxOTI0NmFjYjE3ZTBiZDQ1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE5MDNmNTVmNWQwMDRmMTdkMGRhN2IwZWQyODk4MGM2OGJjYzVjNWEyYzM1ODMzMWJkMTU4Y2FjOTYxMTZkYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_b8a360ac04f04e52be900ba32d61e908",
+      "statement": "The sidecar binds to 127.0.0.1 by default, while the Docker image runs it on 0.0.0.0.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/Dockerfile#L15-L16",
+          "version": "repo-lines-v1:sha256:ed53cd73d3058dba65581eb3dffd97d0ea9ff004d2c4a382ced70965f5c301be:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzIyNjJlNGVmOGM1MDBiMzIwNjQ1OGY0NGQ1YTNjMTNiNTM2YTRjMWMzZDdlZjY5MDFhNTgzNTUwZDUzNDQ4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWVkMWYzOGJiZDQ2NzA2YjJlYjJjN2RkMDQxMjQ5MTlkYjIxYjJiZWRkYzUyNjM2MmNhZjVjN2QyYmVkOTM3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODZjOTE2MDM5NGNhMWIwZGUxNGE5M2Q0MzQ2YmFhZDFiN2Q4NzllZmU5ZTUwOTk1NjQxZjc5MGExOGI4YjYyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/entrypoint.py#L14-L28",
+          "version": "repo-lines-v1:sha256:e927ad6895c94f22e9da381dc0bab40ad6f3ae6539a6c97f6862f23e3c65cd7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiNzczZDJmNmJjMGQxYzM5NDFmZmNmYWNiZmZiYTgyMzQxNDc1N2UxN2YwMWQ5NTY4YmVmNjE5YmZjYjcwNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlYTM3NzM5ZTg2NmY4MzY4ZjIxNTE3NTE4OTYwNjEzZThiNTEyNDI5ZTQ5NzIwYmEyN2U3N2ZkNThiNWM3ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3YTlkNmRiZjNjNTA1ZTk0MzkyZjFlMmNmMjdiODRlODFiYzNiYjIxY2JhMDZjYjJkYzg1YjFhZGNlYmEyYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9065a09363849fcafdb347c31a57776",
+      "statement": "Local programs can call the API because the per-launch token of ADR-0001 is not implemented.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/web_pages.py#L18-L28",
+          "version": "repo-lines-v1:sha256:92238664c8110f7aad1abdca67fc994b1d9fe7c2fa6b87371997b815b6e476e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYzE1ZDY2OTNhZTc3YjU3MzdlNzVkOTMxNDI1ZTVkOWZlNDE0MGQ1M2EzNTMxYjQwY2Y4N2E4MDcwMzU0NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzZhZDQ0NzY1MjA3NGZmMzllNWE0NDM0Y2JiODE0OTY2ZjMzOTAxMDNmZGI0YmVmNjJlZDUxMDI5ZGVhOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_176d566570f045b4af3a21c116d26ca0",
+      "statement": "Session tracking is not built: the sessions router is a reserved empty router.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/sessions.py#L1-L5",
+          "version": "repo-lines-v1:sha256:3e463853f0c0b2aef403936b5bdbe357263c3e86495b1d4a429f1a5173860eba:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYwYTVmNDk0MmIwMjcwNmJkZDBkMjI1NmVlMDExODQyYzJjNWJkZGY5Yjk1MTA4NjQ2NDcyYjVjMWM4NTNkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY3Nzc3YjFlNjY0MDhmOGJjZTFkMzc1ZWFjYjhiMDc1ZWFjMWY3OGRjMjk4ZTMzOWZkNGExMmFiY2JhZDUzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_515ef296f4a140e8be4536482f1f314e",
+      "statement": "A scrcpy process that has not exited is not evidence of a working mirror.",
+      "evidence": [
+        {
+          "resource": "repo://docs/adr/0003-scrcpy-exit-hang-on-windows.md#L21-L27",
+          "version": "repo-lines-v1:sha256:335a0cc80be48e23eeeebd5f98ef88980a9a7bdaf46e94caf84d4aeb0eec345f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJlY2ZhMzZkY2ZmZThkYzMyMDA0YjI4MTBlYThlYjU3MjBjNmI4NjZjY2RhNTdlYWM5NDZjODliZmVkNjE2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzhkYjg4OTc0NTY5NjQyNDExN2UxMzkwYTllODY5OTU3ZjllNjczYTMwMDA4MjVmYmEyNjljNGFmYTA3OGE1NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IxNTdhNmQyNzY3ZmY3ZjQxMzNlZTI3NjUxMzY3YzZmZGZmN2FiNGZkOWJhM2NiNDI2MmUyYWE0NDkwY2NhMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzQ2NmJiYTZhZGU2NTk4YzFmZWU0N2RkM2FlODEyM2Q2NzE0MGRmNjJlOWU5M2Y1ZDUzMjY2NDU4ZmFlMmM3MiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T07:31:24.357Z"
+  }
+}
