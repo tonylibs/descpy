@@ -141,6 +141,7 @@ def test_the_hidden_scrcpy_for_the_sound_gets_nothing_from_the_window():
         "--no-video",
         "--no-window",
         "--no-control",
+        "--require-audio",
     }
 
 

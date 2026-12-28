@@ -4,7 +4,7 @@ A desktop GUI for [scrcpy](https://github.com/Genymobile/scrcpy), the tool for m
 
 descpy launches the real `scrcpy` command-line tool rather than reimplementing it, so new scrcpy features become available by exposing their flags. A local Python API runs scrcpy and adb, and the desktop UI is one client of that API. Scripts and AI agents can use the same API.
 
-> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, runs Mirror, Dex (your phone as a desktop) or Camera (your phone's camera in a window) on one of them, and opens its apps in windows of their own, with templates for their size, sound and more, all through the Python API (`descpy-api`). Session tracking is not built yet.
+> **Status: early development.** The Flutter app (`descpy-app`) is a proof of concept with one screen: it shows whether descpy is ready to mirror, keeps the list of attached devices up to date by itself, runs Mirror, Dex (your phone as a desktop) or Camera (your phone's camera in a window) on one of them, opens its apps in windows of their own, with templates for their size, sound and more, and plays its sound without a window, all through the Python API (`descpy-api`). Session tracking is not built yet.
 
 ## How it works
 
@@ -146,6 +146,10 @@ version changes to `main`.
 | `PUT` | `/templates/{id}` | Replaces the name and all settings of a template. Responds `200` with it, `404` if there is no such template, `409` if the name is taken, and `422` for missing or invalid fields, or for Default. |
 | `DELETE` | `/templates/{id}` | Deletes a template, and picks Default if it was the picked one. Responds `204`, `404` if there is no such template, and `422` for Default. |
 | `PUT` | `/templates/selected` | Remembers the template with the given `id` as the picked one. Responds `204`, or `404` if there is no such template. |
+| `POST` | `/audio/start` | Plays the sound of the device with the given `serial` on this PC, without a window. Responds `202` before the sound plays, `409` if the device has an Android version older than 11, `422` for invalid fields, `502` if the device doesn't answer, `503` if scrcpy or adb can't be found or started, and `403` to requests from web pages. |
+| `POST` | `/audio/stop` | Ends that sound, unless an open window plays it too. Responds `204`, also if it is off, `422` for invalid fields, and `403` to requests from web pages. |
+| `POST` | `/audio/button` | Presses the media `button` (`previous`, `play_pause` or `next`) once on the device with the given `serial`. Responds `204`, `409` if the sound isn't on, `422` for invalid fields, `502` if the device doesn't answer, `503` if adb can't be found or started, and `403` to requests from web pages. |
+| `GET` | `/devices/{serial}/audio/events` | Sends the sound of a device as a server-sent event at once and after every change: `state` (`off`, `connecting`, `playing` or `ended`), `reason`, `window_plays` and `now_playing`. Responds `403` to requests from web pages. |
 
 Configuration, the manifest format and error behavior are described in the [descpy-api README](descpy-api/README.md).
 

@@ -14,6 +14,10 @@ class UnsupportedDeviceError(Exception):
     """A device can't do what was asked, however often it is tried."""
 
 
+class AudioOffError(Exception):
+    """A media button was pressed while the sound of the phone isn't on."""
+
+
 class StorageError(Exception):
     """Stored data cannot be opened, upgraded, read or written."""
 

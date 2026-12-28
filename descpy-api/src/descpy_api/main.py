@@ -4,6 +4,7 @@ from descpy_api.api.errors import add_error_handlers
 from descpy_api.api.lifespan import lifespan
 from descpy_api.api.routers import (
     apps,
+    audio,
     camera,
     devices,
     dex,
@@ -25,6 +26,7 @@ for module in (
     mirror,
     dex,
     camera,
+    audio,
     templates,
     sessions,
     events,

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from descpy_api.domain.errors import (
     AppNotFoundError,
+    AudioOffError,
     StorageError,
     TemplateNameTakenError,
     TemplateNotFoundError,
@@ -30,6 +31,7 @@ _STATUS_BY_ERROR: dict[type[Exception], int] = {
     AppNotFoundError: status.HTTP_404_NOT_FOUND,
     TemplateNotFoundError: status.HTTP_404_NOT_FOUND,
     UnsupportedDeviceError: status.HTTP_409_CONFLICT,
+    AudioOffError: status.HTTP_409_CONFLICT,
     TemplateNameTakenError: status.HTTP_409_CONFLICT,
 }
 

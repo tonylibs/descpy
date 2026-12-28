@@ -4,6 +4,7 @@ import 'package:descpy_app/core/domain/health_report.dart';
 import 'package:descpy_app/core/domain/sidecar_exception.dart';
 import 'package:descpy_app/core/domain/window_mode.dart';
 import 'package:descpy_app/features/mirror/domain/mirror_settings.dart';
+import 'package:descpy_app/features/mirror/presentation/mirror_options_section.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +32,12 @@ void main() {
 
       expect(find.text('Screen'), findsOneWidget);
       expect(find.text('Quality'), findsOneWidget);
-      expect(find.text('Audio'), findsOneWidget);
+      // Unlike the card of the mode Audio.
+      final options = find.byType(MirrorOptionsSection);
+      expect(
+        find.descendant(of: options, matching: find.text('Audio')),
+        findsOneWidget,
+      );
       expect(find.text('Phone screen'), findsOneWidget);
       expect(find.text('Window'), findsOneWidget);
       expect(find.text('Mirror on Pixel 8'), findsOneWidget);

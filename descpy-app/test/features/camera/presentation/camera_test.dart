@@ -324,7 +324,7 @@ void main() {
     double top(AppMode mode) =>
         tester.getTopLeft(find.byKey(ValueKey(mode))).dy;
 
-    for (final (width, rows) in [(1000.0, 2), (600.0, 2), (400.0, 4)]) {
+    for (final (width, rows) in [(1000.0, 2), (600.0, 5), (400.0, 5)]) {
       tester.view.physicalSize = Size(width, 900);
       await pumpApp(tester, FakeSidecarApi());
       final tops = {for (final mode in AppMode.values) top(mode)};

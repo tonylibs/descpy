@@ -6,6 +6,7 @@ import sys
 import time
 
 import pytest
+from fake_players import Starter
 from fastapi.testclient import TestClient
 
 from descpy_api.domain.errors import ToolUnavailableError
@@ -50,9 +51,7 @@ def test_recognizes_the_sound_of_the_phone(options, expected):
 
 
 def test_splits_the_sound_from_the_window():
-    options = ScrcpyOptions(
-        serial=SERIAL, fullscreen=True, audio_codec="opus", audio_buffer=80, require_audio=True
-    )
+    options = ScrcpyOptions(serial=SERIAL, fullscreen=True, audio_codec="opus", audio_buffer=80)
     assert silent_window(options) == ScrcpyOptions(serial=SERIAL, fullscreen=True, no_audio=True)
     assert sound_only(options) == ScrcpyOptions(
         serial=SERIAL,
@@ -66,35 +65,6 @@ def test_splits_the_sound_from_the_window():
 
 
 # When it plays
-
-
-class FakePlayer:
-    def __init__(self) -> None:
-        self.running = True
-
-    def is_running(self) -> bool:
-        return self.running
-
-    def stop(self) -> None:
-        self.running = False
-
-
-class Starter:
-    """Starts fake players, once `may_start` is set."""
-
-    def __init__(self) -> None:
-        self.players: list[FakePlayer] = []
-        self.may_start = asyncio.Event()
-        self.may_start.set()
-
-    async def __call__(self) -> FakePlayer:
-        await self.may_start.wait()
-        self.players.append(FakePlayer())
-        return self.players[-1]
-
-    @property
-    def running(self) -> list[bool]:
-        return [player.running for player in self.players]
 
 
 async def open_window(sound: PhoneSound, start: Starter, serial: str = SERIAL) -> None:
@@ -256,7 +226,7 @@ async def wait_until(is_done) -> None:
 
 WINDOW = ["--no-audio", f"--serial={SERIAL}"]
 WAIT_LONG = [sys.executable, "-c", "import time; time.sleep(30)"]
-SOUND = ["--no-control", "--no-video", "--no-window", f"--serial={SERIAL}"]
+SOUND = ["--no-control", "--no-video", "--no-window", "--require-audio", f"--serial={SERIAL}"]
 
 
 def started(spawned) -> list[list[str]]:

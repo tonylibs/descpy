@@ -145,14 +145,15 @@ async def test_launch_reports_no_end_of_a_process_that_never_started(tmp_path):
     assert exit_codes.empty()
 
 
-def launch_owned(path, args=()):
-    return ProcessRunner().launch_owned(path, args, tool="scrcpy", env={})
+def launch_owned(path, args=(), on_exit=None):
+    return ProcessRunner().launch_owned(path, args, tool="scrcpy", env={}, on_exit=on_exit)
 
 
 @pytest.mark.anyio
 async def test_an_owned_process_can_be_stopped(spawned):
     owned = await launch_owned(PYTHON, ["-c", "import time; time.sleep(30)"])
     assert owned.is_running()
+    assert owned.exit_code() is None
     owned.stop()
     [(_args, _kwargs, process)] = spawned
     process.wait(timeout=10)
@@ -161,11 +162,12 @@ async def test_an_owned_process_can_be_stopped(spawned):
 
 
 @pytest.mark.anyio
-async def test_an_owned_process_can_end_by_itself(fake_executable, spawned):
-    owned = await launch_owned(fake_executable())
-    [(_args, _kwargs, process)] = spawned
-    process.wait(timeout=10)
+async def test_an_owned_process_can_end_by_itself(fake_executable):
+    exit_codes = queue.SimpleQueue()
+    owned = await launch_owned(fake_executable(exit_code=2), on_exit=exit_codes.put)
+    assert exit_codes.get(timeout=10) == 2
     assert not owned.is_running()
+    assert owned.exit_code() == 2
 
 
 @pytest.mark.anyio

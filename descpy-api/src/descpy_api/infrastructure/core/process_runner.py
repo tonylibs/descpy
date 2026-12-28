@@ -107,6 +107,10 @@ class OwnedProcess:
     def is_running(self) -> bool:
         return self._process.poll() is None
 
+    def exit_code(self) -> int | None:
+        """Return None while the process runs."""
+        return self._process.poll()
+
     def stop(self) -> None:
         """End the process, unless it has ended already."""
         self._process.kill()
@@ -189,14 +193,22 @@ class ProcessRunner:
         await asyncio.to_thread(_launch, path, args, tool=tool, env=env, on_exit=on_exit)
 
     async def launch_owned(
-        self, path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]
+        self,
+        path: Path,
+        args: Sequence[str],
+        *,
+        tool: str,
+        env: Mapping[str, str],
+        on_exit: Callable[[int], None] | None = None,
     ) -> OwnedProcess:
         """Start a process like `launch`, but one that must not outlive the sidecar.
 
         On Windows it ends with the sidecar in every case. Elsewhere, the caller has to stop
-        it before the sidecar ends.
+        it before the sidecar ends. `on_exit` can be called before this returns.
         """
-        return await asyncio.to_thread(_launch_owned, path, args, tool=tool, env=env)
+        return await asyncio.to_thread(
+            _launch_owned, path, args, tool=tool, env=env, on_exit=on_exit
+        )
 
     async def launch_watched(
         self,
@@ -315,9 +327,14 @@ def _launch(
 
 
 def _launch_owned(
-    path: Path, args: Sequence[str], *, tool: str, env: Mapping[str, str]
+    path: Path,
+    args: Sequence[str],
+    *,
+    tool: str,
+    env: Mapping[str, str],
+    on_exit: Callable[[int], None] | None = None,
 ) -> OwnedProcess:
-    process = _launch(path, args, tool=tool, env=env)
+    process = _launch(path, args, tool=tool, env=env, on_exit=on_exit)
     try:
         end_with_sidecar(process)
     except OSError as exc:
