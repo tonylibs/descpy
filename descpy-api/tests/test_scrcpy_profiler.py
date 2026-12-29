@@ -8,8 +8,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
+from descpy_api.domain.apps.options import StartAppDecorator
 from descpy_api.domain.scrcpy.entities import WindowMode
 from descpy_api.domain.scrcpy.options import ScrcpyOptions
 from descpy_api.domain.scrcpy.profiler import (
@@ -29,6 +30,8 @@ from descpy_api.domain.scrcpy.profiler import (
     DisplayOptionsDecorator,
     OptionsCompiler,
     OptionsDecorator,
+    OptionsPipeline,
+    Preset,
     Profiler,
     ProfilerBuilder,
     VideoBuilder,
@@ -42,6 +45,7 @@ from descpy_api.domain.scrcpy.profiler import (
     WindowOptionsDecorator,
     build_options_compiler,
 )
+from descpy_api.domain.templates.entities import OnOpen
 from descpy_api.infrastructure.scrcpy.command import build_scrcpy_args
 
 SERIAL = "1A2B3C4D"
@@ -463,6 +467,313 @@ def test_clear_and_reset_allow_switching_from_physical_to_virtual_display():
     assert switched_via_reset.audio == AudioConfig(enabled=False)
 
 
+# One config per group that differs from the defaults.
+GROUP_CONFIGS: dict[str, BaseModel] = {
+    "display": DisplayConfig(id=1),
+    "virtual_display": VirtualDisplayConfig(dpi=160),
+    "camera": CameraConfig(facing="front"),
+    "video": VideoConfig(max_size=1600),
+    "audio": AudioConfig(enabled=False),
+    "window": WindowConfig(title="Phone"),
+    "device": DeviceConfig(stay_awake=True),
+}
+
+
+@pytest.mark.parametrize(("group", "config"), GROUP_CONFIGS.items())
+def test_every_group_method_takes_its_config(group, config):
+    builder = Profiler.builder()
+
+    assert getattr(builder, group)(config) is builder
+    assert builder.build() == Profiler(**{group: config})
+
+
+def test_configs_and_functions_compose():
+    def balanced_video(v: VideoBuilder) -> VideoBuilder:
+        return v.max_size(1600).bit_rate("8M")
+
+    profiler = (
+        Profiler.builder()
+        .display(DisplayConfig(id=1))
+        .video(balanced_video)
+        .audio(AudioConfig(enabled=False))
+        .audio(lambda a: a.codec("opus"))
+        .build()
+    )
+
+    assert profiler == Profiler(
+        display=DisplayConfig(id=1),
+        video=VideoConfig(max_size=1600, bit_rate="8M"),
+        audio=AudioConfig(enabled=False, codec="opus"),
+    )
+
+
+def test_a_config_replaces_what_the_group_had():
+    builder = Profiler.builder().video(lambda v: v.max_size(1600).bit_rate("8M"))
+
+    assert builder.video(VideoConfig(max_fps=30)).build().video == VideoConfig(max_fps=30)
+
+
+@pytest.mark.parametrize(
+    ("group", "value"),
+    [
+        *((g, c) for g in GROUP_CONFIGS for other, c in GROUP_CONFIGS.items() if other != g),
+        *((g, value) for g in GROUP_CONFIGS for value in (None, {}, "8M", VideoConfig)),
+    ],
+)
+def test_a_group_method_refuses_anything_but_its_config_or_a_function(group, value):
+    builder = Profiler.builder()
+
+    with pytest.raises(TypeError, match=rf"^{group} takes"):
+        getattr(builder, group)(value)
+    assert builder.build() == Profiler()
+
+
+def test_builders_only_mark_what_was_configured_as_set():
+    video = VideoBuilder().max_size(1600)
+    assert video.build().model_fields_set == {"max_size"}
+    # A value counts as set even if it is the default.
+    assert video.enabled(True).max_fps(None).build().model_fields_set == {
+        "max_size",
+        "enabled",
+        "max_fps",
+    }
+    assert video.reset().bit_rate("8M").build().model_fields_set == {"bit_rate"}
+
+    copied = Profiler(video=VideoConfig(max_fps=30)).to_builder().video(lambda v: v.max_size(800))
+    assert copied.build().video.model_fields_set == {"max_fps", "max_size"}
+
+    builder = Profiler.builder().video(lambda v: v.max_size(1600))
+    builder.video(VideoConfig(codec="h265")).video(lambda v: v.max_fps(30))
+    assert builder.build().video.model_fields_set == {"codec", "max_fps"}
+
+
+# ---------------------------------------------------------------------------
+# Presets and merging
+# ---------------------------------------------------------------------------
+
+
+def test_presets_configure_several_groups_in_order():
+    def low_bandwidth(p: ProfilerBuilder) -> ProfilerBuilder:
+        return p.video(VideoConfig(max_size=1024, bit_rate="2M")).audio(AudioConfig(enabled=False))
+
+    def floating_window(p: ProfilerBuilder) -> ProfilerBuilder:
+        return (
+            p.window(WindowConfig(mode=WindowMode.ALWAYS_ON_TOP))
+            .device(DeviceConfig(stay_awake=True))
+            .video(lambda v: v.max_size(800))
+        )
+
+    presets: list[Preset] = [low_bandwidth, floating_window]
+    builder = Profiler.builder()
+
+    assert builder.apply(*presets) is builder
+    assert builder.build() == Profiler(
+        video=VideoConfig(max_size=800, bit_rate="2M"),
+        audio=AudioConfig(enabled=False),
+        window=WindowConfig(mode=WindowMode.ALWAYS_ON_TOP),
+        device=DeviceConfig(stay_awake=True),
+    )
+    swapped = Profiler.builder().apply(floating_window, low_bandwidth).build()
+    assert swapped.video == VideoConfig(max_size=1024, bit_rate="2M")
+
+
+def test_apply_without_presets_changes_nothing():
+    assert Profiler.builder().apply().build() == Profiler()
+
+
+@pytest.mark.parametrize(
+    "preset", [lambda p: None, lambda p: ProfilerBuilder(), lambda p: p.build()]
+)
+def test_a_preset_must_return_the_builder_it_was_given(preset):
+    with pytest.raises(TypeError, match="preset"):
+        Profiler.builder().apply(preset)
+
+
+def test_merge_changes_only_the_fields_that_the_override_sets():
+    base = Profiler(
+        video=VideoConfig(enabled=False, max_size=1600, bit_rate="8M", max_fps=60),
+        audio=AudioConfig(enabled=True, codec="opus"),
+        window=WindowConfig(title="Phone"),
+    )
+    override = Profiler(
+        video=VideoConfig(max_fps=30),
+        audio=AudioConfig(enabled=False),
+        device=DeviceConfig(stay_awake=True),
+    )
+    before = (base.model_copy(deep=True), override.model_copy(deep=True))
+
+    assert base.merge(override) == Profiler(
+        video=VideoConfig(enabled=False, max_size=1600, bit_rate="8M", max_fps=30),
+        audio=AudioConfig(enabled=False, codec="opus"),
+        window=WindowConfig(title="Phone"),
+        device=DeviceConfig(stay_awake=True),
+    )
+    assert (base, override) == before
+
+
+def test_merge_with_an_empty_profiler_changes_nothing():
+    profiler = Profiler(display=DisplayConfig(id=2), video=VideoConfig(max_size=1600))
+
+    assert profiler.merge(Profiler()) == profiler
+    assert Profiler().merge(profiler) == profiler
+
+
+def test_merging_none_clears_a_field():
+    base = Profiler(video=VideoConfig(max_size=1600, bit_rate="8M"))
+
+    merged = base.merge(Profiler(video=VideoConfig(max_size=None)))
+
+    assert merged.video == VideoConfig(bit_rate="8M")
+
+
+@pytest.mark.parametrize(
+    "make_override",
+    [
+        lambda: Profiler.builder().video(lambda v: v.max_size(800).max_fps(30)).build(),
+        lambda: (
+            Profiler(video=VideoConfig(max_size=800))
+            .to_builder()
+            .video(lambda v: v.max_fps(30))
+            .build()
+        ),
+        lambda: Profiler.from_json('{"video": {"max_size": 800, "max_fps": 30}}'),
+        lambda: Profiler(video=VideoConfig(max_size=800)).merge(
+            Profiler(video=VideoConfig(max_fps=30))
+        ),
+    ],
+    ids=["builder", "to_builder", "json", "merged"],
+)
+def test_an_override_keeps_defaults_out_however_it_was_made(make_override):
+    base = Profiler(video=VideoConfig(enabled=False, max_size=1600, bit_rate="8M"))
+
+    merged = base.merge(make_override())
+
+    assert merged.video == VideoConfig(enabled=False, max_size=800, bit_rate="8M", max_fps=30)
+
+
+@pytest.mark.parametrize("new", CAPTURE_SOURCES)
+@pytest.mark.parametrize("old", CAPTURE_SOURCES)
+def test_merging_another_capture_source_replaces_the_old_one(old, new):
+    audio = AudioConfig(enabled=False)
+    base = Profiler(**{old: GROUP_CONFIGS[old]}, audio=audio)
+
+    merged = base.merge(Profiler(**{new: GROUP_CONFIGS[new]}))
+
+    assert merged == Profiler(**{new: GROUP_CONFIGS[new]}, audio=audio)
+
+
+def test_merging_the_same_capture_source_keeps_its_other_fields():
+    base = Profiler(
+        virtual_display=VirtualDisplayConfig(width=1920, height=1080, ime_policy="hide")
+    )
+
+    merged = base.merge(Profiler(virtual_display=VirtualDisplayConfig(dpi=160)))
+
+    assert merged.virtual_display == VirtualDisplayConfig(
+        width=1920, height=1080, dpi=160, ime_policy="hide"
+    )
+
+
+def test_a_merge_is_validated():
+    base = Profiler(virtual_display=VirtualDisplayConfig(width=1920, height=1080, dpi=160))
+    # Valid on its own, because the height isn't set either.
+    no_width = Profiler(virtual_display=VirtualDisplayConfig(width=None))
+    with pytest.raises(ValidationError, match="width and height"):
+        base.merge(no_width)
+
+    flexible = Profiler(virtual_display=VirtualDisplayConfig(flex=True))
+    with pytest.raises(ValidationError, match="window size"):
+        flexible.merge(Profiler(window=WindowConfig(width=800)))
+
+
+@pytest.mark.parametrize("override", [None, {}, VideoConfig(), ProfilerBuilder()])
+def test_merge_takes_only_a_profiler(override):
+    with pytest.raises(TypeError, match="Profiler"):
+        Profiler().merge(override)
+
+
+# ---------------------------------------------------------------------------
+# Capture sources: factories and switching
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("factory", "kwargs", "expected"),
+    [
+        ("for_display", {}, Profiler(display=DisplayConfig(id=0))),
+        ("for_display", {"id": 2}, Profiler(display=DisplayConfig(id=2))),
+        ("for_virtual_display", {}, Profiler(virtual_display=VirtualDisplayConfig())),
+        (
+            "for_virtual_display",
+            {"width": 1920, "height": 1080, "dpi": 160},
+            Profiler(virtual_display=VirtualDisplayConfig(width=1920, height=1080, dpi=160)),
+        ),
+        (
+            "for_virtual_display",
+            {"dpi": 160},
+            Profiler(virtual_display=VirtualDisplayConfig(dpi=160)),
+        ),
+        ("for_camera", {}, Profiler(camera=CameraConfig())),
+        (
+            "for_camera",
+            {"facing": "front", "aspect_ratio": "16:9"},
+            Profiler(camera=CameraConfig(facing="front", aspect_ratio="16:9")),
+        ),
+    ],
+)
+def test_factories_start_a_builder_with_a_capture_source(factory, kwargs, expected):
+    builder = getattr(Profiler, factory)(**kwargs)
+
+    assert isinstance(builder, ProfilerBuilder)
+    assert builder.build() == expected
+    chained = builder.audio(AudioConfig(enabled=False)).build()
+    assert chained == expected.merge(Profiler(audio=AudioConfig(enabled=False)))
+
+
+def test_factories_leave_out_what_was_not_given():
+    # Or merging the profile would clear these fields.
+    assert Profiler.for_virtual_display(dpi=160).build().virtual_display.model_fields_set == {"dpi"}
+    assert Profiler.for_virtual_display().build().virtual_display.model_fields_set == set()
+    assert Profiler.for_camera(facing="back").build().camera.model_fields_set == {"facing"}
+
+
+def test_for_display_names_the_main_display_in_a_merge():
+    base = Profiler(display=DisplayConfig(id=2), audio=AudioConfig(enabled=False))
+
+    merged = base.merge(Profiler.for_display().build())
+
+    assert merged == Profiler(display=DisplayConfig(id=0), audio=AudioConfig(enabled=False))
+
+
+def test_factories_validate_their_arguments():
+    with pytest.raises(ValidationError):
+        Profiler.for_display(id=-1)
+    with pytest.raises(ValidationError, match="width and height"):
+        Profiler.for_virtual_display(width=1920)
+    with pytest.raises(ValidationError):
+        Profiler.for_camera(facing="rear")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("old", CAPTURE_SOURCES)
+def test_clear_source_allows_switching_to_any_other(old):
+    audio = AudioConfig(enabled=False)
+    original = Profiler(**{old: GROUP_CONFIGS[old]}, audio=audio)
+    builder = original.to_builder()
+
+    assert builder.clear_source() is builder
+    assert builder.build() == Profiler(audio=audio)
+    switched = builder.camera(CameraConfig(facing="back")).build()
+
+    assert switched == Profiler(camera=CameraConfig(facing="back"), audio=audio)
+    assert original == Profiler(**{old: GROUP_CONFIGS[old]}, audio=audio)
+
+
+def test_clear_source_without_a_source_changes_nothing():
+    profiler = Profiler(video=VideoConfig(max_size=1600))
+
+    assert profiler.to_builder().clear_source().build() == profiler
+
+
 # ---------------------------------------------------------------------------
 # Decorator chain compilation (isolated and default chain)
 # ---------------------------------------------------------------------------
@@ -852,6 +1163,118 @@ def test_what_a_wrapping_compiler_sets_is_validated():
 
     with pytest.raises(ValidationError, match="max_size"):
         Profiler().to_scrcpy_options(SERIAL, compiler=InvalidMaxSize(build_options_compiler()))
+
+
+# ---------------------------------------------------------------------------
+# Options pipeline
+# ---------------------------------------------------------------------------
+
+
+def test_default_pipeline_compiles_like_the_default_compiler():
+    profiler = Profiler(
+        **{n: c for n, c in GROUP_CONFIGS.items() if n not in ("display", "camera")}
+    )
+
+    piped = profiler.to_scrcpy_options(SERIAL, compiler=OptionsPipeline.default())
+
+    assert piped == profiler.to_scrcpy_options(SERIAL)
+
+
+def test_empty_pipeline_runs_only_the_steps_that_were_added():
+    profiler = Profiler(display=DisplayConfig(id=0), audio=AudioConfig(enabled=False))
+    empty = OptionsPipeline.empty()
+
+    only_display = profiler.to_scrcpy_options(SERIAL, compiler=empty.use(DisplayOptionsDecorator))
+
+    assert only_display == ScrcpyOptions(serial=SERIAL, display_id=0)
+    assert profiler.to_scrcpy_options(SERIAL, compiler=empty) == ScrcpyOptions(serial=SERIAL)
+
+
+def test_hook_overrides_an_option_and_leaves_the_other_pipelines_alone():
+    profiler = Profiler(video=VideoConfig(max_size=1600))
+    default = OptionsPipeline.default()
+
+    limited = default.hook(lambda p, opts: opts.update(max_size=800))
+
+    assert profiler.to_scrcpy_options(SERIAL, compiler=limited).max_size == 800
+    assert profiler.to_scrcpy_options(SERIAL, compiler=default).max_size == 1600
+    assert profiler.to_scrcpy_options(SERIAL, compiler=OptionsPipeline.default()).max_size == 1600
+
+
+def test_pipeline_composes_decorators_factories_and_hooks():
+    profiler = Profiler(display=DisplayConfig(id=0), window=WindowConfig(title="App"))
+    pipeline = (
+        OptionsPipeline.default()
+        .use(lambda c: StartAppDecorator(c, "com.example.app", OnOpen.RESUME))
+        .hook(lambda p, opts: opts.update(stay_awake=True))
+    )
+    seed: dict[str, Any] = {"serial": SERIAL}
+
+    options = ScrcpyOptions.model_validate(pipeline.compile(profiler, seed))
+
+    assert seed == {"serial": SERIAL}
+    assert build_scrcpy_args(options) == [
+        "--display-id=0",
+        f"--serial={SERIAL}",
+        "--start-app=com.example.app",
+        "--stay-awake",
+        "--window-title=App",
+    ]
+
+
+def test_the_last_step_runs_last_and_sees_the_profiler():
+    seen: list[tuple[Profiler, object]] = []
+
+    def record_and_set(size: int):
+        def hook(profiler: Profiler, options: dict[str, Any]) -> None:
+            seen.append((profiler, options.get("max_size")))
+            options["max_size"] = size
+
+        return hook
+
+    profiler = Profiler(video=VideoConfig(max_size=1600))
+    pipeline = OptionsPipeline.default().hook(record_and_set(800)).hook(record_and_set(400))
+
+    assert profiler.to_scrcpy_options(SERIAL, compiler=pipeline).max_size == 400
+    assert seen == [(profiler, 1600), (profiler, 800)]
+
+
+def test_pipeline_wraps_any_compiler():
+    compiler = DisplayOptionsDecorator(BaseOptionsCompiler())
+    profiler = Profiler(display=DisplayConfig(id=3), audio=AudioConfig(enabled=False))
+
+    options = profiler.to_scrcpy_options(SERIAL, compiler=OptionsPipeline(compiler))
+
+    assert options == ScrcpyOptions(serial=SERIAL, display_id=3)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        None,
+        "display",
+        DisplayOptionsDecorator(BaseOptionsCompiler()),  # an object, not its class
+        lambda c: None,
+        lambda c: DisplayOptionsDecorator,
+        lambda c: {"max_size": 800},
+    ],
+)
+def test_pipeline_refuses_a_step_that_makes_no_compiler(step):
+    with pytest.raises(TypeError, match="a pipeline"):
+        OptionsPipeline.default().use(step)
+
+
+def test_pipeline_refuses_a_hook_that_is_no_function():
+    with pytest.raises(TypeError, match="a pipeline hook"):
+        OptionsPipeline.default().hook({"max_size": 800})  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("change", [{"max_size": -1}, {"no_such_option": True}])
+def test_what_a_hook_sets_is_validated(change):
+    pipeline = OptionsPipeline.default().hook(lambda p, opts: opts.update(change))
+
+    with pytest.raises(ValidationError, match=next(iter(change))):
+        Profiler().to_scrcpy_options(SERIAL, compiler=pipeline)
 
 
 # ---------------------------------------------------------------------------

@@ -13,20 +13,26 @@ if TYPE_CHECKING:
 GroupName = Literal["display", "virtual_display", "camera", "video", "audio", "window", "device"]
 
 
+def explicit_values(config: BaseModel | None) -> dict[str, Any]:
+    """Return the fields that were given to a config, without those left at their default."""
+    if config is None:
+        return {}
+    return {name: getattr(config, name) for name in config.model_fields_set}
+
+
 class _GroupBuilder[C: BaseModel]:
     """Standalone fluent sub-builder base for one Profiler config group."""
 
     def __init__(self, model_cls: type[C], initial: C | None = None) -> None:
-        self._model_cls = model_cls
+        self.model_cls = model_cls
         self._config: C | None = initial
 
     def _update(self, **changes: object) -> None:
-        if self._config is None:
-            self._config = self._model_cls(**changes)
-        else:
-            data = self._config.model_dump()
-            data.update(changes)
-            self._config = self._model_cls.model_validate(data)
+        # Passing on a default would mark it as set, and `Profiler.merge` would apply it.
+        self._config = self.model_cls(**{**explicit_values(self._config), **changes})
+
+    def _set(self, config: C) -> None:
+        self._config = config
 
     def reset(self) -> Self:
         self._config = None

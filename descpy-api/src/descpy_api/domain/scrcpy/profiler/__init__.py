@@ -30,8 +30,10 @@ from descpy_api.domain.scrcpy.profiler.display import (
     VirtualDisplayConfig,
     VirtualDisplayOptionsDecorator,
 )
+from descpy_api.domain.scrcpy.profiler.pipeline import OptionsPipeline
 from descpy_api.domain.scrcpy.profiler.profiler import (
     DEFAULT_OPTIONS_COMPILER,
+    Preset,
     Profiler,
     ProfilerBuilder,
     build_options_compiler,
@@ -66,6 +68,8 @@ __all__ = [
     "GroupOptionsDecorator",
     "OptionsCompiler",
     "OptionsDecorator",
+    "OptionsPipeline",
+    "Preset",
     "Profiler",
     "ProfilerBuilder",
     "VideoBuilder",
