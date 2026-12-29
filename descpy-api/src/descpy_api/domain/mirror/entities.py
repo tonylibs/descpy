@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from descpy_api.domain.scrcpy.entities import WindowMode
-from descpy_api.domain.scrcpy.profiler import Profiler, VideoBuilder
+from descpy_api.domain.scrcpy.profiler import AudioConfig, Profiler, VideoBuilder, WindowConfig
 from descpy_api.domain.stored_values import enum_or_default
 
 MAIN_DISPLAY_ID = 0
@@ -55,15 +55,14 @@ class MirrorSettings:
     def to_profiler(self) -> Profiler:
         """Build a reusable `Profiler` for these Mirror settings."""
         return (
-            Profiler.builder()
-            .display(lambda d: d.id(self.display_id))
+            Profiler.for_display(self.display_id)
             .video(_QUALITY_PRESETS[self.quality])
-            .audio(lambda a: a.enabled(self.audio))
+            .audio(AudioConfig(enabled=self.audio))
             .device(
                 # Without `stay_awake` the phone would soon go to sleep.
                 lambda d: d.stay_awake().turn_screen_off(self.phone_screen is PhoneScreen.OFF)
             )
-            .window(lambda w: w.mode(self.window_mode))
+            .window(WindowConfig(mode=self.window_mode))
             .build()
         )
 

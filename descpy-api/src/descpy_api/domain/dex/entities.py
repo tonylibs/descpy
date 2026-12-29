@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from descpy_api.domain.scrcpy.entities import WindowMode
-from descpy_api.domain.scrcpy.profiler import Profiler
+from descpy_api.domain.scrcpy.profiler import AudioConfig, Profiler, WindowConfig
 from descpy_api.domain.stored_values import enum_or_default
 
 
@@ -40,18 +40,16 @@ class DexSettings:
         """Build a reusable `Profiler` for these Dex settings."""
         width, height, dpi = _DEX_DISPLAY[self.resolution]
         return (
-            Profiler.builder()
+            Profiler.for_virtual_display(width, height, dpi)
             .virtual_display(
                 lambda d: (
-                    d.resolution(width, height)
-                    .dpi(dpi)
-                    .destroy_content_on_close(self.on_close is DexOnClose.CLOSE)
+                    d.destroy_content_on_close(self.on_close is DexOnClose.CLOSE)
                     # The keyboard shows on the phone.
                     .ime_policy("fallback")
                 )
             )
-            .audio(lambda a: a.enabled(self.audio))
-            .window(lambda w: w.mode(self.window_mode))
+            .audio(AudioConfig(enabled=self.audio))
+            .window(WindowConfig(mode=self.window_mode))
             .build()
         )
 
