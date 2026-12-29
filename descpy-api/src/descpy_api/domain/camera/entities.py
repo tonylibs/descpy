@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
-from descpy_api.domain.scrcpy.profiler import Profiler
+from descpy_api.domain.scrcpy.profiler import AudioConfig, Profiler, VideoConfig
 from descpy_api.domain.stored_values import enum_or_default
 
 # Android 12. scrcpy can't open a camera on older versions.
@@ -55,12 +55,11 @@ class CameraSettings:
         blocks other input to the phone while it shows a camera.
         """
         return (
-            Profiler.builder()
-            .camera(lambda c: c.facing(self.facing.value).aspect_ratio(_ASPECT_RATIO))
+            Profiler.for_camera(self.facing.value, _ASPECT_RATIO)
             .video(
-                lambda v: v.max_size(_MAX_SIZE[self.quality]).orientation(str(self.rotation.value))
+                VideoConfig(max_size=_MAX_SIZE[self.quality], orientation=str(self.rotation.value))
             )
-            .audio(lambda a: a.enabled(self.microphone))
+            .audio(AudioConfig(enabled=self.microphone))
             .build()
         )
 

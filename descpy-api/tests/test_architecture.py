@@ -12,8 +12,8 @@ import descpy_api
 PACKAGE = "descpy_api"
 SOURCE = Path(descpy_api.__file__).parent
 LAYERS = ("domain", "application", "infrastructure", "api")
-# The documented Python imports that moved. They are for outside callers only.
-SHIMS = (f"{PACKAGE}.tools",)
+# The documented Python imports. They are for outside callers only.
+FACADES = ("sdk", "tools")
 # Only infrastructure may know how data is stored (see ADR-0007).
 STORAGE_MODULES = ("alembic", "sqlalchemy", "sqlite3")
 # Standard library modules that start processes or open databases.
@@ -33,7 +33,7 @@ def is_in(module: str, *packages: str) -> bool:
 
 def is_allowed(layer: str, module: str) -> bool:
     """Whether a module of `layer` may import `module`, which may name an object in one."""
-    if is_in(module, *SHIMS):
+    if is_in(module, *(f"{PACKAGE}.{facade}" for facade in FACADES)):
         return False
     match layer:
         case "domain":
@@ -70,7 +70,7 @@ def find_violations(source: Path) -> list[str]:
     violations = []
     for path in sorted(source.rglob("*.py")):
         relative = path.relative_to(source)
-        if relative.parts[0] == "tools":
+        if relative.parts[0] in FACADES:
             continue
         layer = relative.parts[0] if len(relative.parts) > 1 else ""
         package = ".".join([PACKAGE, *relative.parent.parts])
@@ -116,6 +116,12 @@ def test_imports_point_inward():
         ("infrastructure/a.py", "from descpy_api.config import x", "descpy_api.config.x"),
         ("api/a.py", "from descpy_api.tools import scrcpy_options", "descpy_api.tools"),
         ("main.py", "from descpy_api.tools.scrcpy_command import x", "descpy_api.tools"),
+        ("domain/a.py", "from descpy_api.sdk import Profiler", "descpy_api.sdk.Profiler"),
+        ("domain/b/a.py", "from ...sdk import Profiler", "descpy_api.sdk.Profiler"),
+        ("application/a.py", "from descpy_api import sdk", "descpy_api.sdk"),
+        ("infrastructure/a.py", "import descpy_api.sdk", "descpy_api.sdk"),
+        ("api/a.py", "from descpy_api.sdk import Profiler", "descpy_api.sdk.Profiler"),
+        ("main.py", "from descpy_api.sdk import Profiler", "descpy_api.sdk.Profiler"),
         ("domain/a.py", "import sqlalchemy", "sqlalchemy"),
         ("application/a.py", "from sqlalchemy.orm import Session", "sqlalchemy.orm"),
         ("api/a.py", "from sqlalchemy.exc import DBAPIError", "sqlalchemy.exc"),
@@ -142,6 +148,11 @@ def test_checker_reports_a_forbidden_import(tmp_path, file, code, imported):
         ("infrastructure/a.py", "import sqlite3\nfrom sqlalchemy.orm import Session"),
         ("api/a.py", "import fastapi\nfrom descpy_api.infrastructure.core import x"),
         ("tools/a.py", "from descpy_api.domain.scrcpy.options import x"),
+        (
+            "sdk/__init__.py",
+            "from descpy_api.domain.scrcpy.profiler import x\n"
+            "from descpy_api.infrastructure.scrcpy.command import y",
+        ),
         ("main.py", "from descpy_api.api.errors import x"),
     ],
 )

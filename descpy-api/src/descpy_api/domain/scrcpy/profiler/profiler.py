@@ -7,12 +7,13 @@ from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from descpy_api.domain.scrcpy.options import ScrcpyOptions
+from descpy_api.domain.scrcpy.options import CameraAR, CameraFacing, ScrcpyOptions
 from descpy_api.domain.scrcpy.profiler._base import (
     BaseOptionsCompiler,
     GroupName,
     OptionsCompiler,
     _GroupBuilder,
+    explicit_values,
 )
 from descpy_api.domain.scrcpy.profiler.audio import (
     AudioBuilder,
@@ -108,8 +109,50 @@ class Profiler(BaseModel):
     def builder(cls) -> ProfilerBuilder:
         return ProfilerBuilder()
 
+    @classmethod
+    def for_display(cls, id: int = 0) -> ProfilerBuilder:
+        """Start a builder that shows a display of the device. The main one counts as given too."""
+        return cls.builder().display(DisplayConfig(id=id))
+
+    @classmethod
+    def for_virtual_display(
+        cls, width: int | None = None, height: int | None = None, dpi: int | None = None
+    ) -> ProfilerBuilder:
+        """Start a builder that shows a new display. scrcpy picks what isn't given."""
+        given = _without_none(width=width, height=height, dpi=dpi)
+        return cls.builder().virtual_display(VirtualDisplayConfig(**given))
+
+    @classmethod
+    def for_camera(
+        cls, facing: CameraFacing | None = None, aspect_ratio: CameraAR | None = None
+    ) -> ProfilerBuilder:
+        """Start a builder that shows a camera. scrcpy picks what isn't given."""
+        given = _without_none(facing=facing, aspect_ratio=aspect_ratio)
+        return cls.builder().camera(CameraConfig(**given))
+
     def to_builder(self) -> ProfilerBuilder:
         return ProfilerBuilder(self)
+
+    def merge(self, override: Profiler) -> Self:
+        """Return a new profiler with the fields that `override` sets, also those set to None.
+
+        A field left at its default isn't set, so it keeps the value of this profiler. A
+        different capture source replaces the one of this profiler. `to_json` writes defaults
+        out, so an override that was loaded from its output sets them all.
+        """
+        if not isinstance(override, Profiler):
+            raise TypeError(f"merge takes a Profiler, not {type(override).__name__}")
+        replaced: set[GroupName] = set()
+        if any(getattr(override, name) is not None for name in _CAPTURE_SOURCES):
+            replaced = {name for name in _CAPTURE_SOURCES if getattr(override, name) is None}
+        return type(self)(
+            **{
+                name: _merge_config(
+                    None if name in replaced else getattr(self, name), getattr(override, name)
+                )
+                for name in type(self).model_fields
+            }
+        )
 
     def to_scrcpy_options(
         self,
@@ -130,11 +173,22 @@ class Profiler(BaseModel):
         return cls.model_validate_json(data)
 
 
+def _merge_config[C: BaseModel](base: C | None, override: C | None) -> C | None:
+    if base is None or override is None:
+        return base if override is None else override
+    return type(base)(**{**explicit_values(base), **explicit_values(override)})
+
+
+def _without_none(**values: object) -> dict[str, Any]:
+    return {name: value for name, value in values.items() if value is not None}
+
+
 class ProfilerBuilder:
     """Parent builder owning one standalone sub-builder per scrcpy option group.
 
-    Each group method takes a function that changes the group's builder and returns it.
-    Calls add up: settings that a later function does not mention keep their values.
+    Each group method takes either the group's config, which replaces what the group had, or
+    a function that changes the group's builder and returns it. Calls with functions add up:
+    settings that a later function does not mention keep their values.
     """
 
     def __init__(self, initial: Profiler | None = None) -> None:
@@ -149,33 +203,49 @@ class ProfilerBuilder:
             "device": DeviceBuilder(start.device),
         }
 
-    def display(self, configure: Callable[[DisplayBuilder], DisplayBuilder]) -> Self:
+    def display(
+        self, configure: DisplayConfig | Callable[[DisplayBuilder], DisplayBuilder]
+    ) -> Self:
         return self._configure("display", configure)
 
     def virtual_display(
-        self, configure: Callable[[VirtualDisplayBuilder], VirtualDisplayBuilder]
+        self,
+        configure: VirtualDisplayConfig | Callable[[VirtualDisplayBuilder], VirtualDisplayBuilder],
     ) -> Self:
         return self._configure("virtual_display", configure)
 
-    def camera(self, configure: Callable[[CameraBuilder], CameraBuilder]) -> Self:
+    def camera(self, configure: CameraConfig | Callable[[CameraBuilder], CameraBuilder]) -> Self:
         return self._configure("camera", configure)
 
-    def video(self, configure: Callable[[VideoBuilder], VideoBuilder]) -> Self:
+    def video(self, configure: VideoConfig | Callable[[VideoBuilder], VideoBuilder]) -> Self:
         return self._configure("video", configure)
 
-    def audio(self, configure: Callable[[AudioBuilder], AudioBuilder]) -> Self:
+    def audio(self, configure: AudioConfig | Callable[[AudioBuilder], AudioBuilder]) -> Self:
         return self._configure("audio", configure)
 
-    def window(self, configure: Callable[[WindowBuilder], WindowBuilder]) -> Self:
+    def window(self, configure: WindowConfig | Callable[[WindowBuilder], WindowBuilder]) -> Self:
         return self._configure("window", configure)
 
-    def device(self, configure: Callable[[DeviceBuilder], DeviceBuilder]) -> Self:
+    def device(self, configure: DeviceConfig | Callable[[DeviceBuilder], DeviceBuilder]) -> Self:
         return self._configure("device", configure)
 
     def clear(self, group: GroupName) -> Self:
         if group not in self._groups:
             raise ValueError(f"unknown profiler group: {group!r}")
         self._groups[group].reset()
+        return self
+
+    def clear_source(self) -> Self:
+        """Clear the display, virtual display or camera, to set another one."""
+        for group in _CAPTURE_SOURCES:
+            self.clear(group)
+        return self
+
+    def apply(self, *presets: Preset) -> Self:
+        """Run presets in order. Each can change several groups, and returns this builder."""
+        for preset in presets:
+            if preset(self) is not self:
+                raise TypeError(f"the preset {preset!r} must return the builder it was given")
         return self
 
     def build(self) -> Profiler:
@@ -189,9 +259,21 @@ class ProfilerBuilder:
     ) -> ScrcpyOptions:
         return self.build().to_scrcpy_options(serial, compiler=compiler)
 
-    def _configure(self, group: GroupName, configure: Callable[[Any], Any]) -> Self:
+    def _configure(self, group: GroupName, configure: BaseModel | Callable[[Any], Any]) -> Self:
         builder = self._groups[group]
+        if isinstance(configure, builder.model_cls):
+            builder._set(configure)
+            return self
+        # A class is callable too, but passing one is a mistake.
+        if not callable(configure) or isinstance(configure, type):
+            raise TypeError(
+                f"{group} takes a {builder.model_cls.__name__} or a function, not {configure!r}"
+            )
         # Anything else that it returns, such as a new config, would be lost without notice.
         if configure(builder) is not builder:
             raise TypeError(f"the {group} function must return the builder it was given")
         return self
+
+
+# Changes any number of groups. See `ProfilerBuilder.apply`.
+Preset = Callable[[ProfilerBuilder], ProfilerBuilder]

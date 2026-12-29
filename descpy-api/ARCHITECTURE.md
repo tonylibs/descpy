@@ -200,18 +200,33 @@ nothing is stored.
 - **Construction & runtime edits**: `Profiler.builder()` returns a `ProfilerBuilder` owning
   one standalone sub-builder per group (`DisplayBuilder`, `VirtualDisplayBuilder`,
   `CameraBuilder`, `VideoBuilder`, `AudioBuilder`, `WindowBuilder`, `DeviceBuilder`). Group methods accept
-  a function that changes the sub-builder and returns it, so inline lambdas and reusable
-  presets (such as Mirror's `_QUALITY_PRESETS`) both work; returning anything else raises
-  `TypeError`. Calls add up, so a preset must set every option it is responsible for, or
-  values of an earlier preset stay. `profiler.to_builder()` copies existing
+  either the group's config, such as `.audio(AudioConfig(enabled=False))`, which replaces
+  what the group had, or a function that changes the sub-builder and returns it, so inline
+  lambdas and reusable presets (such as Mirror's `_QUALITY_PRESETS`) both work; anything else
+  raises `TypeError`. Calls with functions add up, so a preset must set every option it is
+  responsible for, or values of an earlier preset stay. `.apply(*presets)` runs presets that
+  change several groups (`Preset`). `profiler.to_builder()` copies existing
   groups for independent runtime overrides without mutating built snapshots; `.clear(group)`
   and sub-builder `.reset()` remove a single group.
+- **Capture sources**: `Profiler.for_display()`, `.for_virtual_display()` and `.for_camera()`
+  return a builder that already has its source. Setting a second one fails at `build()`, so
+  call `.clear_source()` first to switch. `for_display()` names display 0, so it also replaces
+  another `id` in a merge. The other two leave out what they aren't given.
+- **Merging**: `base.merge(override)` returns a new `Profiler` with the fields that
+  `override` sets. It goes by Pydantic's `model_fields_set`, so a default that nobody gave
+  changes nothing, and an explicit `None` clears a field. Another capture source replaces the
+  one of `base`. Builders therefore never pass on a default as if it was set. `to_json()`
+  writes defaults out, so a profile loaded from its output overrides every field but the
+  empty ones.
 - **Decorator compilation**: each group module provides a `GroupOptionsDecorator` that adds
   its group's scrcpy options to those of the compiler it wraps. The default chain
   (`DEFAULT_OPTIONS_COMPILER`, built by `build_options_compiler()`) starts from
   `BaseOptionsCompiler`, which copies the given options. The outermost decorator runs last:
   to limit or change what the groups set, wrap `build_options_compiler()` in your own
-  `OptionsDecorator` and pass it as `compiler=`. Callers bind the target device serial only
+  `OptionsDecorator` and pass it as `compiler=`. `OptionsPipeline` does the same without a
+  class: `.default()` or `.empty()`, then `.use(...)` for a decorator class or a function that
+  wraps the compiler, and `.hook(...)` for a function that changes the options in place. Each
+  returns a new pipeline, and the step added last runs last. Callers bind the target device serial only
   at compilation (`profiler.to_scrcpy_options(serial)`), which validates the final result
   as `ScrcpyOptions`.
 - **JSON round-trips**: `profiler.to_json()` emits compact JSON omitting absent (`None`)
@@ -252,8 +267,11 @@ branches both added a migration after the same one.
 Health (`api/routers/health.py`) is older than the layers and calls infrastructure directly.
 Move it behind a use case when it next changes. Don't add to this list.
 
-`tools/` only keeps the import paths that the README documents for Python callers. The
-sidecar itself doesn't use it.
+`sdk/` and `tools/` are import paths that the README documents for Python callers. `sdk/`
+gives them the Profiler, `ScrcpyOptions` and the command helpers in one place, and `tools/`
+keeps the older paths of the last two. Both only pass on names from `domain/` and
+`infrastructure/scrcpy/command.py`, and importing them starts nothing. The sidecar itself
+doesn't use them, and `tests/test_architecture.py` checks this.
 
 ## Reserved places
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from descpy_api.domain.scrcpy.options import DisplayImePolicy
-from descpy_api.domain.scrcpy.profiler import Profiler
+from descpy_api.domain.scrcpy.profiler import AudioConfig, DeviceConfig, Profiler, VideoConfig
 from descpy_api.domain.stored_values import enum_or_default
 
 
@@ -83,21 +83,19 @@ class TemplateSettings:
         width, height = _SIZES[self.starting_size]
         bit_rate, max_fps = _QUALITY[self.quality]
         return (
-            Profiler.builder()
+            Profiler.for_virtual_display(width, height, _DPI)
             .virtual_display(
                 lambda d: (
-                    d.resolution(width, height)
-                    .dpi(_DPI)
-                    .flex()
+                    d.flex()
                     # The phone would add its taskbar to the window of the app.
                     .system_decorations(False)
                     .destroy_content_on_close(self.on_close is OnClose.CLOSE)
                     .ime_policy(_IME_POLICIES[self.keyboard])
                 )
             )
-            .video(lambda v: v.bit_rate(bit_rate).max_fps(max_fps))
-            .audio(lambda a: a.enabled(self.audio))
-            .device(lambda d: d.keep_active())
+            .video(VideoConfig(bit_rate=bit_rate, max_fps=max_fps))
+            .audio(AudioConfig(enabled=self.audio))
+            .device(DeviceConfig(keep_active=True))
             .build()
         )
 
