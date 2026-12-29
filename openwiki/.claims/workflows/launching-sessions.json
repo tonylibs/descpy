@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1bb6da14c94e9abcd6b816674facb42e7d21b2ae3193cc13a50030518b89ebf4",
+  "pageVersion": "sha256:d2919adf56cb671e7c704015913d122ab00d72676036ae7042f3464375e3f21f",
   "claims": [
     {
       "id": "claim_c2f1888a66774a4e87cd858e5e871b81",
@@ -95,7 +95,7 @@
           "version": "repo-lines-v1:sha256:270e1a493ca508adbb2358c4390683b0cfa4c5e79a325c5acaab7eca2acab069:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMDU2M2ZkYzM1YjMyYzYxNGU0MzBhM2U3NmNkN2RmNzg2YjE2ZjAwNTZjNjQ3OGViZGI4OTVlNTVkZTk3NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzAyYjczZGQzNTFiMzAzZmVjZjkzMGVmNzJjN2VhOWU5ZWYxMmQ1Yjc4YzQ2MTVlYjM3MmZmMDRkNzRkYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxNmMyNGE3MTFkZWNlZmExNDAwNGUxZTRiOTA0Nzg3ZGRmOGY3MmFlNWFkNDMzOTZiM2I5ZDI3NzU5OTE4NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0MjBhOWVmMWY1NDkwYmYzN2FlMDZlN2VlYjRhY2M5YmE0NjJlNzQ0NWRiZTIzZTgxYzhiNmE4MzhkZjQ1MGUifQ"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L140-L150",
+          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L138-L148",
           "version": "repo-lines-v1:sha256:e66037eeb84d1aee73acb7aabea724566f5bf95b54c71d59bbea505cb033a8ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNjFlMGFjYWZkM2Y1ZDliYWYzNDFlNjM0M2U5MmQ4NGE0NDU4Njc2MWIwYTZkZTg2ZWIwNmI0YTkwNjg1NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZjlmMTE3Yjc3MWE2YmZlZDQ1OTk3NGQwYjA0NDZhNjhlZDA2YmE1ZmNjZTNkNzhjYWRjNTNlYzhmOThkOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -142,15 +142,19 @@
     },
     {
       "id": "claim_dfa64738c69042c088441f007272aa14",
-      "statement": "The template-backed app launch uses template settings to configure scrcpy but derives the launch-specific title and `start_app` from the server-known app; `restart` prepends `+` to the package as required by scrcpy.",
+      "statement": "Template settings compile the app-window profile while excluding the app; `app_options` then derives the window title and `start_app` from the server-known app, and `OnOpen.RESTART` prefixes that package with `+`.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/apps/options.py#L15-L35",
-          "version": "repo-lines-v1:sha256:7541c8ceb706ee6a7afc0757e44625b73d8c4b09922b97b58e2344f5578aa753:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNTZjNDJiMzljOGNhZTBlNzNiOGMxOTVlOWVkZjVjY2YyYzFkN2IxOWM5OGI5OTdiN2JhMWM3Y2EyNTZlZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkOGJjYjU5NGUyNDY1N2Q3ZjQwMmQzNjVlZmNjMmQxNTI4NmJlMGY0Yjk0M2Y2MjhkYjIxOTFlMWIyNTAzMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZTIzNjM1ZDcxNjdhYjM1MDcyMDAwZjQxMTEzMWMzZGQxYWIzNzVmM2IxNzI3MTFmNTAxZjJmOGE4YzZmYmUifQ"
+          "resource": "repo://descpy-api/src/descpy_api/domain/apps/options.py#L15-L44",
+          "version": "repo-lines-v1:sha256:59309cfc5b74dc85549e79aecf505565511d87a98cf02acf3bdc1bdb7b681821:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YTc0NTgxN2I1NzRiN2IwYzdmMjk3MWJiMzRhMTA0ZTFiZTM1MDY1OTc4MDI2ZjNjMDA5M2I2YzcxOTcxMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkOGJjYjU5NGUyNDY1N2Q3ZjQwMmQzNjVlZmNjMmQxNTI4NmJlMGY0Yjk0M2Y2MjhkYjIxOTFlMWIyNTAzMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L66-L96",
-          "version": "repo-lines-v1:sha256:f231a34fcf7821f6c02e987d87e2935fb76a5545928b662f00e192593f3bb351:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMDM0ODFjNTdkMGYwZGMwZjc2Y2QyY2M4YjM2MDRjNGU4Mjk2ZGE0MTIyYWRkMTllODE3NDVkYzdlMzMxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2MDRiODRmZjk4YjUyZWNjYmY3OWE1ZTgzYjg4M2JjMTY5N2EyY2M4ODRlNjdmNTRhNTUzZmFlNzdkMWZhM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjN2ZiNzZmZDcxMjg1NDdiYmRjZGJjYmE1YjgzNjM0OWE3YTliNWI5YzBlOWI3OGZhNjY1OWRlN2I2NzE1Y2IifQ"
+          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L62-L98",
+          "version": "repo-lines-v1:sha256:98608321a162a85adf9bbb51abfd1cacdbb6b50c0005342bebb54b5e206345c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMGIwOWJiN2Q2MjZlODcxYTE2ZTRmZGRlZTI1NGQwZjUwMmZkYzk2YjhmMWI5YjBmMzBlMTE3Y2JjZDBhNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4Yjg0YTdhMTdmNDI1MDIxNGM5Y2Q2NTRjZjg0OTJjNzA5Nzc5YTk2NWRhMDQ4NjU5MjUwZjI5MDU0MjdmNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2MmYxZjAwZmM4NjA0YjlmY2M0YWQ0NzIzMzEzZGJlM2EzZDA3Mzc5MDliODk2ZWE4MTFiYTRjYzBhOGJlZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZDkxZmZlMjQyZjZkMzJkOTUwMjlkZWEzOTJhNWNkNTdkZGJkOTc0YjcwNjZlMzMxNjFiMWNlZmJlNmUzZTAifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_templates_domain.py#L51-L101",
+          "version": "repo-lines-v1:sha256:2c9546ac282ed9bef2c6d517fd651a9a6145286666d00eb3c02104948f7a8c92:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZmY0MWRkMDk3OWQxM2YzOGMyMzE3ZjBjMzkxODdhYWViODEwYjM4YzVkY2IwMTA5YTM2ZmQ2ZGVjOTkwYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiYTJlMzAwMDRhMGY3YWVhZDUyOTNjODA1MDRhMzcxOTU0M2Y0YzY4Y2M0YTI4NDFiMDcwMjgxYTg5NzAyNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmYTkxNzE3YmYyNjkwNmUxNGUzYWU1NzBhYzJjMzU2MjkyZDJhMGNjZWQ2MWQwNzgyZGIyM2E3ZmI4M2QwNTkifQ"
         }
       ]
     },
@@ -205,10 +209,56 @@
           "version": "repo-lines-v1:sha256:9f0811c11020b1ce07951e297baf2a9d1c7069406e7df4642ef63ba9576841d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMDliMjYxNDlhNzI0Y2E5ZGQ0ODJkOGZhMTc4YThiOGZhMDA0NzAzMjBhOGVlY2Y0YzRlZDU4Njk5ZTExNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDBjMDE0MzQzMjk4MmZhNmNmZDM0NmE1OWJjN2UxZWZlOGVkODEyNWE5MDkyNmU2NDk0ZGJmNzRmOGYwZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1OWU1ZWIyYjcyYmUwYTRhYjhlZjFkYmY2NzEyN2EzY2FiNjg0NzJhYmQyNzVhZGJhMDRhMjc3NmVjYzYyM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwZDJjZjY2NGJmNjc1NTUzYTczNTBlODViNjhjNGY2MjY3OGQyZDdhOGY4YmVmNzg5NWEzOWFjNDRmZTIzOWIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_d5d31d3b0c714485bf0049e7d6dcd265",
+      "statement": "Mirror, Dex, and Camera settings each map typed feature choices to a reusable scrcpy Profiler and recover invalid persisted field values independently by using defaults.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/camera/entities.py#L37-L77",
+          "version": "repo-lines-v1:sha256:b8bc716b2b205d6fae9bca347262a387e74f7961467bbd51e0e341e43b9ec2df:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxZTIyMzc2OTVhNTNlZTQ3NDQ1NzhhM2E4MzhhNTljZDI5ODVlMDMzN2Q3NjgzYjYxMWI5MzMyMGFiNTQzMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/dex/entities.py#L30-L72",
+          "version": "repo-lines-v1:sha256:6842d59cb5462a1070019e24a4389a0dc4b4819d1c2886612a1bd1493bc5d8fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWExMzk3NWMyNTZlYzgzMjBlMjAxNjA4M2M5NmRmNjM3Y2EzZDM1YmViZGUyMzE0YmVlM2E0NzExYjU2Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZjkzMDgzYzE5NzEyMWI5ODI3MDBiYThhZmFiZDE3MjJjZjFkM2U3NDA0NTA5ZTgwZWZhMjcyNDdmNjJmMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/mirror/entities.py#L37-L93",
+          "version": "repo-lines-v1:sha256:20233f663cda410d7c61a5b0766e9fb97ab0147df79c668b746ad9a85feecaf8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMTRmZGFhZjIxMTIwN2EyMWIzOTExYWEwY2E2MWE4ZjgxM2JjZDNkYjU0NjgyY2RlOWJjOGY1Y2I2Yjg2ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MDlhNTNhNjE4ZDAyOGUxZDMwMDBjMGE3YWJjZWVjYmU1ZmIzN2Y0ZTUxMWVmZTQ2NjQzZmFkNmU2Njg3MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5YzJmYzA5ZjNmNzEwZWI3Zjc1MTM5YjgzMGU5YWQ2NDRiMmJlNWY4ZTUwMjNlYTg3NjhjYjhiNTUxNGU0NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4370b450ca54a46ae5039b1aba50e3d",
+      "statement": "Normal scrcpy launches return after starting the process rather than waiting for its exit, so the app-run route's 202 means started rather than running.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/api/routers/apps.py#L62-L84",
+          "version": "repo-lines-v1:sha256:e3e266f610a5887340fcb1002c0128b50754d9300b5d5b021f400c5cca1a569a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4MzNkYzRhM2VkMTUxMTg3NzUwMDcwMGUyZDlkNzZiMjcyMmIxYTgxM2I3M2U4NDc4ZGIyM2E1MDdkNDhiNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMzY0NDkyZWNiY2M2MzllMjQ3MjM0YzdkNzI0M2IyMmZiNjcyNjFkM2JiYWM1MThkNzcxNGY0NDIzOWI4YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L111-L136",
+          "version": "repo-lines-v1:sha256:b4d10797fa09e3150f9e4d92fd5d606fa6d0cbb3f9c4db711f9ddaa7bbe01807:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMTAxNmI4MTEwYTIxNTJkNGRkODJlYjIxNGE2Njg3N2UxZjI3MDIwMGUyZDdhNTQyMDJiMWQ3YWJlZmEzYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNmQyNjllMzQ2ODYxMDI2OTRjM2JhYjYyYWQ2ZmJmM2FiYTU0MzRiNTQxM2UwZmRhNzZiZTNjYjQ3YmU3ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5Njc2OWE4OWY0ZDJjNWVkYzBiYmYzOWFiODVlNzRhYmUyMjZhZjkwNzg0ZmFhNzAzZWUzODdkZWFlNWU4OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5ZGFmZWYwNjRmMTU2MTgxZjg1NzQ5MjIxNjQwZGY3NzM3YmNkZWNjMWNlZTIyMzk4ODg4YjNjOTI2MzkzMWUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L222-L235",
+          "version": "repo-lines-v1:sha256:c11b06775b3f6629fb4a4828b5bd584b1e7d85cab0abb4e7860c81402c072549:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOWM5MTYxYTkzNWE1YTk4N2Q5NWQ4ZDIwMGU3NWQ5MGU0N2M0MzYxNDY5NzhhMzZiMmVhMTRkOGYyZTFhZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjNGY4NzRiY2QwMTMzY2Q5NzJlNTU2YjdmZTUwMmJlNGY4MmQ2NDQwZTlhNTY1NmNkYTM5ZmU4YjUxYWNkYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmZTY2MWI1Zjg5OTZkZWMzMjQ1ZjliMDY3ODg5NjdhOGEyOWZkOGI3NjY3MjcxMjVmZmU5Mzc5MzFkOWNlYjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8d517dacb304bd5a1e976118c7101ec",
+      "statement": "When scrcpy is invoked through a Windows batch file, the adapter replaces command-interpreted characters in the window title before building arguments, protecting a phone-provided app name from cmd.exe interpretation.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/scrcpy/adapter.py#L238-L247",
+          "version": "repo-lines-v1:sha256:3f400d40f4fe7ff0a672eee3fb2d9b7621f79cad0d72667481d005a94f146225:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZjRlZWY4NTZhNDE3MzQ5NjQ1N2UzYmFlZjNlOTMzOTgxMjFkNTU5ZjdjNjBhODI5MjdjNTBiYWIxOWExOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZTdjYjlhYWZkYmM2NDQwZjg1ZmFjYTk3NDk0MjFmOTRlOTFiMGRjNjMwOTEyMjAwZjAwMTE0OTk2OTNmMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0ZThmNjY0NWQ1ODhlNDA2YzcyZjBjOTBhNTViYThlOWNiMGU0YTk1MjQwMjU5YWM3ZWM2MjMxM2EzNjFhM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZDkxOWJlOWI0OWUzOTQwMjEyYzdkNzBkN2NmNjFhMDg2NmQ1NjE1YTE2ZGQ5NGVjYzdmYzFjZGM0NTI3MDgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:33:44.769Z"
+    "at": "2026-12-29T15:36:42.550Z"
   }
 }

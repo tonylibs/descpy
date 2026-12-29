@@ -1,11 +1,11 @@
 ---
-type: concept
-title: Scrcpy options and the grouped Profiler
-description: Trace how template choices and per-launch app data become a safe, device-independent Profiler, validated ScrcpyOptions, and scrcpy argument lists. Explains the grouped model invariants and extension boundaries.
-tags: [scrcpy, profiler, templates, validation, domain]
+type: configuration concept
+title: Scrcpy options, grouped Profiler, and Python SDK
+description: Explains how reusable template choices and device-independent Profiler configurations compile into validated scrcpy options, while app data is added only at launch. Covers merge and compiler-pipeline invariants and the public Python SDK boundary.
+tags: [scrcpy, profiler, templates, python-sdk, configuration]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-28T18:08:56.856Z
+    at: 2026-12-29T15:36:42.550Z
 sources:
   - id: openwiki-source-de4e6974147fc1518b727f43
     resource: repo://descpy-api/src/descpy_api/domain/apps/options.py
@@ -13,6 +13,8 @@ sources:
     resource: repo://descpy-api/src/descpy_api/domain/scrcpy/options.py
   - id: openwiki-source-80026b83d359654840d807b5
     resource: repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/_base.py
+  - id: openwiki-source-fad508319ba73793bad75206
+    resource: repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/pipeline.py
   - id: openwiki-source-b82dc223e70b39b6dcd61506
     resource: repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py
   - id: openwiki-source-bfadccd60d0a628d902faa78
@@ -21,58 +23,52 @@ sources:
     resource: repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py
   - id: openwiki-source-075542c6dea9f53cd74beb16
     resource: repo://descpy-api/src/descpy_api/infrastructure/scrcpy/command.py
+  - id: openwiki-source-b0c4453bf4b92b8ee0c3b8a0
+    resource: repo://descpy-api/src/descpy_api/sdk/__init__.py
   - id: openwiki-source-c251349a908afdf6a5376320
     resource: repo://descpy-api/tests/test_scrcpy_options.py
   - id: openwiki-source-faaf7ba1e3449be5ac427db8
     resource: repo://descpy-api/tests/test_scrcpy_profiler.py
+  - id: openwiki-source-1c61b516b2965f8e5a8d3923
+    resource: repo://descpy-api/tests/test_sdk_facade.py
   - id: openwiki-source-d7a198813f7204a80c4ba771
     resource: repo://descpy-api/tests/test_templates_domain.py
-generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:08:56.856Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-29T15:36:42.550Z" }
 ---
 
-# Scrcpy options and the grouped Profiler
+# Scrcpy options, grouped Profiler, and Python SDK
 
-A launch crosses deliberately narrower representations: a stored template supplies user-facing choices, those choices build a device-independent `Profiler`, compilation binds a serial and produces validated `ScrcpyOptions`, and command construction serializes the present options to an argument list. App identity is deliberately added only for the individual launch.
+A scrcpy launch deliberately crosses narrower representations. User-facing template choices produce a reusable, device-independent `Profiler`; compilation binds the target serial and produces validated `ScrcpyOptions`; launch-only app information decorates that compilation rather than becoming profile state.
 
 ```mermaid
 flowchart LR
-  Template["AppTemplate choices"] --> Settings["TemplateSettings"]
-  Settings -->|to_profiler| Profile["Profiler"]
-  App["DeviceApp and on_open"] --> Decorator["StartAppDecorator"]
-  Profile -->|serial and compiler| Options["ScrcpyOptions"]
-  Decorator --> Options
-  Options -->|build_scrcpy_args| Args["Argument list"]
+  Choices["Template choices"] --> Settings["TemplateSettings"]
+  Settings --> Profile["Profiler"]
+  Profile --> Compiler["Options compiler"]
+  App["Launch app"] --> AppDecoration["StartAppDecorator"]
+  AppDecoration --> Compiler
+  Compiler --> Options["ScrcpyOptions"]
+  Options --> Args["scrcpy arguments"]
 ```
 
-This flow shows the separation between reusable template choices, a reusable profile, and launch-specific device and app data.
-
-## Templates express choices, not raw options
-
-An `AppTemplate` is a named, immutable set of `TemplateSettings`; its `id`, `name`, and settings make it suitable for opening any app on any device. The built-in `DEFAULT_TEMPLATE` has id `0`; user-template ids begin at `1`. The SQLite repository stores user templates as their individual named-choice columns and rebuilds them through `from_stored`; it does not store a `Profiler`, serialized profile JSON, or raw scrcpy options. The built-in template is not stored. `TemplateSettings.from_stored` independently falls back to defaults for an invalid enum value or non-boolean audio value.
-
-`TemplateSettings.to_profiler()` translates the choices to grouped configuration:
-
-- starting size selects a virtual-display width and height at 160 DPI;
-- quality selects video bit rate and, except for `best`, a maximum frame rate;
-- keyboard selects the display IME policy; audio enables or disables audio; and close behavior determines whether virtual-display content is destroyed;
-- every template uses a flexible virtual display without system decorations, keeps the device active, and leaves the app out of the profile.
-
-`on_open` is intentionally absent from the `Profiler`: it has meaning only with the package of the app to start.
+This flow separates reusable choices and profiles from the device serial and app identity supplied for one launch.
 
 ## The grouped Profiler
 
-`Profiler` is an immutable, strict Pydantic model with optional `display`, `virtual_display`, `camera`, `video`, `audio`, `window`, and `device` groups. It is a safe launch subset rather than a mirror of every scrcpy switch: fields such as `record`, `push_target`, raw arguments, and a serial are rejected. Thus, a profile can be reused for multiple devices; `to_scrcpy_options(serial)` binds the serial only while compiling.
+`Profiler` is a frozen, strict Pydantic model with optional `display`, `virtual_display`, `camera`, `video`, `audio`, `window`, and `device` groups. It is a safe, device-independent launch subset rather than a mirror of every scrcpy switch: unknown fields and fields such as `serial`, `record`, `push_target`, `v4l2_sink`, and `raw_args` are rejected. `to_scrcpy_options(serial)` is where the serial is bound and compiler output is validated as `ScrcpyOptions`.
 
-Two cross-group invariants fail early rather than at process start:
+Two validations reject incompatible configurations before process start:
 
-1. Only one capture source—physical display, virtual display, or camera—may be present.
-2. A flexible virtual display cannot be combined with a window width or height, because scrcpy would receive competing size control.
+1. At most one capture source—`display`, `virtual_display`, or `camera`—may be present.
+2. A flexible virtual display cannot have a configured window width or height.
 
-Profiles can serialize compact JSON with absent groups omitted and reconstruct strictly, but that is a profile capability, not the storage format of app templates.
+`to_json()` emits compact JSON without absent groups, and `from_json()` validates it back into a profile. This is a profile capability, not by itself a statement of template persistence.
 
-### Build and edit a profile
+### Build immutable profiles
 
-`Profiler.builder()` owns a sub-builder for each group. A group callback must return the same builder it received; otherwise a `TypeError` prevents a silently discarded change. Calls compose, so an omitted setting from a later callback retains its earlier value. `build()` creates a fresh immutable snapshot, while `to_builder()` starts an editable copy; use `clear(group)` or a group builder's `reset()` before switching mutually exclusive capture sources.
+`Profiler.builder()` owns one sub-builder per group. A group method accepts either that group’s configuration, which replaces the prior group configuration, or a callback. A callback must return the *same* sub-builder it received; returning a config, a different builder, or `None` raises `TypeError` so that an update cannot be silently lost. Callback updates accumulate: fields not set by a later callback remain set.
+
+`build()` returns an immutable snapshot. `to_builder()` begins an editable copy, and later edits do not mutate an earlier snapshot. To switch capture source, clear the old group with `clear(group)`, reset that group’s sub-builder, or use `clear_source()`; otherwise the single-source invariant rejects the result.
 
 ```python
 profiler = (
@@ -83,29 +79,54 @@ profiler = (
 )
 ```
 
-Compilation starts with the serial and runs a base compiler wrapped by one decorator per group. Each decorator adds its group's options only when that group is present. A wrapper around the default chain runs last, can inspect or override group output, and its result is still validated as `ScrcpyOptions`.
+### Merge is field-presence aware
+
+`Profiler.merge(override)` creates a new profile. Within a present group, only fields explicitly supplied in the override replace base fields; a field left at its model default is not considered supplied and preserves the base value. An explicitly supplied `None` field clears the corresponding base field. Since JSON serialization writes a group’s defaults when that group is present, an override reloaded from `to_json()` supplies all fields in those groups.
+
+A supplied override capture source replaces the base capture source: the other two capture groups are cleared before construction. This makes switching, for example, from physical display to camera possible through `merge()` without violating the one-source invariant.
+
+## Compilation is an immutable ordered pipeline
+
+The default compiler begins with a copy of the supplied options and wraps it with one decorator for each profile group. Each group decorator contributes options only when its group is present. An outer decorator runs after its delegate, so a decorator that wraps the default compiler observes the group output and has final say; `Profiler.to_scrcpy_options()` still validates the resulting dictionary as `ScrcpyOptions`.
+
+`OptionsPipeline.default()` starts with that grouped compiler, while `OptionsPipeline.empty()` starts only with the base copying compiler. `use()` returns a new pipeline rather than changing a shared one; the last added step runs last. `hook()` similarly adds an in-place options hook as an ordered decorator. Pipeline construction rejects a compiler class or object without a callable `compile`, and `use()` and `hook()` reject non-callables.
 
 ## Per-launch app decoration
 
-`app_options(settings, serial, app)` turns the template settings into a profile, copies it through `to_builder()`, and adds a window title derived from the app. The title removes NUL characters, is limited to 200 characters, and falls back to the package when the resulting name is empty. It then wraps the default compiler in `StartAppDecorator`.
+`app_options(settings, serial, app)` derives a profile from settings, copies it through `to_builder()`, and adds a window title for that launch. The title drops NUL characters, is at most 200 characters, and falls back to the package name when the cleaned app name is empty. `StartAppDecorator` then adds `start_app` after the grouped decorators: it uses the package unchanged for resume and prefixes it with `+` for restart.
 
-`StartAppDecorator` writes `start_app` after the grouped decorators. It uses the app package unchanged for `OnOpen.RESUME` and prefixes it with `+` for `OnOpen.RESTART`, which directs scrcpy to stop the app first. This keeps package and open behavior launch-specific while templates and profiles remain app-independent.
+This keeps app package and open behavior launch-specific instead of making them reusable `Profiler` settings.
 
-## ScrcpyOptions and argument construction
+## Reusable template choices
 
-`ScrcpyOptions` is a frozen, strict model of the pinned scrcpy 5.0 CLI. Its option fields have exactly one `CliOption`, which specifies a switch, value, optional value, or optional boolean rendering. Unset values are omitted so scrcpy supplies its defaults; NUL is rejected from string values. Type- and syntax-specific validators constrain values such as dimensions, bit rates, ports, addresses, and server parameters, while incompatible combinations and platform/device support remain scrcpy's responsibility.
+An `AppTemplate` is a named immutable set of `TemplateSettings` intended to open any app on any device. The built-in `DEFAULT_TEMPLATE` is `Default` with id `0`; it is never stored, and persisted user-template ids start at `1`. The template repository stores the name and individual setting values, then rebuilds settings with `TemplateSettings.from_stored()`—it does not persist a `Profiler` or raw `ScrcpyOptions`. Reconstruction falls back independently to a field’s default for an invalid enum value or a non-boolean audio value.
 
-The model is not an authorization boundary: it includes side-effecting switches such as recording and device settings. The restricted `Profiler` and template path are what prevent those options from being reached through this flow.
+`TemplateSettings` defaults to a phone-sized display, close-on-window-close behavior, resume-on-open, phone keyboard placement, audio enabled, and best quality. Its mapping is deliberately constrained:
 
-`build_scrcpy_args()` emits present options in field-name order. `build_scrcpy_command()` prepends an explicitly supplied binary path but does not discover or start it. `format_scrcpy_command()` is a display preview only: callers must execute the original argument sequence with `shell=False`, not the formatted string.
+- `starting_size` selects `412x915`, `1280x800`, `1920x1080`, or `2560x1440`, always at 160 DPI.
+- Every setting creates a flexible virtual display with system decorations disabled. `on_close=close` destroys its content on close; `move` retains it. `keyboard=phone` maps to the fallback IME policy and `window` to the local policy.
+- `quality` maps `best` to `16M` with no maximum FPS, `balanced` to `8M` and 60 FPS, and `low` to `2M` and 30 FPS. No quality choice sets video maximum size, avoiding a change to app layout.
+- `audio` directly enables or disables the audio group, and every template sets device `keep_active`.
 
-## Safe extension points
+`on_open` is intentionally not in the generated profile: resume or restart must be combined with a particular app package by the launch-only `StartAppDecorator`.
 
-- **Add a template choice:** add the immutable setting, its stored-value fallback, and its `to_profiler()` translation. Keep app-dependent behavior out of it; add launch decoration where the app is available.
-- **Add a supported profile setting:** extend the appropriate group configuration and builder, then its group decorator. Preserve the capture-source and flexible-display/window-size invariants, or add a new explicit invariant when a new combination is invalid.
-- **Add a launch-specific policy:** implement an `OptionsDecorator` around `build_options_compiler()`. It runs after the enclosed group decorators; rely on final `ScrcpyOptions` validation rather than bypassing it.
-- **Update scrcpy:** update `SCRCPY_CLI_VERSION` and the CLI inventory together. Tests assert that all 112 inventory options, the Docker pin, and the Windows package pin agree.
+## Public Python SDK facade
 
-The focused tests in [test_scrcpy_profiler.py](../../descpy-api/tests/test_scrcpy_profiler.py), [test_scrcpy_options.py](../../descpy-api/tests/test_scrcpy_options.py), and [test_templates_domain.py](../../descpy-api/tests/test_templates_domain.py) exercise the invariants, validation, and choice-to-argument behavior.
+External Python callers should import only from `descpy_api.sdk`. This facade explicitly exports the profile and group builders/configurations, compiler and pipeline extension types, `ScrcpyOptions`, `WindowMode`, and the `build_scrcpy_args`, `build_scrcpy_command`, and `format_scrcpy_command` helpers. The facade is a re-export boundary rather than a session service: importing and using it starts no process, touches no storage, and does not load the app API, configuration, or infrastructure core.
+
+The sidecar must not import `descpy_api.sdk`; it imports the defining domain and infrastructure modules directly. That direction prevents the external convenience facade from becoming an internal dependency layer.
+
+```python
+from descpy_api.sdk import AudioConfig, Profiler, VideoConfig, build_scrcpy_args
+
+profile = (
+    Profiler.for_display()
+    .video(VideoConfig(max_size=1024))
+    .audio(AudioConfig(enabled=False))
+    .build()
+)
+options = profile.to_scrcpy_options("R5CT1234")
+args = build_scrcpy_args(options)
+```
 
 Related: [Launching sessions](../workflows/launching-sessions.md), [scrcpy processes](../integrations/scrcpy-processes.md), and [Storage](storage.md).
