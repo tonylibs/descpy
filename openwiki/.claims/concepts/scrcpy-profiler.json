@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7a7fdc4ec805117fd71d704d63e422d45e87223a86014817a09827e9c21a372b",
+  "pageVersion": "sha256:dfd20d3a324541a5083280f8036e010dde383c1ffcb193a1e34e7e95c02fed86",
   "claims": [
     {
       "id": "claim_f0d38afc238d42ab9a0c66e7b187402b",
       "statement": "A Profiler has seven optional groups and allows at most one of display, virtual_display and camera.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L73-L95",
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L74-L96",
           "version": "repo-lines-v1:sha256:c5a5e7ee3d3948b62365f3c25b020824c2300657619a469e531c400aedb6d4f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZjU1OTk2MzcwODQwMGVjNTA0M2M1NzQwMDA4YzM0MWQwZjA5NWQzOTkxNDUzODE3YWYxMjdlNDVmNWI1ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyYWIwOTBiY2QxNjIwZmE2MmVhZWUxNTdhNzRmY2E2MzVhYTI5ZTEyY2JmZmQ2MThiNTc5MmQ4N2JjMDNhM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0OTUxMDc1OThkYmJlODQ4YmE0NjVlZjcxYWVmOGFjY2IzZGZlODEyNmIyOGQxMGJlMmQ0NTVkOGFkNTM1YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5M2M3YWE0ZDhiOTdjMTJkOTQ1MzFmNjYzZjJjYjZjMjc5MmQxZTA3MzA0ODNkNDIwNzY3NWJhZDFlYWFjYjcifQ"
         }
       ]
@@ -17,22 +17,26 @@
       "statement": "The device serial is bound only when a Profiler is compiled, and the result is validated as ScrcpyOptions.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L114-L121",
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L157-L164",
           "version": "repo-lines-v1:sha256:e488f3ea468e1e49bc0cbdf8c4d937aa441a875381129beb9966427175d793c5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzI3Yzk2MjY4ODU5NTJjZGRiNjAxZjI4ODE1NjM3YjhiNTVlZGU0OWYyYmRmMTJlNWE3NGFhOGY3OWYwNWQyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBmZDE1YjBiOThlZmYwYTgzN2JmOGU5YjVkYTM3MDE5N2VlZDEwMzRlOTI1ZGU4NWExZWQ0MjY1Y2ZkYjM0NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA1MzFhMjJkMWVkOTNhOGVmYjYyOWRhNDcwMjIxNGQ4ODhmN2UxN2Q3OTk5M2ZlZTk0YzZjMTQzODg0Yzc5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTQ3NGQ1ZWRkMjJjOTYwMDk3YmRhNGFlNGFkM2RhOWUxM2E3ZmRmY2VlN2ExMTZmOGY2ZTlmNTI3NmFiZWJjNSJ9"
         }
       ]
     },
     {
       "id": "claim_465bb98df3654e1ebce3495b6bd03b39",
-      "statement": "A group configuration function must return the builder it was given, otherwise a TypeError is raised, and successive calls add up.",
+      "statement": "A Profiler group callback must return the same sub-builder it received or the builder raises TypeError; successive callbacks preserve fields not subsequently changed.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L133-L138",
-          "version": "repo-lines-v1:sha256:4be1cec159d04e7523fc545e56b2293b76e8f9b6090c092281a36d26e2326fec:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU5ZTUyNGRjZDU3NDUwYjJjNjRlM2M0ZmIyY2QwYzM0ZWNhZjAyZjFjOGQ3YTZiNzYzMzM1ZWI3MTU0MjA4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNzE1MjU3MmVlODRmMTA5MDZjNzRiOWYyYTkyNDM0ZGRhYjBlM2M0MjgxM2IwNGU1OTdlZmNlYzk1MWIyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2Y3NGNkMWVhMzU5Nzg2MjU4ZWQ2ZDRmNmY2YTlkOWFjMmVhMTkxMjVmNjA4MGRiYTE2MjkwODYzOGI3ZDA2YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc4ZmRlYjIzOTdlY2M1YjgzNDM3MDc3YzdjZDgzMmMxZmRiMjE3MGY0MDA2YmMxYjUxNjNhNzAxZmVmYmEwNCJ9"
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L162-L168",
+          "version": "repo-lines-v1:sha256:33c013852561261b9ffe7d66b1a389a3b96ca615d72ffe5997ebe01dd5f0a073:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Y1YzQzMzAzNjBiMTVkYmE5NWM3MzQ0MzU5YjkxZTFlYzlkOWI4MjYxN2VlYjJkMWJiZGI5YWQ5ZTg2ZjQzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhmZmViZGIzMDk5ZjRjYjBkZDE5M2FjMmRlMGQyNGNhMDkyNzIxZTBhYWE2MzBjMzc4YTM0MDlkZDYzZDFjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGQyNjVlNDFmNzA0OTk4Mzg5ZGY4NzQ5YjUwNzM3M2Y5YTIzMThhYTdmZTIzOGY4NGJjMWNkMDUzMmZmMTFjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDAxZGI5MWFjYzJmY2ZjYmM2M2JkZTk5MDNiYjllMjZlZTNiZjRhNjMyOWI3MDE1NDNiYjRiMTkzNTFmNzZmMSJ9"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L192-L197",
-          "version": "repo-lines-v1:sha256:f17c9833a4f72a4cb310cd3cef264f028af126153dfd9b3948c2fed9d9f79425:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTRiYzlkOGEyMzQ5MDQ5N2MyMDFjOTZjNGU5N2Y2MTg0ZTZiODhhZDkzMTllZDRhZjMxMDc3Y2I4ZGY5ZDM0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJhYjA5MGJjZDE2MjBmYTYyZWFlZTE1N2E3NGZjYTYzNWFhMjllMTJjYmZmZDYxOGI1NzkyZDg3YmMwM2EzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZjYzU3MDgxNjk3YTZjODk1NzQyNWY4ZjYzN2M5NTU3MTVhZTI3M2VkMTQ4NTdjMWE5NzNmYjI4OTU2ZmMwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L252-L267",
+          "version": "repo-lines-v1:sha256:e99c5d902b009be1ac91a9c0553be0c947c555f9c289ab6a8d9e129ceb377047:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NzBjNGNkODVlMWJhMTFmYjA2YjExNTE3YWExOWQ1ZGYyYzMzNzkxYTYzOThiODlkY2M3N2U1MDljMTMxMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMjIxY2JiNmY4YTYyNGFiNmZjNDE2OWViY2JmMWE3YzY5OTI0MGQ5NzM5YjU1YTc3ODVmYjI5NDU2ODJhNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlMzFhN2VkYWQ1YWM4Y2IyODcxMTllMDQwZTllYzk1YWJiYTY2YWZhYmVlNGE4NWQ4MGY1MjVkOTM0ZDEzMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0YmU4YjQ3MzFiZGVlNGEyN2I1Yjg1ZGNmYWQxODU3ZDgyOGQ0MTA2ODZjNzRkYzEwODMzYjY2MjA1MWZiNzQifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_scrcpy_profiler.py#L321-L333",
+          "version": "repo-lines-v1:sha256:1d45f081f30642c3530a8fb716d3c6a007a939e340049c3310d7c7b2d99b7969:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMDgzOGVlZDFkMmQ0NWY1ZGEwYzU5NGI2NGJiYWE2NTYyMjU2ZGQ0Zjc2ZWUzOTdlYzhiMTQzMDVlNGUxNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1OWUzNzY3MGIzMGZiZTFjMmY2M2VkODNhZGVhYjlhYmJjOWY0NTU1MWZiMzkzOTA4YmE0M2E0YzBjNmI1ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzODFhY2Y2MzMxNDFkNjhiNmI0ZTQ1YzYyMTAwMTAyNDc3N2IxM2Q1ZDIyMzhhMGIyZGIyMTY2YmMxYmY2YTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjYjE4NjEwZjljNWMzMzAzMDQ3MjQ3NTUzZTM0ZDdkZjUyYzc0ZTZkZjg3YzljOTBiZWQ3YjU4ZWQwZTY2YTAifQ"
         }
       ]
     },
@@ -41,7 +45,7 @@
       "statement": "The outermost options decorator runs last and so has the final say over what the groups set.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/_base.py#L55-L71",
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/_base.py#L61-L77",
           "version": "repo-lines-v1:sha256:46d57904d0726c0cf42059dadd3779ee012988ac6d3458937847de23dc94b294:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhZmZjMWM4N2QwZWI2ZTE4NjA0MDg1MmZlZTlmNjBjNmZmOTg4YzEwODJkOWIxNDFmNTkxNWYyMzM2M2MxZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjNjEwMzEwYjQ3NDE5ODQ0MTgxMDJjYzkxNDk5ZWY2MWZiOTdiN2NjYzg4NmUzMDI3NjE5M2UxZDJkMTgwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlMjY4MGI3ODEyNDU0NGNlNzE0ZDU1M2EyNTk1MDM3MzFhM2QzOTg4ZjNiNWU2NTIwNTJlNjIwZDAyZWUyZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMGZmMzk3YzE3MjA3NmU2NmZjM2M4YzkxN2VjNjhlYWJkNDc0YjhiNWM0OWFiMDAwOWYyZTExN2M3YmRlNzUifQ"
         }
       ]
@@ -68,37 +72,29 @@
     },
     {
       "id": "claim_b9828d0710a345e6bd0d0c20ba487345",
-      "statement": "User app templates are named sets of TemplateSettings whose individual choice fields are stored and reconstructed through from_stored; the built-in default has id 0 and is never stored, rather than templates persisting a Profiler or raw scrcpy options.",
+      "statement": "User app templates are named immutable TemplateSettings; the built-in Default has id 0 and is never stored, while the SQLite repository persists individual choice columns and reconstructs settings with from_stored rather than persisting a Profiler or raw ScrcpyOptions.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L131-L150",
-          "version": "repo-lines-v1:sha256:e16200ee199447d61992927cb86ec7917c04f7552a52f772b55dae8b5a7c35e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiY2U1YzRkMjA1YjhiMGEwMDQ1OGVhZjcyMzdmNjgwYjljMzg5YTFjNWFkMWU1MWEwMGZmOGYyODg2NDhiOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNjFlMGFjYWZkM2Y1ZDliYWYzNDFlNjM0M2U5MmQ4NGE0NDU4Njc2MWIwYTZkZTg2ZWIwNmI0YTkwNjg1NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5Y2E5ZTcxNDIyYjkwNTM1NTk1N2ZlNTI0MGFmZmY4NjYxZjIxYmE0Y2ZhNzExZDBlMDA0MGUzZjdkYWZiYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L116-L148",
+          "version": "repo-lines-v1:sha256:29e3778241bee4a627ac7d965c63cc6eb602e794cd1f0d241621f8904355771c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2Y2M1ODVkNzJhMzk4OWZhMTJkNWI2ZGNjODcyMzdhZmRjM2MzNzhkN2FkZWFjM2M0NDc5MTJlZDQwNmQ5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNjFlMGFjYWZkM2Y1ZDliYWYzNDFlNjM0M2U5MmQ4NGE0NDU4Njc2MWIwYTZkZTg2ZWIwNmI0YTkwNjg1NDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0N2Q2YjlkNjhjY2ZjZDc5YWNhN2EwMWY3NDlmYmU4ZTc5N2NhMDMxZTg1YjUyYTdjMjRkMDM1NTA2MWEwOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L68-L129",
-          "version": "repo-lines-v1:sha256:a58de673a428d7eacf4b54661104f4b6095e13138884525fcff9a570788bf6a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyZTA3MjU2NTM4YzY0MGViNGNiMTNkMTM1MDZiYTYxNTVjYWQ5YTBlN2U3ZmE2MmE5ZTFkZmVkYjFiYTM3OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMTVkNmJjMmFiZDljN2I3MTNlNWU4ODAyOGEyYzU3M2U3ZjQ2MTIzMDQ3NzZjNDM2MTQ3YjdhOTdmMGRkOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwY2UzZjI0YWI0N2MyZjVhOWQzMzdmMzc3ZWQ4NTczZmE1NjU4NDA3NjQwMmYxYWYwNTRhM2RlZDYxOTQ2MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4MTUwODhiMmQ0ZDE4N2I3ZTQ5ODk2MjQzYWY3OGVlN2NkZDE0YzkwYzA0ZTFlYTBhOGJkMzkyZGYxYTU5NDYifQ"
-        },
-        {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L22-L34",
-          "version": "repo-lines-v1:sha256:bb1dd544adeaaa534e324588f61e6590d7cbc6577c3dc9687fc4ecde83280571:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMDZkMTI4YjY0MGExOTRjN2NkOWIyMTYyYWYzYjZmZWZiZWVmNGIyMWM5ZDg4YmU2NWRjYmY3Nzg3MTUzM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNGM5MTg0ODk1ZGU0YTI1MjRlY2EwOTUxMWYzNmZjMTAyMGU0ODJkZWViNDQ3NzdlOWE2NmVmY2IwZjQ4ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMjM1N2EzYTAxNjgzYTA2OWY4MTViMzg0OWZlYzg4MGM3MmVjYTg4OGEwNzQ4MzljY2NjN2VmMzEyM2M0YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjZTgzNDFmYjdjY2I2YjViNDMzNmU1MGI1OTE0MzJhODVmMTRlOTA2YTcyY2QxNWZkZWE1NzM0ZmQyYTUxYWUifQ"
-        },
-        {
-          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L98-L123",
-          "version": "repo-lines-v1:sha256:8c625249175e64b6c31cd848db56845029daaff214ef0c3fe8afdeccf53dc303:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDU4NTc5MjIzNjBlYTc5NjQzZTE3ZWI1NWVlNjI5ZjQxYTM2MzVhMjU4ODFjMGJjNmZmYmQzOTAwMTY3NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYzRhN2QxY2M3OTZhYmEzZTQ2NzIzMzI3ZjUxN2U5ZjgxMTk4MmQyNTBmMDcwMjk4NmU0YjU3NjRhZDk1ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://descpy-api/src/descpy_api/infrastructure/repositories/templates/repository.py#L95-L123",
+          "version": "repo-lines-v1:sha256:1cb2de29b3a0b5ca72e38d5249441a1bcc700069ef2a01b603cb4679eba8eea9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkYzRkOTkwYWZjZDRkMGRjNzg1N2MwN2RhYmYxOTNiNmJhZGRlYmY1MzZlOWQ4ZmEwZmFkYzhmZGE3MzU2OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_3600ea720eaa4255adc87b17ed1e98fe",
-      "statement": "TemplateSettings translates user choices into a virtual-display Profiler with video, audio, and device groups, while on_open remains outside the Profiler because it must be combined with an app package.",
+      "statement": "TemplateSettings maps user choices to a flexible virtual-display Profiler with video, audio, and device groups; on_open is excluded because resume or restart must be combined with the app package at launch.",
       "evidence": [
         {
           "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L68-L108",
-          "version": "repo-lines-v1:sha256:69dd0ea32930215a2e9f3ab78a30dda4736928f6767fb7c50931b1119efc9bd2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyZTA3MjU2NTM4YzY0MGViNGNiMTNkMTM1MDZiYTYxNTVjYWQ5YTBlN2U3ZmE2MmE5ZTFkZmVkYjFiYTM3OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNTJmMWY4M2JmNGRlNGU2NTkwNjMzNjQ4OWExYTg0NDJhZGZjNTlkODAwYWMxNmM4OGY2NDhhYjg1MmRmMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwY2UzZjI0YWI0N2MyZjVhOWQzMzdmMzc3ZWQ4NTczZmE1NjU4NDA3NjQwMmYxYWYwNTRhM2RlZDYxOTQ2MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExZDQ4OWU3OWVkMWI3ZDY0ZTU0MjJkNmQzYTlkZmZjNzM2NjIyNDk2NDgxZDg0M2E0MzA1MjcwODk0Yzc1YTkifQ"
+          "version": "repo-lines-v1:sha256:779bc0441fe4ecccf12c0d25f51bbe8e6c937d2d89a6458525c6f0fa2b18335a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyZTA3MjU2NTM4YzY0MGViNGNiMTNkMTM1MDZiYTYxNTVjYWQ5YTBlN2U3ZmE2MmE5ZTFkZmVkYjFiYTM3OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMWM5MGZhMzVmY2U5ZmRkZGFiNjFiOTM5NzJmNTllNWFkY2ZmZTQxZjA1M2Q1MWIwNjRhNTEwZjFjNDJmNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwY2UzZjI0YWI0N2MyZjVhOWQzMzdmMzc3ZWQ4NTczZmE1NjU4NDA3NjQwMmYxYWYwNTRhM2RlZDYxOTQ2MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZjdlMjI5NjZjMmZmZTQyMjMzYThlNDRiYzI1NDk0NDVmNmQ0MWI5ZDNmOGE0YzM1ZDNjOWEwMzA0OTY2NzIifQ"
         },
         {
-          "resource": "repo://descpy-api/tests/test_templates_domain.py#L33-L45",
-          "version": "repo-lines-v1:sha256:9a832e89ae0394da0728b719565930c2676fc51a77c2136fa73f13a4c22a966a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMjlkYWM0ZmZjZTgxZGJkZDhkMzM3NzZmZTg5NjA0MDI4MmEwOTBmZmQwNjIxYWU1MmQxYzc2MzAyMDdiNGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlODNjNjMyMzU2M2ZlZTQ2ZWYyZTA0ZjI4NGYwOGE3Njg0MmI0ZWZmYjNmN2M3MzA0OGEwYmRmOWY2YmMzMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NGI3NDQxOTAyOWMyZmNlNWE2MWFjZDI4MjQ3N2U2YTdiY2I5OTY4MmU2MTNjMmNiNzZkNzFmMTc0NTJhYzIifQ"
+          "resource": "repo://descpy-api/tests/test_templates_domain.py#L75-L101",
+          "version": "repo-lines-v1:sha256:ef4e0993771f97e6eba86f8fa9d037c82957630bb7bb4eb6689511d8e531d21b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MGFkZGE0ZmU2NWI4ZTIxZmY0YjZlZjViYWFmZmFkYTIzZDg3OGI2YWQ0OWQ5MzIzZDJiYjBhNzJiNWQ3MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZmY0MWRkMDk3OWQxM2YzOGMyMzE3ZjBjMzkxODdhYWViODEwYjM4YzVkY2IwMTA5YTM2ZmQ2ZGVjOTkwYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyYjBjZDUyY2Q0YTAyNjNiMTlkYTkzZmJiMGU4YzNiNmRjNDJhYTcyMDdlNWJlMWFjZjgyZmIwN2M2YmE0YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmYTkxNzE3YmYyNjkwNmUxNGUzYWU1NzBhYzJjMzU2MjkyZDJhMGNjZWQ2MWQwNzgyZGIyM2E3ZmI4M2QwNTkifQ"
         }
       ]
     },
@@ -107,11 +103,11 @@
       "statement": "Profiler rejects a window width or height when its virtual display is flexible, preventing a combination that scrcpy itself would reject only at runtime.",
       "evidence": [
         {
-          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L90-L101",
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L91-L102",
           "version": "repo-lines-v1:sha256:aa9f793b0de82973a3d6b839af302417d4639e905ede536f759d4e56eb35bed6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZjFjZGQwZjU3NDMzY2U1MDc3OTA3MjJlMmY1MWQ5NzM1NmNiZmZhN2IyNGRkN2NhMTM0NDgzMmQ0ZTUyNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzM2YxZjhmZDdlNmM1ODNlOGU2Y2RhN2VlMmQzYTRmYTE1ZTk2YWNlMjFhODI4YTNmNGRkNjFkODFlOGE3NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhYzNiNjBhNTgwYjBhZjE0NmI0MTJlN2U0YWFmZTUxMTkxNTI5YmZlYzA5MzAzNjY0MTE5YWE2NmFhZmQxMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiMmZmN2YzZmQxYjgwNTc0N2RjZGIyNTk3M2U2YjVjNTZlYzkxMDFkYWFmYTBlM2RhNTBmY2Q0YzAzZGY3MjcifQ"
         },
         {
-          "resource": "repo://descpy-api/tests/test_scrcpy_profiler.py#L732-L739",
+          "resource": "repo://descpy-api/tests/test_scrcpy_profiler.py#L1043-L1050",
           "version": "repo-lines-v1:sha256:b1858da590f6d578db52f110c8ecc1de01a13c58ef3ccc8f0e2ad46ff85a3769:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VkNzYxYzgzOWFkMjMwNDE3OTk4NTQ0MThlOTIxNzhhZDBhODMyZjZhOTU4NjhmMDdmMWI2NjczMGU1NjlhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjVhNWJiN2ZiZTA2ZDJjOTc2N2YxMTZhMjZjZWY3YWM5N2NiYTAzZGYzNjRiNjlhNjVlM2I2NzAxMTBiNDUyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWE3Y2Q4NTE3NDFhZGFjYjYzNjNkOTE0MTE4MTJiM2VjM2I4OGFhMWJmNmQxZjE3NmE2NGFkNjJhNzkyM2M1MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU5NjlkZGE5MzgzYzkxOTY0OGFkNTY4ZDk5NzIyOTNjYzg3NjE0OTgxNDM5Mjk2ZDZlMTIyNzZiMDY4ZmM3MiJ9"
         }
       ]
@@ -165,10 +161,82 @@
           "version": "repo-lines-v1:sha256:f2697e538f283e25112ff2355898ba48d85bffc3f7bd300b340ddb178425f8a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkYjZjOTlmZDA3NzM0MGZmMmM5MTliNGQ5ZDc5NTgyMzRhNDg1MGNhODUzMjRjZmNmOWVhNWI5YmMwMzcxNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkOTM4NzRhNGQwZjYxNmU5OTNiMmJiNjhmMDgxYzIwZjAzYzYxNDM5NmM0NzdkZmRkMWIzYWM0OTc3NjFiZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0Zjg1ZGUwOWI0ODIyNjc2YzBjNzk5YjYyYTc1NmZmM2EzNjY2N2Q5NDEwOGVhYmRjMjk0YzgyMDE4NWJiZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c932d3bd2339473ebacd71e8c4e78735",
+      "statement": "Profiler.merge applies only explicitly present fields within override groups, so explicit None clears a base field; a supplied display, virtual_display, or camera source replaces the prior capture source while other groups remain.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/_base.py#L18-L23",
+          "version": "repo-lines-v1:sha256:2d96b571afe8e0f04357255e5f31e6029bf02896c92b3af211dd3b8c8d95bedb:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2QwNzFhNWFkZGExOThiNWY0N2FkZWI3Nzk4MWZkZGNhMTY4NjljYTZmMjZhZDUzMTUyZWQ5M2Y4ODE0YTUxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDMzZTllZWE5MjU3NTIwM2EwMDQyMjVmYWI4YjJlMWE4MGI3ZWJhNWY4NzJhMzA5YzFjNDA0ODYzOWU5MGM0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTI4YmEzZDk1MDAxMzU3ZWI4ZTgwYzliYWY2NzQ5NGM0MTU5ZjljYjlmMGQ2NzRmMmFkNzliNmY2NWVmNjhkZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzI2OGQ4MDEwMjliYzQ0MTY1NDhhYjNhYWI0Y2Y2NGI5Y2NhMDgwM2UwNTcwZjk5OGYzMzFiZDI2NjYzYzE2OSJ9"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L124-L150",
+          "version": "repo-lines-v1:sha256:3007e2d02c27b469e551c666ce1c98ae886d59a3e69462f538ecf42dfd8aa995:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTc5M2JiZjFhMjkzOTU5YThiM2M0NjhiZGZiOGYwZTY2YTMyODlmN2ZlZWE4ZTk0ZTM2M2NhMzc5NmNkMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3ZGM2YzEzMjcwMjIyODZiNTZmYmExNjM0ZjhmZDBkZDU0ZjRjODIyYTgzNzQyMjZhOTAzM2I2NzNkZGZhZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkZmVmZGQyZDI5YzIwNzVjZDFkMGZlMmE2ZjEwZjkxZTZiYzZiZjQyZDZlOWQ0MTI1NWU2NTk2Yjk1NmJlZGMifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_scrcpy_profiler.py#L592-L628",
+          "version": "repo-lines-v1:sha256:1d7abe33ad13e9d070e70cdbf96555239a015893caa5084120f49ae5b11987d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYTg0MDA0MmU1YjcyNzJlMGY2N2E1ODQ1OGU3ZDA5NWNmOThlNjg1MWM2MTk2NDI5YTI4ZDBjODM3Njk4ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMmZhYTI0Y2VhNjg1YTA5ZGMwNTE3MjJhYzQ2MjA0MjM1YjM0NmI0OWU1NDNhZDc5YzRkMzEyZjRhNWZlYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlY2YyMGVhOWFjMGRhYTk1MzQ1YTM5ZDkzYjRlZDJlM2U2MTc3N2MyODg4YzNlODM2ZWI0YjNiOTRlMWVmNWUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_scrcpy_profiler.py#L655-L676",
+          "version": "repo-lines-v1:sha256:516840e55c700cf50848890b0d48914bcca5c0d92c2325910edfee0e1d82283a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNjFiMTVmNjU1N2QyNzk5YjEzMTdkOTkyZGJhNzdjMjc2ZDhjNzZkN2UyMmU5MDNkMmVkYWY5OTVkNGE0ODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2ZjQ0NDFiNTQyNjE1NDUzYjMzMGRhM2UxMzZkNTdjMmE2MmZlZThkMGI2Yzg3Njg0ODAxNWYyYzJlMDEzYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YmJmNzgwYTYwYTYwZThjYmFhMjMzZWQ3ZmFiYmU1ZDk1MDBkMjU2ZGVhMDI5NDFkNTM3MTQ1YTc1ZDcwZTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_631cf8eb2b41459ab0ca92b350a3dc37",
+      "statement": "OptionsPipeline is immutable: default starts with all grouped profile decorators and empty starts from a copying base compiler; each added step or hook returns a new pipeline, and the last wrapper runs last with final authority over compiled options.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/_base.py#L40-L71",
+          "version": "repo-lines-v1:sha256:604ad7b0cdd99925b23b17fac7c2aea41aacd18e1812b048117ad8eff92ea887:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhY2EwZDBhNWU1ZDQyOTExMmU2NzVmZmU2YWU1NDlhYjhhODcyYzk5YzM3OGJjNWI5YTI5OWU3NWI1ZTc2NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyMjY2MjI3NzMyZGU5OTlhNDgyZWM5NGJiZTFkOGMzMDc2YzI3M2JmZDkyODgxMzc0MTY5ODBjMTVmZjUzZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4M2QyYmQwM2FhMzI3NmI0ZWRkZjgwYmY3N2E1NjI1NjA0NDRjODQxOWE2MzQzOTQ5NGNjNmY3NjFkOTJlMDEifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/pipeline.py#L17-L55",
+          "version": "repo-lines-v1:sha256:9550fb167ed00dc46ec6030207e4a9abed67f7239786ce150041e5ecc353285c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhY2EwZDBhNWU1ZDQyOTExMmU2NzVmZmU2YWU1NDlhYjhhODcyYzk5YzM3OGJjNWI5YTI5OWU3NWI1ZTc2NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlN2MxYjU0MDYyZGJkZDEwYmRiNDBjN2E0ZDk1NjBhZjU5OTkwZGQwYjUxYjBlMGRlZjhkMmQzZTFiOTMyYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNjAyZWNhMTA4ZjNjMjU3OTlhMjU4NzZmMzNjZmVmN2E5NThhODNmODUwMTU2Mzc4ZWQ5ZTE0YjZiZDYwNDQifQ"
+        },
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/scrcpy/profiler/profiler.py#L39-L60",
+          "version": "repo-lines-v1:sha256:00fceb346f3c93f194cbc8bf068178e2ffb92e22d4ef02db77cfa6bcc29e9cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YTFhMzIwZDg5MTBkOWU1MjU2NmE0MTcwMDFiNGJmMjBhZDFjZjM3YWE1MzI2NjdkYTc2OTc1ZTJmOGE5MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMDZlYzJhNmM5ZTc5M2NlM2Y0OTU0MjVkZGE3NGRmOWE5YzNlMTczMWVkNjE1Njc3MGFjNWRlYzVlYmFhYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5ODg1YmNmMzQ4OWVmYmY4MmJjN2NkYjlmNjFiMDg4Mzk0OGE5NjQzNjUzY2FmZTFlZTE4ZDEyMGI2M2E4MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0N2FmYzFjMzg1Y2E4N2E5MDhiNjFkZDAxZjAwZWUzZmU2OWY3ODE4MDVjOWU1MjkwOTBkOGQ5NmNkODkxOTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f25193eb88fc47e491e3de5dfff1bdca",
+      "statement": "The supported external Python import surface is descpy_api.sdk, which re-exports the profiler, option, and command helpers without starting processes or touching storage; sidecar code must import defining modules directly rather than the facade.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/sdk/__init__.py#L1-L73",
+          "version": "repo-lines-v1:sha256:4b153397527cf51099e615488204b3219cae51847896a73a9c604f250c4a751e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1YzE2MTRjMzYxOWI3MTA3ZTdiMTE4YjQ2NmNmODZmNzJiNGYyN2E0ODllMjI2OWI5YTgzY2E2ZGJkM2Q0NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_sdk_facade.py#L51-L56",
+          "version": "repo-lines-v1:sha256:11c12a93d60d4a1c77bb046d850e48fbbd1e0b8e331af527d87f48056277661b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2NiOWZmY2NiYTUxNDZiMmRkMTc3YTMwYzMwNTdhNDM5NWViZDVjNzQ1ZDA3ODlkMmVkOTVkMGNmNGFmZTI3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTc0NjZiNGFhZTA5MzI0Yjg5ODllNzBkNTM3MjViNTZkYTM5ZjZhMTc0OWNjMTZjNjMxN2M3ZGE0YjAxMGVjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGU5M2QyZmI0OTZiMGQyNWQ4MzZiMzVhZGFiYzZjNWJmYjJlMDViNzg0Y2ExZWI3Y2I2YmIzYzE4ZTRiMjRmMyJ9"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_sdk_facade.py#L87-L114",
+          "version": "repo-lines-v1:sha256:5b6111e71ae70c2941ba7ec2f7d89be815f022029dd46e37fd9e287c3c8adf37:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5OTYyYjZhNzI5ZTQ4MzQ2MzQwNDNmZjY2MDNiNjY4YjZhMjE4N2FkYTE4YjQzZjI5ZjUwZjEzOTllNGIxNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYmJmYjQ3MjM3NjExZjI4MGRkYTlhZTU0ZTE2YTE3ZjUxYmI4OTRhM2QxMzk1ZDc1ZDdiNGM3MWI0NmY4MDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEzZjhkYWI3YmNiN2EyYmNiNzFlYjA2ZGYwMTdjNjMwOTdkYTBkODE0YTJjZTM1N2U1YTI2YjJmZTI3OTU4YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkN2M0OTA3MDgxZjhjMTc5YWE2ZTBjZjQ2M2M1ZDllMTZmOWQzMmU4YTY1OTI3NDgxZmYwMTlmZTlhZjhmODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5dab30118d1e452f9a81e54ac58e4e56",
+      "statement": "Template defaults map sizes to fixed 160-DPI virtual-display resolutions, apply flexible display and IME/close behavior, map quality to video bit rate and optional FPS without max-size, and set audio plus keep_active independently.",
+      "evidence": [
+        {
+          "resource": "repo://descpy-api/src/descpy_api/domain/templates/entities.py#L39-L108",
+          "version": "repo-lines-v1:sha256:867a170870df181e5ef80c80397ae6cf0799bb0aeeb5f9dd6dc1a714a6628853:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZTAyYWRhYzFjMDhmNjM1MjhjNTkzYWQ5OTJiOTYwNTRkMmNlZTNjYjBlOTBkZGY3NzQ1NzExNGQ0ZmExMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMWM5MGZhMzVmY2U5ZmRkZGFiNjFiOTM5NzJmNTllNWFkY2ZmZTQxZjA1M2Q1MWIwNjRhNTEwZjFjNDJmNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3NmIxMjY5NDViZTNjM2M4MWY2MTExODYxMWVlNTVmYmQ4ZmI5OThmNjVmOTY5Nzg1ODRhNDViNDIyMTExMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlZjdlMjI5NjZjMmZmZTQyMjMzYThlNDRiYzI1NDk0NDVmNmQ0MWI5ZDNmOGE0YzM1ZDNjOWEwMzA0OTY2NzIifQ"
+        },
+        {
+          "resource": "repo://descpy-api/tests/test_templates_domain.py#L34-L101",
+          "version": "repo-lines-v1:sha256:e599a85fa56fb0d0c8f7e0408eb13f283cf7ee74866d4edb5f4cee9aedc70d7c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZmY0MWRkMDk3OWQxM2YzOGMyMzE3ZjBjMzkxODdhYWViODEwYjM4YzVkY2IwMTA5YTM2ZmQ2ZGVjOTkwYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwMzhlNGM4MTE2NWIxYmVmNjNhYjIxOGJhMGEyOWI5ODVhN2UzMGJmNzUwMDY4YThiNzAwZDk0N2NmMGM2YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmYTkxNzE3YmYyNjkwNmUxNGUzYWU1NzBhYzJjMzU2MjkyZDJhMGNjZWQ2MWQwNzgyZGIyM2E3ZmI4M2QwNTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:08:56.856Z"
+    "at": "2026-12-29T15:36:42.550Z"
   }
 }
