@@ -369,6 +369,55 @@ What plays is never logged or stored, and the phone is asked only while a client
 The other statuses are as for Mirror and Dex. Each `detail` of a `409` or `502` can be shown
 to the user.
 
+## Build scrcpy profiles from Python
+
+`descpy_api.sdk` is the import path for scripts and other Python callers. A `Profiler`
+groups the settings of a scrcpy window and names no device, so one profile works for all of
+them. Nothing here starts scrcpy or looks for it.
+
+```python
+from descpy_api.sdk import (
+    AudioConfig,
+    OptionsPipeline,
+    Profiler,
+    ProfilerBuilder,
+    VideoConfig,
+    WindowConfig,
+    build_scrcpy_args,
+)
+
+
+def low_bandwidth(profile: ProfilerBuilder) -> ProfilerBuilder:
+    return profile.video(VideoConfig(max_size=1024, bit_rate="2M")).audio(
+        AudioConfig(enabled=False)
+    )
+
+
+desk = Profiler.for_display().apply(low_bandwidth).window(WindowConfig(title="Desk")).build()
+build_scrcpy_args(desk.to_scrcpy_options("R5CT1234"))
+# ["--display-id=0", "--max-size=1024", "--no-audio", "--serial=R5CT1234",
+#  "--video-bit-rate=2M", "--window-title=Desk"]
+```
+
+- Start with `Profiler.for_display()`, `Profiler.for_virtual_display()` or
+  `Profiler.for_camera()`. A profile shows one of them: call `clear_source()` on
+  `desk.to_builder()` before you set another.
+- Each group (`display`, `virtual_display`, `camera`, `video`, `audio`, `window`, `device`)
+  takes its config, which replaces the group, or a function that changes the group's builder,
+  such as `.video(lambda v: v.max_fps(30))`.
+- `desk.merge(other)` returns a new profile with the fields that `other` sets. `None` clears a
+  field, and fields that `other` doesn't mention keep their values.
+- To change the compiled options, pass a pipeline. The step added last has the final say:
+
+```python
+capped = OptionsPipeline.default().hook(lambda profile, options: options.update(max_size=800))
+desk.to_scrcpy_options("R5CT1234", compiler=capped)
+```
+
+Profiles can't be changed, reject unknown fields and invalid values with
+`pydantic.ValidationError`, and leave out options that write files, such as `record`. For
+those, use `ScrcpyOptions`.
+
 ## Build scrcpy commands from Python
 
 Use the flat, immutable settings model for all 112 options in the pinned scrcpy
@@ -379,12 +428,12 @@ are `keyboard_hid`, `mouse_hid`, and `gamepad_hid`, and `--help` is `show_help`.
 ```python
 from pathlib import Path
 
-from descpy_api.tools.scrcpy_command import (
+from descpy_api.sdk import (
+    ScrcpyOptions,
     build_scrcpy_args,
     build_scrcpy_command,
     format_scrcpy_command,
 )
-from descpy_api.tools.scrcpy_options import ScrcpyOptions
 
 options = ScrcpyOptions(max_size=1024, no_audio=True, window_title="My phone")
 args = build_scrcpy_args(options)
@@ -393,6 +442,9 @@ args = build_scrcpy_args(options)
 command = build_scrcpy_command(Path("tools/scrcpy.exe"), options)
 print(format_scrcpy_command(command))
 ```
+
+The older paths `descpy_api.tools.scrcpy_command` and `descpy_api.tools.scrcpy_options`
+keep working.
 
 Value options default to `None` and switches to `False`; both are omitted so
 scrcpy supplies its own defaults. Explicit zero values are preserved.
